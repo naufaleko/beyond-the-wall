@@ -15,6 +15,7 @@ local DayNightConfig = require(SurvivalShared:WaitForChild("DayNightConfig"))
 local DevAccessConfig = require(SurvivalShared:WaitForChild("DevAccessConfig"))
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
+local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
 
 type RigLightState = {
 	Char: Model,
@@ -99,7 +100,7 @@ local function refreshMobileButton()
 	end
 	local lp = Players.LocalPlayer
 	local lightOn = if lp then lp:GetAttribute(DayNightConfig.Attributes.FlashlightOn) == true else false
-	mobileBtn.Text = if lightOn then "LIGHT: ON" else "LIGHT: OFF"
+	mobileBtn.Text = if lightOn then "FL ON" else "FL"
 	mobileBtn.BackgroundColor3 = if lightOn then Color3.fromRGB(196, 138, 42) else Color3.fromRGB(28, 32, 40)
 	mobileBtn.TextColor3 = if lightOn then Color3.fromRGB(18, 20, 24) else Color3.fromRGB(232, 236, 242)
 end
@@ -491,14 +492,23 @@ local function buildMinimalAlertsAndMobileToggle()
 	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
 		local btn = Instance.new("TextButton")
 		btn.Name = "MobileFlashlightBtn"
-		btn.AnchorPoint = Vector2.new(1, 0)
-		btn.Position = UDim2.new(1, -18, 0, 56)
-		btn.Size = UDim2.fromOffset(118, 44)
+		local buttonGui = Instance.new("ScreenGui")
+		buttonGui.Name = "ShdMobileUtilityButtons"
+		buttonGui.ResetOnSpawn = false
+		buttonGui.IgnoreGuiInset = true
+		buttonGui.DisplayOrder = 18
+		buttonGui.Parent = playerGui
+		local function syncHidden()
+			buttonGui.Enabled = player:GetAttribute("ShdTerminalOpen") ~= true
+		end
+		player:GetAttributeChangedSignal("ShdTerminalOpen"):Connect(syncHidden)
+		syncHidden()
+		MobileHudLayout.PlaceTopRight(btn, "Flashlight", ShdUiTheme.GetSafeTopInsetY())
 		btn.Font = Enum.Font.GothamBold
-		btn.TextSize = 14
-		btn.Text = "LIGHT: OFF"
+		btn.TextSize = 11
+		btn.Text = "FL"
 		btn.AutoButtonColor = true
-		btn.Parent = gui
+		btn.Parent = buttonGui
 
 		local c = Instance.new("UICorner")
 		c.CornerRadius = UDim.new(0, 8)
@@ -514,9 +524,7 @@ local function buildMinimalAlertsAndMobileToggle()
 		if DevAccessConfig.IsAuthorizedUserId(player.UserId) then
 			local devButton = Instance.new("TextButton")
 			devButton.Name = "MobileDevToolsBtn"
-			devButton.AnchorPoint = Vector2.new(1, 0)
-			devButton.Position = UDim2.new(1, -164, 0, 56)
-			devButton.Size = UDim2.fromOffset(44, 44)
+			MobileHudLayout.PlaceTopRight(devButton, "DevTools", ShdUiTheme.GetSafeTopInsetY())
 			devButton.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
 			devButton.BackgroundTransparency = 0.14
 			devButton.BorderSizePixel = 0
@@ -525,7 +533,7 @@ local function buildMinimalAlertsAndMobileToggle()
 			devButton.TextSize = 12
 			devButton.TextColor3 = ShdUiTheme.Colors.SignalOrange
 			devButton.Text = "DEV"
-			devButton.Parent = gui
+			devButton.Parent = buttonGui
 			ShdUiTheme.AddCorner(devButton, 6)
 			ShdUiTheme.AddStroke(devButton, ShdUiTheme.Colors.SignalOrange, 1.1, 0.25)
 			devButton.Activated:Connect(function()

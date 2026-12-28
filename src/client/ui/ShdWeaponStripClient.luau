@@ -102,8 +102,8 @@ local MAX_SLOTS = math.max(BackpackConfig.MaxHotbarSlots, 6)
 local REF_MOBILE_HEIGHT = 402.0
 local MOBILE_HERO_W = 166
 local MOBILE_HERO_H = 46
-local MOBILE_SLOT_W = 40
-local MOBILE_SLOT_H = 40
+local MOBILE_SLOT_W = 44
+local MOBILE_SLOT_H = 44
 local MOBILE_SLOT_GAP = 3
 local MOBILE_SEGMENTS = 8
 

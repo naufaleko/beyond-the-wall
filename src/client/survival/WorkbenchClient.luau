@@ -269,10 +269,15 @@ function WorkbenchClient.Start()
 	stripFrame.Size = stripSpec.Size
 	stripFrame.BackgroundTransparency = 1
 	stripFrame.Parent = hudGui
-	stripFrame.Visible = not GuiService.MenuIsOpen
-	GuiService:GetPropertyChangedSignal("MenuIsOpen"):Connect(function()
-		stripFrame.Visible = not GuiService.MenuIsOpen
-	end)
+	local function syncStripVisible()
+		local covered = stripSpec.Compact
+			and (localPlayer:GetAttribute("ShdTerminalOpen") == true or localPlayer:GetAttribute("ShdDownedMenuOpen") == true)
+		stripFrame.Visible = not GuiService.MenuIsOpen and not covered
+	end
+	syncStripVisible()
+	GuiService:GetPropertyChangedSignal("MenuIsOpen"):Connect(syncStripVisible)
+	localPlayer:GetAttributeChangedSignal("ShdTerminalOpen"):Connect(syncStripVisible)
+	localPlayer:GetAttributeChangedSignal("ShdDownedMenuOpen"):Connect(syncStripVisible)
 
 	local stripLayout = Instance.new("UIListLayout")
 	stripLayout.FillDirection = Enum.FillDirection.Vertical
@@ -421,6 +426,19 @@ function WorkbenchClient.Start()
 	throwQtyLbl.Text = "1/3"
 	throwQtyLbl.Parent = throwBtn
 
+	if stripSpec.Compact then
+		-- 56px button: name on top, count below, no description line
+		throwSubLbl.Visible = false
+		throwNameLbl.Size = UDim2.new(1, 0, 0, 18)
+		throwNameLbl.Position = UDim2.fromOffset(0, 4)
+		throwNameLbl.TextSize = 10
+		throwNameLbl.TextXAlignment = Enum.TextXAlignment.Center
+		throwQtyLbl.Size = UDim2.new(1, 0, 0, 18)
+		throwQtyLbl.Position = UDim2.fromOffset(0, 22)
+		throwQtyLbl.TextSize = 13
+		throwQtyLbl.TextXAlignment = Enum.TextXAlignment.Center
+	end
+
 	local function triggerThrowFromClient()
 		if workbenchOpen then
 			return
@@ -467,10 +485,14 @@ function WorkbenchClient.Start()
 			end
 		end
 
+		if unsec > 0 and stripSpec.Compact then
+			salvagePillLbl.Text = string.format("BAG %d/%d%s", unsec, WorkbenchConfig.MaxUnsecuredItems, if clank then " LOUD" else "")
+		end
+
 		local supShots = getIntAttr(localPlayer, ATTR.SuppressorShots, 0)
 		suppressorPill.Visible = supShots > 0
 		if supShots > 0 then
-			suppressorLbl.Text = string.format("Suppressor: %d/%d", supShots, WorkbenchConfig.SuppressorMaxShots)
+			suppressorLbl.Text = string.format(if stripSpec.Compact then "SUP %d/%d" else "Suppressor: %d/%d", supShots, WorkbenchConfig.SuppressorMaxShots)
 			for i, seg in suppressorSegs do
 				seg.BackgroundColor3 = if i <= supShots then COLORS.PostureCyan else COLORS.TrackDark
 				seg.BackgroundTransparency = if i <= supShots then 0.05 else 0.55

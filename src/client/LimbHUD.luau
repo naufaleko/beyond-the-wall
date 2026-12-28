@@ -685,8 +685,11 @@ function LimbHUD:_buildUI()
 	workspaceFrame.BorderSizePixel = 0
 	workspaceFrame.ZIndex = 12
 	workspaceFrame.Parent = vigRoot
-	ShdUiTheme.AddStroke(workspaceFrame, ShdUiTheme.Colors.HairlineBright, 1.2, 0.28)
-	ShdUiTheme.AddCornerBrackets(workspaceFrame, ShdUiTheme.Colors.SignalOrange, 8)
+	ShdUiTheme.AddStroke(workspaceFrame, ShdUiTheme.Colors.HairlineBright, 1, 0.75)
+	-- Smaller content inside the same footprint leaves more breathing room
+	local contentScale = Instance.new("UIScale")
+	contentScale.Scale = layoutSpec.ContentScale
+	contentScale.Parent = workspaceFrame
 	self.RightWorkspace = workspaceFrame
 
 	local function makePane(name: string): Frame
@@ -2203,6 +2206,10 @@ function LimbHUD:_setTab(tab: TerminalTabId)
 	local safeTopY = UiPlatform.GetSafeTopInsetY()
 	local stageMode = self.LayoutSpec.ApplyWorkspaceBounds(self.RightWorkspace, tab, safeTopY)
 	localPlayer:SetAttribute("ShdStageViewMode", stageMode)
+	-- UIScale shrinks the frame too, so grow its layout size to keep the same on-screen bounds
+	local inv = 1 / self.LayoutSpec.ContentScale
+	local size = self.RightWorkspace.Size
+	self.RightWorkspace.Size = UDim2.new(size.X.Scale * inv, math.round(size.X.Offset * inv), size.Y.Scale * inv, math.round(size.Y.Offset * inv))
 
 	if self.DirectiveTitleLbl and self.DirectiveBodyLbl then
 		if tab == "Body" then

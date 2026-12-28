@@ -15,6 +15,7 @@ export type TabNavEntry = {
 
 export type LimbLayoutSpec = {
 	WorkspaceTransparency: number,
+	ContentScale: number,
 	ArmorHeaderTextSize: number,
 	ArmorSlotsGridHeight: number,
 	ArmorSlotRowHeight: number,
@@ -70,6 +71,7 @@ local LimbHudPcLayout = {}
 
 LimbHudPcLayout.Spec = {
 	WorkspaceTransparency = 0.08,
+	ContentScale = 0.9,
 	ArmorHeaderTextSize = 17,
 	ArmorSlotsGridHeight = 118,
 	ArmorSlotRowHeight = 54,

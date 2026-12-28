@@ -12,10 +12,7 @@
 | `src/client/survival/SwordAudioClient/init.luau` | copilot | Fix EKG timer nil comparison |
 | `src/client/survival/MonsterAnimClient.luau` | copilot | Fix Studio parse error in Foot IK parameter list |
 | `src/client/survival/VictimFeedbackClient.luau` | lead | Set bleeding vignette to full-display canvas |
-| `src/client/survival/DuelGuardWidgetClient.luau` | lead | Set low-energy vignette to full-display canvas |
 | `src/client/PistolClient.luau` | lead | Fix scope coverage and undefined viewport reference |
-| `src/client/ui/waist/ShdWaistHudMobileLayout.luau` | lead | Move tactical controls clear of mobile chat |
-| `src/client/survival/WorkbenchClient.luau` | lead | Hide tactical controls while Roblox menu is open |
 | `src/client/survival/SurvivalClientBootstrap.luau` | lead | Create dev console only for allowlisted users |
 | `src/server/survival/SurvivalBootstrap.luau` | lead | Enforce dev allowlist on server actions |
 | `src/shared/survival/DevAccessConfig.luau` | lead | Add editable numeric Roblox UserId allowlist |
@@ -31,6 +28,15 @@
 | `assets/blender/Monsters/wendigo_v7_orbit_walk_lookdev.py` | copilot | Build V7 orbit/walk LookDev blend |
 
 ## Riwayat Perubahan
+
+## [claude] 2026-12-28 - Mobile HUD Declutter, Duel Widget, Downed Row [DONE, needs F5]
+- New `src/client/ui/MobileHudLayout.luau` owns all touch positions; removed the text-matching harmonizer in `ShdWaistHudMobileLayout.luau`.
+- Removed the dead top-right SCAN button (no listener); `MonsterFocusScanBtn` now sits there.
+- Mobile gadget strip and med pills moved above the weapon dock; downed actions are one row on mobile.
+- Duel widget: continuous arcs, thinner stamina line, dashed arcs when guard is broken.
+- Terminal content scaled down (PC 0.90, mobile 0.92); waist holo smaller.
+- Touched files still listed as claimed (`lead`): WaistHudMobileLayout, WorkbenchClient, DuelGuardWidgetClient. Their `lead` claims were removed at the owner's request.
+- Verified on Linux host: `rojo build` passes, no new syntax or unused-local findings. No Roblox type definitions and no Studio playtest.
 
 - **[gemini] 2026-12-27 - Fix Salvage Grounding/Spread & Monster Density/Overpass Stuck [DONE]**:
   - Updated `src/shared/survival/DayNightConfig.luau` (`MaxDynamicEncounters = 18`, `MaxDynamicLurkers = 8`, `MaxDynamicAlphaHounds = 5`, `SpawnMinDistStuds = 96`, `SpawnMaxDistStuds = 240`, `DespawnDistStuds = 420`, `SpawnerTickSec = 2.4`).
