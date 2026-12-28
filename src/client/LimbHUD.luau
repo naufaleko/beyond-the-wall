@@ -250,6 +250,7 @@ export type LimbHUD = typeof(setmetatable(
 		SelectedArmorSlot: ArmorSlotId,
 		SelectedBagTab: BagCompartmentId,
 		SelectedPerkId: string,
+		PickedWeapon: string?,
 		SelectedMobileTrack: MasteryTrack,
 		OpenedFromStation: boolean,
 		IsTerminalOpen: boolean,
@@ -525,6 +526,7 @@ function LimbHUD.new(callbacks: LimbHUDCallbacks): LimbHUD
 		SelectedArmorSlot = "Chest" :: ArmorSlotId,
 		SelectedBagTab = "Weapons" :: BagCompartmentId,
 		SelectedPerkId = "ArmorShatter",
+		PickedWeapon = nil,
 		SelectedMobileTrack = "Breaker" :: MasteryTrack,
 		OpenedFromStation = false,
 		IsTerminalOpen = false,
@@ -917,7 +919,7 @@ function LimbHUD:_buildUI()
 		leftHdr.TextSize = layoutSpec.BackpackHeaderTextSize
 		leftHdr.TextXAlignment = Enum.TextXAlignment.Left
 		leftHdr.TextColor3 = ShdUiTheme.Colors.SignalOrange
-		leftHdr.Text = "ACTIVE HUD SLOTS [1-3]"
+		leftHdr.Text = "EQUIPPED"
 		leftHdr.Parent = leftCol
 
 		local leftSub = Instance.new("TextLabel")
@@ -928,7 +930,7 @@ function LimbHUD:_buildUI()
 		leftSub.TextSize = 12
 		leftSub.TextXAlignment = Enum.TextXAlignment.Left
 		leftSub.TextColor3 = ShdUiTheme.Colors.TextSecondary
-		leftSub.Text = "3 free weapon slots (tap to draw or reorder)"
+		leftSub.Text = "Tap to draw. Arrows reorder."
 		leftSub.Parent = leftCol
 
 		local maxSlots = BackpackConfig.MaxHotbarSlots
@@ -1037,6 +1039,13 @@ function LimbHUD:_buildUI()
 
 			local slotIdx = i
 			selBtn.Activated:Connect(function()
+				local picked = self.PickedWeapon
+				if picked and self.SurvivalRemotes then
+					self.PickedWeapon = nil
+					self.SurvivalRemotes.BackpackAction:FireServer("SwapReserveToSlot", picked, slotIdx)
+					self:_refreshBackpackPane()
+					return
+				end
 				if self.WeaponStrip then
 					self.WeaponStrip:EquipSlot(slotIdx)
 					task.delay(0.08, function()
@@ -2213,23 +2222,23 @@ function LimbHUD:_setTab(tab: TerminalTabId)
 
 	if self.DirectiveTitleLbl and self.DirectiveBodyLbl then
 		if tab == "Body" then
-			self.DirectiveTitleLbl.Text = "ISAC // ARMOR_TRIAGE"
-			self.DirectiveBodyLbl.Text = "Equip or craft regional armor plates. Injured avatar parts blink Yellow or Red directly on body."
+			self.DirectiveTitleLbl.Text = "ARMOR"
+			self.DirectiveBodyLbl.Text = "Pick a body part, then equip or craft armor."
 		elseif tab == "Arsenal" then
-			self.DirectiveTitleLbl.Text = "ISAC // SHD_BACKPACK"
-			self.DirectiveBodyLbl.Text = "Swap reserve weapons into active slots [1-3], inspect monster materials, or trade loot in Shelter."
+			self.DirectiveTitleLbl.Text = "BACKPACK"
+			self.DirectiveBodyLbl.Text = "Change weapons, check loot, use items."
 		elseif tab == "Stats" then
-			self.DirectiveTitleLbl.Text = "ISAC // AGENT_ATTRIBUTES"
-			self.DirectiveBodyLbl.Text = "Invest Stat Points earned from Agent and Mastery levels to boost combat & survival attributes."
+			self.DirectiveTitleLbl.Text = "STATS"
+			self.DirectiveBodyLbl.Text = "Spend your stat points."
 		elseif tab == "Mastery" then
-			self.DirectiveTitleLbl.Text = "ISAC // MASTERY_CIRCUIT"
-			self.DirectiveBodyLbl.Text = "Unlock 3 tiers across 5 Frontier disciplines and equip up to 2 active perks in Safe Shelter."
+			self.DirectiveTitleLbl.Text = "MASTERY"
+			self.DirectiveBodyLbl.Text = "Equip up to 2 perks in Shelter."
 		elseif tab == "Squad" then
-			self.DirectiveTitleLbl.Text = "ISAC // COOP_SQUAD"
-			self.DirectiveBodyLbl.Text = "Form up to a 4-Agent squad. Friendly fire is disabled and bullets pierce cleanly past squadmates."
+			self.DirectiveTitleLbl.Text = "SQUAD"
+			self.DirectiveBodyLbl.Text = "Invite up to 3 agents."
 		else
-			self.DirectiveTitleLbl.Text = "ISAC // SYSTEM_TUNING"
-			self.DirectiveBodyLbl.Text = "Switch manual LITE / BALANCED / HIGH presets for 3-4 GB RAM phones and tune look speed or audio."
+			self.DirectiveTitleLbl.Text = "SETTINGS"
+			self.DirectiveBodyLbl.Text = "Graphics, controls and audio."
 		end
 	end
 
@@ -2370,6 +2379,7 @@ function LimbHUD:Open(tab: TerminalTabId?, fromStation: boolean?)
 		self.ActiveTab = tab
 	end
 	self.OpenedFromStation = (fromStation == true)
+	self.PickedWeapon = nil
 	self.IsTerminalOpen = true
 	localPlayer:SetAttribute("ShdTerminalOpen", true)
 	localPlayer:SetAttribute("ShdStageViewMode", self.LayoutSpec.ResolveStageViewMode(self.ActiveTab))
@@ -2837,6 +2847,10 @@ function LimbHUD:_refreshBackpackPane()
 		w.Stroke.Color = if eq then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.HairlineBright
 		w.Stroke.Transparency = if eq then 0.0 else 0.42
 		w.Row.BackgroundColor3 = if eq then Color3.fromRGB(26, 22, 16) else ShdUiTheme.Colors.Surface
+		if self.PickedWeapon then
+			w.Stroke.Color = ShdUiTheme.Colors.SignalOrange
+			w.Stroke.Transparency = 0.2
+		end
 	end
 
 	for _, ammoType in BackpackConfig.AmmoTypesOrder do
@@ -2864,97 +2878,54 @@ function LimbHUD:_refreshBackpackPane()
 	clearDynamicChildren(self.BagContentScroll)
 
 	if self.SelectedBagTab == "Weapons" then
-		self.BagZoneHintLbl.Text = string.format("BACKPACK RESERVE WEAPONS (%d CARRIED) // ASSIGN TO SLOT [1-3]", #bag.ReserveWeapons)
-		self.BagZoneHintLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
+		local picked = self.PickedWeapon
+		self.BagZoneHintLbl.Text = if picked then "NOW TAP A SLOT ON THE LEFT"
+			elseif #bag.ReserveWeapons == 0 then "NO SPARE WEAPONS. CRAFT AT THE WORKBENCH."
+			else "TAP A WEAPON, THEN A SLOT"
+		self.BagZoneHintLbl.TextColor3 = if picked then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.TextSecondary
 
-		if #bag.ReserveWeapons == 0 then
-			local empty = Instance.new("TextLabel")
-			empty.Size = UDim2.new(1, -8, 0, 56)
-			empty.BackgroundTransparency = 1
-			empty.Font = ShdUiTheme.Fonts.Body
-			empty.TextSize = 14
-			empty.TextWrapped = true
-			empty.TextXAlignment = Enum.TextXAlignment.Left
-			empty.TextColor3 = ShdUiTheme.Colors.TextSecondary
-			empty.Text = "No reserve weapons in bag. Craft new firearms & blades at the Shelter Artisan Workbench."
-			empty.Parent = self.BagContentScroll
-		else
-			for idx, wid in bag.ReserveWeapons do
-				local cat = BackpackConfig.GetWeaponEntry(wid)
-				local card = Instance.new("Frame")
-				card.Size = UDim2.new(1, -4, 0, 100)
-				card.BackgroundColor3 = ShdUiTheme.Colors.Surface
-				card.BackgroundTransparency = 0.06
-				card.BorderSizePixel = 0
-				card.LayoutOrder = idx
-				card.Parent = self.BagContentScroll
-				ShdUiTheme.AddStroke(card, ShdUiTheme.Colors.HairlineBright, 1, 0.36)
+		for idx, wid in bag.ReserveWeapons do
+			local cat = BackpackConfig.GetWeaponEntry(wid)
+			local sel = picked == wid
+			local card = Instance.new("TextButton")
+			card.Size = UDim2.new(1, -8, 0, 58)
+			card.BackgroundColor3 = if sel then ShdUiTheme.Colors.SurfaceAlt else ShdUiTheme.Colors.Surface
+			card.BackgroundTransparency = 0.06
+			card.BorderSizePixel = 0
+			card.Text = ""
+			card.AutoButtonColor = false
+			card.LayoutOrder = idx
+			card.Parent = self.BagContentScroll
+			ShdUiTheme.AddStroke(card, if sel then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.Hairline, 1, if sel then 0 else 0.6)
 
-				local gBox = Instance.new("Frame")
-				gBox.Position = UDim2.fromOffset(10, 8)
-				gBox.Size = UDim2.fromOffset(52, 24)
-				gBox.BackgroundTransparency = 1
-				gBox.Parent = card
-				ShdUiTheme.CreateWeaponGlyph(gBox, wid, ShdUiTheme.Colors.SignalOrange)
-
-				local nm = Instance.new("TextLabel")
-				nm.Position = UDim2.fromOffset(68, 6)
-				nm.Size = UDim2.new(1, -186, 0, 20)
-				nm.BackgroundTransparency = 1
-				nm.Font = ShdUiTheme.Fonts.Heavy
-				nm.TextSize = 15
-				nm.TextXAlignment = Enum.TextXAlignment.Left
-				nm.TextColor3 = ShdUiTheme.Colors.TextPrimary
-				nm.Text = if cat then cat.DisplayName else wid
-				nm.Parent = card
-
-				local stTxt = Instance.new("TextLabel")
-				stTxt.AnchorPoint = Vector2.new(1, 0)
-				stTxt.Position = UDim2.new(1, -10, 0, 6)
-				stTxt.Size = UDim2.fromOffset(114, 20)
-				stTxt.BackgroundTransparency = 1
-				stTxt.Font = ShdUiTheme.Fonts.Heavy
-				stTxt.TextSize = 12
-				stTxt.TextXAlignment = Enum.TextXAlignment.Right
-				stTxt.TextColor3 = ShdUiTheme.Colors.SignalOrange
-				stTxt.Text = if cat then string.format("DMG %d | TEAR %d", cat.DamageLabel, cat.TearLabel) else ""
-				stTxt.Parent = card
-
-				local role = Instance.new("TextLabel")
-				role.Position = UDim2.fromOffset(68, 25)
-				role.Size = UDim2.new(1, -78, 0, 16)
-				role.BackgroundTransparency = 1
-				role.Font = ShdUiTheme.Fonts.Bold
-				role.TextSize = 12
-				role.TextXAlignment = Enum.TextXAlignment.Left
-				role.TextColor3 = ShdUiTheme.Colors.TextSecondary
-				role.Text = if cat then string.format("%s // RANGE %s", cat.RoleTag, cat.RangeLabel) else "RESERVE"
-				role.Parent = card
-
-				local maxSwapSlots = BackpackConfig.MaxHotbarSlots
-				local wScale = 1.0 / maxSwapSlots
-				for s = 1, maxSwapSlots do
-					local sb = Instance.new("TextButton")
-					sb.Position = UDim2.new((s - 1) * wScale, if s == 1 then 8 else 4, 0, 48)
-					sb.Size = UDim2.new(wScale, if s == maxSwapSlots then -12 else -6, 0, 44)
-					sb.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
-					sb.BorderSizePixel = 0
-					sb.Font = ShdUiTheme.Fonts.Heavy
-					sb.TextSize = 13
-					sb.TextColor3 = ShdUiTheme.Colors.SignalOrange
-					sb.Text = string.format("SLOT [%d]", s)
-					sb.Parent = card
-					ShdUiTheme.AddStroke(sb, ShdUiTheme.Colors.SignalOrange, 1, 0.35)
-
-					local chosenWid = wid
-					local targetSlot = s
-					sb.Activated:Connect(function()
-						if self.SurvivalRemotes then
-							self.SurvivalRemotes.BackpackAction:FireServer("SwapReserveToSlot", chosenWid, targetSlot)
-						end
-					end)
-				end
+			local function label(y: number, text: string, size: number, color: Color3, font: Enum.Font)
+				local l = Instance.new("TextLabel")
+				l.Position = UDim2.fromOffset(62, y)
+				l.Size = UDim2.new(1, -70, 0, 18)
+				l.BackgroundTransparency = 1
+				l.Font = font
+				l.TextSize = size
+				l.TextXAlignment = Enum.TextXAlignment.Left
+				l.TextTruncate = Enum.TextTruncate.AtEnd
+				l.TextColor3 = color
+				l.Text = text
+				l.Parent = card
 			end
+			label(10, if cat then cat.DisplayName else wid, 15, ShdUiTheme.Colors.TextPrimary, ShdUiTheme.Fonts.Bold)
+			label(31, if cat then string.format("%s · DMG %d · TEAR %d", cat.RoleTag, cat.DamageLabel, cat.TearLabel) else "RESERVE", 12, ShdUiTheme.Colors.TextMuted, ShdUiTheme.Fonts.Body)
+
+			local gBox = Instance.new("Frame")
+			gBox.Position = UDim2.fromOffset(14, 22)
+			gBox.Size = UDim2.fromOffset(32, 14)
+			gBox.BackgroundTransparency = 1
+			gBox.Parent = card
+			ShdUiTheme.CreateWeaponGlyph(gBox, wid, ShdUiTheme.Colors.SignalOrange)
+
+			local chosenWid = wid
+			card.Activated:Connect(function()
+				self.PickedWeapon = if self.PickedWeapon == chosenWid then nil else chosenWid
+				self:_refreshBackpackPane()
+			end)
 		end
 	elseif self.SelectedBagTab == "Loot" then
 		self.BagZoneHintLbl.Text = if inShelter
