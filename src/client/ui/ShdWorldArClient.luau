@@ -309,6 +309,7 @@ function ShdStageAtmosphere.new(): ShdStageAtmosphere
 			or UserInputService.TouchEnabled
 			or viewMode == "Backpack"
 			or viewMode == "MobileLeft"
+			or viewMode == "AR"
 		local echoFade = if hideEcho then 0.0 else math.clamp((clamped - 0.36) / 0.64, 0.0, 1.0)
 		local echoTrans = 1.0 - 0.74 * echoFade
 		for _, echoLimb in echoParts do

@@ -740,6 +740,8 @@ function SmoothCameraController:_stepTerminalCamera(camera: Camera, dt: number, 
 		goalDistMult = 0.72
 		goalHeightBias = 0.58
 		goalNormX = if UserInputService.TouchEnabled then 0.20 else 0.19
+	elseif viewMode == "AR" then
+		goalNormX = 0.21
 	elseif viewMode == "MobileLeft" then
 		goalYawBias = 0.0
 		goalDistMult = 0.96

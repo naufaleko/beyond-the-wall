@@ -580,26 +580,6 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 
 	local holoRoot = waistHolo.Root
 
-	local waistScanTrack = Instance.new("Frame")
-	waistScanTrack.Name = "WaistFocusScanTrack"
-	waistScanTrack.Position = UDim2.fromOffset(0, layoutSpec.ScanTrackY)
-	waistScanTrack.Size = UDim2.new(1, 0, 0, 3)
-	waistScanTrack.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
-	waistScanTrack.BackgroundTransparency = 0.55
-	waistScanTrack.BorderSizePixel = 0
-	waistScanTrack.Visible = false
-	waistScanTrack.Parent = holoRoot
-
-	local waistScanFill = Instance.new("Frame")
-	waistScanFill.Name = "Fill"
-	waistScanFill.AnchorPoint = Vector2.new(0.5, 0.5)
-	waistScanFill.Position = UDim2.fromScale(0.5, 0.5)
-	waistScanFill.Size = UDim2.fromScale(1, 1)
-	waistScanFill.BackgroundColor3 = ShdUiTheme.Colors.PostureCyan
-	waistScanFill.BackgroundTransparency = 0.08
-	waistScanFill.BorderSizePixel = 0
-	waistScanFill.Parent = waistScanTrack
-
 	local vitalsCard = Instance.new("Frame")
 	vitalsCard.Name = "CompactVitalsRow"
 	vitalsCard.Size = UDim2.new(1, 0, 0, 58)
@@ -685,30 +665,8 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	barsWrap.BackgroundTransparency = 1
 	barsWrap.Parent = vitalsCard
 
-	local stamTrack = Instance.new("Frame")
-	stamTrack.Name = "WhiteStaminaTrack"
-	stamTrack.Size = UDim2.new(1, 0, 0, 7)
-	stamTrack.BackgroundColor3 = ShdUiTheme.Colors.TrackDark
-	stamTrack.BackgroundTransparency = 0.20
-	stamTrack.BorderSizePixel = 0
-	stamTrack.Parent = barsWrap
-
-	local stamFill = Instance.new("Frame")
-	stamFill.Name = "WhiteStaminaFill"
-	stamFill.Size = UDim2.fromScale(1, 1)
-	stamFill.BackgroundColor3 = ShdUiTheme.Colors.TextPrimary
-	stamFill.BorderSizePixel = 0
-	stamFill.Parent = stamTrack
-
-	local hpBlocksBar = ShdUiTheme.CreateSegmentedBar(
-		barsWrap,
-		"ThreeOrangeHealthBlocks",
-		UDim2.fromOffset(0, 13),
-		UDim2.new(1, 0, 0, 20),
-		3,
-		Color3.fromRGB(255, 106, 0),
-		4
-	)
+	local updateVitals = (require(script.Parent:WaitForChild("waist"):WaitForChild("ShdWaistVitals")) :: any)
+		.Create(barsWrap, holoRoot, isMobileLayout)
 
 	local holoExtras = layoutModule.CreateHoloExtras(holoRoot, layoutCallbacks)
 
@@ -1344,47 +1302,22 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 			or (now < waistVisibleUntil)
 
 		if not keepWaistActive then
-			waistScanTrack.Visible = false
 			waistHolo:SetVisible(false)
 			return
 		end
 
-		if now < scanActiveEnd then
-			local dur = math.max(0.1, MonsterConfig.FocusScanDurationSec)
-			local ratio = math.clamp((scanActiveEnd - now) / dur, 0.0, 1.0)
-			waistScanTrack.Visible = true
-			waistScanTrack.BackgroundTransparency = 0.55
-			waistScanFill.BackgroundColor3 = ShdUiTheme.Colors.PostureCyan
-			waistScanFill.BackgroundTransparency = 0.08
-			waistScanFill.Size = UDim2.fromScale(ratio, 1)
-		elseif now < scanCdEnd then
-			local cd = math.max(0.1, MonsterConfig.FocusScanCooldownSec)
-			local ratio = math.clamp((scanCdEnd - now) / cd, 0.0, 1.0)
-			waistScanTrack.Visible = true
-			waistScanTrack.BackgroundTransparency = 0.55
-			waistScanFill.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
-			waistScanFill.BackgroundTransparency = 0.08
-			waistScanFill.Size = UDim2.fromScale(ratio, 1)
-		elseif scanCdEnd > 0.0 and (now - scanCdEnd) < SCAN_FADE_SEC then
-			local fadeA = math.clamp((now - scanCdEnd) / SCAN_FADE_SEC, 0.0, 1.0)
-			local smoothA = fadeA * fadeA
-			waistScanTrack.Visible = true
-			waistScanTrack.BackgroundTransparency = 0.55 + 0.45 * smoothA
-			waistScanFill.BackgroundTransparency = 0.08 + 0.92 * smoothA
-			waistScanFill.Size = UDim2.fromScale(0, 1)
-		else
-			waistScanTrack.Visible = false
-		end
-
-		local hpCol = if isDowned or hpRatio < 0.33
-			then ShdUiTheme.Colors.CriticalRed
-			else ShdUiTheme.Colors.SignalOrange
-		hpBlocksBar.SetRatio(hpRatio, hpCol)
-		stamFill.Size = UDim2.fromScale(stamRatio, 1)
-		stamFill.BackgroundColor3 = if shieldBreak
-			then ShdUiTheme.Colors.CriticalRed
-			elseif stamVal <= DuelConfig.Stamina.LowEnergyThreshold then ShdUiTheme.Colors.AmberWarning
-			else ShdUiTheme.Colors.TextPrimary
+		updateVitals({
+			Hp = hpRatio,
+			Downed = isDowned,
+			Energy = stamRatio,
+			EnergyValue = stamVal,
+			EnergyLow = stamVal <= DuelConfig.Stamina.LowEnergyThreshold,
+			ShieldBreak = shieldBreak,
+			Bleeding = isBleeding,
+			Broken = hasAnyBrokenLimb,
+			Damaged = hasAnyLimbDamage,
+			Counts = counts,
+		})
 
 		local snaps = if opts.WeaponStrip then opts.WeaponStrip:GetOrderedSlots() else {}
 		holoExtras:Update(snaps :: any, isWounded, isCarrying, carryingWho, counts, urgentMed)

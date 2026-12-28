@@ -104,25 +104,14 @@ LimbHudPcLayout.Spec = {
 	BleedPrompt = "ACTIVE BLEEDING // CLICK OR [H] BANDAGE",
 	FracturePrompt = "FRACTURE DETECTED // CLICK OR [G] SPLINT",
 	DamagePrompt = "TISSUE DAMAGE // CLICK OR [J] MEDKIT",
-	ResolveStageViewMode = function(tab: TerminalTabId): string
-		if tab == "Arsenal" then
-			return "Backpack"
-		end
-		return "Front"
+	ResolveStageViewMode = function(_tab: TerminalTabId): string
+		return "AR"
 	end,
-	ApplyWorkspaceBounds = function(workspaceFrame: Frame, tab: TerminalTabId, safeTopY: number): string
-		local topY = math.max(66, safeTopY + 52)
-		workspaceFrame.AnchorPoint = Vector2.new(1, 0)
-		workspaceFrame.Position = UDim2.new(1, -20, 0, topY)
-		if tab == "Body" or tab == "Stats" or tab == "Squad" or tab == "Settings" then
-			workspaceFrame.Size = UDim2.new(0, 464, 1, -(topY + 20))
-			return "Front"
-		elseif tab == "Arsenal" then
-			workspaceFrame.Size = UDim2.new(0.66, -24, 1, -(topY + 20))
-			return "Backpack"
-		end
-		workspaceFrame.Size = UDim2.new(0.70, -24, 1, -(topY + 20))
-		return "Front"
+	ApplyWorkspaceBounds = function(workspaceFrame: Frame, _tab: TerminalTabId, _safeTopY: number): string
+		workspaceFrame.AnchorPoint = Vector2.zero
+		workspaceFrame.Position = UDim2.fromOffset(0, 54)
+		workspaceFrame.Size = UDim2.new(1, 0, 1, -54)
+		return "AR"
 	end,
 } :: LimbLayoutSpec
 
@@ -155,9 +144,8 @@ function LimbHudPcLayout.CreateShellNavigation(
 
 	local rail = Instance.new("Frame")
 	rail.Name = "LeftShdNavRail"
-	rail.AnchorPoint = Vector2.new(0, 0.5)
-	rail.Position = UDim2.new(0, 22, 0.5, 8)
-	rail.Size = UDim2.fromOffset(252, 520)
+	rail.Position = UDim2.new(0, 22, 0, math.max(14, safeTopY))
+	rail.Size = UDim2.new(1, -196, 0, 44)
 	rail.BackgroundTransparency = 1
 	rail.ZIndex = 12
 	rail.Parent = vigRoot
@@ -204,6 +192,7 @@ function LimbHudPcLayout.CreateShellNavigation(
 	pipRow.Position = UDim2.fromScale(0.5, 0.5)
 	pipRow.Size = UDim2.fromOffset(148, 24)
 	pipRow.BackgroundTransparency = 1
+	pipRow.Visible = false
 	pipRow.Parent = pagerBar
 
 	local pipLayout = Instance.new("UIListLayout")
@@ -227,18 +216,18 @@ function LimbHudPcLayout.CreateShellNavigation(
 	end
 
 	local pcLabels: { [TerminalTabId]: string } = {
-		Body = "1. ARMOR LOADOUT",
-		Arsenal = "2. BACKPACK & LOOT",
-		Stats = "3. AGENT STATS",
-		Mastery = "4. MASTERY TREE",
-		Squad = "5. SQUAD",
-		Settings = "6. SETTINGS",
+		Body = "ARMOR",
+		Arsenal = "INVENTORY",
+		Stats = "STATS",
+		Mastery = "MASTERY",
+		Squad = "SQUAD",
+		Settings = "SETTINGS",
 	}
 	for idx, tabId in tabOrder do
 		local rowBtn = Instance.new("TextButton")
 		rowBtn.Name = "TabBtn_" .. tabId
-		rowBtn.Position = UDim2.fromOffset(0, 50 + (idx - 1) * 47)
-		rowBtn.Size = UDim2.new(1, 0, 0, 44)
+		rowBtn.Position = UDim2.new((idx - 1) / 6, math.round(50 - (idx - 1) * 100 / 6), 0, 0)
+		rowBtn.Size = UDim2.new(1 / 6, -21, 0, 44)
 		rowBtn.BackgroundColor3 = Color3.fromRGB(10, 15, 22)
 		rowBtn.BackgroundTransparency = 0.14
 		rowBtn.BorderSizePixel = 0
@@ -251,7 +240,7 @@ function LimbHudPcLayout.CreateShellNavigation(
 
 		local tLbl = Instance.new("TextLabel")
 		tLbl.Position = UDim2.fromOffset(12, 0)
-		tLbl.Size = UDim2.new(1, -74, 1, 0)
+		tLbl.Size = UDim2.new(1, -56, 1, 0)
 		tLbl.BackgroundTransparency = 1
 		tLbl.Font = ShdUiTheme.Fonts.Heavy
 		tLbl.TextSize = 14
@@ -263,7 +252,7 @@ function LimbHudPcLayout.CreateShellNavigation(
 		local tagLbl = Instance.new("TextLabel")
 		tagLbl.AnchorPoint = Vector2.new(1, 0)
 		tagLbl.Position = UDim2.new(1, -10, 0, 0)
-		tagLbl.Size = UDim2.fromOffset(58, 44)
+		tagLbl.Size = UDim2.fromOffset(44, 44)
 		tagLbl.BackgroundTransparency = 1
 		tagLbl.Font = ShdUiTheme.Fonts.Heavy
 		tagLbl.TextSize = 13
@@ -287,12 +276,13 @@ function LimbHudPcLayout.CreateShellNavigation(
 	end
 
 	local scoreCard = Instance.new("Frame")
-	scoreCard.Position = UDim2.fromOffset(0, 338)
-	scoreCard.Size = UDim2.new(1, 0, 0, 54)
+	scoreCard.Position = UDim2.new(0, 22, 1, -124)
+	scoreCard.Size = UDim2.fromOffset(252, 54)
+	scoreCard.ZIndex = 12
 	scoreCard.BackgroundColor3 = Color3.fromRGB(9, 13, 20)
 	scoreCard.BackgroundTransparency = 0.12
 	scoreCard.BorderSizePixel = 0
-	scoreCard.Parent = rail
+	scoreCard.Parent = vigRoot
 	ShdUiTheme.AddStroke(scoreCard, ShdUiTheme.Colors.HairlineBright, 1, 0.42)
 	ShdUiTheme.AddCornerBrackets(scoreCard, ShdUiTheme.Colors.SignalOrange, 5)
 
@@ -330,10 +320,11 @@ function LimbHudPcLayout.CreateShellNavigation(
 	local scoreGoldLbl = makeMetricCol(0.666, "CREDITS", ShdUiTheme.Colors.SignalOrange)
 
 	local dirBlock = Instance.new("Frame")
-	dirBlock.Position = UDim2.fromOffset(2, 398)
-	dirBlock.Size = UDim2.new(1, -4, 0, 62)
+	dirBlock.Position = UDim2.new(0, 24, 1, -198)
+	dirBlock.Size = UDim2.fromOffset(248, 68)
+	dirBlock.ZIndex = 12
 	dirBlock.BackgroundTransparency = 1
-	dirBlock.Parent = rail
+	dirBlock.Parent = vigRoot
 
 	local dirTitle = Instance.new("TextLabel")
 	dirTitle.Size = UDim2.new(1, 0, 0, 18)
@@ -361,8 +352,9 @@ function LimbHudPcLayout.CreateShellNavigation(
 	dirBody.Parent = dirBlock
 
 	local devToggle = Instance.new("TextButton")
-	devToggle.Position = UDim2.fromOffset(0, 464)
-	devToggle.Size = UDim2.new(1, 0, 0, 44)
+	devToggle.Position = UDim2.new(0, 22, 1, -60)
+	devToggle.Size = UDim2.fromOffset(252, 40)
+	devToggle.ZIndex = 12
 	devToggle.BackgroundColor3 = Color3.fromRGB(10, 14, 21)
 	devToggle.BackgroundTransparency = 0.22
 	devToggle.BorderSizePixel = 0
@@ -370,7 +362,7 @@ function LimbHudPcLayout.CreateShellNavigation(
 	devToggle.TextSize = 13
 	devToggle.TextColor3 = ShdUiTheme.Colors.TextSecondary
 	devToggle.Text = "[F8] Open Dev Console"
-	devToggle.Parent = rail
+	devToggle.Parent = vigRoot
 	ShdUiTheme.AddStroke(devToggle, ShdUiTheme.Colors.HairlineBright, 1, 0.45)
 	devToggle.Activated:Connect(callbacks.OnToggleDev)
 

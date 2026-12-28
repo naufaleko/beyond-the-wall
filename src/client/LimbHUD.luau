@@ -32,6 +32,8 @@ local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
 local LimbUiFolder = UiFolder:WaitForChild("limb")
 local LimbHudPcLayout = require(LimbUiFolder:WaitForChild("LimbHudPcLayout"))
 local LimbHudMobileLayout = require(LimbUiFolder:WaitForChild("LimbHudMobileLayout"))
+local ShdInventoryView = require(LimbUiFolder:WaitForChild("ShdInventoryView"))
+local ShdTerminalHolo = require(LimbUiFolder:WaitForChild("ShdTerminalHolo"))
 
 type LimbName = LimbTypes.LimbName
 type LimbStatus = LimbTypes.LimbStatus
@@ -693,6 +695,9 @@ function LimbHUD:_buildUI()
 	contentScale.Scale = layoutSpec.ContentScale
 	contentScale.Parent = workspaceFrame
 	self.RightWorkspace = workspaceFrame
+	if not isTouch then
+		ShdTerminalHolo.Attach(vigRoot, nav.LeftRail, workspaceFrame)
+	end
 
 	local function makePane(name: string): Frame
 		local p = Instance.new("Frame")
@@ -2703,6 +2708,10 @@ function LimbHUD:_refreshArmorPane()
 	clearDynamicChildren(self.ArmorChoiceScroll)
 	local slotIds = (BackpackConfig.ArmorBySlot :: { [ArmorSlotId]: { string } })[self.SelectedArmorSlot] or {}
 	local currentEq = bag.EquippedArmor[self.SelectedArmorSlot]
+	if not self.IsTouch then
+		ShdInventoryView.Armor(self.ArmorChoiceScroll, bag, self.SelectedArmorSlot, self.SurvivalRemotes, math.max(340, math.floor(self.ArmorChoiceScroll.AbsoluteSize.Y / self.LayoutSpec.ContentScale) - 4))
+		return
+	end
 
 	for idx, armorId in slotIds do
 		local def = BackpackConfig.GetArmorDef(armorId)
@@ -2885,6 +2894,15 @@ function LimbHUD:_refreshBackpackPane()
 		end
 		self.BagZoneHintLbl.Text = table.concat(ammo, "   ")
 		self.BagZoneHintLbl.TextColor3 = ShdUiTheme.Colors.TextMuted
+
+		if not self.IsTouch then
+			ShdInventoryView.Weapons(self.BagContentScroll, bag, liveSlots, self.WeaponStrip, self.SurvivalRemotes, function()
+				if self.IsTerminalOpen then
+					self:_refreshBackpackPane()
+				end
+			end, math.max(340, math.floor(self.BagContentScroll.AbsoluteSize.Y / self.LayoutSpec.ContentScale) - 4))
+			return
+		end
 
 		local items: { { Id: string, Slot: number? } } = {}
 		for i, wid in bag.HotbarWeapons do
