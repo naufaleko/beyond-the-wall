@@ -7,7 +7,6 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local LimbConfig = require(Shared:WaitForChild("LimbConfig"))
-local MonsterConfig = require(Shared:WaitForChild("survival"):WaitForChild("MonsterConfig"))
 local SurvivalShared = Shared:WaitForChild("survival")
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 local WorkbenchConfig = require(SurvivalShared:WaitForChild("WorkbenchConfig"))
@@ -21,7 +20,6 @@ local MonsterComponentService = require(script.Parent:WaitForChild("MonsterCompo
 local ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 local PartyService = require(script.Parent:WaitForChild("PartyService"))
 local RagdollRigSetup = require(ServerRoot:WaitForChild("RagdollRigSetup"))
-local vfxFactory = require(script.Parent:WaitForChild("MonsterAiService"):WaitForChild("VfxAndProjectiles")) :: any
 
 type SurvivalRemoteBundle = SurvivalTypes.SurvivalRemoteBundle
 type ThrowableKind = WorkbenchConfig.ThrowableKind
@@ -175,20 +173,7 @@ end
 type AcidPool = { Thrower: Player, Position: Vector3, ExpiresAt: number, NextTick: number }
 
 local acidPools: { AcidPool } = {}
-local fxState: any = { RemotesRef = nil, AcidProjectiles = {} }
-local ACID_COLOR = Color3.fromRGB(110, 255, 48)
 local LIMBS = { "LeftLowerLeg", "RightLowerLeg", "LowerTorso", "UpperTorso" }
-
-local function getFxFolder(): Instance
-	return Workspace:FindFirstChild(MonsterConfig.FolderName) or Workspace
-end
-
-local acidFx = vfxFactory(fxState, {
-	getMonsterFolder = getFxFolder,
-	sampleGroundY = function(_pos: Vector3, fallbackY: number): number
-		return fallbackY
-	end,
-})
 
 -- Living players and NPCs (not monsters) inside the radius
 local function findVictims(thrower: Player, origin: Vector3, radius: number): { Model }
@@ -376,9 +361,7 @@ local function resolveImpact(proj: SimProjectile, hitPos: Vector3, hitNormal: Ve
 	ignore.FilterDescendantsInstances = proj.IgnoreList
 	local ground = Workspace:Raycast(hitPos + Vector3.new(0, 1.0, 0), Vector3.new(0, -30, 0), ignore)
 	local poolPos = if ground then ground.Position else hitPos
-	local normal = if ground then ground.Normal else (hitNormal or Vector3.yAxis)
 
-	acidFx.spawnAcidSplashPool(poolPos, normal, proj.Velocity, WorkbenchConfig.AcidSplashRadiusStuds, ACID_COLOR, WorkbenchConfig.AcidPoolDurationSec)
 	MonsterComponentService.ApplyAcidSplash(
 		proj.Thrower,
 		poolPos,

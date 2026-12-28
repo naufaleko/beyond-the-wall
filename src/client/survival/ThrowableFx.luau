@@ -8,6 +8,8 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local AcidPoolFx = require(script.Parent.AcidPoolFx)
+
 local ThrowableFx = {}
 
 local SHOCK = Color3.fromRGB(80, 190, 255)
@@ -355,21 +357,25 @@ function ThrowableFx.acidImpact(pos: Vector3, poolRadius: number, poolSec: numbe
 	tween(flash, 0.3, { Size = Vector3.one * 5, Transparency = 1 })
 	burst(f, pos + Vector3.new(0, 0.6, 0), "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(150, 220, 90), 30, 14, 3.2, 1.8, 0.35)
 
-	-- Boiling bubbles and rising fumes while the pool is live
+	local surfacePoint = AcidPoolFx.spawn(f, pos, poolRadius, poolSec)
+	local glow = part(f, "Glow", Enum.PartType.Ball, Vector3.one * 0.2, CFrame.new(pos + Vector3.new(0, 1.5, 0)), ACID, Enum.Material.Neon, 1)
+	tween(light(glow, ACID, 1.4, poolRadius * 1.8), poolSec, { Brightness = 0 }, Enum.EasingStyle.Linear)
+
+	-- Bubbles that swell on the liquid and pop, plus rising fumes
 	task.spawn(function()
-		local stopAt = os.clock() + poolSec
+		local stopAt = os.clock() + poolSec - 1.2
+		local tick = 0
 		while f.Parent and os.clock() < stopAt do
-			for _ = 1, 3 do
-				local a = rng:NextNumber(0, math.pi * 2)
-				local d = math.sqrt(rng:NextNumber()) * poolRadius * 0.6
-				local at = pos + Vector3.new(math.cos(a) * d, 0.1, math.sin(a) * d)
-				local bubble = part(f, "Bubble", Enum.PartType.Ball, Vector3.one * 0.1, CFrame.new(at), ACID, Enum.Material.Neon, 0.25)
-				local sec = rng:NextNumber(0.35, 0.7)
-				tween(bubble, sec, { Size = Vector3.one * rng:NextNumber(0.4, 0.9), Position = at + Vector3.new(0, 0.3, 0), Transparency = 0.85 }, Enum.EasingStyle.Sine)
-				Debris:AddItem(bubble, sec)
+			local bubble = part(f, "Bubble", Enum.PartType.Ball, Vector3.one * 0.1, CFrame.new(surfacePoint()), Color3.fromRGB(150, 240, 60), Enum.Material.SmoothPlastic, 0.15)
+			bubble.Reflectance = 0.25
+			local sec = rng:NextNumber(0.35, 0.8)
+			tween(bubble, sec, { Size = Vector3.one * rng:NextNumber(0.3, 0.95) }, Enum.EasingStyle.Sine)
+			Debris:AddItem(bubble, sec)
+			tick += 1
+			if tick % 4 == 0 then
+				burst(f, surfacePoint(), "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(128, 190, 80), 1, 2, 1.8, 1.6, 0.2)
 			end
-			burst(f, pos + Vector3.new(rng:NextNumber(-3, 3), 0.4, rng:NextNumber(-3, 3)), "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(128, 190, 80), 2, 3, 2.2, 1.6, 0.2)
-			task.wait(0.18)
+			task.wait(0.07)
 		end
 	end)
 end
