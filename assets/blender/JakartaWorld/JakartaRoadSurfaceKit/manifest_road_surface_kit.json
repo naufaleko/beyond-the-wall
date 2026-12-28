@@ -1,0 +1,50 @@
+{
+  "JakartaRoadSurfaceKit_ScultaTest": {
+    "assetId": 93711664511207,
+    "moderation": "Approved"
+  },
+  "JakartaRoadSurfaceKit_Asphalt_AlbedoImage": {
+    "assetId": 120321849076075,
+    "moderation": "Reviewing"
+  },
+  "JakartaRoadSurfaceKit_Asphalt_NormalImage": {
+    "assetId": 98198768975332,
+    "moderation": "Approved"
+  },
+  "JakartaRoadSurfaceKit_Asphalt_RoughnessImage": {
+    "assetId": 98029470566971,
+    "moderation": "Reviewing"
+  },
+  "JakartaRoadSurfaceKit_Paint_AlbedoImage": {
+    "assetId": 87932443178839,
+    "moderation": "Reviewing"
+  },
+  "JakartaRoadSurfaceKit_Paint_NormalImage": {
+    "assetId": 122931601739792,
+    "moderation": "Reviewing"
+  },
+  "JakartaRoadSurfaceKit_Paint_RoughnessImage": {
+    "assetId": 116327727512271,
+    "moderation": "Reviewing"
+  },
+  "JakartaRoadSurfaceKit_Asphalt_AlbedoDecal": {
+    "assetId": 96008490805568,
+    "moderation": "Approved"
+  },
+  "JakartaRoadSurfaceKit_Paint_AlbedoDecal": {
+    "assetId": 105864260874101,
+    "moderation": "Approved"
+  },
+  "JakartaRoadSurfaceKit_ScultaV2": {
+    "assetId": 112603791610904,
+    "moderation": "Approved"
+  },
+  "JakartaRoadSurfaceKit_ScultaV3": {
+    "assetId": 125351752620313,
+    "moderation": "Approved"
+  },
+  "JakartaRoadSurfaceKit_ScultaV4": {
+    "assetId": 92191681546430,
+    "moderation": "Approved"
+  }
+}

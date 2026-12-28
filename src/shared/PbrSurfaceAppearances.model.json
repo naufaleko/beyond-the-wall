@@ -1,0 +1,243 @@
+{
+  "ClassName": "Folder",
+  "Children": [
+    {
+      "Name": "ScrapCleaverBlade",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://113488359905038",
+        "NormalMap": "rbxassetid://96887019911881",
+        "MetalnessMap": "rbxassetid://102143405175944",
+        "RoughnessMap": "rbxassetid://85861419873150"
+      }
+    },
+    {
+      "Name": "Firearms",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://140561880285144",
+        "NormalMap": "rbxassetid://108481747134550",
+        "MetalnessMap": "rbxassetid://121272864091898",
+        "RoughnessMap": "rbxassetid://132977187097146"
+      }
+    },
+    {
+      "Name": "MutantBeast",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://112830457500264",
+        "NormalMap": "rbxassetid://113313847570865",
+        "MetalnessMap": "rbxassetid://106827585358960",
+        "RoughnessMap": "rbxassetid://107118856491934",
+        "EmissiveMaskContent": "rbxassetid://79988957061012",
+        "EmissiveStrength": 1.55,
+        "EmissiveTint": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "Name": "StalkerHound",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://105597803976081",
+        "NormalMap": "rbxassetid://80898992951197",
+        "MetalnessMap": "rbxassetid://70985391272481",
+        "RoughnessMap": "rbxassetid://102766973512832",
+        "EmissiveMaskContent": "rbxassetid://124830959984338",
+        "EmissiveStrength": 1.15,
+        "EmissiveTint": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "Name": "ArmoredBehemoth",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://111548781375990",
+        "NormalMap": "rbxassetid://101712767123734",
+        "MetalnessMap": "rbxassetid://99740205336917",
+        "RoughnessMap": "rbxassetid://74512087094731",
+        "EmissiveMaskContent": "rbxassetid://75137422276023",
+        "EmissiveStrength": 1.75,
+        "EmissiveTint": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "Name": "RukoLurker",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://74369587676729",
+        "NormalMap": "rbxassetid://139016028726341",
+        "MetalnessMap": "rbxassetid://112987042950711",
+        "RoughnessMap": "rbxassetid://84283743968260",
+        "EmissiveMaskContent": "rbxassetid://94695840444396",
+        "EmissiveStrength": 1.55,
+        "EmissiveTint": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "Name": "CiliwungCrawler",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://137129534903381",
+        "NormalMap": "rbxassetid://121313483066413",
+        "MetalnessMap": "rbxassetid://133564206518488",
+        "RoughnessMap": "rbxassetid://93126002496570",
+        "EmissiveMaskContent": "rbxassetid://132538480811943",
+        "EmissiveStrength": 1.75,
+        "EmissiveTint": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "Name": "WendigoWalker",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://106314655690153",
+        "NormalMap": "rbxassetid://104571491510005",
+        "MetalnessMap": "rbxassetid://100490873597213",
+        "RoughnessMap": "rbxassetid://125586360146946",
+        "EmissiveMaskContent": "rbxassetid://119608642641141",
+        "EmissiveStrength": 1.75,
+        "EmissiveTint": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "Name": "CinderGoliath",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://103879254922446",
+        "NormalMap": "rbxassetid://139845539072996",
+        "MetalnessMap": "rbxassetid://121350589900585",
+        "RoughnessMap": "rbxassetid://104068362996896",
+        "EmissiveMaskContent": "rbxassetid://121851898233233",
+        "EmissiveStrength": 1.9,
+        "EmissiveTint": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "Name": "MonsterCarveDrops",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://128767948485651",
+        "NormalMap": "rbxassetid://86299961752012",
+        "MetalnessMap": "rbxassetid://104653501743028",
+        "RoughnessMap": "rbxassetid://122152006263052",
+        "EmissiveMaskContent": "rbxassetid://107644930963268",
+        "EmissiveStrength": 2.8,
+        "EmissiveTint": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "Name": "MedicalGear",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://83340250142029",
+        "NormalMap": "rbxassetid://125690289714707",
+        "MetalnessMap": "rbxassetid://90696211490497",
+        "RoughnessMap": "rbxassetid://116107575972343"
+      }
+    },
+    {
+      "Name": "FrontierFort",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://127143276341186",
+        "NormalMap": "rbxassetid://75330249218411",
+        "MetalnessMap": "rbxassetid://85228149263977",
+        "RoughnessMap": "rbxassetid://101927698324404",
+        "EmissiveMaskContent": "rbxassetid://90598721008080",
+        "EmissiveStrength": 2.6,
+        "EmissiveTint": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "Name": "JakartaRock",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://93576889511386",
+        "NormalMap": "rbxassetid://94633019474700",
+        "MetalnessMap": "rbxassetid://95303677442274",
+        "RoughnessMap": "rbxassetid://133832701790834"
+      }
+    },
+    {
+      "Name": "JakartaHighrise",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://81170079444679",
+        "NormalMap": "rbxassetid://92318918161144",
+        "MetalnessMap": "rbxassetid://80023939815728",
+        "RoughnessMap": "rbxassetid://100473091125343"
+      }
+    },
+    {
+      "Name": "JakartaInfrastructure",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://133207609184991",
+        "NormalMap": "rbxassetid://73160237655980",
+        "MetalnessMap": "rbxassetid://81652075012180",
+        "RoughnessMap": "rbxassetid://101943370930266"
+      }
+    },
+    {
+      "Name": "CiliwungHighwayBridge_Steel",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://118005517580140",
+        "NormalMap": "rbxassetid://140441696434741",
+        "MetalnessMap": "rbxassetid://120675910774148",
+        "RoughnessMap": "rbxassetid://71869597558092"
+      }
+    },
+    {
+      "Name": "JakartaRoadSurfaceKit_Asphalt",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://120321849076075",
+        "NormalMap": "rbxassetid://98198768975332",
+        "RoughnessMap": "rbxassetid://98029470566971"
+      }
+    },
+    {
+      "Name": "JakartaRoadSurfaceKit_Paint",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://87932443178839",
+        "NormalMap": "rbxassetid://122931601739792",
+        "RoughnessMap": "rbxassetid://116327727512271"
+      }
+    },
+    {
+      "Name": "JakartaKampungRuko",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://116725133509966",
+        "NormalMap": "rbxassetid://85654620154760",
+        "MetalnessMap": "rbxassetid://115248535980990",
+        "RoughnessMap": "rbxassetid://127834334724229"
+      }
+    },
+    {
+      "Name": "JakartaFoliageAndCamp",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://103508854604422",
+        "NormalMap": "rbxassetid://97278247929050",
+        "MetalnessMap": "rbxassetid://76636559617729",
+        "RoughnessMap": "rbxassetid://140652574989248",
+        "EmissiveMaskContent": "rbxassetid://70652772007521",
+        "EmissiveStrength": 3.4,
+        "EmissiveTint": [1.0, 1.0, 1.0]
+      }
+    },
+    {
+      "Name": "JakartaTollway",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://94202554123741",
+        "NormalMap": "rbxassetid://114330189239163",
+        "MetalnessMap": "rbxassetid://105433459906409",
+        "RoughnessMap": "rbxassetid://83374888566294"
+      }
+    }
+  ]
+}

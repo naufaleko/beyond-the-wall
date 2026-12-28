@@ -1,0 +1,16 @@
+{
+  "title": "Monster Blocking Full-Body Preview",
+  "port": 4848,
+  "outputPath": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\Monsters\\preview\\blocking\\MONSTER_STALKERHOUND_BLOCKING_FULLBODY.png",
+  "previewDir": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\Monsters\\preview\\blocking",
+  "previewPattern": "\\.(png|jpg)$",
+  "steps": [
+    {
+      "name": "Cycles render and RBXMX staging",
+      "type": "blender",
+      "logPath": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\Monsters\\staging\\blocking_rebake_20261220\\monster-preview.log",
+      "totalFrames": 54,
+      "weight": 100
+    }
+  ]
+}

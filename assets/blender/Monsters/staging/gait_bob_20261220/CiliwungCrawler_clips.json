@@ -1,0 +1,82 @@
+{
+  "monster": "CiliwungCrawler",
+  "fps": 30,
+  "clips": {
+    "CiliwungCrawler_Idle": {
+      "frames": 120,
+      "seconds": 4.0,
+      "loop": true
+    },
+    "CiliwungCrawler_Walk": {
+      "frames": 40,
+      "seconds": 1.333,
+      "loop": true
+    },
+    "CiliwungCrawler_Run": {
+      "frames": 24,
+      "seconds": 0.8,
+      "loop": true
+    },
+    "CiliwungCrawler_TurnL": {
+      "frames": 40,
+      "seconds": 1.333,
+      "loop": true
+    },
+    "CiliwungCrawler_TurnR": {
+      "frames": 40,
+      "seconds": 1.333,
+      "loop": true
+    },
+    "CiliwungCrawler_Attack1": {
+      "frames": 37,
+      "seconds": 1.233,
+      "loop": false
+    },
+    "CiliwungCrawler_Attack2": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": false
+    },
+    "CiliwungCrawler_Attack3": {
+      "frames": 44,
+      "seconds": 1.467,
+      "loop": false
+    },
+    "CiliwungCrawler_Stagger": {
+      "frames": 43,
+      "seconds": 1.433,
+      "loop": false
+    }
+  },
+  "previews": {
+    "CiliwungCrawler_Walk_compression": {
+      "frames": 40,
+      "seconds": 1.333,
+      "loop": true,
+      "preview_frame": 11,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CILIWUNGCRAWLER_WALK_COMPRESSION_GAIT_BOB.png"
+    },
+    "CiliwungCrawler_Walk_lift": {
+      "frames": 40,
+      "seconds": 1.333,
+      "loop": true,
+      "preview_frame": 21,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CILIWUNGCRAWLER_WALK_LIFT_GAIT_BOB.png"
+    },
+    "CiliwungCrawler_Run_compression": {
+      "frames": 24,
+      "seconds": 0.8,
+      "loop": true,
+      "preview_frame": 1,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CILIWUNGCRAWLER_RUN_COMPRESSION_GAIT_BOB.png"
+    },
+    "CiliwungCrawler_Run_airborne": {
+      "frames": 24,
+      "seconds": 0.8,
+      "loop": true,
+      "preview_frame": 13,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CILIWUNGCRAWLER_RUN_AIRBORNE_GAIT_BOB.png"
+    },
+    "sheet": "assets/blender/Monsters/preview/blocking/MONSTER_CILIWUNGCRAWLER_GAIT_BOB_WALK_RUN.png"
+  }
+}

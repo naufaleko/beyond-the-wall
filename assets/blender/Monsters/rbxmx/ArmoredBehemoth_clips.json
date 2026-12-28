@@ -1,0 +1,117 @@
+{
+  "monster": "ArmoredBehemoth",
+  "fps": 30,
+  "clips": {
+    "ArmoredBehemoth_Idle": {
+      "frames": 132,
+      "seconds": 4.4,
+      "loop": true
+    },
+    "ArmoredBehemoth_Walk": {
+      "frames": 48,
+      "seconds": 1.6,
+      "loop": true
+    },
+    "ArmoredBehemoth_Run": {
+      "frames": 30,
+      "seconds": 1.0,
+      "loop": true
+    },
+    "ArmoredBehemoth_TurnL": {
+      "frames": 48,
+      "seconds": 1.6,
+      "loop": true
+    },
+    "ArmoredBehemoth_TurnR": {
+      "frames": 48,
+      "seconds": 1.6,
+      "loop": true
+    },
+    "ArmoredBehemoth_Attack1": {
+      "frames": 72,
+      "seconds": 2.4,
+      "loop": false
+    },
+    "ArmoredBehemoth_Attack2": {
+      "frames": 112,
+      "seconds": 3.733,
+      "loop": false
+    },
+    "ArmoredBehemoth_Attack3": {
+      "frames": 116,
+      "seconds": 3.867,
+      "loop": false
+    },
+    "ArmoredBehemoth_Stagger": {
+      "frames": 55,
+      "seconds": 1.833,
+      "loop": false
+    }
+  },
+  "previews": {
+    "ArmoredBehemoth_Idle": {
+      "frames": 132,
+      "seconds": 4.4,
+      "loop": true,
+      "preview_frame": 47,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_ARMOREDBEHEMOTH_IDLE_BLOCKING.png"
+    },
+    "ArmoredBehemoth_Walk": {
+      "frames": 48,
+      "seconds": 1.6,
+      "loop": true,
+      "preview_frame": 13,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_ARMOREDBEHEMOTH_WALK_BLOCKING.png"
+    },
+    "ArmoredBehemoth_Run": {
+      "frames": 30,
+      "seconds": 1.0,
+      "loop": true,
+      "preview_frame": 9,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_ARMOREDBEHEMOTH_RUN_BLOCKING.png"
+    },
+    "ArmoredBehemoth_TurnL": {
+      "frames": 48,
+      "seconds": 1.6,
+      "loop": true,
+      "preview_frame": 25,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_ARMOREDBEHEMOTH_TURNL_BLOCKING.png"
+    },
+    "ArmoredBehemoth_TurnR": {
+      "frames": 48,
+      "seconds": 1.6,
+      "loop": true,
+      "preview_frame": 25,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_ARMOREDBEHEMOTH_TURNR_BLOCKING.png"
+    },
+    "ArmoredBehemoth_Attack1": {
+      "frames": 72,
+      "seconds": 2.4,
+      "loop": false,
+      "preview_frame": 41,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_ARMOREDBEHEMOTH_ATTACK1_BLOCKING.png"
+    },
+    "ArmoredBehemoth_Attack2": {
+      "frames": 112,
+      "seconds": 3.733,
+      "loop": false,
+      "preview_frame": 63,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_ARMOREDBEHEMOTH_ATTACK2_BLOCKING.png"
+    },
+    "ArmoredBehemoth_Attack3": {
+      "frames": 116,
+      "seconds": 3.867,
+      "loop": false,
+      "preview_frame": 65,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_ARMOREDBEHEMOTH_ATTACK3_BLOCKING.png"
+    },
+    "ArmoredBehemoth_Stagger": {
+      "frames": 55,
+      "seconds": 1.833,
+      "loop": false,
+      "preview_frame": 31,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_ARMOREDBEHEMOTH_STAGGER_BLOCKING.png"
+    },
+    "sheet": "assets/blender/Monsters/preview/blocking/MONSTER_ARMOREDBEHEMOTH_BLOCKING_FULLBODY.png"
+  }
+}

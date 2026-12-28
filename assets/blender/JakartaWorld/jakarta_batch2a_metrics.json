@@ -1,0 +1,210 @@
+{
+  "CiliwungHighwayBridge": {
+    "file": "CiliwungHighwayBridge.glb",
+    "fileBytes": 378980,
+    "verts": 1600,
+    "tris": 2896,
+    "minBlender": [
+      -16.0,
+      -144.0,
+      -78.0
+    ],
+    "maxBlender": [
+      16.0,
+      144.0,
+      4.75
+    ],
+    "sizeStuds": [
+      32.0,
+      82.75,
+      288.0
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      -36.625,
+      -0.0
+    ]
+  },
+  "CondetSuspensionFootbridge": {
+    "file": "CondetSuspensionFootbridge.glb",
+    "fileBytes": 466228,
+    "verts": 2624,
+    "tris": 4692,
+    "minBlender": [
+      -5.8,
+      -58.0,
+      -16.5
+    ],
+    "maxBlender": [
+      5.8,
+      58.0,
+      16.437
+    ],
+    "sizeStuds": [
+      11.6,
+      32.937,
+      116.0
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      -0.032,
+      -0.0
+    ]
+  },
+  "SimatupangGlassTower": {
+    "file": "SimatupangGlassTower.glb",
+    "fileBytes": 333668,
+    "verts": 1448,
+    "tris": 2652,
+    "minBlender": [
+      -27.2,
+      -21.8,
+      -8.2
+    ],
+    "maxBlender": [
+      27.2,
+      21.8,
+      118.3
+    ],
+    "sizeStuds": [
+      54.4,
+      126.5,
+      43.6
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      55.05,
+      -0.0
+    ]
+  },
+  "SimatupangMidOffice": {
+    "file": "SimatupangMidOffice.glb",
+    "fileBytes": 295712,
+    "verts": 936,
+    "tris": 1716,
+    "minBlender": [
+      -19.4,
+      -14.4,
+      -6.9
+    ],
+    "maxBlender": [
+      19.4,
+      14.4,
+      58.0
+    ],
+    "sizeStuds": [
+      38.8,
+      64.9,
+      28.8
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      25.55,
+      -0.0
+    ]
+  },
+  "JakartaHighwaySignGantry": {
+    "file": "JakartaHighwaySignGantry.glb",
+    "fileBytes": 423476,
+    "verts": 2136,
+    "tris": 3856,
+    "minBlender": [
+      -21.8,
+      -2.709,
+      -3.5
+    ],
+    "maxBlender": [
+      21.8,
+      2.709,
+      24.32
+    ],
+    "sizeStuds": [
+      43.6,
+      27.82,
+      5.418
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      10.41,
+      -0.0
+    ]
+  },
+  "WreckedTacticalPickup": {
+    "file": "WreckedTacticalPickup.glb",
+    "fileBytes": 310552,
+    "verts": 704,
+    "tris": 1280,
+    "minBlender": [
+      -4.51,
+      -9.595,
+      -0.309
+    ],
+    "maxBlender": [
+      4.51,
+      9.595,
+      6.96
+    ],
+    "sizeStuds": [
+      9.02,
+      7.269,
+      19.19
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      3.326,
+      -0.0
+    ]
+  },
+  "WreckedJakartaMinibus": {
+    "file": "WreckedJakartaMinibus.glb",
+    "fileBytes": 334592,
+    "verts": 1032,
+    "tris": 1884,
+    "minBlender": [
+      -4.01,
+      -8.2,
+      -0.313
+    ],
+    "maxBlender": [
+      4.01,
+      8.2,
+      7.31
+    ],
+    "sizeStuds": [
+      8.02,
+      7.623,
+      16.4
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      3.499,
+      -0.0
+    ]
+  },
+  "JakartaJerseyBarrier": {
+    "file": "JakartaJerseyBarrier.glb",
+    "fileBytes": 267912,
+    "verts": 172,
+    "tris": 308,
+    "minBlender": [
+      -1.42,
+      -5.83,
+      -0.45
+    ],
+    "maxBlender": [
+      1.42,
+      5.83,
+      4.445
+    ],
+    "sizeStuds": [
+      2.84,
+      4.895,
+      11.66
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      1.997,
+      -0.0
+    ]
+  }
+}

@@ -1,0 +1,447 @@
+--!strict
+
+export type RecipeCategory = "weapons" | "ammo" | "gadgets"
+
+export type RecipeOutputKind = "UnlockWeapon" | "GrantAmmo" | "GrantSuppressor" | "GrantThrowable" | "GrantMedkit"
+
+export type ThrowableKind = "DecoyCan" | "AcidVial"
+
+export type WorkbenchRecipeDef = {
+	Id: string,
+	DisplayName: string,
+	Category: RecipeCategory,
+	RoleTag: string,
+	Summary: string,
+	OutputLabel: string,
+	OutputKind: RecipeOutputKind,
+	PermanentHoldForge: boolean,
+	TargetWeaponId: string?,
+	AmmoType: string?,
+	AmmoAmount: number?,
+	ThrowableKind: ThrowableKind?,
+	GrantCount: number?,
+	ArtisanXp: number,
+	Costs: { [string]: number },
+}
+
+export type SalvageDropEntry = {
+	MaterialId: string,
+	Weight: number,
+	MinQty: number,
+	MaxQty: number,
+}
+
+export type WeaponUpgradeTierDef = {
+	Tier: number,
+	Title: string,
+	Summary: string,
+	DamageMult: number,
+	TearMult: number,
+	ArmorPierceBonus: number,
+	SpeedMult: number,
+	ArtisanXp: number,
+	Costs: { [string]: number },
+}
+
+local WorkbenchConfig = {}
+
+-- Workspace folder & remote names (self-registered under SurvivalSystemRemotes so zero remote-table conflicts occur)
+WorkbenchConfig.WorldFolderName = "SurvivalCraftingWorld"
+WorkbenchConfig.SalvageCacheFolderName = "SurvivalSalvageCaches"
+WorkbenchConfig.DroppedSatchelFolderName = "DroppedSalvageSatchels"
+WorkbenchConfig.SalvageCacheTag = "SurvivalSalvageCache"
+WorkbenchConfig.WorkbenchTag = "SurvivalArtisanWorkbench"
+
+WorkbenchConfig.Remotes = table.freeze({
+	WorkbenchAction = "WorkbenchAction",
+	WorkbenchSync = "WorkbenchSync",
+	ThrowableAction = "ThrowableAction",
+	ThrowableEvent = "ThrowableEvent",
+})
+
+-- 3D Blender prop dimensions & ground-origin CFrame offsets from batch2_workbench_metrics.json
+WorkbenchConfig.BenchColliderSize = Vector3.new(8.6, 3.1, 3.3)
+WorkbenchConfig.BenchVisualOffset = Vector3.new(0.34, 3.35, -0.053)
+WorkbenchConfig.CrateColliderSize = Vector3.new(3.46, 1.92, 2.38)
+WorkbenchConfig.CrateVisualOffset = Vector3.new(0.0, 0.96, -0.04)
+WorkbenchConfig.WorkbenchInteractRangeStuds = 13.5
+
+-- Scouting Focus Scan [C], Hold [E] Cache Pry, and Unsecured Salvage Extraction rules
+WorkbenchConfig.MaxUnsecuredItems = 8
+WorkbenchConfig.GearClankItemThreshold = 4
+WorkbenchConfig.GearClankNoiseRadiusStuds = 42.0
+WorkbenchConfig.GearClankIntervalSec = 1.35
+
+WorkbenchConfig.CratePryHoldSec = 2.0
+WorkbenchConfig.CratePryNoiseRadiusStuds = 24.0
+WorkbenchConfig.CrateRespawnSec = 85.0
+WorkbenchConfig.DroppedSatchelLifetimeSec = 150.0
+WorkbenchConfig.FocusEchoRangeStuds = 125.0
+WorkbenchConfig.FocusEchoDurationSec = 7.5
+WorkbenchConfig.HoldToForgeDurationSec = 0.90
+
+-- Improvised Suppressor & 1-Slot Contextual Throwables ([Q] / Mobile Throw)
+WorkbenchConfig.SuppressorMaxShots = 12
+WorkbenchConfig.SuppressorQuietRadiusStuds = 28.0
+WorkbenchConfig.SuppressorCompatibleWeapons = table.freeze({
+	BlockPistol = true,
+	BlockSMG = true,
+})
+
+WorkbenchConfig.ThrowableCaps = table.freeze({
+	DecoyCan = 3,
+	AcidVial = 2,
+})
+
+WorkbenchConfig.ThrowCooldownSec = 0.85
+WorkbenchConfig.DecoyThrowSpeed = 68.0
+WorkbenchConfig.DecoyLureRadiusStuds = 78.0
+WorkbenchConfig.AcidThrowSpeed = 62.0
+WorkbenchConfig.AcidSplashRadiusStuds = 11.5
+WorkbenchConfig.AcidArmorTearDamage = 58.0
+WorkbenchConfig.AcidBodyDamage = 24.0
+WorkbenchConfig.AcidSoftenDurationSec = 10.0
+WorkbenchConfig.AcidSoftenTearMult = 1.45
+
+WorkbenchConfig.CategoriesOrder = table.freeze({
+	"weapons",
+	"ammo",
+	"gadgets",
+}) :: { RecipeCategory }
+
+WorkbenchConfig.CategoryLabels = table.freeze({
+	weapons = "[1] Firearms & Blades",
+	ammo = "[2] Ammunition",
+	gadgets = "[3] Tactical Tools",
+})
+
+WorkbenchConfig.RecipesOrder = table.freeze({
+	"Craft_TacticalHatchet",
+	"Craft_BlockSMG",
+	"Craft_BlockShotgun",
+	"Craft_FrontierRifle",
+	"Craft_HeavySniper",
+	"Craft_AmmoLight12",
+	"Craft_AmmoShell6",
+	"Craft_AmmoHeavy5",
+	"Craft_AmmoBmg3",
+	"Craft_Suppressor",
+	"Craft_AcidVial",
+	"Craft_DecoyCan",
+	"Craft_FieldMedkit",
+})
+
+WorkbenchConfig.Recipes = table.freeze({
+	Craft_TacticalHatchet = table.freeze({
+		Id = "Craft_TacticalHatchet",
+		DisplayName = "Tactical Hatchet",
+		Category = "weapons",
+		RoleTag = "Fast Tear Blade (24 Tear, 0.44s swing)",
+		Summary = "Short high-velocity breaching axe built to sever Comp_AcidSac and leg tendons cleanly before monsters retaliate.",
+		OutputLabel = "Permanent Weapon Unlock",
+		OutputKind = "UnlockWeapon",
+		PermanentHoldForge = true,
+		TargetWeaponId = "TacticalHatchet",
+		ArtisanXp = 45,
+		Costs = table.freeze({
+			ScrapReceiver_T1 = 2,
+			StalkerSinew_T1 = 2,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_BlockSMG = table.freeze({
+		Id = "Craft_BlockSMG",
+		DisplayName = "Scrap Compact SMG",
+		Category = "weapons",
+		RoleTag = "9mm Auto Crowd Shredder (24 mag, 135m noise)",
+		Summary = "Close-quarters automatic firearm for breaking pack ambushes. Compatible with Improvised Suppressor.",
+		OutputLabel = "Permanent Weapon Unlock",
+		OutputKind = "UnlockWeapon",
+		PermanentHoldForge = true,
+		TargetWeaponId = "BlockSMG",
+		ArtisanXp = 60,
+		Costs = table.freeze({
+			ScrapReceiver_T1 = 3,
+			TemperedSpring_T1 = 2,
+			StalkerSinew_T1 = 2,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_BlockShotgun = table.freeze({
+		Id = "Craft_BlockShotgun",
+		DisplayName = "Scrap Breacher Shotgun",
+		Category = "weapons",
+		RoleTag = "12G Point-Blank Stopper (6 shell, 210m noise)",
+		Summary = "Shatters armor plates and severs limbs at point-blank range (<= 10.5 studs). Extremely loud.",
+		OutputLabel = "Permanent Weapon Unlock",
+		OutputKind = "UnlockWeapon",
+		PermanentHoldForge = true,
+		TargetWeaponId = "BlockShotgun",
+		ArtisanXp = 70,
+		Costs = table.freeze({
+			ScrapReceiver_T1 = 4,
+			TemperedSpring_T1 = 2,
+			HoundChitinPlate_T1 = 2,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_FrontierRifle = table.freeze({
+		Id = "Craft_FrontierRifle",
+		DisplayName = "Frontier Rifle .308",
+		Category = "weapons",
+		RoleTag = "Precision Weakpoint Rifle (8 mag, 215m noise)",
+		Summary = "Mid-to-long range .308 marksman rifle tuned to punish exposed thermal WeakpointCore organs.",
+		OutputLabel = "Permanent Weapon Unlock",
+		OutputKind = "UnlockWeapon",
+		PermanentHoldForge = true,
+		TargetWeaponId = "FrontierRifle",
+		ArtisanXp = 85,
+		Costs = table.freeze({
+			ScrapReceiver_T1 = 4,
+			TemperedSpring_T1 = 3,
+			StalkerTendon_T1 = 2,
+			AcidGland_T1 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_HeavySniper = table.freeze({
+		Id = "Craft_HeavySniper",
+		DisplayName = "APEX .50 BMG",
+		Category = "weapons",
+		RoleTag = "Anti-Materiel 6x Scope (5 mag, 98 Tear)",
+		Summary = "Heavy bolt-action .50 BMG rifle capable of stripping monster armor plating in a single round.",
+		OutputLabel = "Permanent Weapon Unlock",
+		OutputKind = "UnlockWeapon",
+		PermanentHoldForge = true,
+		TargetWeaponId = "HeavySniper",
+		ArtisanXp = 120,
+		Costs = table.freeze({
+			HeavyAlloyBarrel_T2 = 2,
+			TemperedSpring_T1 = 3,
+			BehemothCoreShard_T2 = 1,
+			BehemothCarapace_T2 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_AmmoLight12 = table.freeze({
+		Id = "Craft_AmmoLight12",
+		DisplayName = "Light Ammo Pack (+12)",
+		Category = "ammo",
+		RoleTag = ".45 ACP / 9mm Rounds (Cap 48)",
+		Summary = "Presses +12 Light rounds into your reserve pouch for BlockPistol and BlockSMG.",
+		OutputLabel = "+12 Light Reserve",
+		OutputKind = "GrantAmmo",
+		PermanentHoldForge = false,
+		AmmoType = "Light",
+		AmmoAmount = 12,
+		ArtisanXp = 18,
+		Costs = table.freeze({
+			ScrapReceiver_T1 = 1,
+			SalvagedPowder_T1 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_AmmoShell6 = table.freeze({
+		Id = "Craft_AmmoShell6",
+		DisplayName = "12G Buckshot Pack (+6)",
+		Category = "ammo",
+		RoleTag = "12-Gauge Shells (Cap 16)",
+		Summary = "Loads +6 heavy 12-Gauge buckshot shells into your reserve pouch for BlockShotgun.",
+		OutputLabel = "+6 Shell Reserve",
+		OutputKind = "GrantAmmo",
+		PermanentHoldForge = false,
+		AmmoType = "Shell",
+		AmmoAmount = 6,
+		ArtisanXp = 22,
+		Costs = table.freeze({
+			ScrapReceiver_T1 = 1,
+			SalvagedPowder_T1 = 2,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_AmmoHeavy5 = table.freeze({
+		Id = "Craft_AmmoHeavy5",
+		DisplayName = ".308 Heavy Pack (+5)",
+		Category = "ammo",
+		RoleTag = ".308 Rifle Cartridges (Cap 15)",
+		Summary = "Loads +5 high-velocity .308 cartridges into your reserve pouch for FrontierRifle.",
+		OutputLabel = "+5 Heavy Reserve",
+		OutputKind = "GrantAmmo",
+		PermanentHoldForge = false,
+		AmmoType = "Heavy",
+		AmmoAmount = 5,
+		ArtisanXp = 24,
+		Costs = table.freeze({
+			TemperedSpring_T1 = 1,
+			SalvagedPowder_T1 = 2,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_AmmoBmg3 = table.freeze({
+		Id = "Craft_AmmoBmg3",
+		DisplayName = ".50 BMG Match Pack (+3)",
+		Category = "ammo",
+		RoleTag = ".50 Anti-Materiel Rounds (Cap 10)",
+		Summary = "Precision-loads +3 heavy .50 BMG armor-piercing rounds for APEX .50 BMG.",
+		OutputLabel = "+3 .50 BMG Reserve",
+		OutputKind = "GrantAmmo",
+		PermanentHoldForge = false,
+		AmmoType = "AntiMateriel",
+		AmmoAmount = 3,
+		ArtisanXp = 32,
+		Costs = table.freeze({
+			HeavyAlloyBarrel_T2 = 1,
+			SalvagedPowder_T1 = 2,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_Suppressor = table.freeze({
+		Id = "Craft_Suppressor",
+		DisplayName = "Improvised Suppressor",
+		Category = "gadgets",
+		RoleTag = "12 Quiet Shots (90/135m -> 28m noise)",
+		Summary = "Baffled bio-membrane muzzle suppressor for BlockPistol and BlockSMG. Burns out after 12 shots.",
+		OutputLabel = "12/12 Suppressed Shots",
+		OutputKind = "GrantSuppressor",
+		PermanentHoldForge = false,
+		GrantCount = 12,
+		ArtisanXp = 28,
+		Costs = table.freeze({
+			ScrapReceiver_T1 = 1,
+			VocalSac_T1 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_AcidVial = table.freeze({
+		Id = "Craft_AcidVial",
+		DisplayName = "Acid Vial Bomb (+1)",
+		Category = "gadgets",
+		RoleTag = "Throwable [4] Armor Softener (Cap 2)",
+		Summary = "Shatters on impact to strip 58 ArmorPlate HP and boost melee Tear by +45% for 10 seconds.",
+		OutputLabel = "+1 Acid Vial [4]",
+		OutputKind = "GrantThrowable",
+		PermanentHoldForge = false,
+		ThrowableKind = "AcidVial",
+		GrantCount = 1,
+		ArtisanXp = 26,
+		Costs = table.freeze({
+			AcidGland_T1 = 1,
+			SalvagedPowder_T1 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_DecoyCan = table.freeze({
+		Id = "Craft_DecoyCan",
+		DisplayName = "Acoustic Decoy Can (+2)",
+		Category = "gadgets",
+		RoleTag = "Throwable [4] Sound Lure (Cap 3)",
+		Summary = "Weighted tin rattle that pulls patrolling monsters toward its landing point without revealing you.",
+		OutputLabel = "+2 Decoy Cans [4]",
+		OutputKind = "GrantThrowable",
+		PermanentHoldForge = false,
+		ThrowableKind = "DecoyCan",
+		GrantCount = 2,
+		ArtisanXp = 14,
+		Costs = table.freeze({
+			ScrapReceiver_T1 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_FieldMedkit = table.freeze({
+		Id = "Craft_FieldMedkit",
+		DisplayName = "Field Medkit (+1)",
+		Category = "gadgets",
+		RoleTag = "Full Trauma Kit [J] (Cap 4)",
+		Summary = "Restores Vitality and treats every intact limb. Never handed out free at Shelter stations.",
+		OutputLabel = "+1 Field Medkit",
+		OutputKind = "GrantMedkit",
+		PermanentHoldForge = false,
+		GrantCount = 1,
+		ArtisanXp = 26,
+		Costs = table.freeze({
+			StalkerSinew_T1 = 1,
+			AcidGland_T1 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+})
+
+WorkbenchConfig.DropTablesByRing = table.freeze({
+	[1] = table.freeze({
+		{ MaterialId = "ScrapReceiver_T1", Weight = 42, MinQty = 1, MaxQty = 2 },
+		{ MaterialId = "SalvagedPowder_T1", Weight = 32, MinQty = 1, MaxQty = 2 },
+		{ MaterialId = "TemperedSpring_T1", Weight = 20, MinQty = 1, MaxQty = 1 },
+		{ MaterialId = "VocalSac_T1", Weight = 6, MinQty = 1, MaxQty = 1 },
+	}) :: { SalvageDropEntry },
+	[2] = table.freeze({
+		{ MaterialId = "ScrapReceiver_T1", Weight = 28, MinQty = 1, MaxQty = 2 },
+		{ MaterialId = "TemperedSpring_T1", Weight = 28, MinQty = 1, MaxQty = 2 },
+		{ MaterialId = "SalvagedPowder_T1", Weight = 24, MinQty = 1, MaxQty = 2 },
+		{ MaterialId = "VocalSac_T1", Weight = 12, MinQty = 1, MaxQty = 1 },
+		{ MaterialId = "HeavyAlloyBarrel_T2", Weight = 8, MinQty = 1, MaxQty = 1 },
+	}) :: { SalvageDropEntry },
+	[3] = table.freeze({
+		{ MaterialId = "HeavyAlloyBarrel_T2", Weight = 34, MinQty = 1, MaxQty = 2 },
+		{ MaterialId = "TemperedSpring_T1", Weight = 26, MinQty = 1, MaxQty = 2 },
+		{ MaterialId = "SalvagedPowder_T1", Weight = 24, MinQty = 2, MaxQty = 3 },
+		{ MaterialId = "VocalSac_T1", Weight = 16, MinQty = 1, MaxQty = 2 },
+	}) :: { SalvageDropEntry },
+})
+
+WorkbenchConfig.MaxWeaponUpgradeTier = 3
+
+WorkbenchConfig.WeaponUpgradeTiers = table.freeze({
+	[1] = table.freeze({
+		Tier = 1,
+		Title = "Tier I: Field Tuned",
+		Summary = "+12% Damage, +15% Tear, +10 Pierce, +8% Handling Speed",
+		DamageMult = 1.12,
+		TearMult = 1.15,
+		ArmorPierceBonus = 10,
+		SpeedMult = 1.08,
+		ArtisanXp = 25,
+		Costs = table.freeze({
+			ScrapReceiver_T1 = 2,
+			StalkerSinew_T1 = 1,
+		}),
+	}) :: WeaponUpgradeTierDef,
+	[2] = table.freeze({
+		Tier = 2,
+		Title = "Tier II: Bio-Etched",
+		Summary = "+24% Damage, +32% Tear, +22 Pierce, +16% Handling Speed",
+		DamageMult = 1.24,
+		TearMult = 1.32,
+		ArmorPierceBonus = 22,
+		SpeedMult = 1.16,
+		ArtisanXp = 45,
+		Costs = table.freeze({
+			TemperedSpring_T1 = 2,
+			AcidGland_T1 = 2,
+			StalkerTendon_T1 = 1,
+		}),
+	}) :: WeaponUpgradeTierDef,
+	[3] = table.freeze({
+		Tier = 3,
+		Title = "Tier III: Gore-Forged",
+		Summary = "+38% Damage, +55% Tear, +36 Pierce, +25% Handling Speed",
+		DamageMult = 1.38,
+		TearMult = 1.55,
+		ArmorPierceBonus = 36,
+		SpeedMult = 1.25,
+		ArtisanXp = 80,
+		Costs = table.freeze({
+			HeavyAlloyBarrel_T2 = 1,
+			BehemothHornPlate_T2 = 1,
+			BehemothCoreShard_T2 = 1,
+		}),
+	}) :: WeaponUpgradeTierDef,
+})
+
+function WorkbenchConfig.GetWeaponUpgradeTier(tier: number): WeaponUpgradeTierDef?
+	return (WorkbenchConfig.WeaponUpgradeTiers :: { [number]: WeaponUpgradeTierDef })[tier]
+end
+
+function WorkbenchConfig.GetRecipe(recipeId: string): WorkbenchRecipeDef?
+	return (WorkbenchConfig.Recipes :: { [string]: WorkbenchRecipeDef })[recipeId]
+end
+
+return table.freeze(WorkbenchConfig)

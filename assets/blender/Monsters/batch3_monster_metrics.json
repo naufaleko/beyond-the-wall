@@ -1,0 +1,240 @@
+{
+  "RukoLurker": {
+    "Species": "RukoLurker",
+    "Parts": 21,
+    "HipHeight": 2.6,
+    "UpperTorsoCenter": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "Joints": {
+      "Waist": [
+        0.0,
+        -0.18,
+        0.08
+      ],
+      "Neck": [
+        0.0,
+        2.02,
+        0.42
+      ],
+      "Tail": [
+        0.0,
+        -2.05,
+        0.04
+      ],
+      "FL": {
+        "Hip": [
+          -1.16,
+          1.38,
+          -0.12
+        ],
+        "Knee": [
+          -1.24,
+          1.24,
+          -1.24
+        ],
+        "Ankle": [
+          -1.22,
+          1.5,
+          -2.14
+        ]
+      },
+      "FR": {
+        "Hip": [
+          1.16,
+          1.38,
+          -0.12
+        ],
+        "Knee": [
+          1.24,
+          1.24,
+          -1.24
+        ],
+        "Ankle": [
+          1.22,
+          1.5,
+          -2.14
+        ]
+      },
+      "RL": {
+        "Hip": [
+          -1.04,
+          -1.36,
+          -0.1
+        ],
+        "Knee": [
+          -1.08,
+          -0.96,
+          -1.18
+        ],
+        "Ankle": [
+          -1.08,
+          -1.52,
+          -2.06
+        ]
+      },
+      "RR": {
+        "Hip": [
+          1.04,
+          -1.36,
+          -0.1
+        ],
+        "Knee": [
+          1.08,
+          -0.96,
+          -1.18
+        ],
+        "Ankle": [
+          1.08,
+          -1.52,
+          -2.06
+        ]
+      }
+    }
+  },
+  "RukoLurkerGlb": {
+    "file": "RukoLurker.glb",
+    "objects": 21,
+    "verts": 1724,
+    "tris": 3100,
+    "partBBoxCentersBlender": {
+      "UpperTorso": [
+        0.0,
+        0.96,
+        0.4836
+      ],
+      "LowerTorso": [
+        0.0,
+        -1.12,
+        0.0
+      ],
+      "Head": [
+        0.0,
+        2.72,
+        0.48
+      ],
+      "OpticVisor": [
+        0.0,
+        2.98,
+        0.62
+      ],
+      "Tail": [
+        0.0,
+        -2.6,
+        0.037
+      ],
+      "FL_UpperLeg": [
+        -1.184,
+        1.338,
+        -0.5065
+      ],
+      "FL_LowerLeg": [
+        -1.23,
+        1.2439,
+        -1.6134
+      ],
+      "FL_Foot": [
+        -1.22,
+        1.8032,
+        -2.3557
+      ],
+      "FR_UpperLeg": [
+        1.184,
+        1.338,
+        -0.5065
+      ],
+      "FR_LowerLeg": [
+        1.23,
+        1.2439,
+        -1.6134
+      ],
+      "FR_Foot": [
+        1.22,
+        1.8032,
+        -2.3557
+      ],
+      "RL_UpperLeg": [
+        -1.052,
+        -1.2099,
+        -0.4773
+      ],
+      "RL_LowerLeg": [
+        -1.08,
+        -1.3208,
+        -1.611
+      ],
+      "Comp_LeftLegTendon": [
+        -1.08,
+        -1.5543,
+        -1.5694
+      ],
+      "RL_Foot": [
+        -1.08,
+        -1.2358,
+        -2.3151
+      ],
+      "RR_UpperLeg": [
+        1.052,
+        -1.2099,
+        -0.4773
+      ],
+      "RR_LowerLeg": [
+        1.08,
+        -1.3208,
+        -1.611
+      ],
+      "Comp_RightLegTendon": [
+        1.08,
+        -1.5543,
+        -1.5694
+      ],
+      "RR_Foot": [
+        1.08,
+        -1.2358,
+        -2.3151
+      ],
+      "Comp_AcousticCrest": [
+        0.0,
+        2.66,
+        0.7668
+      ],
+      "Comp_VocalSac": [
+        0.0,
+        2.36,
+        0.04
+      ]
+    }
+  },
+  "BanditHeadMask": {
+    "file": "BanditHeadMask.glb",
+    "verts": 184,
+    "tris": 336,
+    "sizeStuds": [
+      1.32,
+      1.13,
+      1.589
+    ],
+    "robloxCenterOffsetFromGroundOrigin": [
+      0.0,
+      0.095,
+      -0.084
+    ]
+  },
+  "BanditChestRig": {
+    "file": "BanditChestRig.glb",
+    "verts": 192,
+    "tris": 352,
+    "sizeStuds": [
+      2.655,
+      1.77,
+      1.48
+    ],
+    "robloxCenterOffsetFromGroundOrigin": [
+      -0.257,
+      0.105,
+      -0.05
+    ]
+  }
+}

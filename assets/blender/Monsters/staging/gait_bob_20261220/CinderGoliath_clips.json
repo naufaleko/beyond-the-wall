@@ -1,0 +1,82 @@
+{
+  "monster": "CinderGoliath",
+  "fps": 30,
+  "clips": {
+    "CinderGoliath_Idle": {
+      "frames": 150,
+      "seconds": 5.0,
+      "loop": true
+    },
+    "CinderGoliath_Walk": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true
+    },
+    "CinderGoliath_Run": {
+      "frames": 36,
+      "seconds": 1.2,
+      "loop": true
+    },
+    "CinderGoliath_TurnL": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true
+    },
+    "CinderGoliath_TurnR": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true
+    },
+    "CinderGoliath_Attack1": {
+      "frames": 79,
+      "seconds": 2.633,
+      "loop": false
+    },
+    "CinderGoliath_Attack2": {
+      "frames": 123,
+      "seconds": 4.1,
+      "loop": false
+    },
+    "CinderGoliath_Attack3": {
+      "frames": 67,
+      "seconds": 2.233,
+      "loop": false
+    },
+    "CinderGoliath_Stagger": {
+      "frames": 61,
+      "seconds": 2.033,
+      "loop": false
+    }
+  },
+  "previews": {
+    "CinderGoliath_Walk_compression": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true,
+      "preview_frame": 16,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CINDERGOLIATH_WALK_COMPRESSION_GAIT_BOB.png"
+    },
+    "CinderGoliath_Walk_lift": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true,
+      "preview_frame": 31,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CINDERGOLIATH_WALK_LIFT_GAIT_BOB.png"
+    },
+    "CinderGoliath_Run_compression": {
+      "frames": 36,
+      "seconds": 1.2,
+      "loop": true,
+      "preview_frame": 1,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CINDERGOLIATH_RUN_COMPRESSION_GAIT_BOB.png"
+    },
+    "CinderGoliath_Run_airborne": {
+      "frames": 36,
+      "seconds": 1.2,
+      "loop": true,
+      "preview_frame": 19,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CINDERGOLIATH_RUN_AIRBORNE_GAIT_BOB.png"
+    },
+    "sheet": "assets/blender/Monsters/preview/blocking/MONSTER_CINDERGOLIATH_GAIT_BOB_WALK_RUN.png"
+  }
+}

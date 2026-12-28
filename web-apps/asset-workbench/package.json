@@ -1,0 +1,10 @@
+{
+  "name": "beyond-the-wall-asset-workbench",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Local browser UI for Blender weapon assets and Roblox Open Cloud uploads",
+  "type": "module",
+  "dependencies": {
+    "three": "0.180.0"
+  }
+}

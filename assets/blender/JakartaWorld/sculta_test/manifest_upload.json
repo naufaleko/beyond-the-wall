@@ -1,0 +1,54 @@
+{
+  "CiliwungHighwayBridge_ScultaTest": {
+    "assetId": 130259533459908,
+    "moderation": "Approved"
+  },
+  "CiliwungHighwayBridge_Asphalt_Albedo": {
+    "assetId": 98295557748385,
+    "moderation": "Approved"
+  },
+  "CiliwungHighwayBridge_Asphalt_Normal": {
+    "assetId": 100236777583542,
+    "moderation": "Approved"
+  },
+  "CiliwungHighwayBridge_Asphalt_Roughness": {
+    "assetId": 97558983112603,
+    "moderation": "Approved"
+  },
+  "CiliwungHighwayBridge_Concrete_Albedo": {
+    "assetId": 112638640266736,
+    "moderation": "Approved"
+  },
+  "CiliwungHighwayBridge_Concrete_Normal": {
+    "assetId": 105721191027203,
+    "moderation": "Approved"
+  },
+  "CiliwungHighwayBridge_Concrete_Roughness": {
+    "assetId": 115097303375164,
+    "moderation": "Approved"
+  },
+  "CiliwungHighwayBridge_Steel_Albedo": {
+    "assetId": 118005517580140,
+    "moderation": "Approved"
+  },
+  "CiliwungHighwayBridge_Steel_Normal": {
+    "assetId": 140441696434741,
+    "moderation": "Approved"
+  },
+  "CiliwungHighwayBridge_Steel_Metalness": {
+    "assetId": 120675910774148,
+    "moderation": "Approved"
+  },
+  "CiliwungHighwayBridge_Steel_Roughness": {
+    "assetId": 71869597558092,
+    "moderation": "Approved"
+  },
+  "CiliwungHighwayBridge_Asphalt_AlbedoDecal": {
+    "assetId": 99476230894284,
+    "moderation": "Approved"
+  },
+  "CiliwungHighwayBridge_Concrete_AlbedoDecal": {
+    "assetId": 94685404129712,
+    "moderation": "Approved"
+  }
+}

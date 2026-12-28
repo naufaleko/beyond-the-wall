@@ -1,0 +1,40 @@
+# Project place files & build artifacts
+/Test-map.rbxl
+/Test-map.rbxlx
+/*.rbxlx.lock
+/*.rbxl.lock
+sourcemap.json
+
+# Local MCP & environment configs
+.mcp.json
+.env
+.env.*
+
+# Node / Web dependencies & build outputs
+node_modules/
+dist/
+.next/
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Blender backups & render logs
+*.blend1
+*.blend2
+*.log
+*.tmp
+*.bak
+
+# Large terrain pipeline intermediate work files (DEMNAS, npz, osm json)
+tools/terrain-pipeline/work/
+
+# Root one-off patches & experiment scripts
+/patches_fixed.zip
+/patches_fixed/
+/check_experientiallabs_models.py
+/inspect_experientiallabs_model.py
+/test_experientiallabs_gpt6_luna.py

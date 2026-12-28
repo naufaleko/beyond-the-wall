@@ -1,0 +1,82 @@
+{
+  "monster": "RukoLurker",
+  "fps": 30,
+  "clips": {
+    "RukoLurker_Idle": {
+      "frames": 120,
+      "seconds": 4.0,
+      "loop": true
+    },
+    "RukoLurker_Walk": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true
+    },
+    "RukoLurker_Run": {
+      "frames": 18,
+      "seconds": 0.6,
+      "loop": true
+    },
+    "RukoLurker_TurnL": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true
+    },
+    "RukoLurker_TurnR": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true
+    },
+    "RukoLurker_Attack1": {
+      "frames": 49,
+      "seconds": 1.633,
+      "loop": false
+    },
+    "RukoLurker_Attack2": {
+      "frames": 41,
+      "seconds": 1.367,
+      "loop": false
+    },
+    "RukoLurker_Attack3": {
+      "frames": 49,
+      "seconds": 1.633,
+      "loop": false
+    },
+    "RukoLurker_Stagger": {
+      "frames": 39,
+      "seconds": 1.3,
+      "loop": false
+    }
+  },
+  "previews": {
+    "RukoLurker_Walk_compression": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true,
+      "preview_frame": 16,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_RUKOLURKER_WALK_COMPRESSION_GAIT_BOB.png"
+    },
+    "RukoLurker_Walk_lift": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true,
+      "preview_frame": 31,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_RUKOLURKER_WALK_LIFT_GAIT_BOB.png"
+    },
+    "RukoLurker_Run_compression": {
+      "frames": 18,
+      "seconds": 0.6,
+      "loop": true,
+      "preview_frame": 1,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_RUKOLURKER_RUN_COMPRESSION_GAIT_BOB.png"
+    },
+    "RukoLurker_Run_airborne": {
+      "frames": 18,
+      "seconds": 0.6,
+      "loop": true,
+      "preview_frame": 10,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_RUKOLURKER_RUN_AIRBORNE_GAIT_BOB.png"
+    },
+    "sheet": "assets/blender/Monsters/preview/blocking/MONSTER_RUKOLURKER_GAIT_BOB_WALK_RUN.png"
+  }
+}

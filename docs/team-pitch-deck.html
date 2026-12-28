@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="night-wall">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beyond The Wall | Presentasi Konsep & Kebutuhan Tim</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #14181D;
+      --surface: #1C2229;
+      --surface-alt: #242C35;
+      --border: #313C47;
+      --border-strong: #435262;
+      --text: #F0F3F6;
+      --text-muted: #B0BCC9;
+      --accent: #E69B2E;
+      --accent-hover: #F0AA42;
+      --accent-ink: #14120E;
+      --safe: #52C78E;
+      --safe-bg: rgba(82, 199, 142, 0.14);
+      --danger: #F47070;
+      --danger-bg: rgba(244, 112, 112, 0.14);
+      --warn-bg: rgba(230, 155, 46, 0.15);
+      --info: #73B9EB;
+      --info-bg: rgba(115, 185, 235, 0.14);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    html[data-theme="field-dossier"] {
+      --bg: #ECEEF1;
+      --surface: #FFFFFF;
+      --surface-alt: #F4F6F8;
+      --border: #C9D2DC;
+      --border-strong: #9AA8B8;
+      --text: #161B22;
+      --text-muted: #465362;
+      --accent: #9A4D00;
+      --accent-hover: #7D3E00;
+      --accent-ink: #FFFFFF;
+      --safe: #17663F;
+      --safe-bg: rgba(23, 102, 63, 0.10);
+      --danger: #A62020;
+      --danger-bg: rgba(166, 32, 32, 0.10);
+      --warn-bg: rgba(154, 77, 0, 0.10);
+      --info: #16527E;
+      --info-bg: rgba(22, 82, 126, 0.10);
+    }
+
+    html[data-theme="survey-blueprint"] {
+      --bg: #0E1923;
+      --surface: #152432;
+      --surface-alt: #1D3143;
+      --border: #2C455C;
+      --border-strong: #3E607E;
+      --text: #EDF4FA;
+      --text-muted: #A5BCD1;
+      --accent: #E8823A;
+      --accent-hover: #F29450;
+      --accent-ink: #12100E;
+      --safe: #56CF96;
+      --safe-bg: rgba(86, 207, 150, 0.14);
+      --danger: #F67878;
+      --danger-bg: rgba(246, 120, 120, 0.14);
+      --warn-bg: rgba(232, 130, 58, 0.15);
+      --info: #78C2F0;
+      --info-bg: rgba(120, 194, 240, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .no-theme-transition *,
+    .no-theme-transition *::before,
+    .no-theme-transition *::after {
+      transition: none !important;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      color: var(--text);
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .theme-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .btn, .theme-btn {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .btn:hover:not(:disabled), .theme-btn:hover {
+      background: var(--surface-alt);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: var(--accent-ink);
+    }
+
+    .theme-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .theme-btn[aria-pressed="true"] {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    /* Progress Rail */
+    .progress-track {
+      height: 3px;
+      background: var(--surface);
+      width: 100%;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 11.11%;
+      transition: width 0.22s ease;
+    }
+
+    /* Main Stage */
+    .stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 32px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .slide {
+      display: none;
+    }
+
+    .slide.is-active {
+      display: block;
+    }
+
+    .slide-header {
+      margin-bottom: 24px;
+      max-width: 78ch;
+    }
+
+    .slide-kicker {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      margin: 0 0 8px 0;
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(28px, 3.6vw, 42px);
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      margin: 0 0 10px 0;
+      color: var(--text);
+    }
+
+    .slide-lead {
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin: 0;
+      max-width: 68ch;
+    }
+
+    /* Common Structural Blocks */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+    }
+
+    .panel-muted {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 18px;
+      margin: 0 0 10px 0;
+      color: var(--text);
+    }
+
+    .split-hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .hero-headline {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(34px, 4.6vw, 54px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin: 0 0 16px 0;
+    }
+
+    .pillar-list {
+      list-style: none;
+      padding: 0;
+      margin: 24px 0 0 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .pillar-item {
+      display: grid;
+      grid-template-columns: 124px 1fr;
+      gap: 14px;
+      align-items: baseline;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .pillar-tag {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .pillar-desc {
+      font-size: 15px;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .check-list {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 0 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .dot-safe { background: var(--safe); }
+    .dot-warn { background: var(--accent); }
+    .dot-danger { background: var(--danger); }
+    .dot-info { background: var(--info); }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .tag-safe {
+      background: var(--safe-bg);
+      color: var(--safe);
+      border-color: var(--safe);
+    }
+
+    .tag-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .tag-warn {
+      background: var(--warn-bg);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .tag-info {
+      background: var(--info-bg);
+      color: var(--info);
+      border-color: var(--info);
+    }
+
+    /* Slide 2: Interactive Story & Worldbuilding (Opsi A) */
+    .story-timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .story-chapter-btn {
+      font-family: var(--font-body);
+      text-align: left;
+      min-height: 64px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .story-chapter-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-alt);
+    }
+
+    .story-chapter-btn[aria-selected="true"] {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .story-step-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .story-step-name {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .story-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .story-prose {
+      margin: 0 0 16px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .art-guide-item {
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .art-guide-item:first-of-type {
+      border-top: 0;
+      padding-top: 4px;
+    }
+
+    .art-guide-role {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 0 0 4px 0;
+    }
+
+    .art-guide-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Slide 3: Interactive Ring Map */
+    .ring-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .ring-visual-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ring-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .ring-svg {
+      width: 100%;
+      max-height: 310px;
+      display: block;
+    }
+
+    .ring-node {
+      cursor: pointer;
+      transition: opacity 0.15s ease, stroke-width 0.15s ease;
+    }
+
+    .ring-node.is-selected {
+      stroke-width: 4;
+      filter: drop-shadow(0 0 6px rgba(230, 155, 46, 0.35));
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .spec-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .spec-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 4px 0;
+    }
+
+    .spec-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+
+    /* Slide 3: HZD Monster Component Inspector */
+    .monster-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .monster-svg {
+      width: 100%;
+      height: 280px;
+      display: block;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .part-hotspot {
+      cursor: pointer;
+      transition: filter 0.14s ease, stroke-width 0.14s ease;
+    }
+
+    .part-hotspot:hover {
+      filter: brightness(1.18);
+    }
+
+    .part-hotspot.is-selected > :first-child {
+      stroke: #FFFFFF;
+      stroke-width: 4;
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+    }
+
+    html[data-theme="field-dossier"] .part-hotspot.is-selected > :first-child {
+      stroke: #161B22;
+      filter: drop-shadow(0 0 4px rgba(22, 27, 34, 0.35));
+    }
+
+    .arsenal-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    /* Slide 4: Two-lane Lawless PK & Downed Drama */
+    .two-lane {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .flow-steps {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .flow-step {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .flow-step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .flow-step-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin: 0;
+    }
+
+    .flow-step p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Slide 5: Mastery Role Bench */
+    .role-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .role-detail {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    /* Slide 6: Economy & Mod Simulator */
+    .econ-layout {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .stat-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+
+    .stat-table th, .stat-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .stat-table th.num, .stat-table td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .stat-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .delta-up {
+      color: var(--safe);
+      font-weight: 600;
+    }
+
+    /* Slide 7: 5-Phase Roadmap */
+    .phase-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .phase-body {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+
+    /* Slide 8: Team Roster Table */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      font-family: var(--font-body);
+    }
+
+    .kpi-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .kpi-card[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--surface-alt);
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 4px 0;
+    }
+
+    .kpi-num {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .roster-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 14px;
+    }
+
+    .roster-table th, .roster-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .roster-table th {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .roster-table th:first-child,
+    .roster-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+
+    .roster-table th:first-child {
+      background: var(--surface-alt);
+      z-index: 3;
+    }
+
+    .roster-meta {
+      margin: 10px 0 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .roster-table th.num, .roster-table td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .roster-role {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .roster-tools {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Slide 9: Week-1 Kickoff */
+    .kickoff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .kickoff-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .kickoff-card h3 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      margin: 0 0 8px 0;
+    }
+
+    .kickoff-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 15px;
+      display: grid;
+      gap: 6px;
+    }
+
+    /* Bottom Navigation */
+    .footer-nav {
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .slide-counter {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kbd-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* Overview Grid Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(10, 14, 18, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 920px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .overview-tile {
+      text-align: left;
+      padding: 14px;
+      min-height: 92px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      font-family: var(--font-body);
+    }
+
+    .overview-tile:hover {
+      border-color: var(--accent);
+    }
+
+    .overview-tile[aria-current="true"] {
+      border-color: var(--accent);
+      background: var(--warn-bg);
+    }
+
+    .overview-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .overview-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin: 0;
+    }
+
+    @media (max-width: 900px) {
+      .split-hero,
+      .story-timeline,
+      .story-layout,
+      .ring-layout,
+      .monster-layout,
+      .two-lane,
+      .role-detail,
+      .econ-layout,
+      .phase-body,
+      .kickoff-grid,
+      .kpi-row,
+      .overview-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pillar-item {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+
+      .arsenal-strip,
+      .spec-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stage {
+        padding: 20px 16px;
+      }
+
+      .topbar, .footer-nav {
+        padding: 10px 16px;
+      }
+
+      .topbar {
+        position: static;
+      }
+
+      .kbd-hint {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">BW</div>
+        <div>
+          <p class="brand-title">Beyond The Wall (Working Title)</p>
+          <p class="brand-sub">Pitch Deck Konsep & Kebutuhan Tim | Roblox Studio (Rojo)</p>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <div class="theme-group" role="group" aria-label="Pilih tema visual">
+          <button type="button" class="theme-btn" data-set-theme="night-wall" aria-pressed="true">Night Wall</button>
+          <button type="button" class="theme-btn" data-set-theme="field-dossier" aria-pressed="false">Proyektor Terang</button>
+          <button type="button" class="theme-btn" data-set-theme="survey-blueprint" aria-pressed="false">Blueprint</button>
+        </div>
+        <button type="button" class="btn" id="openOverviewBtn">Daftar Slide</button>
+        <button type="button" class="btn" id="fullscreenBtn">Layar Penuh</button>
+      </div>
+    </header>
+
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <main class="stage" id="slideStage" aria-live="polite">
+      <!-- SLIDE 1: COVER & EXISTING FOUNDATION -->
+      <section class="slide is-active" data-slide="1" data-title="Konsep Besar & Fondasi Engine">
+        <div class="split-hero">
+          <div>
+            <p class="slide-kicker">Roblox MMORPG Survival Hunt | Scrap-Modern</p>
+            <h1 class="hero-headline">Aman di Dalam Tembok. Hukum Rimba di Luar Gerbang.</h1>
+            <p class="slide-lead">
+              Game berburu & bertahan hidup multiplayer di mana pemain tinggal aman di dalam Shelter bertembok, lalu nekat keluar untuk merobek armor monster, menyelamatkan desa luar, membawa pulang bahan senjata, dan mewaspadai sesama pemain yang bisa merampok di alam liar.
+            </p>
+            <ul class="pillar-list">
+              <li class="pillar-item">
+                <span class="pillar-tag">Attack on Titan</span>
+                <p class="pillar-desc">Tembok Shelter 100% aman vs dunia luar bertingkat risiko (Danger Rings) + event mendadak penyelamatan desa.</p>
+              </li>
+              <li class="pillar-item">
+                <span class="pillar-tag">Horizon Zero Dawn</span>
+                <p class="pillar-desc">Monster bukan sekadar bar HP. Robek plat armor, lumpuhkan sendi kaki, ledakkan kantung elemen, dan bidik weakpoint.</p>
+              </li>
+              <li class="pillar-item">
+                <span class="pillar-tag">Monster Hunter</span>
+                <p class="pillar-desc">Part monster jatuh fisik & bisa di-carve untuk craft senjata, pasang Mod Part Monster, dan jual-beli di Shelter.</p>
+              </li>
+              <li class="pillar-item">
+                <span class="pillar-tag">RDR2 / Lawless PK</span>
+                <p class="pillar-desc">Open PK di luar tembok dengan sistem saksi, laporan Wanted Bandit, Bounty Hunter, dan pasar gelap Smuggler Camp.</p>
+              </li>
+            </ul>
+          </div>
+
+          <aside class="panel">
+            <h2 class="panel-title">Yang Sudah Jalan di Repo Hari Ini</h2>
+            <p style="margin:0; font-size:14px; color:var(--text-muted);">
+              Bukan konsep kosong. Fondasi fisika, luka, dan tembak-menembak R15 murni (<code>AnimationConstraint</code>, nol <code>Motor6D</code>) sudah aktif dan terverifikasi di workspace <code>Test-map</code>:
+            </p>
+            <ul class="check-list">
+              <li><span class="status-dot dot-safe"></span><span><strong>Active Ragdoll Euphoria</strong>: sempoyongan (Stumble), Wall Brace, CatchFall, dan bangun telentang/tengkurep.</span></li>
+              <li><span class="status-dot dot-safe"></span><span><strong>15-Limb Trauma & Bleeding</strong>: pincang, lengan lemas, ngesot (Crawl), meringkuk sekarat (AgonyCurl), dan mati melemas.</span></li>
+              <li><span class="status-dot dot-safe"></span><span><strong>Dismemberment per Segmen</strong>: kaki/betis/telapak/lengan/kepala bisa putus bersendi ragdoll + efek darah cube ter-pool (75 part, nol beban physics).</span></li>
+              <li><span class="status-dot dot-safe"></span><span><strong>Senjata Berbasis Atribut</strong>: 3 senjata aktif (Pistol, Shotgun, SMG), kamera bahu GTA V, crosshair pinpoint, dan aim-lock saat Stumble.</span></li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: STORY & WORLDBUILDING (OPSI A) -->
+      <section class="slide" data-slide="2" data-title="Cerita & Dunia (The Core Fracture)">
+        <div class="slide-header">
+          <p class="slide-kicker">Story & Worldbuilding | Post-Industrial Collapse</p>
+          <h2 class="slide-title">40 Tahun Setelah Reaktor Bocor, Dunia Dikuasai Monster Mineral</h2>
+          <p class="slide-lead">
+            Cerita ini sengaja dibangun langsung di atas mekanik kita, agar Map Builder, 3D Modeler, dan VFX/SFX punya satu arah visual yang solid. Klik tiap babak timeline di bawah:
+          </p>
+        </div>
+
+        <div class="story-timeline" role="tablist" aria-label="Babak cerita dunia">
+          <button type="button" class="story-chapter-btn" role="tab" data-story="fracture" aria-selected="true">
+            <span class="story-step-tag">01 | T-40 TAHUN</span>
+            <span class="story-step-name">Bencana Core Fracture</span>
+          </button>
+          <button type="button" class="story-chapter-btn" role="tab" data-story="wall" aria-selected="false">
+            <span class="story-step-tag">02 | T-35 TAHUN</span>
+            <span class="story-step-name">Tembok Besi & Desa Luar</span>
+          </button>
+          <button type="button" class="story-chapter-btn" role="tab" data-story="scrap" aria-selected="false">
+            <span class="story-step-tag">03 | ERA SCRAP</span>
+            <span class="story-step-name">Senjata Rakitan & Mod Part</span>
+          </button>
+          <button type="button" class="story-chapter-btn" role="tab" data-story="frontier" aria-selected="false">
+            <span class="story-step-tag">04 | HARI INI</span>
+            <span class="story-step-name">Warden, Bandit & Ground Zero</span>
+          </button>
+        </div>
+
+        <div class="story-layout">
+          <div class="panel">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+              <h3 class="panel-title" style="margin:0;" id="storyTitle">The Core Fracture: Awal Mula Monster Ber-Armor</h3>
+              <span class="tag-chip tag-danger" id="storyBadge">40 Tahun Lalu</span>
+            </div>
+            <p class="story-prose" id="storyProse">
+              Empat puluh tahun lalu, kompleks reaktor energi tambang dan bioteknologi di utara meledak lalu bocor permanen (kini dikenal sebagai Ground Zero di ujung Ring 3). Residu mineral dan limbah kimia meresap ke hutan dan lembah sekitar. Fauna liar tidak punah; tubuh mereka bermutasi menyerap bijih logam menjadi cangkang Armor Plate keras, kantung Acid Gland korosif, dan inti energi menyala.
+            </p>
+            <div class="spec-grid">
+              <div class="spec-box">
+                <p class="spec-label">Kenapa Nyambung ke Mekanik</p>
+                <p class="spec-value" id="storyMechanic">Menjelaskan sistem bagian tubuh HZD: armor mineral keras memantulkan peluru biasa, sementara kantung kimia bisa meledak saat ditembak.</p>
+              </div>
+              <div class="spec-box">
+                <p class="spec-label">Tujuan Pemain di Dunia Ini</p>
+                <p class="spec-value" id="storyGoal">Mulai dari Hunter pemula di Ring 1, kumpulkan part untuk rakit senjata kuat, lalu tembus Ground Zero di Ring 3.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="panel">
+            <h3 class="panel-title">Arahan Visual & Audio untuk Tim</h3>
+            <div class="art-guide-item">
+              <p class="art-guide-role">Map Builder & Environment</p>
+              <p class="art-guide-desc">Beton tua, pelat baja berkarat, pipa industri, lampu sodium hangat di Shelter vs reruntuhan pabrik dan kabut kimia di Ring 2-3.</p>
+            </div>
+            <div class="art-guide-item">
+              <p class="art-guide-role">3D Modeler & Rigger</p>
+              <p class="art-guide-desc">Monster predator organik bertumbuh plat mineral tajam + organ menyala; senjata las-lasan Scrap-Modern yang terlihat ditempeli tanduk/kantung monster.</p>
+            </div>
+            <div class="art-guide-item">
+              <p class="art-guide-role">VFX & Sound Designer</p>
+              <p class="art-guide-desc">Sirene gerbang besi, percikan logam armor deflect, pecahan plat saat Tear, uap asam, dan raungan monster dari balik kabut.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: WORLD ZONES & DANGER RINGS -->
+      <section class="slide" data-slide="3" data-title="Peta 3 Danger Rings & Loop Ekspedisi">
+        <div class="slide-header">
+          <p class="slide-kicker">Struktur Dunia & Anti-Bosen</p>
+          <h2 class="slide-title">Semakin Jauh dari Tembok, Semakin Tinggi Risiko & Hadiah</h2>
+          <p class="slide-lead">
+            Klik tiap zona di peta untuk melihat aturan PvP, tingkat saksi, monster, dan cara pemain mengekstrak hasil buruan tanpa sistem pembatasan buatan yang kaku.
+          </p>
+        </div>
+
+        <div class="ring-layout">
+          <div class="ring-visual-wrap">
+            <div class="ring-btn-row" role="tablist" aria-label="Pilih zona dunia">
+              <button type="button" class="tab-btn" role="tab" data-ring="shelter" aria-selected="true">Safe Shelter</button>
+              <button type="button" class="tab-btn" role="tab" data-ring="ring1" aria-selected="false">Ring 1: Perimeter</button>
+              <button type="button" class="tab-btn" role="tab" data-ring="ring2" aria-selected="false">Ring 2: Desa & Lawless</button>
+              <button type="button" class="tab-btn" role="tab" data-ring="ring3" aria-selected="false">Ring 3: Deep Apex</button>
+            </div>
+
+            <svg class="ring-svg" viewBox="0 0 440 312" role="img" aria-label="Diagram konsentris Safe Shelter dan 3 Danger Rings">
+              <circle class="ring-node" data-ring-click="ring3" cx="220" cy="156" r="144" fill="rgba(244,112,112,0.11)" stroke="#F47070" stroke-width="2" />
+              <circle class="ring-node" data-ring-click="ring2" cx="220" cy="156" r="108" fill="rgba(230,155,46,0.12)" stroke="#E69B2E" stroke-width="2" />
+              <circle class="ring-node" data-ring-click="ring1" cx="220" cy="156" r="72" fill="rgba(115,185,235,0.13)" stroke="#73B9EB" stroke-width="2" />
+              <circle class="ring-node" data-ring-click="shelter" cx="220" cy="156" r="36" fill="rgba(82,199,142,0.24)" stroke="#52C78E" stroke-width="2.5" />
+              <text x="220" y="160" text-anchor="middle" fill="currentColor" font-size="11" font-weight="700" font-family="IBM Plex Mono, monospace">SHELTER</text>
+              <text x="220" y="106" text-anchor="middle" fill="currentColor" font-size="11" font-weight="600" font-family="IBM Plex Mono, monospace">RING 1</text>
+              <text x="220" y="70" text-anchor="middle" fill="currentColor" font-size="11" font-weight="600" font-family="IBM Plex Mono, monospace">RING 2 (VILLAGES)</text>
+              <text x="220" y="34" text-anchor="middle" fill="currentColor" font-size="11" font-weight="600" font-family="IBM Plex Mono, monospace">RING 3 (DEEP APEX)</text>
+              <!-- Gate & Smuggler markers -->
+              <rect x="214" y="117" width="12" height="7" rx="1.5" fill="#E69B2E" />
+              <circle cx="312" cy="212" r="6" fill="#F47070" />
+              <text x="323" y="216" fill="currentColor" font-size="10.5" font-weight="600" font-family="IBM Plex Mono, monospace">Smuggler Camp</text>
+              <circle cx="128" cy="204" r="6" fill="#E69B2E" />
+              <text x="117" y="208" text-anchor="end" fill="currentColor" font-size="10.5" font-weight="600" font-family="IBM Plex Mono, monospace">Village Siege</text>
+            </svg>
+          </div>
+
+          <div class="panel" id="ringDetailPanel">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+              <h3 class="panel-title" style="margin:0;" id="ringTitle">Safe Shelter (Dalam Tembok)</h3>
+              <span class="tag-chip tag-safe" id="ringBadge">Aman 100%</span>
+            </div>
+            <p id="ringSummary" style="margin:0; color:var(--text-muted); font-size:15px;">
+              Pusat kota di balik tembok raksasa. Tidak ada serangan monster maupun PvP. Tempat aman untuk menyembuhkan luka, menyetor Expedition Satchel ke Banked Stash permanen, crafting senjata, pasang Mod, dan mengambil kontrak Bounty.
+            </p>
+            <div class="spec-grid">
+              <div class="spec-box">
+                <p class="spec-label">Aturan PvP & Saksi</p>
+                <p class="spec-value" id="ringPvp">PvP Mati. Penjaga Gerbang menembak Wanted Bandit yang mendekat.</p>
+              </div>
+              <div class="spec-box">
+                <p class="spec-label">Monster & Tier Material</p>
+                <p class="spec-value" id="ringMonster">Nol monster (monster tertahan batas tembok).</p>
+              </div>
+              <div class="spec-box">
+                <p class="spec-label">Risiko Mati & Loot</p>
+                <p class="spec-value" id="ringRisk">Satchel otomatis tersimpan aman ke Stash saat melewati Gerbang.</p>
+              </div>
+              <div class="spec-box">
+                <p class="spec-label">Aktivitas Utama</p>
+                <p class="spec-value" id="ringActivity">Forge, Weapon Mod Bench, Merchant, Trade, Bounty Board, ganti Perk.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: HZD MONSTER COMPONENT SYSTEM -->
+      <section class="slide" data-slide="4" data-title="Sistem Part Monster (Horizon Zero Dawn)">
+        <div class="slide-header">
+          <p class="slide-kicker">Combat Taktis & Hybrid Scrap-Modern</p>
+          <h2 class="slide-title">Setiap Komponen Monster Mengubah Jalannya Pertarungan</h2>
+          <p class="slide-lead">
+            Tahan <span class="kbd">Q</span> untuk Focus Scan. Klik bagian tubuh monster di bawah untuk melihat interaksi antara senjata api (Tear/AP) dan Scrap Melee Blade.
+          </p>
+        </div>
+
+        <div class="monster-layout">
+          <div class="panel" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="ring-btn-row" role="tablist" aria-label="Pilih komponen monster">
+              <button type="button" class="tab-btn" role="tab" data-part="armor" aria-selected="true">Armor Plate</button>
+              <button type="button" class="tab-btn" role="tab" data-part="weakpoint" aria-selected="false">Exposed Core</button>
+              <button type="button" class="tab-btn" role="tab" data-part="sac" aria-selected="false">Acid Gland</button>
+              <button type="button" class="tab-btn" role="tab" data-part="tendon" aria-selected="false">Leg Tendon</button>
+            </div>
+
+            <svg class="monster-svg" viewBox="0 0 440 240" role="img" aria-label="Diagram komponen tubuh monster Armored Behemoth">
+              <!-- Subtle Focus Scan reference grid -->
+              <g stroke="currentColor" stroke-opacity="0.09" stroke-width="1">
+                <line x1="0" y1="60" x2="440" y2="60" />
+                <line x1="0" y1="120" x2="440" y2="120" />
+                <line x1="0" y1="180" x2="440" y2="180" />
+                <line x1="110" y1="0" x2="110" y2="240" />
+                <line x1="220" y1="0" x2="220" y2="240" />
+                <line x1="330" y1="0" x2="330" y2="240" />
+              </g>
+              <!-- Tail -->
+              <polygon points="122,94 46,112 36,124 72,124 128,118" fill="#2A3440" stroke="#536579" stroke-width="2" />
+              <!-- Hind leg -->
+              <polygon points="134,132 168,132 156,178 164,218 134,218 128,176" fill="#2A3440" stroke="#536579" stroke-width="2" />
+              <!-- Front leg -->
+              <polygon points="244,130 282,130 278,176 286,218 254,218 248,178" fill="#2A3440" stroke="#536579" stroke-width="2" />
+              <!-- Armored Torso & Shoulder Hump -->
+              <polygon points="118,92 162,68 254,60 302,80 296,138 228,144 132,136" fill="#2A3440" stroke="#536579" stroke-width="2" />
+              <!-- Horned Head & Jaw -->
+              <polygon points="298,82 356,60 398,74 374,98 384,116 334,126 294,124" fill="#2A3440" stroke="#536579" stroke-width="2" />
+              <polygon points="348,64 388,42 372,72" fill="#3B4958" stroke="#6F8399" stroke-width="1.5" />
+              <circle cx="352" cy="86" r="4" fill="#E69B2E" />
+
+              <!-- Clickable Hotspots -->
+              <g class="part-hotspot" data-part-click="armor">
+                <polygon points="164,62 268,56 278,86 158,90" fill="#C7D2DF" stroke="#F0F3F6" stroke-width="2" />
+                <text x="218" y="78" text-anchor="middle" fill="#14181D" font-size="11" font-weight="700" font-family="IBM Plex Mono, monospace">ARMOR PLATE</text>
+              </g>
+              <g class="part-hotspot" data-part-click="weakpoint">
+                <circle cx="250" cy="112" r="19" fill="#E25555" stroke="#FFF" stroke-width="2" />
+                <text x="250" y="116" text-anchor="middle" fill="#FFF" font-size="10" font-weight="700" font-family="IBM Plex Mono, monospace">CORE</text>
+              </g>
+              <g class="part-hotspot" data-part-click="sac">
+                <ellipse cx="174" cy="116" rx="24" ry="15" fill="#E69B2E" stroke="#FFF" stroke-width="2" />
+                <text x="174" y="120" text-anchor="middle" fill="#14120E" font-size="10" font-weight="700" font-family="IBM Plex Mono, monospace">SAC</text>
+              </g>
+              <g class="part-hotspot" data-part-click="tendon">
+                <rect x="245" y="166" width="46" height="24" rx="5" fill="#5AA5DB" stroke="#FFF" stroke-width="2" />
+                <text x="268" y="182" text-anchor="middle" fill="#101820" font-size="9.5" font-weight="700" font-family="IBM Plex Mono, monospace">TENDON</text>
+              </g>
+              <text x="14" y="22" fill="currentColor" fill-opacity="0.65" font-size="10" font-family="IBM Plex Mono, monospace">FOCUS SCAN // ARMORED BEHEMOTH</text>
+            </svg>
+
+            <div class="arsenal-strip">
+              <div class="spec-box">
+                <p class="spec-label">Primary: Firearms (Tear & AP)</p>
+                <p class="spec-value">Peluru terbatas di luar tembok. Merobek armor, meledakkan kantung elemen, dan bidik presisi jarak jauh.</p>
+              </div>
+              <div class="spec-box">
+                <p class="spec-label">Secondary: Scrap Melee Blade</p>
+                <p class="spec-value">Cadangan saat peluru habis, menebas weakpoint monster yang stagger, serta untuk carving bangkai.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+              <h3 class="panel-title" style="margin:0;" id="partTitle">Armor Plate (Plat Pelindung)</h3>
+              <span class="tag-chip tag-info" id="partBadge">Mitigasi 80%</span>
+            </div>
+            <p id="partDesc" style="margin:0 0 16px 0; color:var(--text-muted); font-size:15px;">
+              Menahan 80% damage peluru biasa dan memercikkan spark logam saat tertembak. Pemain perlu menembakkan peluru dengan atribut TearPower tinggi untuk merobek platnya.
+            </p>
+            <div class="flow-steps">
+              <div class="flow-step">
+                <div class="flow-step-head"><span class="flow-step-title">Efek Saat Terkoyak / Hancur</span></div>
+                <p id="partBreakEffect">Plat terbang fisik lepas dari badan monster dan langsung membuka Exposed Weakpoint di bawahnya.</p>
+              </div>
+              <div class="flow-step">
+                <div class="flow-step-head"><span class="flow-step-title">Loot Material yang Jatuh</span></div>
+                <p id="partDrop">ChitinPlate / HardenedScale (pickup fisik di tanah, langsung bisa diambil ke Satchel).</p>
+              </div>
+              <div class="flow-step">
+                <div class="flow-step-head"><span class="flow-step-title">Warna Focus Scan (Q) & Hitmarker</span></div>
+                <p id="partScan">Outline putih baja saat Scan; hitmarker abu-abu (Deflect) berubah amber (Tear) saat retak.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: LAWLESS PK, WITNESS & DOWNED DRAMA -->
+      <section class="slide" data-slide="5" data-title="Lawless PK, Saksi RDR2 & Interaksi Tumbang">
+        <div class="slide-header">
+          <p class="slide-kicker">Tensi Sosial & Sistem Hukum Lapangan</p>
+          <h2 class="slide-title">Merampok Itu Bebas, Tapi Saksi Menentukan Nasibmu</h2>
+          <p class="slide-lead">
+            Sistem luka & ngesot (<code>Crawl</code> / <code>AgonyCurl</code>) kita langsung menjadi panggung drama antara Hunter, Medic, Wall Warden, dan Bandit di luar Tembok.
+          </p>
+        </div>
+
+        <div class="two-lane">
+          <div class="panel">
+            <h3 class="panel-title">Alur Saksi & Wanted Bandit (ala RDR2)</h3>
+            <div class="flow-steps">
+              <div class="flow-step">
+                <div class="flow-step-head">
+                  <span class="flow-step-title">1. Serangan PK di Luar Tembok</span>
+                  <span class="tag-chip tag-warn">Self-Defense 30 detik</span>
+                </div>
+                <p>Jika korban balas menembak dalam 30 detik, itu dihitung bela diri (tidak kena Wanted). Party Friendly-Fire selalu mati.</p>
+              </div>
+              <div class="flow-step">
+                <div class="flow-step-head">
+                  <span class="flow-step-title">2. Pengecekan Saksi (Line of Sight)</span>
+                  <span class="tag-chip tag-info">Player 75 st | NPC 65 st</span>
+                </div>
+                <p>Tanpa saksi di Ring 2-3 = lolos tanpa jejak. Jika terlihat Player lain (prompt <span class="kbd">K</span> Report Bandit), Penjaga Gerbang Ring 1 (instan), atau NPC Desa (kabur lapor 12 detik), pelaku resmi jadi <strong>Wanted Bandit</strong>.</p>
+              </div>
+              <div class="flow-step">
+                <div class="flow-step-head">
+                  <span class="flow-step-title">3. Konsekuensi Wanted & Smuggler Camp</span>
+                  <span class="tag-chip tag-danger">Gerbang Hostile</span>
+                </div>
+                <p>Penjaga & menara tembok menembak Bandit yang mendekati Shelter. Bandit harus menyetor hasil rampokan lewat <strong>Outlaw Smuggler Camp</strong> di luar tembok (kena potongan pajak, tanpa zona aman) sambil diburu Wall Warden demi Bounty Gold.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 class="panel-title">Saat Pemain Tumbang (Crawl / AgonyCurl)</h3>
+            <p style="margin:0 0 14px 0; font-size:14px; color:var(--text-muted);">
+              Kaki putus memaksa korban ngesot, dan vitalitas &lt;= 25% memaksa korban meringkuk berdarah. Dua kubu punya pilihan berbeda:
+            </p>
+            <div class="flow-steps">
+              <div class="flow-step">
+                <div class="flow-step-head">
+                  <span class="flow-step-title">Kubu Penolong / Squad Medic</span>
+                  <span class="tag-chip tag-safe">Hold E</span>
+                </div>
+                <p><strong>Bandage Revive</strong> untuk menghentikan pendarahan & mengangkat dari AgonyCurl (2x lebih cepat pada Medic Mastery), atau <strong>Carry / Drag</strong> untuk menggendong rekan buntung kembali masuk Gerbang Tembok.</p>
+              </div>
+              <div class="flow-step">
+                <div class="flow-step-head">
+                  <span class="flow-step-title">Kubu Bandit: Rampok vs Eksekusi</span>
+                  <span class="tag-chip tag-danger">Pilihan Risiko</span>
+                </div>
+                <p><strong>Rob Satchel (Hold E)</strong>: curi isi tas korban hidup-hidup dengan kenaikan bounty lebih kecil. <strong>Execute</strong>: habisi korban sampai mati, memicu bounty & tingkat buronan jauh lebih tinggi bila terlihat saksi.</p>
+              </div>
+              <div class="flow-step">
+                <div class="flow-step-head">
+                  <span class="flow-step-title">Perlindungan Anti-Frustrasi</span>
+                  <span class="tag-chip tag-safe">Gear Permanen Aman</span>
+                </div>
+                <p>Yang berpindah tangan hanya <strong>Expedition Satchel</strong> (part monster & consumable belum di-bank). Senjata hasil craft permanen & Banked Stash di Shelter tidak pernah hilang.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: HYBRID MASTERY ROLES -->
+      <section class="slide" data-slide="6" data-title="Sistem Role: Hybrid Gear + Mastery Tree">
+        <div class="slide-header">
+          <p class="slide-kicker">Progresi Karakter & Dinamika Squad</p>
+          <h2 class="slide-title">Bebas Ganti Gaya Main, Spesialisasi Tetap Dicari</h2>
+          <p class="slide-lead">
+            Pemain tidak terkunci 1 class selamanya. Makin sering kamu melakukan sebuah peran, Mastery-nya naik (Lv 1 sampai 20) dan kamu bisa memasang maksimal <strong>2 Active Perk</strong> di Shelter.
+          </p>
+        </div>
+
+        <div class="role-tabs" role="tablist" aria-label="Pilih Mastery Role">
+          <button type="button" class="tab-btn" role="tab" data-role="breaker" aria-selected="true">Breaker (Hunter)</button>
+          <button type="button" class="tab-btn" role="tab" data-role="medic" aria-selected="false">Field Medic</button>
+          <button type="button" class="tab-btn" role="tab" data-role="scout" aria-selected="false">Scout / Tracker</button>
+          <button type="button" class="tab-btn" role="tab" data-role="warden" aria-selected="false">Wall Warden</button>
+          <button type="button" class="tab-btn" role="tab" data-role="artisan" aria-selected="false">Artisan</button>
+          <button type="button" class="tab-btn" role="tab" data-role="outlaw" aria-selected="false">Outlaw (Dinamis)</button>
+        </div>
+
+        <div class="role-detail">
+          <div class="panel">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+              <h3 class="panel-title" style="margin:0;" id="roleTitle">Breaker (Armor & Weakpoint Hunter)</h3>
+              <span class="tag-chip tag-warn" id="roleKind">Mastery Track</span>
+            </div>
+            <p id="roleSummary" style="margin:0 0 16px 0; font-size:15px; color:var(--text-muted);">
+              Ujung tombak perburuan monster besar. Fokus merobek plat armor HZD dan memicu stagger agar seluruh squad bisa menyerang weakpoint.
+            </p>
+            <div class="spec-grid">
+              <div class="spec-box">
+                <p class="spec-label">Cara Naik XP Mastery</p>
+                <p class="spec-value" id="roleXp">Memberi Tear damage, melepas plat armor, dan mendaratkan critical weakpoint.</p>
+              </div>
+              <div class="spec-box">
+                <p class="spec-label">Perlengkapan Favorit</p>
+                <p class="spec-value" id="roleGear">Tear-Rifle, Heavy Shotgun, AP Sniper, dan Mod Behemoth Horn.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 class="panel-title">Perk Spesialisasi & Nilai di Tim</h3>
+            <ul class="check-list" id="rolePerks">
+              <li><span class="status-dot dot-warn"></span><span><strong>Armor Shatter</strong>: +20% sampai +35% TearPower ke plat armor monster.</span></li>
+              <li><span class="status-dot dot-warn"></span><span><strong>Heavy Impact</strong>: Durasi stagger monster lebih lama saat weakpoint jebol.</span></li>
+              <li><span class="status-dot dot-safe"></span><span><strong>Sinergi Tim</strong>: Membuka weakpoint untuk DPS squad & menjatuhkan part langka bagi Artisan.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: MHW ECONOMY & WEAPON MOD SIMULATOR -->
+      <section class="slide" data-slide="7" data-title="Ekonomi MHW & Simulasi Weapon Mod Slot">
+        <div class="slide-header">
+          <p class="slide-kicker">Crafting, Ekstraksi & Pasar Shelter</p>
+          <h2 class="slide-title">Part Monster Langsung Mengubah Atribut Senjata</h2>
+          <p class="slide-lead">
+            Karena <code>WeaponConfig</code> kita sudah berbasis atribut live, memasang part monster ke slot Mod langsung menghitung ulang performa senjata tanpa hardcode senjata baru.
+          </p>
+        </div>
+
+        <div class="econ-layout">
+          <div class="panel">
+            <h3 class="panel-title">Alur Ekonomi & Ekstraksi</h3>
+            <div class="flow-steps">
+              <div class="flow-step">
+                <div class="flow-step-head"><span class="flow-step-title">1. Tear & Carve di Medan Perang</span></div>
+                <p>Robek komponen monster saat masih hidup (drop langsung) + tahan <span class="kbd">E</span> untuk carving 2 sampai 3 material dari bangkai.</p>
+              </div>
+              <div class="flow-step">
+                <div class="flow-step-head"><span class="flow-step-title">2. Risiko Expedition Satchel</span></div>
+                <p>Semua material masuk tas ekspedisi. Pulang lewat Gerbang Shelter = otomatis aman ke Banked Stash (<code>DataStore</code>). Mati di luar = jatuh jadi Death Bag 3 menit.</p>
+              </div>
+              <div class="flow-step">
+                <div class="flow-step-head"><span class="flow-step-title">3. Forge, Mod Bench & Artisan Masterwork</span></div>
+                <p>Craft senjata baru & pasang Mod Part Monster. Artisan Mastery tinggi menghemat 15% bahan dan berpeluang menciptakan kualitas <strong>Masterwork (+10% stat)</strong> yang laku diperdagangkan.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 class="panel-title">Simulasi Slot Mod: BlockShotgun</h3>
+            <p style="margin:0 0 12px 0; font-size:14px; color:var(--text-muted);">
+              Klik Mod Part Monster di bawah (bisa juga aktifkan roll Artisan Masterwork) untuk melihat perubahan atribut <code>WeaponConfig</code>:
+            </p>
+            <div class="ring-btn-row" style="margin-bottom:12px;">
+              <button type="button" class="tab-btn" data-mod="none" aria-selected="true">Polos (Standar)</button>
+              <button type="button" class="tab-btn" data-mod="horn" aria-selected="false">+ Behemoth Horn</button>
+              <button type="button" class="tab-btn" data-mod="acid" aria-selected="false">+ Acid Gland</button>
+              <button type="button" class="tab-btn" data-mod="tendon" aria-selected="false">+ Stalker Tendon</button>
+            </div>
+            <div style="margin-bottom:10px;">
+              <button type="button" class="btn" id="masterworkToggle" aria-pressed="false">Artisan Masterwork (+10%): Mati</button>
+            </div>
+            <table class="stat-table">
+              <thead>
+                <tr>
+                  <th>Atribut Senjata</th>
+                  <th class="num">Base</th>
+                  <th class="num">Hasil Mod</th>
+                </tr>
+              </thead>
+              <tbody id="modStatBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: 5-PHASE ROADMAP -->
+      <section class="slide" data-slide="8" data-title="Roadmap Produksi 5 Fase">
+        <div class="slide-header">
+          <p class="slide-kicker">Strategi Eksekusi Bertahap</p>
+          <h2 class="slide-title">Setiap Fase Selesai = Versi Playable di Studio</h2>
+          <p class="slide-lead">
+            Kita tidak menunggu semua sistem selesai baru bisa dites. Tiap fase menghasilkan vertical slice yang langsung bisa dimainkan & diuji lewat Playtest Studio.
+          </p>
+        </div>
+
+        <div class="phase-selector" role="tablist" aria-label="Pilih fase roadmap">
+          <button type="button" class="tab-btn" role="tab" data-phase="1" aria-selected="true">Fase 1: Zona, Medis & PK</button>
+          <button type="button" class="tab-btn" role="tab" data-phase="2" aria-selected="false">Fase 2: Monster HZD</button>
+          <button type="button" class="tab-btn" role="tab" data-phase="3" aria-selected="false">Fase 3: Crafting & DataStore</button>
+          <button type="button" class="tab-btn" role="tab" data-phase="4" aria-selected="false">Fase 4: Siege & Tension</button>
+          <button type="button" class="tab-btn" role="tab" data-phase="5" aria-selected="false">Fase 5: Squad & Market</button>
+        </div>
+
+        <div class="phase-body">
+          <div class="panel">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+              <h3 class="panel-title" style="margin:0;" id="phaseTitle">Fase 1: Zona Tembok, Medis, Melee Blade, Mastery & PK/Saksi</h3>
+              <span class="tag-chip tag-warn" id="phaseStatus">Mulai Pertama</span>
+            </div>
+            <p id="phaseDesc" style="margin:0 0 14px 0; font-size:15px; color:var(--text-muted);">
+              Membangun pembagian dunia Safe Shelter vs Ring 1-3, perlengkapan medis lapangan, senjata cadangan Scrap Cleaver Blade, sistem XP Mastery, interaksi korban tumbang (Revive/Carry/Rob), serta hukum PK + Saksi RDR2.
+            </p>
+            <ul class="check-list" id="phaseDeliverables"></ul>
+          </div>
+
+          <div class="panel">
+            <h3 class="panel-title">Target Uji Playtest (Definition of Done)</h3>
+            <p id="phaseTest" style="margin:0 0 16px 0; font-size:15px; color:var(--text);"></p>
+            <div class="panel-muted">
+              <p class="spec-label">Modul Utama yang Dibangun</p>
+              <p id="phaseModules" style="margin:0; font-family:var(--font-mono); font-size:13px; color:var(--text);"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: TEAM ROSTER & PEOPLE NEEDED -->
+      <section class="slide" data-slide="9" data-title="Kebutuhan Tim & Pembagian Tugas">
+        <div class="slide-header">
+          <p class="slide-kicker">Kebutuhan Sumber Daya Manusia</p>
+          <h2 class="slide-title">Orang yang Dibutuhkan & Tugas Masing-Masing</h2>
+          <p class="slide-lead">
+            Klik kartu ringkasan di bawah untuk memfilter daftar tim antara kebutuhan minimum <strong>Core MVP (4-5 orang)</strong> atau <strong>Tim Ideal Scale-Up (7-8 orang)</strong>.
+          </p>
+        </div>
+
+        <div class="kpi-row">
+          <button type="button" class="kpi-card" data-roster-filter="all" aria-pressed="true">
+            <p class="kpi-label">Total Peran Terpetakan (Klik untuk Semua)</p>
+            <p class="kpi-num">7 Peran</p>
+          </button>
+          <button type="button" class="kpi-card" data-roster-filter="mvp" aria-pressed="false">
+            <p class="kpi-label">Tim Inti Minimum MVP (Wajib Ada)</p>
+            <p class="kpi-num">4 - 5 Orang</p>
+          </button>
+          <button type="button" class="kpi-card" data-roster-filter="scale" aria-pressed="false">
+            <p class="kpi-label">Peran Tambahan / Scale-Up</p>
+            <p class="kpi-num">2 - 3 Orang</p>
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="roster-table">
+            <thead>
+              <tr>
+                <th>Peran Tim</th>
+                <th>Tanggung Jawab & Deliverable Konkret</th>
+                <th>Mulai Aktif</th>
+                <th class="num">Prioritas</th>
+                <th class="num">Jumlah</th>
+              </tr>
+            </thead>
+            <tbody id="rosterTableBody"></tbody>
+          </table>
+        </div>
+        <p class="roster-meta" id="rosterFilterMeta" aria-live="polite"></p>
+      </section>
+
+      <!-- SLIDE 10: WEEK-1 KICKOFF ACTION PLAN -->
+      <section class="slide" data-slide="10" data-title="Rencana Kickoff Minggu Pertama">
+        <div class="slide-header">
+          <p class="slide-kicker">Langkah Eksekusi Langsung</p>
+          <h2 class="slide-title">Checklist Kerja Minggu 1 sampai 2 per Divisi</h2>
+          <p class="slide-lead">
+            Setelah presentasi ini disetujui, tiap anggota tim bisa langsung jalan paralel tanpa saling menunggu agar Playtest Fase 1 dan Fase 2 cepat tercapai.
+          </p>
+        </div>
+
+        <div class="kickoff-grid">
+          <div class="kickoff-card">
+            <h3>1. Programmer / Scripter (Luau + Rojo)</h3>
+            <ul>
+              <li>Bangun <code>ZoneService</code> + fallback Gerbang Shelter & Ring 1-3.</li>
+              <li>Implementasi <code>BountyCrimeService</code> (Self-Defense 30s, Witness LOS, Wanted Level) + <code>MedicalService</code>.</li>
+              <li>Implementasi <code>MeleeService</code> (Scrap Cleaver Blade) & <code>DownedInteractionService</code> (Revive, Carry, Rob).</li>
+              <li>Tambah Victim Camera Flinch, low-HP vignette, dan ammo/reload di <code>PistolClient</code>.</li>
+            </ul>
+          </div>
+
+          <div class="kickoff-card">
+            <h3>2. Map Builder & Environment</h3>
+            <ul>
+              <li>Blockout ukuran Tembok Raksasa + 1 Gerbang Utama + Menara Penjaga (Watchtower).</li>
+              <li>Tata letak <strong>Safe Shelter</strong>: lokasi Forge, Merchant, Stash Box, dan Bounty Board.</li>
+              <li>Siapkan volume zona <code>CollectionService: ZoneVolume</code> untuk Ring 1, Ring 2 (1 Desa Luar + Smuggler Camp), dan Ring 3.</li>
+            </ul>
+          </div>
+
+          <div class="kickoff-card">
+            <h3>3. 3D Modeler & Animator</h3>
+            <ul>
+              <li>Rancang 2 monster pertama (<code>StalkerHound</code> & <code>ArmoredBehemoth</code>) dengan <strong>mesh terpisah per komponen</strong> (Armor Plate, Core, Sac, Tendon).</li>
+              <li>Model 1 senjata cadangan <strong>Scrap Cleaver Blade</strong> + 1 senjata Tier 2 (Tear-Rifle).</li>
+              <li>Siapkan animasi kunci Fase 1-2: ayunan blade, reload, pasang perban, carry rekan, dan gerak dasar monster.</li>
+            </ul>
+          </div>
+
+          <div class="kickoff-card">
+            <h3>4. UI/UX Designer & Game Balancer</h3>
+            <ul>
+              <li>Buat mockup visual HUD Survival (badge Zona, Wanted, Ammo, quick-use Bandage/Splint, prompt Witness <span class="kbd">K</span>).</li>
+              <li>Susun wireframe Shelter Forge & Weapon Mod Bench sebelum masuk kode Fase 3.</li>
+              <li>Finalisasi angka awal HP monster, nilai Tear Armor, harga jual part, dan reward Bounty PK.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-nav">
+      <div class="slide-counter" id="slideCounter">Slide 1 / 10 | Konsep Besar & Fondasi Engine</div>
+      <div class="kbd-hint">
+        Navigasi: <span class="kbd">&larr;</span> <span class="kbd">&rarr;</span>, <span class="kbd">1</span>-<span class="kbd">0</span>, <span class="kbd">G</span> Daftar Slide, <span class="kbd">F</span> Layar Penuh
+      </div>
+      <div class="nav-actions">
+        <button type="button" class="btn" id="prevBtn">Sebelumnya</button>
+        <button type="button" class="btn btn-primary" id="nextBtn">Lanjut</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Overview Grid Modal -->
+  <div class="modal-backdrop" id="overviewModal" role="dialog" aria-modal="true" aria-labelledby="overviewHeading">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="panel-title" style="margin:0;" id="overviewHeading">Daftar Slide Presentasi</h2>
+        <button type="button" class="btn" id="closeOverviewBtn">Tutup</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+
+      const progressFill = document.getElementById('progressFill');
+      const slideCounter = document.getElementById('slideCounter');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const openOverviewBtn = document.getElementById('openOverviewBtn');
+      const closeOverviewBtn = document.getElementById('closeOverviewBtn');
+      const overviewModal = document.getElementById('overviewModal');
+      const overviewGrid = document.getElementById('overviewGrid');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+      function goToSlide(idx) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, idx));
+        slides.forEach((el, i) => {
+          el.classList.toggle('is-active', i === currentIndex);
+        });
+        const pct = ((currentIndex + 1) / totalSlides) * 100;
+        progressFill.style.width = pct.toFixed(2) + '%';
+        const title = slides[currentIndex].getAttribute('data-title') || '';
+        slideCounter.textContent = 'Slide ' + (currentIndex + 1) + ' / ' + totalSlides + ' | ' + title;
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === totalSlides - 1;
+        nextBtn.textContent = currentIndex === totalSlides - 1 ? 'Selesai' : 'Lanjut';
+        renderOverviewTiles();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      function renderOverviewTiles() {
+        overviewGrid.innerHTML = '';
+        slides.forEach((el, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'overview-tile';
+          btn.setAttribute('aria-current', i === currentIndex ? 'true' : 'false');
+          const title = el.getAttribute('data-title') || ('Slide ' + (i + 1));
+          btn.innerHTML = '<div class="overview-num">SLIDE ' + (i + 1) + '</div><p class="overview-title">' + title + '</p>';
+          btn.addEventListener('click', () => {
+            goToSlide(i);
+            closeOverview();
+          });
+          overviewGrid.appendChild(btn);
+        });
+      }
+
+      function openOverview() {
+        overviewModal.classList.add('is-open');
+        closeOverviewBtn.focus();
+      }
+
+      function closeOverview() {
+        overviewModal.classList.remove('is-open');
+        openOverviewBtn.focus();
+      }
+
+      prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+      nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+      openOverviewBtn.addEventListener('click', openOverview);
+      closeOverviewBtn.addEventListener('click', closeOverview);
+      overviewModal.addEventListener('click', (e) => {
+        if (e.target === overviewModal) closeOverview();
+      });
+
+      fullscreenBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+      document.addEventListener('fullscreenchange', () => {
+        fullscreenBtn.textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh';
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.key === 'Escape' && overviewModal.classList.contains('is-open')) {
+          closeOverview();
+          return;
+        }
+        if (overviewModal.classList.contains('is-open')) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+          goToSlide(currentIndex + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          goToSlide(currentIndex - 1);
+        } else if (e.key === 'g' || e.key === 'G') {
+          openOverview();
+        } else if (e.key === 'f' || e.key === 'F') {
+          fullscreenBtn.click();
+        } else if (e.key >= '1' && e.key <= '9') {
+          const num = parseInt(e.key, 10) - 1;
+          if (num < totalSlides) goToSlide(num);
+        } else if (e.key === '0') {
+          if (totalSlides >= 10) goToSlide(9);
+        }
+      });
+
+      // Theme Switcher (3 Distinct Curated Directions)
+      const themeBtns = Array.from(document.querySelectorAll('[data-set-theme]'));
+      themeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextTheme = btn.getAttribute('data-set-theme');
+          document.documentElement.classList.add('no-theme-transition');
+          document.documentElement.setAttribute('data-theme', nextTheme);
+          themeBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+          void document.documentElement.offsetHeight;
+          document.documentElement.classList.remove('no-theme-transition');
+        });
+      });
+
+      // Slide 2: Interactive Story Timeline (Opsi A: Post-Industrial Collapse)
+      const STORY_DATA = {
+        fracture: {
+          title: 'The Core Fracture: Awal Mula Monster Ber-Armor',
+          badge: '40 Tahun Lalu',
+          badgeClass: 'tag-danger',
+          prose: 'Empat puluh tahun lalu, kompleks reaktor energi tambang dan bioteknologi di utara meledak lalu bocor permanen (kini dikenal sebagai Ground Zero di ujung Ring 3). Residu mineral dan limbah kimia meresap ke hutan dan lembah sekitar. Fauna liar tidak punah; tubuh mereka bermutasi menyerap bijih logam menjadi cangkang Armor Plate keras, kantung Acid Gland korosif, dan inti energi menyala.',
+          mechanic: 'Menjelaskan sistem bagian tubuh HZD: armor mineral keras memantulkan peluru biasa, sementara kantung kimia bisa meledak saat ditembak.',
+          goal: 'Mulai dari Hunter pemula di Ring 1, kumpulkan part untuk rakit senjata kuat, lalu tembus Ground Zero di Ring 3.'
+        },
+        wall: {
+          title: 'Tembok Besi & Desa Luar yang Terpaksa Bertahan',
+          badge: 'Tatanan Dunia',
+          badgeClass: 'tag-safe',
+          prose: 'Sisa manusia membangun Tembok Besi Raksasa mengelilingi satu-satunya pembangkit daya bersih yang tersisa (Safe Shelter). Namun kapasitas di dalam tembok terbatas dan biaya tinggal mahal. Ratusan warga dan bekas pekerja tambang terpaksa bertahan di desa-desa tua Ring 2, mengandalkan konvoi pasokan serta Suar Langit (Distress Flare) tiap kali kawanan monster menyerbu.',
+          mechanic: 'Menjadi alasan kuat kenapa Safe Shelter 100% aman sementara pemain harus keluar gerbang menjawab event Village Siege dan Caravan Escort.',
+          goal: 'Pilih membantu menyelamatkan desa luar demi reputasi & Gold, atau fokus berburu di perbatasan Ring 1-2.'
+        },
+        scrap: {
+          title: 'Peluru Langka, Senjata Scrap & Teknologi Mod Part Monster',
+          badge: 'Teknologi Survival',
+          badgeClass: 'tag-warn',
+          prose: 'Pabrik amunisi pra-bencana sudah runtuh puluhan tahun lalu, sehingga peluru pabrikan makin langka. Para pemburu merakit senjata api dari pipa baja dan pegas industri (Scrap-Modern), sambil selalu membawa Scrap Melee Blade sebagai cadangan. Para Artisan menemukan bahwa organ dan tanduk monster masih menyimpan muatan energi reaktor yang bisa dipasang langsung ke slot senjata.',
+          mechanic: 'Menghubungkan langsung sistem ekonomi MHW: Tear & Carve monster -> pasang Mod Behemoth Horn/Acid Gland -> stat WeaponConfig naik nyata.',
+          goal: 'Kuasai kombinasi senjata api (Tear/AP) dan Blade, lalu tempa senjata Masterwork untuk dipakai sendiri atau dijual di pasar Shelter.'
+        },
+        frontier: {
+          title: 'Hukum Rimba Luar Tembok & Misteri Ground Zero',
+          badge: 'Konflik & Endgame',
+          badgeClass: 'tag-info',
+          prose: 'Di luar pengawasan Menara Tembok (Ring 1), hukum hanya bergantung pada mata saksi. Pemburu serakah dan warga buangan merampok Expedition Satchel sesama pemain dan menjual hasil curian ke Smuggler Camp tersembunyi, memicu perburuan antara Wall Warden dan Wanted Bandit. Sementara itu, denyut energi dari Ground Zero di Ring 3 terus mengirim gelombang Alpha Migration menuju tembok.',
+          mechanic: 'Memadukan tensi PK/Saksi RDR2 (Rob vs Execute, Smuggler Camp, Bounty Board) dengan ancaman PvE Alpha Migration & Apex Boss.',
+          goal: 'Tentukan reputasimu (Breaker, Medic, Scout, Warden, Artisan, atau Outlaw) dan ungkap rahasia kebocoran reaktor di Ring 3.'
+        }
+      };
+
+      const storyBtns = Array.from(document.querySelectorAll('[data-story]'));
+      function selectStory(key) {
+        const s = STORY_DATA[key];
+        if (!s) return;
+        document.getElementById('storyTitle').textContent = s.title;
+        const badge = document.getElementById('storyBadge');
+        badge.textContent = s.badge;
+        badge.className = 'tag-chip ' + s.badgeClass;
+        document.getElementById('storyProse').textContent = s.prose;
+        document.getElementById('storyMechanic').textContent = s.mechanic;
+        document.getElementById('storyGoal').textContent = s.goal;
+        storyBtns.forEach((b) => b.setAttribute('aria-selected', b.getAttribute('data-story') === key ? 'true' : 'false'));
+      }
+      storyBtns.forEach((b) => b.addEventListener('click', () => selectStory(b.getAttribute('data-story'))));
+      selectStory('fracture');
+
+      // Slide 3: Interactive Ring Data
+      const RING_DATA = {
+        shelter: {
+          title: 'Safe Shelter (Dalam Tembok)',
+          badge: 'Aman 100%',
+          badgeClass: 'tag-safe',
+          summary: 'Pusat kota di balik tembok raksasa. Tidak ada serangan monster maupun PvP. Tempat aman untuk menyembuhkan luka, menyetor Expedition Satchel ke Banked Stash permanen, crafting senjata, pasang Mod, dan mengambil kontrak Bounty.',
+          pvp: 'PvP Mati. Penjaga Gerbang menembak Wanted Bandit yang mendekat.',
+          monster: 'Nol monster (monster tertahan batas tembok).',
+          risk: 'Satchel otomatis tersimpan aman ke Stash saat melewati Gerbang.',
+          activity: 'Forge, Weapon Mod Bench, Merchant, Trade, Bounty Board, ganti Perk.'
+        },
+        ring1: {
+          title: 'Ring 1: Outer Perimeter',
+          badge: 'Diawasi Saksi & Menara',
+          badgeClass: 'tag-info',
+          summary: 'Zona transisi tepat di luar Gerbang Tembok. Cocok buat pemain solo atau pemula belajar merobek komponen monster tanpa takut di-camp di pintu keluar.',
+          pvp: 'PvP Aktif tapi Penjaga Menara (40 st) & saksi langsung melaporkan PK secara instan.',
+          monster: 'Tier 1: Stalker Hound & kawanan kecil. Drop ChitinPlate & StalkerTendon.',
+          risk: 'Mati di sini menjatuhkan Satchel jadi Death Bag 3 menit (mudah diambil lagi).',
+          activity: 'Latihan Focus Scan (Q), buru material awal, dan kawal pintu gerbang.'
+        },
+        ring2: {
+          title: 'Ring 2: Contested Villages & Smuggler',
+          badge: 'Lawless & Hotspot Event',
+          badgeClass: 'tag-warn',
+          summary: 'Area desa-desa luar yang sering diserang monster dan tempat Smuggler Camp bersembunyi. Tensi tertinggi antara kerja sama menyelamatkan desa dan ancaman ambush Bandit.',
+          pvp: 'Lawless Penuh. NPC Desa bisa jadi saksi (kabur lapor 12 detik), jauh dari menara tembok.',
+          monster: 'Tier 2: Spitter Wyvern & Armored Brute. Drop AcidGland & ReinforcedScale.',
+          risk: 'Target utama Bandit karena pemain keluar-masuk membawa loot Village Siege.',
+          activity: 'Event Village Siege (Suar Langit), Caravan Escort, dan Outlaw Smuggler Camp.'
+        },
+        ring3: {
+          title: 'Ring 3: Deep Lawless & Ground Zero',
+          badge: 'Bahaya Ekstrem',
+          badgeClass: 'tag-danger',
+          summary: 'Wilayah paling liar di sekitar reruntuhan reaktor Ground Zero tempat bencana 40 tahun lalu bermula. Nol penjaga NPC, jarak pulang ke Tembok sangat jauh dengan stok peluru & perban terbatas.',
+          pvp: 'Hukum rimba total. Sangat jarang ada saksi selain sesama pemain yang kebetulan melihat.',
+          monster: 'Tier 3 / Apex: Armored Behemoth & Alpha Boss bermutasi berat. Drop BehemothHorn & AlphaCore.',
+          risk: 'Ekstraksi tersulit: pulang sambil pincang atau kehabisan peluru memicu drama squad.',
+          activity: 'Raid monster raksasa HZD, bahan senjata Endgame, dan petunjuk misteri Core Fracture.'
+        }
+      };
+
+      const ringTabBtns = Array.from(document.querySelectorAll('[data-ring]'));
+      const ringSvgNodes = Array.from(document.querySelectorAll('[data-ring-click]'));
+      function selectRing(key) {
+        const d = RING_DATA[key];
+        if (!d) return;
+        document.getElementById('ringTitle').textContent = d.title;
+        const badge = document.getElementById('ringBadge');
+        badge.textContent = d.badge;
+        badge.className = 'tag-chip ' + d.badgeClass;
+        document.getElementById('ringSummary').textContent = d.summary;
+        document.getElementById('ringPvp').textContent = d.pvp;
+        document.getElementById('ringMonster').textContent = d.monster;
+        document.getElementById('ringRisk').textContent = d.risk;
+        document.getElementById('ringActivity').textContent = d.activity;
+        ringTabBtns.forEach((b) => b.setAttribute('aria-selected', b.getAttribute('data-ring') === key ? 'true' : 'false'));
+        ringSvgNodes.forEach((n) => n.classList.toggle('is-selected', n.getAttribute('data-ring-click') === key));
+      }
+      ringTabBtns.forEach((b) => b.addEventListener('click', () => selectRing(b.getAttribute('data-ring'))));
+      ringSvgNodes.forEach((node) => {
+        node.addEventListener('click', () => selectRing(node.getAttribute('data-ring-click')));
+      });
+      selectRing('shelter');
+
+      // Slide 3: Interactive HZD Monster Part Data
+      const PART_DATA = {
+        armor: {
+          title: 'Armor Plate (Plat Pelindung)',
+          badge: 'Mitigasi 80%',
+          badgeClass: 'tag-info',
+          desc: 'Menahan 80% damage peluru biasa dan memercikkan spark logam saat tertembak. Pemain perlu menembakkan peluru dengan atribut TearPower tinggi untuk merobek platnya.',
+          effect: 'Plat terbang fisik lepas dari badan monster dan langsung membuka Exposed Weakpoint di bawahnya.',
+          drop: 'ChitinPlate / HardenedScale (pickup fisik di tanah, langsung bisa diambil ke Satchel).',
+          scan: 'Outline putih baja saat Scan; hitmarker abu-abu (Deflect) berubah amber (Tear) saat retak.'
+        },
+        weakpoint: {
+          title: 'Exposed Core (Titik Lemah Vital)',
+          badge: 'Critical 2.5x - 3.5x',
+          badgeClass: 'tag-danger',
+          desc: 'Inti daging/energi yang awalnya tertutup Armor Plate. Begitu terbuka, setiap peluru atau tebasan Scrap Blade menghasilkan damage kritis masif.',
+          effect: 'Memicu stagger berat / monster ambruk ke tanah sehingga rekan Melee bisa maju menebas.',
+          drop: 'AlphaCore / MonsterHeart (didapat saat carving bangkai atau break puncak).',
+          scan: 'Highlight merah menyala di Focus Scan (Q); hitmarker merah tebal + suara crit.'
+        },
+        sac: {
+          title: 'Acid / Fire Gland (Kantung Elemen)',
+          badge: 'Reaksi Berantai',
+          badgeClass: 'tag-warn',
+          desc: 'Organ menyala di sisi punggung/perut yang digunakan monster untuk meludah asam atau menyemburkan api jarak jauh.',
+          effect: 'Meledak AOE (ElementalDetonate), langsung melukai monster sendiri dan MEMATIKAN serangan jarak jauhnya permanen.',
+          drop: 'Jika dirobek bersih dengan senjata Tear (bukan diledakkan), jatuh AcidGland utuh untuk Weapon Mod.',
+          scan: 'Highlight amber terang saat Scan; menandakan komponen taktis bernilai tinggi.'
+        },
+        tendon: {
+          title: 'Leg Tendon (Sendi & Otot Kaki)',
+          badge: 'Crowd Control',
+          badgeClass: 'tag-safe',
+          desc: 'Meniru sistem limb tubuh manusia kita: titik gerak di sendi lutut monster yang menopang kecepatan lari dan terkaman.',
+          effect: 'Monster langsung terjatuh sebentar lalu berjalan pincang (kecepatan turun 45%, lunge terhambat).',
+          drop: 'StalkerTendon (bahan utama Mod reload cepat dan Splint kualitas tinggi).',
+          scan: 'Highlight biru/amber di kaki saat Scan; target wajib untuk squad sebelum mengejar kill.'
+        }
+      };
+
+      const partTabBtns = Array.from(document.querySelectorAll('[data-part]'));
+      const partSvgNodes = Array.from(document.querySelectorAll('[data-part-click]'));
+      function selectPart(key) {
+        const p = PART_DATA[key];
+        if (!p) return;
+        document.getElementById('partTitle').textContent = p.title;
+        const badge = document.getElementById('partBadge');
+        badge.textContent = p.badge;
+        badge.className = 'tag-chip ' + p.badgeClass;
+        document.getElementById('partDesc').textContent = p.desc;
+        document.getElementById('partBreakEffect').textContent = p.effect;
+        document.getElementById('partDrop').textContent = p.drop;
+        document.getElementById('partScan').textContent = p.scan;
+        partTabBtns.forEach((b) => b.setAttribute('aria-selected', b.getAttribute('data-part') === key ? 'true' : 'false'));
+        partSvgNodes.forEach((n) => n.classList.toggle('is-selected', n.getAttribute('data-part-click') === key));
+      }
+      partTabBtns.forEach((b) => b.addEventListener('click', () => selectPart(b.getAttribute('data-part'))));
+      partSvgNodes.forEach((node) => {
+        node.addEventListener('click', () => selectPart(node.getAttribute('data-part-click')));
+      });
+      selectPart('armor');
+
+      // Slide 5: Interactive Mastery Roles
+      const ROLE_DATA = {
+        breaker: {
+          title: 'Breaker (Armor & Weakpoint Hunter)',
+          kind: 'Mastery Track (Lv 1-20)',
+          kindClass: 'tag-warn',
+          summary: 'Ujung tombak perburuan monster besar. Fokus merobek plat armor HZD dan memicu stagger agar seluruh squad bisa menyerang weakpoint.',
+          xp: 'Memberi Tear damage, melepas plat armor, dan mendaratkan critical weakpoint.',
+          gear: 'Tear-Rifle, Heavy Shotgun, AP Sniper, dan Mod Behemoth Horn.',
+          perks: [
+            ['dot-warn', 'Armor Shatter: +20% sampai +35% TearPower ke plat armor monster.'],
+            ['dot-warn', 'Heavy Impact: durasi stagger monster lebih lama saat weakpoint jebol.'],
+            ['dot-safe', 'Sinergi Tim: membuka weakpoint untuk DPS squad & menjatuhkan part langka.']
+          ]
+        },
+        medic: {
+          title: 'Field Medic (Sawbones)',
+          kind: 'Mastery Track (Lv 1-20)',
+          kindClass: 'tag-safe',
+          summary: 'Penjaga nyawa tim di luar Tembok. Memanfaatkan penuh sistem bleeding, patah kaki, dan ngesot (Crawl) agar ekspedisi tidak gagal di tengah jalan.',
+          xp: 'Menggunakan Bandage/Splint, menghentikan pendarahan, dan revive/carry rekan tumbang.',
+          gear: 'Bandage Pack, Splint, Field Medkit, SMG ringan untuk pertahanan diri.',
+          perks: [
+            ['dot-safe', 'Combat Triage: revive rekan yang AgonyCurl 2x lebih cepat + stop bleeding instan.'],
+            ['dot-safe', 'Bone Setter: Splint memulihkan HP kaki lebih besar & tahan pincang sementara.'],
+            ['dot-info', 'Sinergi Tim: wajib ada saat raid Ring 2-3 supaya squad bisa pulang bawa Satchel.']
+          ]
+        },
+        scout: {
+          title: 'Scout / Tracker',
+          kind: 'Mastery Track (Lv 1-20)',
+          kindClass: 'tag-info',
+          summary: 'Mata dan telinga tim. Menandai komponen monster untuk seluruh squad sekaligus mendeteksi arah Village Siege dan pergerakan Bandit.',
+          xp: 'Menggunakan Focus Scan (Q) pada monster, melaporkan Bandit, dan mengekstrak Satchel.',
+          gear: 'Rifle jarak menengah, Teropong/Scanner, dan loadout ringan.',
+          perks: [
+            ['dot-info', 'Squad Focus Link: highlight armor & weakpoint hasil Scan terlihat oleh seluruh anggota party.'],
+            ['dot-info', 'Trail Sense: bonus stamina lari + deteksi arah jejak Wanted Bandit & Village Siege lebih awal.'],
+            ['dot-safe', 'Sinergi Tim: mencegah squad kena ambush Bandit saat pulang membawa AlphaCore.']
+          ]
+        },
+        warden: {
+          title: 'Wall Warden (Bounty Hunter)',
+          kind: 'Mastery Track (Lv 1-20)',
+          kindClass: 'tag-info',
+          summary: 'Pelindung desa luar dan pemburu hukum. Menjaga keseimbangan dunia Lawless dengan memburu Wanted Bandit dan memimpin pertahanan Village Siege.',
+          xp: 'Menyelesaikan Village Siege, melindungi warga desa, dan menumbangkan Wanted Bandit.',
+          gear: 'Shotgun/Rifle serbaguna, Flare, dan Armor ringan.',
+          perks: [
+            ['dot-warn', 'Bounty License: +25% bayaran Gold dari Bounty Bandit & event Village Siege.'],
+            ['dot-info', 'Last-Seen Ping: mendapat ping kompas berkala untuk area terakhir Wanted Bandit.'],
+            ['dot-safe', 'Sinergi Tim: pengawal alami bagi Hunter & Artisan yang membawa loot besar ke Gerbang.']
+          ]
+        },
+        artisan: {
+          title: 'Artisan (Blacksmith & Carver)',
+          kind: 'Mastery Track (Lv 1-20)',
+          kindClass: 'tag-warn',
+          summary: 'Penggerak ekonomi MHW. Ahli memanen part monster langka, merakit senjata/Mod kelas atas, dan membuka lapak trade di Shelter.',
+          xp: 'Melakukan carving bangkai monster, crafting senjata/Mod, dan transaksi di Shelter.',
+          gear: 'Monster-Bone Cleaver (bonus carving) & Expedition Satchel kapasitas ekstra.',
+          perks: [
+            ['dot-warn', 'Masterwork Forge: peluang hasil craft mendapat bonus +10% semua stat (bisa dijual ke player lain).'],
+            ['dot-safe', 'Precision Carve: +1 roll material ekstra saat carving & hemat 15% bahan crafting.'],
+            ['dot-info', 'Sinergi Tim: pasokan senjata Mod & Medkit terbaik untuk seluruh server.']
+          ]
+        },
+        outlaw: {
+          title: 'Outlaw / Bandit (Peran Dinamis)',
+          kind: 'Status Hukum (Bukan Class Tetap)',
+          kindClass: 'tag-danger',
+          summary: 'Terbentuk otomatis dari pilihan merampok/PK di luar tembok. Risiko tinggi karena dikejar Wall Warden & ditolak Gerbang Shelter, tapi cuan cepat bila sukses.',
+          xp: 'Berhasil merampok Satchel hidup-hidup, bertahan saat Wanted, dan menjual di Smuggler Camp.',
+          gear: 'SMG / Shotgun jarak dekat untuk ambush, Bandage cadangan, dan jalur kabur Ring 2-3.',
+          perks: [
+            ['dot-danger', 'Smuggler Access: bisa menyetor & menjual barang rampasan di Outlaw Smuggler Camp (kena pajak).'],
+            ['dot-warn', 'Quick Mug: durasi Hold E Rob Satchel lebih singkat pada korban yang lagi ngesot/terkapar.'],
+            ['dot-danger', 'Risiko Nyata: Gerbang Shelter menembak di tempat & muncul di Bounty Board server.']
+          ]
+        }
+      };
+
+      const roleBtns = Array.from(document.querySelectorAll('[data-role]'));
+      function selectRole(key) {
+        const r = ROLE_DATA[key];
+        if (!r) return;
+        document.getElementById('roleTitle').textContent = r.title;
+        const badge = document.getElementById('roleKind');
+        badge.textContent = r.kind;
+        badge.className = 'tag-chip ' + r.kindClass;
+        document.getElementById('roleSummary').textContent = r.summary;
+        document.getElementById('roleXp').textContent = r.xp;
+        document.getElementById('roleGear').textContent = r.gear;
+        const perksEl = document.getElementById('rolePerks');
+        perksEl.innerHTML = r.perks.map(([dot, text]) =>
+          '<li><span class="status-dot ' + dot + '"></span><span>' + text + '</span></li>'
+        ).join('');
+        roleBtns.forEach((b) => b.setAttribute('aria-selected', b.getAttribute('data-role') === key ? 'true' : 'false'));
+      }
+      roleBtns.forEach((b) => b.addEventListener('click', () => selectRole(b.getAttribute('data-role'))));
+
+      // Slide 6: Interactive Weapon Mod Simulator
+      const BASE_SHOTGUN = {
+        tearPower: 35,
+        armorPierce: 15,
+        reloadTime: 2.4,
+        limbDamage: 12,
+        dismemberRange: 22
+      };
+      const MOD_DELTAS = {
+        none: { tearMult: 1.0, pierceAdd: 0, reloadMult: 1.0, dmgMult: 1.0, rangeAdd: 0 },
+        horn: { tearMult: 1.4, pierceAdd: 5, reloadMult: 1.0, dmgMult: 1.05, rangeAdd: 4 },
+        acid: { tearMult: 1.15, pierceAdd: 30, reloadMult: 1.0, dmgMult: 1.12, rangeAdd: 0 },
+        tendon: { tearMult: 1.0, pierceAdd: 0, reloadMult: 0.72, dmgMult: 1.0, rangeAdd: 2 }
+      };
+      let activeMod = 'none';
+      let isMasterwork = false;
+
+      const modBtns = Array.from(document.querySelectorAll('[data-mod]'));
+      const masterworkBtn = document.getElementById('masterworkToggle');
+      const modStatBody = document.getElementById('modStatBody');
+
+      function renderModTable() {
+        const m = MOD_DELTAS[activeMod];
+        const mw = isMasterwork ? 1.10 : 1.0;
+        const mwReload = isMasterwork ? 0.92 : 1.0;
+        const rows = [
+          ['TearPower (Robek Armor)', BASE_SHOTGUN.tearPower, Math.round(BASE_SHOTGUN.tearPower * m.tearMult * mw), ''],
+          ['ArmorPierce (%)', BASE_SHOTGUN.armorPierce, Math.min(90, Math.round((BASE_SHOTGUN.armorPierce + m.pierceAdd) * mw)), '%'],
+          ['ReloadTime (detik)', BASE_SHOTGUN.reloadTime.toFixed(2), (BASE_SHOTGUN.reloadTime * m.reloadMult * mwReload).toFixed(2), 's', true],
+          ['Damage / Pellet (6x)', BASE_SHOTGUN.limbDamage, (BASE_SHOTGUN.limbDamage * m.dmgMult * mw).toFixed(1), ''],
+          ['Dismember Range (stud)', BASE_SHOTGUN.dismemberRange, Math.round((BASE_SHOTGUN.dismemberRange + m.rangeAdd) * mw), ' st']
+        ];
+        modStatBody.innerHTML = rows.map(([label, base, next, suffix, lowerBetter]) => {
+          const improved = lowerBetter ? (parseFloat(next) < parseFloat(base)) : (parseFloat(next) > parseFloat(base));
+          return '<tr><td>' + label + '</td><td class="num">' + base + suffix + '</td><td class="num ' + (improved ? 'delta-up' : '') + '">' + next + suffix + '</td></tr>';
+        }).join('');
+      }
+
+      modBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          activeMod = b.getAttribute('data-mod');
+          modBtns.forEach((x) => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+          renderModTable();
+        });
+      });
+
+      masterworkBtn.addEventListener('click', () => {
+        isMasterwork = !isMasterwork;
+        masterworkBtn.setAttribute('aria-pressed', isMasterwork ? 'true' : 'false');
+        masterworkBtn.textContent = 'Artisan Masterwork (+10%): ' + (isMasterwork ? 'Aktif' : 'Mati');
+        masterworkBtn.classList.toggle('btn-primary', isMasterwork);
+        renderModTable();
+      });
+      renderModTable();
+
+      // Slide 7: 5-Phase Roadmap
+      const PHASE_DATA = {
+        '1': {
+          title: 'Fase 1: Zona Tembok, Medis, Melee Blade, Mastery & PK/Saksi',
+          status: 'Mulai Pertama',
+          statusClass: 'tag-warn',
+          desc: 'Membangun pembagian dunia Safe Shelter vs Ring 1-3, perlengkapan medis lapangan, senjata cadangan Scrap Cleaver Blade, sistem XP Mastery, interaksi korban tumbang (Revive/Carry/Rob), serta hukum PK + Saksi RDR2.',
+          items: [
+            'ZoneService + fallback Gerbang Shelter, Ring 1-3, & Smuggler Camp.',
+            'BountyCrimeService: Self-Defense 30 detik, saksi Player (K) & Penjaga Gerbang, Wanted Level 1-3.',
+            'MedicalService (Bandage/Splint/Medkit) + DownedInteractionService (Revive, Carry, Rob/Execute).',
+            'MeleeService (Scrap Cleaver Blade) + ammo/reload + Victim Camera Flinch & low-HP vignette.'
+          ],
+          test: 'Jalan keluar Gerbang (Safe -> Ring 1 -> Lawless), tes Bandage/Splint & Scrap Blade, lalu uji 2-Player Local Server untuk PK -> Report Saksi -> Wanted -> Revive/Carry/Rob.',
+          modules: 'ZoneConfig, MasteryConfig, SurvivalRemotes, ZoneService, MasteryService, BountyCrimeService, MedicalService, DownedInteractionService, MeleeService, MeleeClient'
+        },
+        '2': {
+          title: 'Fase 2: Monster HZD (Armor-Tear, Weakpoint & Focus Scan)',
+          status: 'Core Combat',
+          statusClass: 'tag-info',
+          desc: 'Menghadirkan 2 monster artikulasi prosedural pertama (StalkerHound & ArmoredBehemoth) lengkap dengan plat armor copot, kantung elemen meledak, sendi kaki pincang, dan Focus Scan (Q).',
+          items: [
+            'MonsterConfig + RigUtils.RaycastCombatTarget (tembakan tembus ke R15 maupun part monster).',
+            'MonsterComponentService: deflect armor vs TearPower pop-off, weakpoint crit, & efek Cripple/Detonate.',
+            'MonsterAiService & MonsterRigBuilder (AnimationConstraint/BallSocketConstraint, siap swap model custom).',
+            'MonsterScannerClient: tahan Q untuk highlight warna per komponen + hitmarker berbeda.'
+          ],
+          test: 'Keluar Gerbang, tekan Q scan StalkerHound/Behemoth, robek Armor Plate hingga terlepas, tembak Exposed Core (crit), patahkan Leg Tendon (monster pincang), dan terima serangan monster yang memicu luka limb asli.',
+          modules: 'MonsterConfig, RigUtils, MonsterRigBuilder, MonsterComponentService, MonsterAiService, MonsterScannerClient'
+        },
+        '3': {
+          title: 'Fase 3: Ekonomi MHW, Satchel Extraction, Mod Crafting & DataStore',
+          status: 'Retention Loop',
+          statusClass: 'tag-safe',
+          desc: 'Menghubungkan seluruh perburuan & PK dengan progresi permanen: panen part, ekstraksi Satchel lewat Gerbang, Forge senjata, Slot Mod Part Monster, dan Smuggler Camp.',
+          items: [
+            'ItemConfig & CraftingConfig: daftar material Tier 1-3, blueprint senjata, dan Mod Part Monster.',
+            'ProfileService (DataStore + offline mock Studio) & InventoryService (Banked Stash vs Expedition Satchel).',
+            'LootDropService: pickup part copot, Hold E Carve bangkai, dan Death Satchel Bag (3 menit).',
+            'CraftingService, MerchantService, Smuggler Camp, dan ShelterUI (mockup 2-3 opsi dulu sebelum kode).'
+          ],
+          test: 'Panen part & carve monster, bawa pulang lewat Gerbang (auto-bank), craft senjata + pasang Mod AcidGland/BehemothHorn, cek atribut live berubah, lalu uji jual barang curian di Smuggler Camp saat Wanted.',
+          modules: 'ItemConfig, CraftingConfig, ProfileService, InventoryService, LootDropService, CraftingService, MerchantService, ShelterUI'
+        },
+        '4': {
+          title: 'Fase 4: Tensi Frontier AoT, Watchtower & Village Siege Events',
+          status: 'World Alive',
+          statusClass: 'tag-danger',
+          desc: 'Menghidupkan dunia di luar Tembok dengan spawner berbasis jarak, penjaga menara tembok aktif, dan event dinamis penyelamatan desa dengan suar langit.',
+          items: [
+            'MonsterDirectorService: populasi monster bertingkat Ring 1-3 dengan budget & LOD stabil 60 FPS.',
+            'GateDefenseService: penjaga & turret Gerbang menghalau monster serta menembak Wanted Bandit.',
+            'WorldEventService: Distress Flare langit, Village Siege waves, Alpha Migration, & Caravan Escort.',
+            'AtmosphereController: transisi fog, lighting, dan audio tegang saat melintasi Gerbang Tembok.'
+          ],
+          test: 'Picu Village Siege, lihat suar langit dari kejauhan, bantu pertahankan desa dari gelombang monster, dan cek Watchtower Gerbang otomatis menembak pemain berstatus Wanted.',
+          modules: 'MonsterDirectorService, GateDefenseService, WorldEventService, AtmosphereController'
+        },
+        '5': {
+          title: 'Fase 5: Sosial MMORPG (Party, Bounty Board & Safe-Zone Trade)',
+          status: 'Multiplayer Scale',
+          statusClass: 'tag-info',
+          desc: 'Melengkapi ekosistem sosial multiplayer agar pemain bisa membentuk squad berburu, mengejar papan Bounty, dan berdagang senjata Masterwork dengan aman.',
+          items: [
+            'PartyService: undang squad, friendly-fire mati, shared Focus Scan Scout, dan kredit buruan bersama.',
+            'BountyService: papan kontrak pecah part monster + daftar Wanted Bandit aktif dengan ping kompas Warden.',
+            'TradeService: transaksi antar pemain 2-langkah atomik (anti-dupe) di dalam Safe Shelter.'
+          ],
+          test: 'Uji 2-Player Local Server: buat Party, bagikan highlight Focus Scan, selesaikan kontrak Bounty Board, dan tukar material/senjata Masterwork di Shelter Trade.',
+          modules: 'PartyService, BountyService, TradeService'
+        }
+      };
+
+      const phaseBtns = Array.from(document.querySelectorAll('[data-phase]'));
+      function selectPhase(key) {
+        const p = PHASE_DATA[key];
+        if (!p) return;
+        document.getElementById('phaseTitle').textContent = p.title;
+        const badge = document.getElementById('phaseStatus');
+        badge.textContent = p.status;
+        badge.className = 'tag-chip ' + p.statusClass;
+        document.getElementById('phaseDesc').textContent = p.desc;
+        document.getElementById('phaseDeliverables').innerHTML = p.items.map((txt) =>
+          '<li><span class="status-dot dot-warn"></span><span>' + txt + '</span></li>'
+        ).join('');
+        document.getElementById('phaseTest').textContent = p.test;
+        document.getElementById('phaseModules').textContent = p.modules;
+        phaseBtns.forEach((b) => b.setAttribute('aria-selected', b.getAttribute('data-phase') === key ? 'true' : 'false'));
+      }
+      phaseBtns.forEach((b) => b.addEventListener('click', () => selectPhase(b.getAttribute('data-phase'))));
+      selectPhase('1');
+
+      // Slide 8: Team Roster Data & Filter
+      const ROSTER_DATA = [
+        {
+          role: 'Lead Scripter / Systems Programmer',
+          tools: 'Luau (--!strict), Rojo, DataStore, Combat & AI',
+          desc: 'Membangun sistem server-client (Zone, Bounty/Witness, Monster HZD Component & AI, Inventory/Crafting, DataStore) serta menjaga arsitektur anti-exploit & performa 60 FPS.',
+          phase: 'Fase 1 - 5',
+          priority: 'Wajib MVP',
+          priorityClass: 'tag-danger',
+          tier: 'mvp',
+          count: '1 - 2'
+        },
+        {
+          role: '3D Modeler & Rigger (Monster & Senjata)',
+          tools: 'Blender, Roblox MeshPart, AnimationConstraint',
+          desc: 'Membuat model monster dengan komponen terpisah (Armor Plate, Weakpoint Core, Sac, Tendon) agar bisa dirobek, plus model senjata Scrap-Modern & Monster-Bone Blade.',
+          phase: 'Fase 1 - 2',
+          priority: 'Wajib MVP',
+          priorityClass: 'tag-danger',
+          tier: 'mvp',
+          count: '1 - 2'
+        },
+        {
+          role: 'Map Builder & Environment Artist',
+          tools: 'Roblox Studio, Terrain, Lighting, CollectionService',
+          desc: 'Membangun Tembok Raksasa, Safe Shelter (Forge, Market, Bounty Board), Gerbang + Watchtower, Outer Villages (Village Siege), Smuggler Camp, dan 3 Danger Rings.',
+          phase: 'Fase 1 & 4',
+          priority: 'Wajib MVP',
+          priorityClass: 'tag-danger',
+          tier: 'mvp',
+          count: '1'
+        },
+        {
+          role: 'Animator (Monster & Aksi Survival)',
+          tools: 'Moon Animator / Blender Rig Animation',
+          desc: 'Animasi monster (patrol, lunge, crippled limp, stagger jatuh, spit) serta aksi pemain (ayunan Scrap Blade, reload, bandage/revive, carry teman buntung, carving).',
+          phase: 'Fase 1 - 2',
+          priority: 'Wajib MVP',
+          priorityClass: 'tag-warn',
+          tier: 'mvp',
+          count: '1'
+        },
+        {
+          role: 'UI/UX Designer & Client UI Scripter',
+          tools: 'Figma / Roblox ScreenGui, Luau UI',
+          desc: 'Mendesain & mengkode HUD Survival (Zona, Wanted, Ammo, Focus Scan, Witness Prompt), Shelter Forge, Weapon Mod Bench, Inventory Satchel/Stash, dan Trade UI.',
+          phase: 'Fase 1 & 3',
+          priority: 'Penting',
+          priorityClass: 'tag-info',
+          tier: 'scale',
+          count: '1'
+        },
+        {
+          role: 'VFX & Sound Designer',
+          tools: 'ParticleEmitter, Beam, Audio/SFX Mixing',
+          desc: 'Suar langit Village Siege, percikan armor deflect vs tear pop-off, ledakan acid/fire sac, SFX tembakan/reload/blade/carve, teriakan monster, dan ambien tegang luar tembok.',
+          phase: 'Fase 2 - 4',
+          priority: 'Scale-Up',
+          priorityClass: 'tag-info',
+          tier: 'scale',
+          count: '1'
+        },
+        {
+          role: 'Game Designer / Balancer & QA Playtester',
+          tools: 'Spreadsheet Balancing, WeaponConfig/MonsterConfig',
+          desc: 'Menyetel angka damage, TearPower, drop rate part MHW, nilai bounty PK, kurva Mastery XP, dan memimpin sesi uji multi-client (2 sampai 8 pemain) tiap akhir fase.',
+          phase: 'Fase 1 - 5',
+          priority: 'Bisa Rangkap',
+          priorityClass: 'tag-safe',
+          tier: 'scale',
+          count: '1'
+        }
+      ];
+
+      const rosterBody = document.getElementById('rosterTableBody');
+      const rosterFilterMeta = document.getElementById('rosterFilterMeta');
+      const kpiBtns = Array.from(document.querySelectorAll('[data-roster-filter]'));
+
+      const ROSTER_META_LABELS = {
+        all: 'Menampilkan semua 7 peran (4-5 orang Core MVP, atau 7-8 orang tim ideal scale-up).',
+        mvp: 'Filter aktif: 4 peran wajib Core MVP (estimasi 4-5 orang untuk Playtest Fase 1-3).',
+        scale: 'Filter aktif: 3 peran tambahan Scale-Up (2-3 orang untuk UI, VFX/SFX, & balancing/QA).'
+      };
+
+      function renderRoster(filter) {
+        const list = filter === 'all' ? ROSTER_DATA : ROSTER_DATA.filter((r) => r.tier === filter);
+        rosterBody.innerHTML = list.map((r) =>
+          '<tr>' +
+            '<td><div class="roster-role">' + r.role + '</div><div class="roster-tools">' + r.tools + '</div></td>' +
+            '<td>' + r.desc + '</td>' +
+            '<td style="white-space:nowrap;">' + r.phase + '</td>' +
+            '<td class="num"><span class="tag-chip ' + r.priorityClass + '">' + r.priority + '</span></td>' +
+            '<td class="num">' + r.count + '</td>' +
+          '</tr>'
+        ).join('');
+        rosterFilterMeta.textContent = ROSTER_META_LABELS[filter] || '';
+        kpiBtns.forEach((b) => b.setAttribute('aria-pressed', b.getAttribute('data-roster-filter') === filter ? 'true' : 'false'));
+      }
+
+      kpiBtns.forEach((b) => b.addEventListener('click', () => renderRoster(b.getAttribute('data-roster-filter'))));
+      renderRoster('all');
+
+      goToSlide(0);
+    })();
+  </script>
+</body>
+</html>

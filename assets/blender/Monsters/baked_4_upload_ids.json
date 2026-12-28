@@ -1,0 +1,34 @@
+{
+  "RukoLurker": {
+    "Model": 79811236468443,
+    "AlbedoDecal": 116870233889385,
+    "NormalDecal": 84803486368171,
+    "MetalnessDecal": 102181428262975,
+    "RoughnessDecal": 134709383039936,
+    "EmissiveDecal": 120878499899897
+  },
+  "CiliwungCrawler": {
+    "Model": 93963233873830,
+    "AlbedoDecal": 104207486054998,
+    "NormalDecal": 104962408450766,
+    "MetalnessDecal": 119810246007883,
+    "RoughnessDecal": 97285881816459,
+    "EmissiveDecal": 132605997175741
+  },
+  "WendigoWalker": {
+    "Model": 133653860321144,
+    "AlbedoDecal": 117913709850992,
+    "NormalDecal": 130179234543348,
+    "MetalnessDecal": 133653418213540,
+    "RoughnessDecal": 100744408568936,
+    "EmissiveDecal": 94556116574945
+  },
+  "CinderGoliath": {
+    "Model": 136827188118387,
+    "AlbedoDecal": 126552021943360,
+    "NormalDecal": 121058214294535,
+    "MetalnessDecal": 78428678571743,
+    "RoughnessDecal": 117287029291906,
+    "EmissiveDecal": 71705620910980
+  }
+}

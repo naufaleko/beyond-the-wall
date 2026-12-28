@@ -1,0 +1,68 @@
+{
+  "BlockPistol": {
+    "weaponId": "BlockPistol",
+    "meshName": "PistolMesh",
+    "verts": 852,
+    "tris": 1560,
+    "sizeStuds": [
+      0.38,
+      1.42,
+      1.822
+    ],
+    "robloxMeshOffsetFromHandle": [
+      -0.0,
+      0.105,
+      -0.5288
+    ],
+    "robloxMuzzleFromHandle": [
+      -0.0,
+      0.58,
+      -1.44
+    ],
+    "glbFile": "d:\\roblokx nopal\\Test-map\\assets\\blender\\Firearms\\BlockPistol.glb"
+  },
+  "BlockShotgun": {
+    "weaponId": "BlockShotgun",
+    "meshName": "ShotgunMesh",
+    "verts": 1156,
+    "tris": 2104,
+    "sizeStuds": [
+      0.516,
+      1.28,
+      4.825
+    ],
+    "robloxMeshOffsetFromHandle": [
+      -0.043,
+      0.22,
+      -1.0275
+    ],
+    "robloxMuzzleFromHandle": [
+      -0.0,
+      0.59,
+      -3.44
+    ],
+    "glbFile": "d:\\roblokx nopal\\Test-map\\assets\\blender\\Firearms\\BlockShotgun.glb"
+  },
+  "BlockSMG": {
+    "weaponId": "BlockSMG",
+    "meshName": "SmgMesh",
+    "verts": 1032,
+    "tris": 1888,
+    "sizeStuds": [
+      0.565,
+      1.719,
+      2.94
+    ],
+    "robloxMeshOffsetFromHandle": [
+      -0.0575,
+      0.0156,
+      -0.56
+    ],
+    "robloxMuzzleFromHandle": [
+      -0.0,
+      0.54,
+      -2.04
+    ],
+    "glbFile": "d:\\roblokx nopal\\Test-map\\assets\\blender\\Firearms\\BlockSMG.glb"
+  }
+}

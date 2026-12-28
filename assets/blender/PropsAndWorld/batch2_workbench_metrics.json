@@ -1,0 +1,32 @@
+{
+  "ArtisanWorkbench": {
+    "file": "ArtisanWorkbench.glb",
+    "verts": 1764,
+    "tris": 3232,
+    "sizeStuds": [
+      8.979,
+      6.699,
+      3.366
+    ],
+    "robloxCenterOffsetFromGroundOrigin": [
+      0.34,
+      3.35,
+      -0.053
+    ]
+  },
+  "SalvageCrate": {
+    "file": "SalvageCrate.glb",
+    "verts": 592,
+    "tris": 1084,
+    "sizeStuds": [
+      3.46,
+      1.92,
+      2.38
+    ],
+    "robloxCenterOffsetFromGroundOrigin": [
+      0.0,
+      0.96,
+      -0.04
+    ]
+  }
+}

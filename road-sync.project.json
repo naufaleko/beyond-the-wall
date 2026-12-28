@@ -1,0 +1,48 @@
+{
+  "name": "BeyondTheWall-RoadSync",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "$ignoreUnknownInstances": true,
+      "Shared": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "WeaponAssets": {
+          "$path": "src/shared/WeaponAssets.luau"
+        },
+        "PbrSurfaceAppearances": {
+          "$path": "src/shared/PbrSurfaceAppearances.model.json"
+        },
+        "survival": {
+          "$className": "Folder",
+          "$ignoreUnknownInstances": true,
+          "JakartaRoadNetworkData": {
+            "$path": "src/shared/survival/JakartaRoadNetworkData.luau"
+          }
+        }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "$ignoreUnknownInstances": true,
+      "Server": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true,
+        "survival": {
+          "$className": "Folder",
+          "$ignoreUnknownInstances": true,
+          "CloudModelLoader": {
+            "$path": "src/server/survival/CloudModelLoader.luau"
+          },
+          "SandboxWorldBuilder": {
+            "$path": "src/server/survival/SandboxWorldBuilder.luau"
+          },
+          "JakartaRoadSurfaceBuilder": {
+            "$path": "src/server/survival/JakartaRoadSurfaceBuilder.luau"
+          }
+        }
+      }
+    }
+  }
+}

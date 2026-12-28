@@ -1,0 +1,82 @@
+{
+  "monster": "NocturnalAlphaHound",
+  "fps": 30,
+  "clips": {
+    "NocturnalAlphaHound_Idle": {
+      "frames": 120,
+      "seconds": 4.0,
+      "loop": true
+    },
+    "NocturnalAlphaHound_Walk": {
+      "frames": 40,
+      "seconds": 1.333,
+      "loop": true
+    },
+    "NocturnalAlphaHound_Run": {
+      "frames": 24,
+      "seconds": 0.8,
+      "loop": true
+    },
+    "NocturnalAlphaHound_TurnL": {
+      "frames": 40,
+      "seconds": 1.333,
+      "loop": true
+    },
+    "NocturnalAlphaHound_TurnR": {
+      "frames": 40,
+      "seconds": 1.333,
+      "loop": true
+    },
+    "NocturnalAlphaHound_Attack1": {
+      "frames": 41,
+      "seconds": 1.367,
+      "loop": false
+    },
+    "NocturnalAlphaHound_Attack2": {
+      "frames": 49,
+      "seconds": 1.633,
+      "loop": false
+    },
+    "NocturnalAlphaHound_Attack3": {
+      "frames": 62,
+      "seconds": 2.067,
+      "loop": false
+    },
+    "NocturnalAlphaHound_Stagger": {
+      "frames": 45,
+      "seconds": 1.5,
+      "loop": false
+    }
+  },
+  "previews": {
+    "NocturnalAlphaHound_Walk_compression": {
+      "frames": 40,
+      "seconds": 1.333,
+      "loop": true,
+      "preview_frame": 11,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_NOCTURNALALPHAHOUND_WALK_COMPRESSION_GAIT_BOB.png"
+    },
+    "NocturnalAlphaHound_Walk_lift": {
+      "frames": 40,
+      "seconds": 1.333,
+      "loop": true,
+      "preview_frame": 21,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_NOCTURNALALPHAHOUND_WALK_LIFT_GAIT_BOB.png"
+    },
+    "NocturnalAlphaHound_Run_compression": {
+      "frames": 24,
+      "seconds": 0.8,
+      "loop": true,
+      "preview_frame": 1,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_NOCTURNALALPHAHOUND_RUN_COMPRESSION_GAIT_BOB.png"
+    },
+    "NocturnalAlphaHound_Run_airborne": {
+      "frames": 24,
+      "seconds": 0.8,
+      "loop": true,
+      "preview_frame": 13,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_NOCTURNALALPHAHOUND_RUN_AIRBORNE_GAIT_BOB.png"
+    },
+    "sheet": "assets/blender/Monsters/preview/blocking/MONSTER_NOCTURNALALPHAHOUND_GAIT_BOB_WALK_RUN.png"
+  }
+}

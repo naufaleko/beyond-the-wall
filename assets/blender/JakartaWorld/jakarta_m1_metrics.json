@@ -1,0 +1,152 @@
+{
+  "CiliwungCliffWall": {
+    "file": "CiliwungCliffWall.glb",
+    "verts": 252,
+    "tris": 480,
+    "sizeStuds": [
+      34.118,
+      25.992,
+      13.631
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      -0.166,
+      13.726,
+      -0.167
+    ]
+  },
+  "TropicalRockOutcrop": {
+    "file": "TropicalRockOutcrop.glb",
+    "verts": 168,
+    "tris": 320,
+    "sizeStuds": [
+      12.082,
+      7.5,
+      8.187
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      -0.145,
+      4.052,
+      -0.609
+    ]
+  },
+  "CraterBasaltSpire": {
+    "file": "CraterBasaltSpire.glb",
+    "verts": 102,
+    "tris": 180,
+    "sizeStuds": [
+      8.942,
+      20.458,
+      7.301
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.177,
+      10.009,
+      -0.194
+    ]
+  },
+  "IronWall_Segment": {
+    "file": "IronWall_Segment.glb",
+    "verts": 360,
+    "tris": 660,
+    "sizeStuds": [
+      32.2,
+      18.8,
+      6.0
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      9.4,
+      -0.0
+    ]
+  },
+  "IronWall_CornerBastion": {
+    "file": "IronWall_CornerBastion.glb",
+    "verts": 216,
+    "tris": 388,
+    "sizeStuds": [
+      10.4,
+      21.47,
+      10.4
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      10.735,
+      -0.0
+    ]
+  },
+  "ShelterMedicalStation": {
+    "file": "ShelterMedicalStation.glb",
+    "verts": 528,
+    "tris": 968,
+    "sizeStuds": [
+      8.12,
+      7.56,
+      3.52
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      3.78,
+      -0.0
+    ]
+  },
+  "PerkBench": {
+    "file": "PerkBench.glb",
+    "verts": 728,
+    "tris": 1332,
+    "sizeStuds": [
+      7.72,
+      7.14,
+      3.965
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      3.57,
+      -0.323
+    ]
+  },
+  "ConvoyDropOffBoard": {
+    "file": "ConvoyDropOffBoard.glb",
+    "verts": 344,
+    "tris": 628,
+    "sizeStuds": [
+      6.9,
+      9.86,
+      2.601
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      4.93,
+      -0.179
+    ]
+  },
+  "DummyHeadSack": {
+    "file": "DummyHeadSack.glb",
+    "verts": 96,
+    "tris": 176,
+    "sizeStuds": [
+      1.3,
+      1.707,
+      1.36
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      0.174,
+      -0.02
+    ]
+  },
+  "DummyTorsoPad": {
+    "file": "DummyTorsoPad.glb",
+    "verts": 168,
+    "tris": 308,
+    "sizeStuds": [
+      2.22,
+      1.72,
+      1.34
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      0.0,
+      -0.01
+    ]
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "RukoRollingDoor_Enterable": {
+    "file": "RukoRollingDoor_Enterable.glb",
+    "fileBytes": 343828,
+    "verts": 654,
+    "tris": 1196,
+    "minBlender": [
+      -10.2,
+      -12.592,
+      -6.5
+    ],
+    "maxBlender": [
+      10.2,
+      12.592,
+      30.2
+    ],
+    "sizeStuds": [
+      20.4,
+      36.7,
+      25.185
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      11.85,
+      -0.0
+    ]
+  },
+  "RukoRowBlock_Closed": {
+    "file": "RukoRowBlock_Closed.glb",
+    "fileBytes": 359492,
+    "verts": 852,
+    "tris": 1556,
+    "minBlender": [
+      -23.0,
+      -12.597,
+      -7.0
+    ],
+    "maxBlender": [
+      23.05,
+      12.597,
+      31.6
+    ],
+    "sizeStuds": [
+      46.05,
+      38.6,
+      25.194
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.025,
+      12.3,
+      -0.0
+    ]
+  },
+  "KampungHouse_Breached": {
+    "file": "KampungHouse_Breached.glb",
+    "fileBytes": 345892,
+    "verts": 684,
+    "tris": 1248,
+    "minBlender": [
+      -11.4,
+      -11.197,
+      -6.5
+    ],
+    "maxBlender": [
+      11.4,
+      11.197,
+      26.4
+    ],
+    "sizeStuds": [
+      22.8,
+      32.9,
+      22.394
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      9.95,
+      -0.0
+    ]
+  },
+  "KampungClusterBlock": {
+    "file": "KampungClusterBlock.glb",
+    "fileBytes": 337348,
+    "verts": 570,
+    "tris": 1036,
+    "minBlender": [
+      -19.2,
+      -13.999,
+      -7.0
+    ],
+    "maxBlender": [
+      19.2,
+      13.999,
+      22.6
+    ],
+    "sizeStuds": [
+      38.4,
+      29.6,
+      27.998
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      7.8,
+      -0.0
+    ]
+  },
+  "JakartaKampungPortal": {
+    "file": "JakartaKampungPortal.glb",
+    "fileBytes": 334704,
+    "verts": 496,
+    "tris": 888,
+    "minBlender": [
+      -12.91,
+      -1.7,
+      -3.5
+    ],
+    "maxBlender": [
+      12.91,
+      1.7,
+      24.3
+    ],
+    "sizeStuds": [
+      25.82,
+      27.8,
+      3.4
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      10.4,
+      -0.0
+    ]
+  }
+}

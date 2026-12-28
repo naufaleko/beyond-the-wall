@@ -1,0 +1,117 @@
+{
+  "monster": "CinderGoliath",
+  "fps": 30,
+  "clips": {
+    "CinderGoliath_Idle": {
+      "frames": 150,
+      "seconds": 5.0,
+      "loop": true
+    },
+    "CinderGoliath_Walk": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true
+    },
+    "CinderGoliath_Run": {
+      "frames": 36,
+      "seconds": 1.2,
+      "loop": true
+    },
+    "CinderGoliath_TurnL": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true
+    },
+    "CinderGoliath_TurnR": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true
+    },
+    "CinderGoliath_Attack1": {
+      "frames": 79,
+      "seconds": 2.633,
+      "loop": false
+    },
+    "CinderGoliath_Attack2": {
+      "frames": 123,
+      "seconds": 4.1,
+      "loop": false
+    },
+    "CinderGoliath_Attack3": {
+      "frames": 67,
+      "seconds": 2.233,
+      "loop": false
+    },
+    "CinderGoliath_Stagger": {
+      "frames": 61,
+      "seconds": 2.033,
+      "loop": false
+    }
+  },
+  "previews": {
+    "CinderGoliath_Idle": {
+      "frames": 150,
+      "seconds": 5.0,
+      "loop": true,
+      "preview_frame": 53,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CINDERGOLIATH_IDLE_BLOCKING.png"
+    },
+    "CinderGoliath_Walk": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true,
+      "preview_frame": 16,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CINDERGOLIATH_WALK_BLOCKING.png"
+    },
+    "CinderGoliath_Run": {
+      "frames": 36,
+      "seconds": 1.2,
+      "loop": true,
+      "preview_frame": 10,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CINDERGOLIATH_RUN_BLOCKING.png"
+    },
+    "CinderGoliath_TurnL": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true,
+      "preview_frame": 31,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CINDERGOLIATH_TURNL_BLOCKING.png"
+    },
+    "CinderGoliath_TurnR": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true,
+      "preview_frame": 31,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CINDERGOLIATH_TURNR_BLOCKING.png"
+    },
+    "CinderGoliath_Attack1": {
+      "frames": 79,
+      "seconds": 2.633,
+      "loop": false,
+      "preview_frame": 44,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CINDERGOLIATH_ATTACK1_BLOCKING.png"
+    },
+    "CinderGoliath_Attack2": {
+      "frames": 123,
+      "seconds": 4.1,
+      "loop": false,
+      "preview_frame": 69,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CINDERGOLIATH_ATTACK2_BLOCKING.png"
+    },
+    "CinderGoliath_Attack3": {
+      "frames": 67,
+      "seconds": 2.233,
+      "loop": false,
+      "preview_frame": 38,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CINDERGOLIATH_ATTACK3_BLOCKING.png"
+    },
+    "CinderGoliath_Stagger": {
+      "frames": 61,
+      "seconds": 2.033,
+      "loop": false,
+      "preview_frame": 35,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CINDERGOLIATH_STAGGER_BLOCKING.png"
+    },
+    "sheet": "assets/blender/Monsters/preview/blocking/MONSTER_CINDERGOLIATH_BLOCKING_FULLBODY.png"
+  }
+}

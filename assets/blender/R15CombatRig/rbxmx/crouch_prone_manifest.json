@@ -1,0 +1,79 @@
+{
+  "generated_at": "2026-12-15T01:42:28.229463",
+  "fps": 60,
+  "contact_sheet": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\R15CombatRig\\preview\\CROUCH_PRONE_CONTACT_SHEET.png",
+  "clips": [
+    {
+      "clip": "ALS_Crouch_Idle",
+      "duration_sec": 1.6,
+      "frames_60fps": 96,
+      "keyframes_exported": 49,
+      "loop": true,
+      "priority": "Movement",
+      "rbxmx": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\R15CombatRig\\rbxmx\\ALS_Crouch_Idle.rbxmx"
+    },
+    {
+      "clip": "ALS_Crouch_Walk_F",
+      "duration_sec": 0.8,
+      "frames_60fps": 48,
+      "keyframes_exported": 25,
+      "loop": true,
+      "priority": "Movement",
+      "rbxmx": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\R15CombatRig\\rbxmx\\ALS_Crouch_Walk_F.rbxmx"
+    },
+    {
+      "clip": "ALS_Crouch_Walk_B",
+      "duration_sec": 0.8,
+      "frames_60fps": 48,
+      "keyframes_exported": 25,
+      "loop": true,
+      "priority": "Movement",
+      "rbxmx": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\R15CombatRig\\rbxmx\\ALS_Crouch_Walk_B.rbxmx"
+    },
+    {
+      "clip": "ALS_Crouch_Walk_L",
+      "duration_sec": 0.76,
+      "frames_60fps": 46,
+      "keyframes_exported": 24,
+      "loop": true,
+      "priority": "Movement",
+      "rbxmx": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\R15CombatRig\\rbxmx\\ALS_Crouch_Walk_L.rbxmx"
+    },
+    {
+      "clip": "ALS_Crouch_Walk_R",
+      "duration_sec": 0.76,
+      "frames_60fps": 46,
+      "keyframes_exported": 24,
+      "loop": true,
+      "priority": "Movement",
+      "rbxmx": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\R15CombatRig\\rbxmx\\ALS_Crouch_Walk_R.rbxmx"
+    },
+    {
+      "clip": "ALS_Prone_Idle",
+      "duration_sec": 1.8,
+      "frames_60fps": 108,
+      "keyframes_exported": 55,
+      "loop": true,
+      "priority": "Movement",
+      "rbxmx": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\R15CombatRig\\rbxmx\\ALS_Prone_Idle.rbxmx"
+    },
+    {
+      "clip": "ALS_Prone_Crawl_F",
+      "duration_sec": 1.0,
+      "frames_60fps": 60,
+      "keyframes_exported": 31,
+      "loop": true,
+      "priority": "Movement",
+      "rbxmx": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\R15CombatRig\\rbxmx\\ALS_Prone_Crawl_F.rbxmx"
+    },
+    {
+      "clip": "ALS_Prone_Crawl_B",
+      "duration_sec": 1.0,
+      "frames_60fps": 60,
+      "keyframes_exported": 31,
+      "loop": true,
+      "priority": "Movement",
+      "rbxmx": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\R15CombatRig\\rbxmx\\ALS_Prone_Crawl_B.rbxmx"
+    }
+  ]
+}

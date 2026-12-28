@@ -1,0 +1,117 @@
+{
+  "monster": "RukoLurker",
+  "fps": 30,
+  "clips": {
+    "RukoLurker_Idle": {
+      "frames": 120,
+      "seconds": 4.0,
+      "loop": true
+    },
+    "RukoLurker_Walk": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true
+    },
+    "RukoLurker_Run": {
+      "frames": 18,
+      "seconds": 0.6,
+      "loop": true
+    },
+    "RukoLurker_TurnL": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true
+    },
+    "RukoLurker_TurnR": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true
+    },
+    "RukoLurker_Attack1": {
+      "frames": 49,
+      "seconds": 1.633,
+      "loop": false
+    },
+    "RukoLurker_Attack2": {
+      "frames": 41,
+      "seconds": 1.367,
+      "loop": false
+    },
+    "RukoLurker_Attack3": {
+      "frames": 49,
+      "seconds": 1.633,
+      "loop": false
+    },
+    "RukoLurker_Stagger": {
+      "frames": 39,
+      "seconds": 1.3,
+      "loop": false
+    }
+  },
+  "previews": {
+    "RukoLurker_Idle": {
+      "frames": 120,
+      "seconds": 4.0,
+      "loop": true,
+      "preview_frame": 43,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_RUKOLURKER_IDLE_BLOCKING.png"
+    },
+    "RukoLurker_Walk": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true,
+      "preview_frame": 16,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_RUKOLURKER_WALK_BLOCKING.png"
+    },
+    "RukoLurker_Run": {
+      "frames": 18,
+      "seconds": 0.6,
+      "loop": true,
+      "preview_frame": 5,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_RUKOLURKER_RUN_BLOCKING.png"
+    },
+    "RukoLurker_TurnL": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true,
+      "preview_frame": 31,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_RUKOLURKER_TURNL_BLOCKING.png"
+    },
+    "RukoLurker_TurnR": {
+      "frames": 60,
+      "seconds": 2.0,
+      "loop": true,
+      "preview_frame": 31,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_RUKOLURKER_TURNR_BLOCKING.png"
+    },
+    "RukoLurker_Attack1": {
+      "frames": 49,
+      "seconds": 1.633,
+      "loop": false,
+      "preview_frame": 28,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_RUKOLURKER_ATTACK1_BLOCKING.png"
+    },
+    "RukoLurker_Attack2": {
+      "frames": 41,
+      "seconds": 1.367,
+      "loop": false,
+      "preview_frame": 24,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_RUKOLURKER_ATTACK2_BLOCKING.png"
+    },
+    "RukoLurker_Attack3": {
+      "frames": 49,
+      "seconds": 1.633,
+      "loop": false,
+      "preview_frame": 28,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_RUKOLURKER_ATTACK3_BLOCKING.png"
+    },
+    "RukoLurker_Stagger": {
+      "frames": 39,
+      "seconds": 1.3,
+      "loop": false,
+      "preview_frame": 22,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_RUKOLURKER_STAGGER_BLOCKING.png"
+    },
+    "sheet": "assets/blender/Monsters/preview/blocking/MONSTER_RUKOLURKER_BLOCKING_FULLBODY.png"
+  }
+}

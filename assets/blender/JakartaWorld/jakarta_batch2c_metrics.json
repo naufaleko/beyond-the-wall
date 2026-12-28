@@ -1,0 +1,184 @@
+{
+  "SmugglerTarpCanopy": {
+    "file": "SmugglerTarpCanopy.glb",
+    "fileBytes": 414896,
+    "verts": 600,
+    "tris": 1088,
+    "minBlender": [
+      -9.8,
+      -8.058,
+      -2.2
+    ],
+    "maxBlender": [
+      9.8,
+      8.058,
+      13.869
+    ],
+    "sizeStuds": [
+      19.6,
+      16.069,
+      16.115
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      5.835,
+      -0.0
+    ]
+  },
+  "ContrabandCrateStack": {
+    "file": "ContrabandCrateStack.glb",
+    "fileBytes": 356188,
+    "verts": 144,
+    "tris": 264,
+    "minBlender": [
+      -4.3,
+      -3.2,
+      -0.8
+    ],
+    "maxBlender": [
+      4.3,
+      3.2,
+      4.695
+    ],
+    "sizeStuds": [
+      8.6,
+      5.495,
+      6.4
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      1.948,
+      -0.0
+    ]
+  },
+  "BurningOilDrum": {
+    "file": "BurningOilDrum.glb",
+    "fileBytes": 354176,
+    "verts": 202,
+    "tris": 368,
+    "minBlender": [
+      -1.65,
+      -1.65,
+      -0.9
+    ],
+    "maxBlender": [
+      1.65,
+      1.65,
+      4.742
+    ],
+    "sizeStuds": [
+      3.3,
+      5.642,
+      3.3
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      1.921,
+      -0.0
+    ]
+  },
+  "OutlawBountyBoard": {
+    "file": "OutlawBountyBoard.glb",
+    "fileBytes": 394572,
+    "verts": 424,
+    "tris": 776,
+    "minBlender": [
+      -5.7,
+      -1.903,
+      -2.0
+    ],
+    "maxBlender": [
+      5.7,
+      1.903,
+      10.55
+    ],
+    "sizeStuds": [
+      11.4,
+      12.55,
+      3.807
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      4.275,
+      -0.0
+    ]
+  },
+  "TropicalBanyanTree": {
+    "file": "TropicalBanyanTree.glb",
+    "fileBytes": 378220,
+    "verts": 526,
+    "tris": 972,
+    "minBlender": [
+      -13.818,
+      -14.346,
+      -3.5
+    ],
+    "maxBlender": [
+      13.965,
+      14.164,
+      30.602
+    ],
+    "sizeStuds": [
+      27.783,
+      34.102,
+      28.51
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.073,
+      13.551,
+      0.091
+    ]
+  },
+  "TropicalUnderbrushCluster": {
+    "file": "TropicalUnderbrushCluster.glb",
+    "fileBytes": 386500,
+    "verts": 490,
+    "tris": 892,
+    "minBlender": [
+      -5.582,
+      -5.073,
+      -1.3
+    ],
+    "maxBlender": [
+      5.582,
+      5.073,
+      4.809
+    ],
+    "sizeStuds": [
+      11.164,
+      6.109,
+      10.147
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      1.755,
+      -0.0
+    ]
+  },
+  "Ring3ScorchedShell": {
+    "file": "Ring3ScorchedShell.glb",
+    "fileBytes": 421420,
+    "verts": 648,
+    "tris": 1164,
+    "minBlender": [
+      -12.0,
+      -10.0,
+      -7.5
+    ],
+    "maxBlender": [
+      12.0,
+      10.0,
+      25.414
+    ],
+    "sizeStuds": [
+      24.0,
+      32.914,
+      20.0
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      8.957,
+      -0.0
+    ]
+  }
+}

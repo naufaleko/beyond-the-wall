@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beyond The Wall - PC UI Asset System</title>
+  <style>
+    :root {
+      --obsidian: #06090e;
+      --smoke: #0b1018;
+      --surface: #101620;
+      --surface-alt: #18212e;
+      --track: #1a2330;
+      --hairline: #566880;
+      --hairline-bright: #a8bccf;
+      --orange: #ff700c;
+      --orange-hover: #ff9434;
+      --amber: #f28618;
+      --orange-ink: #070a0e;
+      --white: #ffffff;
+      --secondary: #e4ecf8;
+      --muted: #b2c2d6;
+      --emerald: #38e4a4;
+      --red: #f84452;
+      --cyan: #56d4ff;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.38);
+      --ease: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--obsidian);
+      color: var(--white);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    a,
+    button {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 3px solid var(--cyan);
+      outline-offset: 3px;
+    }
+
+    .page {
+      min-height: 100vh;
+      background:
+        linear-gradient(90deg, rgba(255, 112, 12, 0.06), transparent 24%),
+        var(--obsidian);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 68px;
+      padding: 12px clamp(20px, 4vw, 72px);
+      border-bottom: 1px solid rgba(168, 188, 207, 0.22);
+      background: rgba(6, 9, 14, 0.96);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      border: 1px solid var(--orange);
+      background: var(--surface);
+      color: var(--orange);
+      font-family: "Arial Narrow", "Segoe UI", sans-serif;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .brand-name {
+      display: block;
+      font-family: "Arial Narrow", "Segoe UI", sans-serif;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+    }
+
+    .brand-meta {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .topnav a {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 12px;
+      border: 1px solid transparent;
+      color: var(--secondary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .topnav a:hover {
+      border-color: var(--hairline);
+      background: var(--surface);
+      color: var(--white);
+    }
+
+    main {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 72px 0 96px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+      gap: 56px;
+      align-items: end;
+      padding-bottom: 56px;
+      border-bottom: 1px solid rgba(168, 188, 207, 0.22);
+    }
+
+    .kicker {
+      margin: 0 0 14px;
+      color: var(--orange);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin-bottom: 18px;
+      font-family: "Arial Narrow", "Segoe UI", sans-serif;
+      font-size: clamp(48px, 8vw, 96px);
+      line-height: 0.92;
+      letter-spacing: -0.035em;
+      text-transform: uppercase;
+    }
+
+    .lead {
+      max-width: 720px;
+      margin-bottom: 0;
+      color: var(--secondary);
+      font-size: clamp(17px, 2vw, 20px);
+    }
+
+    .hero-note {
+      padding: 22px;
+      border-left: 3px solid var(--orange);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .hero-note strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--white);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    section {
+      padding-top: 72px;
+      scroll-margin-top: 88px;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+      margin-bottom: 28px;
+    }
+
+    .section-index {
+      color: var(--orange);
+      font-family: "Arial Narrow", "Segoe UI", sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin-bottom: 8px;
+      font-family: "Arial Narrow", "Segoe UI", sans-serif;
+      font-size: clamp(30px, 5vw, 54px);
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .section-copy {
+      max-width: 760px;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .asset {
+      grid-column: span 4;
+      min-width: 0;
+      padding: 22px;
+      border: 1px solid rgba(168, 188, 207, 0.22);
+      background: var(--surface);
+    }
+
+    .asset.wide {
+      grid-column: span 8;
+    }
+
+    .asset.full {
+      grid-column: 1 / -1;
+    }
+
+    .asset-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+      margin-bottom: 18px;
+    }
+
+    .asset-title h3 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .asset-title span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .runtime-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(240px, 0.75fr);
+      gap: 16px;
+    }
+
+    .token-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .token {
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      padding: 12px;
+      border: 1px solid rgba(168, 188, 207, 0.22);
+      background: var(--swatch);
+      color: var(--swatch-text, var(--white));
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .token code {
+      margin-top: 4px;
+      font-family: "Roboto Mono", Consolas, monospace;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 10px 16px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      color: var(--white);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      transition: transform 120ms var(--ease), background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .btn:hover {
+      border-color: var(--hairline-bright);
+      background: var(--track);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn.primary {
+      border-color: var(--orange);
+      background: var(--orange);
+      color: var(--orange-ink);
+    }
+
+    .btn.primary:hover {
+      background: var(--orange-hover);
+    }
+
+    .btn.danger {
+      border-color: var(--red);
+      background: var(--red);
+      color: var(--white);
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+    }
+
+    .key-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 8px;
+      border: 1px solid var(--hairline);
+      background: var(--obsidian);
+      color: var(--secondary);
+      font-family: "Roboto Mono", Consolas, monospace;
+      font-weight: 900;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 5px 10px;
+      border: 1px solid var(--hairline);
+      background: var(--surface-alt);
+      color: var(--secondary);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .status.ok {
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .status.warn {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .status.critical {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .meter {
+      position: relative;
+      height: 14px;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      background: var(--track);
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: var(--fill, 68%);
+      background: var(--orange);
+      transition: width 220ms var(--ease);
+    }
+
+    .meter.cyan .meter-fill {
+      background: var(--cyan);
+    }
+
+    .meter.emerald .meter-fill {
+      background: var(--emerald);
+    }
+
+    .hud-preview {
+      min-height: 300px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--hairline);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 35%),
+        #121923;
+    }
+
+    .hud-preview::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, transparent 49.8%, rgba(168, 188, 207, 0.12) 50%, transparent 50.2%),
+        linear-gradient(0deg, transparent 49.8%, rgba(168, 188, 207, 0.12) 50%, transparent 50.2%);
+      pointer-events: none;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hud-block {
+      padding: 10px 12px;
+      border: 1px solid var(--hairline);
+      background: rgba(6, 9, 14, 0.88);
+    }
+
+    .hud-label {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hud-value {
+      margin-top: 4px;
+      color: var(--white);
+      font-family: "Arial Narrow", "Segoe UI", sans-serif;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .hud-bottom {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .weapon-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .weapon-slot {
+      min-height: 58px;
+      padding: 8px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--muted);
+      text-align: left;
+    }
+
+    .weapon-slot.active {
+      border-color: var(--orange);
+      background: var(--orange);
+      color: var(--orange-ink);
+    }
+
+    .weapon-slot strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .weapon-slot span {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+    }
+
+    .tablist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab {
+      min-height: 44px;
+      padding: 9px 14px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--secondary);
+      font-weight: 800;
+    }
+
+    .tab[aria-selected="true"] {
+      border-color: var(--orange);
+      background: var(--orange);
+      color: var(--orange-ink);
+    }
+
+    .tab-panel {
+      display: none;
+      min-height: 132px;
+      padding: 18px;
+      border: 1px solid var(--hairline);
+      background: var(--obsidian);
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .state-card {
+      min-height: 150px;
+      padding: 18px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+    }
+
+    .state-card strong {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--orange);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .skeleton {
+      height: 10px;
+      margin-top: 10px;
+      background: var(--track);
+      animation: breathe 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes breathe {
+      from {
+        opacity: 0.45;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(6, 9, 14, 0.78);
+    }
+
+    .dialog-backdrop.open {
+      display: grid;
+    }
+
+    .dialog {
+      width: min(520px, 100%);
+      padding: 24px;
+      border: 1px solid var(--orange);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .dialog h3 {
+      margin-bottom: 10px;
+      font-family: "Arial Narrow", "Segoe UI", sans-serif;
+      font-size: 28px;
+      text-transform: uppercase;
+    }
+
+    .dialog p {
+      color: var(--muted);
+    }
+
+    .reason-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      counter-reset: reasons;
+    }
+
+    .reason {
+      padding: 18px;
+      border-top: 2px solid var(--orange);
+      background: var(--surface);
+      color: var(--muted);
+      counter-increment: reasons;
+    }
+
+    .reason::before {
+      content: "0" counter(reasons);
+      display: block;
+      margin-bottom: 8px;
+      color: var(--orange);
+      font-family: "Roboto Mono", Consolas, monospace;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .reason strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--white);
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      margin-top: 72px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(168, 188, 207, 0.22);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 820px) {
+      .topbar {
+        align-items: flex-start;
+      }
+
+      .topnav {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .hero,
+      .section-head {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .asset,
+      .asset.wide {
+        grid-column: 1 / -1;
+      }
+
+      .runtime-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .token-row,
+      .state-grid,
+      .reason-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      main {
+        width: min(100% - 28px, 1180px);
+        padding-top: 48px;
+      }
+
+      .topbar {
+        padding: 10px 14px;
+      }
+
+      .brand-meta,
+      .topnav a {
+        display: none;
+      }
+
+      .topnav a:first-child {
+        display: inline-flex;
+      }
+
+      h1 {
+        font-size: clamp(42px, 15vw, 68px);
+      }
+
+      .token-row,
+      .state-grid,
+      .reason-list {
+        grid-template-columns: 1fr;
+      }
+
+      .hud-bottom {
+        grid-template-columns: 1fr;
+      }
+
+      .footer {
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Kembali ke awal">
+        <span class="brand-mark">BW</span>
+        <span>
+          <span class="brand-name">BEYOND THE WALL</span>
+          <span class="brand-meta">PC UI asset system / reference</span>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Navigasi halaman">
+        <a href="#foundation">FOUNDATION</a>
+        <a href="#components">COMPONENTS</a>
+        <a href="#hud">HUD</a>
+        <a href="#modules">MODULES</a>
+        <a href="#runtime-atlas">RUNTIME</a>
+        <a href="#states">STATES</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <div class="hero">
+        <div>
+          <p class="kicker">Desktop UI / Tactical survival</p>
+          <h1>PC asset library</h1>
+          <p class="lead">Satu halaman untuk warna, tipe, tombol, status, meter, HUD, terminal, dan state yang dipakai untuk versi PC.</p>
+        </div>
+        <aside class="hero-note">
+          <strong>Design read</strong>
+          Reading this as: UI asset catalog for tactical survival, in an obsidian and signal-orange visual language, dial ENERGY 2 / RHYTHM 3 / MOTION 1.
+        </aside>
+      </div>
+
+      <section id="foundation">
+        <div class="section-head">
+          <div class="section-index">01 / Foundation</div>
+          <div>
+            <h2>Color and type</h2>
+            <p class="section-copy">Token utama diambil dari SHD UI theme. Orange dipakai sebagai sinyal aksi, bukan dekorasi menyeluruh.</p>
+          </div>
+        </div>
+
+        <div class="asset-grid">
+          <article class="asset full">
+            <div class="asset-title">
+              <h3>Core palette</h3>
+              <span>2 cores + 1 accent</span>
+            </div>
+            <div class="token-row">
+              <div class="token" style="--swatch:#06090e; --swatch-text:#ffffff;">OBSIDIAN <code>#06090E</code></div>
+              <div class="token" style="--swatch:#101620; --swatch-text:#ffffff;">SURFACE <code>#101620</code></div>
+              <div class="token" style="--swatch:#ff700c; --swatch-text:#070a0e;">SIGNAL <code>#FF700C</code></div>
+              <div class="token" style="--swatch:#56d4ff; --swatch-text:#070a0e;">POSTURE <code>#56D4FF</code></div>
+            </div>
+          </article>
+
+          <article class="asset wide">
+            <div class="asset-title">
+              <h3>Typography roles</h3>
+              <span>Display / body / mono</span>
+            </div>
+            <p style="font-family:'Arial Narrow','Segoe UI',sans-serif; font-size:46px; line-height:1; font-weight:900; text-transform:uppercase;">TACTICAL DISPLAY</p>
+            <p style="color:var(--secondary); font-size:16px;">Body text for instructions, descriptions, and system feedback.</p>
+            <code style="color:var(--cyan); font-family:'Roboto Mono',Consolas,monospace;">MONO // STATUS / KEY / CODE</code>
+          </article>
+
+          <article class="asset">
+            <div class="asset-title">
+              <h3>Spacing scale</h3>
+              <span>8 px base</span>
+            </div>
+            <div style="display:grid; gap:10px;">
+              <div style="height:8px; width:8px; background:var(--orange);"></div>
+              <div style="height:8px; width:16px; background:var(--orange);"></div>
+              <div style="height:8px; width:24px; background:var(--orange);"></div>
+              <div style="height:8px; width:32px; background:var(--orange);"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="components">
+        <div class="section-head">
+          <div class="section-index">02 / Components</div>
+          <div>
+            <h2>Buttons and feedback</h2>
+            <p class="section-copy">Semua control di bawah memiliki behavior nyata. Gunakan untuk menu, terminal, dan quick action.</p>
+          </div>
+        </div>
+
+        <div class="asset-grid">
+          <article class="asset wide">
+            <div class="asset-title">
+              <h3>Action buttons</h3>
+              <span>44 px minimum</span>
+            </div>
+            <div class="button-row">
+              <button class="btn primary" type="button" data-action="primary">CONFIRM ACTION</button>
+              <button class="btn" type="button" data-action="secondary">OPEN PANEL</button>
+              <button class="btn danger" type="button" data-action="danger">CANCEL</button>
+              <button class="btn" type="button" disabled>LOCKED</button>
+            </div>
+            <p id="action-status" role="status" style="margin:14px 0 0; color:var(--muted);">Preview ready.</p>
+          </article>
+
+          <article class="asset">
+            <div class="asset-title">
+              <h3>Key controls</h3>
+              <span>Keyboard labels</span>
+            </div>
+            <div class="button-row">
+              <button class="key-btn" type="button" data-key="Q">Q</button>
+              <button class="key-btn" type="button" data-key="E">E</button>
+              <button class="key-btn" type="button" data-key="M">M</button>
+              <button class="key-btn" type="button" data-key="X">X</button>
+            </div>
+            <p id="key-status" role="status" style="margin:14px 0 0; color:var(--muted);">Key preview.</p>
+          </article>
+
+          <article class="asset">
+            <div class="asset-title">
+              <h3>Status chips</h3>
+              <span>Text plus color</span>
+            </div>
+            <div class="status-row">
+              <span class="status ok">SAFE</span>
+              <span class="status warn">WARNING</span>
+              <span class="status critical">CRITICAL</span>
+            </div>
+          </article>
+
+          <article class="asset wide">
+            <div class="asset-title">
+              <h3>Meter and progress</h3>
+              <span>Live fill preview</span>
+            </div>
+            <div style="display:grid; gap:14px;">
+              <div class="meter"><div class="meter-fill" id="meter-orange" style="--fill:68%;"></div></div>
+              <div class="meter cyan"><div class="meter-fill" id="meter-cyan" style="--fill:42%;"></div></div>
+              <div class="meter emerald"><div class="meter-fill" id="meter-green" style="--fill:86%;"></div></div>
+              <button class="btn" type="button" id="meter-demo">RUN METER PREVIEW</button>
+            </div>
+          </article>
+
+          <article class="asset full">
+            <div class="asset-title">
+              <h3>Tabbed panel</h3>
+              <span>Keyboard reachable</span>
+            </div>
+            <div class="tablist" role="tablist" aria-label="Contoh tab terminal">
+              <button class="tab" id="tab-body" type="button" role="tab" aria-selected="true" aria-controls="panel-body" data-tab="body">BODY</button>
+              <button class="tab" id="tab-arsenal" type="button" role="tab" aria-selected="false" aria-controls="panel-arsenal" data-tab="arsenal">ARSENAL</button>
+              <button class="tab" id="tab-stats" type="button" role="tab" aria-selected="false" aria-controls="panel-stats" data-tab="stats">STATS</button>
+            </div>
+            <div class="tab-panel active" id="panel-body" role="tabpanel" aria-labelledby="tab-body">
+              <strong>BODY PANEL</strong>
+              <p style="margin:8px 0 0; color:var(--muted);">Limb state, wound, bandage, splint, and medical action area.</p>
+            </div>
+            <div class="tab-panel" id="panel-arsenal" role="tabpanel" aria-labelledby="tab-arsenal">
+              <strong>ARSENAL PANEL</strong>
+              <p style="margin:8px 0 0; color:var(--muted);">Weapon slots, ammo, reserve, and equip actions.</p>
+            </div>
+            <div class="tab-panel" id="panel-stats" role="tabpanel" aria-labelledby="tab-stats">
+              <strong>STATS PANEL</strong>
+              <p style="margin:8px 0 0; color:var(--muted);">Level, armor, currency, mastery, and squad summary.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="hud">
+        <div class="section-head">
+          <div class="section-index">03 / HUD</div>
+          <div>
+            <h2>In-game composition</h2>
+            <p class="section-copy">Contoh susunan HUD PC. Fokus utama berada di center, status utama di top, dan loadout di bottom.</p>
+          </div>
+        </div>
+
+        <div class="asset-grid">
+          <article class="asset full">
+            <div class="asset-title">
+              <h3>HUD preview</h3>
+              <span>Desktop composition</span>
+            </div>
+            <div class="hud-preview">
+              <div class="hud-top">
+                <div class="hud-block">
+                  <div class="hud-label">VITALITY</div>
+                  <div class="hud-value">READY</div>
+                </div>
+                <div class="hud-block">
+                  <div class="hud-label">FOCUS</div>
+                  <div class="hud-value">SCAN</div>
+                </div>
+              </div>
+              <div class="hud-bottom">
+                <div>
+                  <div class="hud-label" style="margin-bottom:8px;">WEAPON SLOT</div>
+                  <div class="weapon-strip">
+                    <button class="weapon-slot active" type="button" data-slot="1"><strong>1 / CLV</strong><span>MELEE</span></button>
+                    <button class="weapon-slot" type="button" data-slot="2"><strong>2 / PST</strong><span>READY</span></button>
+                    <button class="weapon-slot" type="button" data-slot="3"><strong>3 / SMG</strong><span>READY</span></button>
+                    <button class="weapon-slot" type="button" data-slot="4"><strong>4 / SHT</strong><span>READY</span></button>
+                  </div>
+                </div>
+                <div>
+                  <div class="hud-label" style="margin-bottom:8px;">ACTION</div>
+                  <button class="btn primary" type="button" id="open-dialog">OPEN TERMINAL [M]</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="modules">
+        <div class="section-head">
+          <div class="section-index">04 / Modules</div>
+          <div>
+            <h2>System UI inventory</h2>
+            <p class="section-copy">Komponen yang dipakai lintas gameplay: terminal, duel, convoy, workbench, prompt, toast, dan medical quick action.</p>
+          </div>
+        </div>
+
+        <div class="asset-grid">
+          <article class="asset wide">
+            <div class="asset-title">
+              <h3>Terminal shell</h3>
+              <span>BODY / ARSENAL / STATS / MASTERY / SQUAD / SETTINGS</span>
+            </div>
+            <div style="display:grid; grid-template-columns:220px minmax(0,1fr); gap:12px;">
+              <div style="padding:14px; border:1px solid var(--hairline); background:var(--obsidian);">
+                <div style="color:var(--orange); font-size:12px; font-weight:900; letter-spacing:.08em;">NAV RAIL</div>
+                <div style="display:grid; gap:8px; margin-top:12px;">
+                  <button class="btn" type="button" data-terminal-tab="BODY">BODY</button>
+                  <button class="btn" type="button" data-terminal-tab="ARSENAL">ARSENAL</button>
+                  <button class="btn" type="button" data-terminal-tab="STATS">STATS</button>
+                  <button class="btn" type="button" data-terminal-tab="MASTERY">MASTERY</button>
+                  <button class="btn" type="button" data-terminal-tab="SQUAD">SQUAD</button>
+                </div>
+              </div>
+              <div style="min-height:300px; padding:18px; border:1px solid var(--hairline); background:var(--obsidian);">
+                <div style="display:flex; justify-content:space-between; gap:12px; align-items:center;">
+                  <strong id="terminal-preview-title">BODY VIEW</strong>
+                  <span class="status ok">LOCAL</span>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:18px;">
+                  <div style="min-height:120px; padding:12px; border:1px solid var(--hairline); background:var(--surface);">
+                    <span style="color:var(--muted); font-size:12px;">LIMB STATE</span>
+                    <strong style="display:block; margin-top:8px;">READY</strong>
+                  </div>
+                  <div style="min-height:120px; padding:12px; border:1px solid var(--hairline); background:var(--surface);">
+                    <span style="color:var(--muted); font-size:12px;">WOUND</span>
+                    <strong style="display:block; margin-top:8px;">NONE</strong>
+                  </div>
+                  <div style="min-height:120px; padding:12px; border:1px solid var(--hairline); background:var(--surface);">
+                    <span style="color:var(--muted); font-size:12px;">MEDICAL</span>
+                    <strong style="display:block; margin-top:8px;">AVAILABLE</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="asset">
+            <div class="asset-title">
+              <h3>Duel guard widget</h3>
+              <span>TOP / LEFT / RIGHT</span>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px;">
+              <button class="btn" type="button" data-guard="TOP">TOP</button>
+              <button class="btn" type="button" data-guard="LEFT">LEFT</button>
+              <button class="btn" type="button" data-guard="RIGHT">RIGHT</button>
+            </div>
+            <div id="guard-preview" style="margin-top:14px; min-height:92px; display:grid; place-items:center; border:1px solid var(--hairline); background:var(--obsidian); color:var(--orange); font-weight:900; letter-spacing:.08em;">GUARD: TOP</div>
+            <p style="margin:12px 0 0; color:var(--muted);">Parry prompt uses high-contrast pale fill. Broken block uses red state and dodge instruction.</p>
+          </article>
+
+          <article class="asset">
+            <div class="asset-title">
+              <h3>Convoy dispatch</h3>
+              <span>Station panel</span>
+            </div>
+            <div style="padding:14px; border:1px solid var(--hairline); background:var(--obsidian);">
+              <strong>CONVOY TACTICAL DISPATCH</strong>
+              <p style="margin:8px 0 12px; color:var(--muted);">Select tactical drop-off sector.</p>
+              <button class="btn" type="button" data-convoy="RING 1">RING 1 / DISTANCE</button>
+              <button class="btn" type="button" data-convoy="RING 2" style="margin-top:8px;">RING 2 / DISTANCE</button>
+              <button class="btn" type="button" data-convoy="RING 3" style="margin-top:8px;">RING 3 / DISTANCE</button>
+              <p id="convoy-status" role="status" style="margin:12px 0 0; color:var(--muted);">Station preview ready.</p>
+            </div>
+          </article>
+
+          <article class="asset">
+            <div class="asset-title">
+              <h3>Workbench strip</h3>
+              <span>Salvage / throw / swap</span>
+            </div>
+            <div style="display:grid; gap:8px;">
+              <button class="btn" type="button" data-workbench="SALVAGE">SALVAGE PART</button>
+              <button class="btn" type="button" data-workbench="SUPPRESSOR">TOGGLE SUPPRESSOR</button>
+              <div style="display:grid; grid-template-columns:64px 1fr; gap:8px;">
+                <button class="btn" type="button" data-workbench="SWAP">SWAP</button>
+                <button class="btn primary" type="button" data-workbench="THROW">THROW ACID VIAL</button>
+              </div>
+              <p id="workbench-status" role="status" style="margin:4px 0 0; color:var(--muted);">Workbench preview ready.</p>
+            </div>
+          </article>
+
+          <article class="asset">
+            <div class="asset-title">
+              <h3>Toast queue</h3>
+              <span>Category / message</span>
+            </div>
+            <div id="toast-stack" style="display:grid; gap:8px; min-height:126px;">
+              <div style="padding:12px; border-left:3px solid var(--emerald); background:var(--obsidian);">
+                <strong style="display:block; font-size:12px;">SYSTEM</strong>
+                <span style="color:var(--muted); font-size:13px;">Inventory synchronized.</span>
+              </div>
+            </div>
+            <button class="btn" type="button" id="push-toast" style="margin-top:10px;">PUSH TOAST</button>
+          </article>
+
+          <article class="asset">
+            <div class="asset-title">
+              <h3>Context prompt</h3>
+              <span>World interaction</span>
+            </div>
+            <div style="padding:16px; border:1px solid var(--orange); background:var(--obsidian);">
+              <div style="color:var(--orange); font-size:12px; font-weight:900;">[E] INTERACT</div>
+              <strong style="display:block; margin-top:8px;">OPEN FIELD STATION</strong>
+              <p style="margin:8px 0 0; color:var(--muted);">Prompt uses a real action and a visible key label.</p>
+            </div>
+          </article>
+
+          <article class="asset">
+            <div class="asset-title">
+              <h3>Medical quick actions</h3>
+              <span>Bandage / splint / medkit</span>
+            </div>
+            <div class="button-row">
+              <button class="btn" type="button" data-medical="BANDAGE">B / BANDAGE</button>
+              <button class="btn" type="button" data-medical="SPLINT">S / SPLINT</button>
+              <button class="btn" type="button" data-medical="MEDKIT">M / MEDKIT</button>
+            </div>
+            <p id="medical-status" role="status" style="margin:14px 0 0; color:var(--muted);">Medical preview ready.</p>
+          </article>
+
+          <article class="asset">
+            <div class="asset-title">
+              <h3>Loading boot</h3>
+              <span>CRT / terrain gate</span>
+            </div>
+            <div style="padding:16px; border:1px solid var(--hairline); background:var(--obsidian);">
+              <div style="color:var(--orange); font-family:'Roboto Mono',Consolas,monospace; font-size:12px;">SHD BOOT // TERRAIN STREAM</div>
+              <div class="meter" style="margin-top:12px;"><div class="meter-fill" id="boot-meter" style="--fill:72%;"></div></div>
+              <p id="boot-status" role="status" style="margin:12px 0 0; color:var(--muted);">Waiting for final position.</p>
+              <button class="btn" type="button" id="boot-demo" style="margin-top:12px;">RUN BOOT PREVIEW</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="runtime-atlas">
+        <div class="section-head">
+          <div class="section-index">05 / Runtime Atlas</div>
+          <div>
+            <h2>Every gameplay UI mode</h2>
+            <p class="section-copy">Atlas ini memetakan UI yang muncul di runtime, termasuk ADS, duel, melee, monster, downed, limb, terminal, workbench, party, survival, dan dev tools.</p>
+          </div>
+        </div>
+
+        <div class="asset-grid">
+          <article class="asset full">
+            <div class="asset-title">
+              <h3>Runtime mode switcher</h3>
+              <span>Actual UI surfaces</span>
+            </div>
+            <div class="tablist" role="tablist" aria-label="Mode UI runtime">
+              <button class="tab" type="button" role="tab" aria-selected="true" data-runtime="ads">ADS / RETICLE</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-runtime="duel">DUEL</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-runtime="melee">MELEE</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-runtime="monster">MONSTER</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-runtime="downed">DOWNED</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-runtime="limb">LIMB</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-runtime="terminal">TERMINAL</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-runtime="workbench">WORKBENCH</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-runtime="survival">SURVIVAL</button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-runtime="dev">DEV</button>
+            </div>
+
+            <div id="runtime-preview" class="runtime-layout" style="min-height:280px;">
+              <div id="runtime-visual" style="position:relative; min-height:280px; overflow:hidden; border:1px solid var(--hairline); background:#121923;">
+                <div style="position:absolute; inset:0; background:linear-gradient(90deg,transparent 49.8%,rgba(168,188,207,.13) 50%,transparent 50.2%),linear-gradient(0deg,transparent 49.8%,rgba(168,188,207,.13) 50%,transparent 50.2%);"></div>
+                <div id="runtime-reticle" style="position:absolute; left:50%; top:50%; width:96px; height:96px; transform:translate(-50%,-50%); border:1px solid var(--orange); border-radius:50%;">
+                  <span style="position:absolute; left:50%; top:-10px; width:1px; height:20px; background:var(--orange);"></span>
+                  <span style="position:absolute; left:50%; bottom:-10px; width:1px; height:20px; background:var(--orange);"></span>
+                  <span style="position:absolute; top:50%; left:-10px; width:20px; height:1px; background:var(--orange);"></span>
+                  <span style="position:absolute; top:50%; right:-10px; width:20px; height:1px; background:var(--orange);"></span>
+                  <span style="position:absolute; left:50%; top:50%; width:6px; height:6px; transform:translate(-50%,-50%); background:var(--orange);"></span>
+                </div>
+                <div id="runtime-visual-label" style="position:absolute; left:16px; top:16px; padding:8px 10px; border:1px solid var(--hairline); background:rgba(6,9,14,.88); color:var(--orange); font-size:12px; font-weight:900; letter-spacing:.08em;">ADS / CLEAN RETICLE</div>
+              </div>
+              <div style="padding:18px; border:1px solid var(--hairline); background:var(--obsidian);">
+                <strong id="runtime-title" style="display:block; color:var(--orange); font-size:13px; letter-spacing:.08em;">ADS / RETICLE</strong>
+                <p id="runtime-copy" style="margin:10px 0 16px; color:var(--muted);">Center reticle, four-tick spread, curved ammo gauge, reload gauge, hit confirm, and direct scope mode.</p>
+                <div id="runtime-items" style="display:grid; gap:8px;">
+                  <span class="status ok">CLEAN ADS</span>
+                  <span class="status warn">RELOAD GAUGE</span>
+                  <span class="status critical">HIT CONFIRM</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="asset">
+            <div class="asset-title">
+              <h3>ADS state matrix</h3>
+              <span>Hip / ADS / scope / reload</span>
+            </div>
+            <div style="display:grid; gap:8px;">
+              <button class="btn" type="button" data-ads-state="HIP">HIP RETICLE</button>
+              <button class="btn primary" type="button" data-ads-state="ADS">CLEAN ADS</button>
+              <button class="btn" type="button" data-ads-state="SCOPE">DIRECT SCOPE</button>
+              <button class="btn" type="button" data-ads-state="RELOAD">RELOAD GAUGE</button>
+              <button class="btn danger" type="button" data-ads-state="HIT">HIT CONFIRM</button>
+            </div>
+            <p id="ads-state-status" role="status" style="margin:12px 0 0; color:var(--muted);">ADS preview ready.</p>
+          </article>
+
+          <article class="asset">
+            <div class="asset-title">
+              <h3>Duel state matrix</h3>
+              <span>Guard / parry / broken / stamina</span>
+            </div>
+            <div style="display:grid; gap:8px;">
+              <button class="btn" type="button" data-duel-state="TOP">GUARD TOP</button>
+              <button class="btn" type="button" data-duel-state="LEFT">GUARD LEFT</button>
+              <button class="btn" type="button" data-duel-state="RIGHT">GUARD RIGHT</button>
+              <button class="btn primary" type="button" data-duel-state="PARRY">PARRY WINDOW</button>
+              <button class="btn danger" type="button" data-duel-state="BROKEN">GUARD BROKEN</button>
+              <button class="btn" type="button" data-duel-state="LOW">LOW STAMINA</button>
+            </div>
+            <p id="duel-state-status" role="status" style="margin:12px 0 0; color:var(--muted);">Duel preview ready.</p>
+          </article>
+
+          <article class="asset">
+            <div class="asset-title">
+              <h3>Combat and target surfaces</h3>
+              <span>Free-flow / lock-on / focus</span>
+            </div>
+            <div style="display:grid; gap:10px;">
+              <div style="padding:12px; border:1px solid var(--hairline); background:var(--obsidian);">
+                <strong>FREE-FLOW TARGET</strong>
+                <p style="margin:6px 0 0; color:var(--muted);">Diamond reticle, center dot, lock-on state, and active target name.</p>
+              </div>
+              <div style="padding:12px; border:1px solid var(--hairline); background:var(--obsidian);">
+                <strong>MONSTER FOCUS</strong>
+                <p style="margin:6px 0 0; color:var(--muted);">Scan pulse, surface grid, weakpoint brackets, hitmarker, damage pop, and component tags.</p>
+              </div>
+              <div style="padding:12px; border:1px solid var(--hairline); background:var(--obsidian);">
+                <strong>TELEGRAPH</strong>
+                <p style="margin:6px 0 0; color:var(--muted);">Convergence diamond, closing ring, danger edge, perfect-dodge pulse, and incoming warning.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="asset">
+            <div class="asset-title">
+              <h3>Downed and limb surfaces</h3>
+              <span>Wheel / target / reattach</span>
+            </div>
+            <div style="display:grid; gap:10px;">
+              <div style="padding:12px; border:1px solid var(--hairline); background:var(--obsidian);">
+                <strong>DOWNED WHEEL</strong>
+                <p style="margin:6px 0 0; color:var(--muted);">Finisher, revive, carry, rob, target hub, hold fill, and heal banner.</p>
+              </div>
+              <div style="padding:12px; border:1px solid var(--hairline); background:var(--obsidian);">
+                <strong>SEVERED LIMB</strong>
+                <p style="margin:6px 0 0; color:var(--muted);">World marker, freshness bar, match card, carry banner, drop button, and reattach hold action.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="asset">
+            <div class="asset-title">
+              <h3>World and survival surfaces</h3>
+              <span>Party / prompt / status / vignette</span>
+            </div>
+            <div style="display:grid; gap:10px;">
+              <div style="padding:12px; border:1px solid var(--hairline); background:var(--obsidian);">
+                <strong>PARTY AND PROMPTS</strong>
+                <p style="margin:6px 0 0; color:var(--muted);">Squad invite, accept/decline, party chevrons, world prompt, and station interaction.</p>
+              </div>
+              <div style="padding:12px; border:1px solid var(--hairline); background:var(--obsidian);">
+                <strong>STATUS AND VIGNETTE</strong>
+                <p style="margin:6px 0 0; color:var(--muted);">Low HP, death banner, bleeding, combat tag, wanted, witness report, and shoulder-light phase alert.</p>
+              </div>
+              <div style="padding:12px; border:1px solid var(--hairline); background:var(--obsidian);">
+                <strong>ARMORY STAGE</strong>
+                <p style="margin:6px 0 0; color:var(--muted);">Local avatar clone, hologram stage, floor projection, observer scan HUD, and terminal scan skeleton.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="states">
+        <div class="section-head">
+          <div class="section-index">06 / States</div>
+          <div>
+            <h2>Empty, loading, error</h2>
+            <p class="section-copy">Setiap data view harus punya tiga state. Teks menjelaskan cause dan next action.</p>
+          </div>
+        </div>
+
+        <div class="asset-grid">
+          <article class="asset full">
+            <div class="state-grid">
+              <div class="state-card">
+                <strong>Empty</strong>
+                <p style="margin:0; color:var(--muted);">No items in this slot. Equip a weapon from Arsenal.</p>
+              </div>
+              <div class="state-card">
+                <strong>Loading</strong>
+                <p style="margin:0; color:var(--muted);">Syncing inventory data.</p>
+                <div class="skeleton"></div>
+                <div class="skeleton" style="width:76%;"></div>
+              </div>
+              <div class="state-card">
+                <strong>Error</strong>
+                <p style="margin:0; color:var(--muted);">Inventory sync failed. Reopen the panel to retry.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <div class="section-index">07 / Decisions</div>
+          <div>
+            <h2>Why this system</h2>
+            <p class="section-copy">Keputusan utama ditulis sebagai reason agar asset system tidak menjadi set komponen acak.</p>
+          </div>
+        </div>
+        <div class="reason-list">
+          <div class="reason"><strong>Obsidian base</strong>Konteks tactical gelap menjaga HUD tetap terbaca selama eksplorasi dan combat.</div>
+          <div class="reason"><strong>Orange signal</strong>Hanya action dan active state memakai orange, sehingga perhatian punya satu fokus.</div>
+          <div class="reason"><strong>Narrow display type</strong>Nama item dan status tetap padat tanpa kehilangan hierarchy.</div>
+          <div class="reason"><strong>Varied rhythm</strong>Foundation, components, HUD, and states memakai komposisi berbeda sesuai kebutuhan konten.</div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Beyond The Wall / PC UI asset reference</span>
+        <span>Standalone HTML / no external assets</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="dialog-backdrop" id="dialog-backdrop" role="presentation">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <h3 id="dialog-title">Terminal preview</h3>
+      <p>Dialog ini adalah contoh panel konfirmasi. Escape atau tombol close menutup dialog.</p>
+      <button class="btn" type="button" id="close-dialog">CLOSE</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const actionStatus = document.getElementById("action-status");
+      document.querySelectorAll("[data-action]").forEach((button) => {
+        button.addEventListener("click", () => {
+          actionStatus.textContent = button.dataset.action.toUpperCase() + " preview activated.";
+        });
+      });
+
+      const keyStatus = document.getElementById("key-status");
+      document.querySelectorAll("[data-key]").forEach((button) => {
+        button.addEventListener("click", () => {
+          keyStatus.textContent = "Key " + button.dataset.key + " selected.";
+        });
+      });
+
+      document.querySelectorAll("[data-slot]").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll("[data-slot]").forEach((slot) => slot.classList.remove("active"));
+          button.classList.add("active");
+        });
+      });
+
+      const terminalTitle = document.getElementById("terminal-preview-title");
+      document.querySelectorAll("[data-terminal-tab]").forEach((button) => {
+        button.addEventListener("click", () => {
+          terminalTitle.textContent = button.dataset.terminalTab + " VIEW";
+        });
+      });
+
+      const guardPreview = document.getElementById("guard-preview");
+      document.querySelectorAll("[data-guard]").forEach((button) => {
+        button.addEventListener("click", () => {
+          guardPreview.textContent = "GUARD: " + button.dataset.guard;
+        });
+      });
+
+      const convoyStatus = document.getElementById("convoy-status");
+      document.querySelectorAll("[data-convoy]").forEach((button) => {
+        button.addEventListener("click", () => {
+          convoyStatus.textContent = button.dataset.convoy + " station selected.";
+        });
+      });
+
+      const workbenchStatus = document.getElementById("workbench-status");
+      document.querySelectorAll("[data-workbench]").forEach((button) => {
+        button.addEventListener("click", () => {
+          workbenchStatus.textContent = button.dataset.workbench + " preview activated.";
+        });
+      });
+
+      const medicalStatus = document.getElementById("medical-status");
+      document.querySelectorAll("[data-medical]").forEach((button) => {
+        button.addEventListener("click", () => {
+          medicalStatus.textContent = button.dataset.medical + " quick action selected.";
+        });
+      });
+
+      document.getElementById("push-toast").addEventListener("click", () => {
+        const stack = document.getElementById("toast-stack");
+        const toast = document.createElement("div");
+        toast.style.padding = "12px";
+        toast.style.borderLeft = "3px solid var(--orange)";
+        toast.style.background = "var(--obsidian)";
+        const title = document.createElement("strong");
+        title.style.display = "block";
+        title.style.fontSize = "12px";
+        title.textContent = "ACTION";
+        const message = document.createElement("span");
+        message.style.color = "var(--muted)";
+        message.style.fontSize = "13px";
+        message.textContent = "Preview toast added.";
+        toast.appendChild(title);
+        toast.appendChild(message);
+        stack.appendChild(toast);
+        while (stack.children.length > 3) {
+          stack.removeChild(stack.firstChild);
+        }
+      });
+
+      document.getElementById("boot-demo").addEventListener("click", () => {
+        document.getElementById("boot-meter").style.setProperty("--fill", "100%");
+        document.getElementById("boot-status").textContent = "Terrain ready. Loading complete.";
+      });
+
+      const runtimeModes = {
+        ads: {
+          title: "ADS / RETICLE",
+          copy: "Center reticle, four-tick spread, curved ammo gauge, reload gauge, hit confirm, and direct scope mode.",
+          label: "ADS / CLEAN RETICLE",
+          items: ["CLEAN ADS", "RELOAD GAUGE", "HIT CONFIRM"]
+        },
+        duel: {
+          title: "DUEL / GUARD",
+          copy: "Three-direction guard, enemy threat arrow, stamina card, parry window, shield break, low stamina, and lock-on hint.",
+          label: "DUEL / GUARD TOP",
+          items: ["GUARD TOP", "PARRY WINDOW", "SHIELD BREAK"]
+        },
+        melee: {
+          title: "MELEE / FREE-FLOW",
+          copy: "Lock-on target, target diamond, light/heavy chain, dodge, combo, and free-flow camera state.",
+          label: "MELEE / LOCK-ON",
+          items: ["TARGET RETICLE", "LIGHT / HEAVY", "DODGE"]
+        },
+        monster: {
+          title: "MONSTER / HUNT",
+          copy: "Boss header, armor/core/acid/leg chips, telegraphs, focus scan, weakpoint brackets, hitmarker, and damage pop.",
+          label: "MONSTER / FOCUS SCAN",
+          items: ["BOSS HUD", "WEAKPOINT", "TELEGRAPH"]
+        },
+        downed: {
+          title: "DOWNED / ACTION WHEEL",
+          copy: "Finisher, revive, carry, rob, target hub, hold fill, status, and finisher heal banner.",
+          label: "DOWNED / TARGET",
+          items: ["FINISHER", "REVIVE", "CARRY / ROB"]
+        },
+        limb: {
+          title: "LIMB / REATTACH",
+          copy: "Severed limb marker, freshness bar, match card, carried limb banner, drop, and hold reattach action.",
+          label: "LIMB / MATCH",
+          items: ["FRESHNESS", "MATCH CARD", "REATTACH"]
+        },
+        terminal: {
+          title: "TERMINAL / ARMORY",
+          copy: "Body, arsenal, stats, mastery, squad, settings, keybind rail, medical actions, and 3D armory stage.",
+          label: "TERMINAL / BODY",
+          items: ["BODY", "ARSENAL", "MASTERY"]
+        },
+        workbench: {
+          title: "WORKBENCH / FORGE",
+          copy: "Salvage strip, suppressor durability, throwable cycle, category tabs, material guide, recipes, and hold craft.",
+          label: "WORKBENCH / FORGE",
+          items: ["SALVAGE", "RECIPE", "HOLD CRAFT"]
+        },
+        survival: {
+          title: "SURVIVAL / WORLD",
+          copy: "Convoy dispatch, party invite, station prompt, witness report, wanted, combat tag, low HP, bleed, and death.",
+          label: "SURVIVAL / STATUS",
+          items: ["CONVOY", "PARTY", "VIGNETTE"]
+        },
+        dev: {
+          title: "DEV / CONSOLE",
+          copy: "Search, categories, weapon/item/monster/time commands, and live dev action buttons.",
+          label: "DEV / CONSOLE",
+          items: ["SEARCH", "COMMANDS", "ACTIONS"]
+        }
+      };
+
+      const runtimeTitle = document.getElementById("runtime-title");
+      const runtimeCopy = document.getElementById("runtime-copy");
+      const runtimeLabel = document.getElementById("runtime-visual-label");
+      const runtimeItems = document.getElementById("runtime-items");
+      document.querySelectorAll("[data-runtime]").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll("[data-runtime]").forEach((tab) => tab.setAttribute("aria-selected", tab === button ? "true" : "false"));
+          const mode = runtimeModes[button.dataset.runtime];
+          runtimeTitle.textContent = mode.title;
+          runtimeCopy.textContent = mode.copy;
+          runtimeLabel.textContent = mode.label;
+          runtimeItems.innerHTML = "";
+          mode.items.forEach((item) => {
+            const status = document.createElement("span");
+            status.className = "status " + (item.includes("BREAK") || item.includes("HIT") ? "critical" : item.includes("RELOAD") || item.includes("PARRY") ? "warn" : "ok");
+            status.textContent = item;
+            runtimeItems.appendChild(status);
+          });
+        });
+      });
+
+      const adsStateStatus = document.getElementById("ads-state-status");
+      document.querySelectorAll("[data-ads-state]").forEach((button) => {
+        button.addEventListener("click", () => {
+          adsStateStatus.textContent = button.dataset.adsState + " ADS state preview selected.";
+        });
+      });
+
+      const duelStateStatus = document.getElementById("duel-state-status");
+      document.querySelectorAll("[data-duel-state]").forEach((button) => {
+        button.addEventListener("click", () => {
+          duelStateStatus.textContent = button.dataset.duelState + " duel state preview selected.";
+        });
+      });
+
+      const tabs = Array.from(document.querySelectorAll("[data-tab]"));
+      function selectTab(tab) {
+        tabs.forEach((item) => {
+          const active = item === tab;
+          item.setAttribute("aria-selected", active ? "true" : "false");
+          document.getElementById("panel-" + item.dataset.tab).classList.toggle("active", active);
+        });
+      }
+      tabs.forEach((tab) => tab.addEventListener("click", () => selectTab(tab)));
+
+      document.getElementById("meter-demo").addEventListener("click", () => {
+        document.getElementById("meter-orange").style.setProperty("--fill", "84%");
+        document.getElementById("meter-cyan").style.setProperty("--fill", "58%");
+        document.getElementById("meter-green").style.setProperty("--fill", "92%");
+      });
+
+      const backdrop = document.getElementById("dialog-backdrop");
+      const openDialog = document.getElementById("open-dialog");
+      const closeDialog = document.getElementById("close-dialog");
+      function setDialog(open) {
+        backdrop.classList.toggle("open", open);
+        if (open) {
+          closeDialog.focus();
+        } else {
+          openDialog.focus();
+        }
+      }
+      openDialog.addEventListener("click", () => setDialog(true));
+      closeDialog.addEventListener("click", () => setDialog(false));
+      backdrop.addEventListener("click", (event) => {
+        if (event.target === backdrop) setDialog(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && backdrop.classList.contains("open")) setDialog(false);
+      });
+    }());
+  </script>
+</body>
+</html>

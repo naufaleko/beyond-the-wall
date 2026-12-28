@@ -1,0 +1,86 @@
+{
+  "JakartaTerrain_Grass_AlbedoImage": {
+    "assetId": 138817859377254,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_Grass_NormalImage": {
+    "assetId": 82415840015586,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_Grass_RoughnessImage": {
+    "assetId": 116442056636203,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_LeafyGrass_AlbedoImage": {
+    "assetId": 84980144017248,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_LeafyGrass_NormalImage": {
+    "assetId": 78786682367380,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_LeafyGrass_RoughnessImage": {
+    "assetId": 110776485146695,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_Ground_AlbedoImage": {
+    "assetId": 138378949832165,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_Ground_NormalImage": {
+    "assetId": 128054874027742,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_Ground_RoughnessImage": {
+    "assetId": 86010911107667,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_Rock_AlbedoImage": {
+    "assetId": 73383724117846,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_Rock_NormalImage": {
+    "assetId": 71087035884580,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_Rock_RoughnessImage": {
+    "assetId": 139769672646289,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_Basalt_AlbedoImage": {
+    "assetId": 116551187646395,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_Basalt_NormalImage": {
+    "assetId": 94932944638413,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_Basalt_RoughnessImage": {
+    "assetId": 71057407537493,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_Mud_AlbedoImage": {
+    "assetId": 95762904846710,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_Mud_NormalImage": {
+    "assetId": 86758116447534,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_Mud_RoughnessImage": {
+    "assetId": 138690648376835,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_CrackedLava_AlbedoImage": {
+    "assetId": 80362348195876,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_CrackedLava_NormalImage": {
+    "assetId": 135406178980012,
+    "moderation": "Reviewing"
+  },
+  "JakartaTerrain_CrackedLava_RoughnessImage": {
+    "assetId": 130009349228872,
+    "moderation": "Reviewing"
+  }
+}

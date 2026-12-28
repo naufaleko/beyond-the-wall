@@ -1,0 +1,30 @@
+[
+  {
+    "key": "Prone_Rifle_IdleAim",
+    "clipName": "Prone_Rifle_IdleAim",
+    "hand": "N",
+    "rbxmx": "rbxmx/Prone_Rifle_IdleAim.rbxmx",
+    "duration": 1.6,
+    "looped": true,
+    "priority": "Movement",
+    "fadeIn": 0.18,
+    "fadeOut": 0.18,
+    "hasRecoveryTail": false,
+    "drivesLowerBody": true,
+    "mirrorLR": false
+  },
+  {
+    "key": "Prone_Rifle_Crawl",
+    "clipName": "Prone_Rifle_Crawl",
+    "hand": "N",
+    "rbxmx": "rbxmx/Prone_Rifle_Crawl.rbxmx",
+    "duration": 1.0,
+    "looped": true,
+    "priority": "Movement",
+    "fadeIn": 0.18,
+    "fadeOut": 0.18,
+    "hasRecoveryTail": false,
+    "drivesLowerBody": true,
+    "mirrorLR": false
+  }
+]

@@ -1,0 +1,43 @@
+# CiliwungHighwayBridge test build. 1 unit = 1 Roblox stud, Z-up, X = width, Y = length.
+# Layout mirrors build_jakarta_batch2a_assets.py so bounds stay at (32 x 288 x 82.75) studs.
+# Parts are split by surface family so Blender can bind one procedural PBR material per part.
+
+# Asphalt wearing course on 6 precast spans plus two approach ramps sloping into the terrain roadbed.
+_spans = [box(26.6, 41.65, 0.3, at=(0, -105 + i * 42, 0.2)) for i in range(6)]
+_ramp_n = extrude2d([(-144, -1.95), (-126, 0.05), (-126, 0.35), (-144, -1.65)], -13.3, 13.3) | rot(90, 0, 0) | rot(0, 0, 90)
+_ramp_s = extrude2d([(126, 0.05), (144, -1.95), (144, -1.65), (126, 0.35)], -13.3, 13.3) | rot(90, 0, 0) | rot(0, 0, 90)
+Asphalt = _spans | add(_ramp_n) | add(_ramp_s) | flat() | mat("Asphalt", color=(0.09, 0.09, 0.1), roughness=0.9)
+
+# Deck slabs, edge fascia beams, ramp bases and twin box girders.
+_slabs = [box(27.6, 41.65, 1.15, at=(0, -105 + i * 42, -0.525)) for i in range(6)]
+_fascia = box(2.2, 252, 1.15, at=[(-14.9, 0, -0.525), (14.9, 0, -0.525)])
+_ramp_base_n = extrude2d([(-144, -2.6), (-126, -2.6), (-126, 0.05), (-144, -1.95)], -13.8, 13.8) | rot(90, 0, 0) | rot(0, 0, 90)
+_ramp_base_s = extrude2d([(126, -2.6), (144, -2.6), (144, -1.95), (126, 0.05)], -13.8, 13.8) | rot(90, 0, 0) | rot(0, 0, 90)
+_girders = box(5.4, 260, 3.4, at=[(-8.4, 0, -2.8), (8.4, 0, -2.8)]) | bevel(vertical, 0.15)
+
+# Flared Jersey parapets with two battle-damaged gaps at Y = +-61.
+def jersey_r(y0, y1) = extrude2d([(13.3, 0.35), (16, 0.35), (16, 1.15), (15.35, 2.05), (15.25, 3.95), (14.15, 3.95), (14.0, 2.05), (13.3, 1.15)], -y1, -y0) | rot(90, 0, 0)
+def jersey_l(y0, y1) = extrude2d([(-13.3, 1.15), (-14.0, 2.05), (-14.15, 3.95), (-15.25, 3.95), (-15.35, 2.05), (-16, 1.15), (-16, 0.35), (-13.3, 0.35)], -y1, -y0) | rot(90, 0, 0)
+_jersey_r = jersey_r(-126, -64) | add(jersey_r(-58, 58)) | add(jersey_r(64, 126))
+_jersey_l = jersey_l(-126, -64) | add(jersey_l(-58, 58)) | add(jersey_l(64, 126))
+
+# Twin hammerhead H-frame piers at Y = +-58 down to the gorge floor at Z = -78.
+_caps = box(28.4, 7.6, 4.4, at=[(0, -58, -6.7), (0, 58, -6.7)]) | bevel(vertical, 0.3)
+_columns = box(5.2, 6.4, 63.1, at=[(-8.8, -58, -40.45), (8.8, -58, -40.45), (-8.8, 58, -40.45), (8.8, 58, -40.45)]) | bevel(vertical, 0.7, segs=2)
+_footings = box(7.6, 9.2, 6, at=[(-8.8, -58, -75), (8.8, -58, -75), (-8.8, 58, -75), (8.8, 58, -75)])
+_struts = box(12.6, 4.2, 3.6, at=[(0, -58, -26), (0, -58, -52), (0, 58, -26), (0, 58, -52)])
+_abutments = box(29.2, 6.8, 22, at=[(0, -124, -12.2), (0, 124, -12.2)])
+
+Concrete = _slabs | add(_fascia) | add(_ramp_base_n) | add(_ramp_base_s) | add(_girders) | add(_jersey_r) | add(_jersey_l) | add(_caps) | add(_columns) | add(_footings) | add(_struts) | add(_abutments) | flat() | mat("Concrete", color=(0.55, 0.54, 0.5), roughness=0.9)
+
+# Rusted steel: expansion joints, crash rails, rail posts, damaged-gap posts, rebar, cross diaphragms.
+_joints = [box(26.6, 0.45, 0.16, at=(0, -126 + i * 42, 0.38)) for i in range(7)]
+_rails = box(0.32, 60.8, 0.28, at=[(-14.7, -95, 4.48), (14.7, -95, 4.48), (-14.7, 95, 4.48), (14.7, 95, 4.48)]) | add(box(0.32, 114.8, 0.28, at=[(-14.7, 0, 4.48), (14.7, 0, 4.48)]))
+_posts_l = [box(0.3, 0.3, 0.6, at=[(-14.7, -122 + i * 12, 4.2), (14.7, -122 + i * 12, 4.2)]) for i in range(5)]
+_posts_m = [box(0.3, 0.3, 0.6, at=[(-14.7, -50 + i * 12, 4.2), (14.7, -50 + i * 12, 4.2)]) for i in range(9)]
+_posts_r = [box(0.3, 0.3, 0.6, at=[(-14.7, 74 + i * 12, 4.2), (14.7, 74 + i * 12, 4.2)]) for i in range(5)]
+_gap_posts = box(0.55, 0.55, 1.0, at=[(-14.7, -64.6, 4.25), (14.7, -64.6, 4.25), (-14.7, -57.4, 4.25), (14.7, -57.4, 4.25), (-14.7, 57.4, 4.25), (14.7, 57.4, 4.25), (-14.7, 64.6, 4.25), (14.7, 64.6, 4.25)])
+_rebar = [cyl(0.09, 4.8, segs=6, axis=y, at=[(-14.7, -63.2 + i * 2.2, 2.2), (14.7, -63.2 + i * 2.2, 2.2), (-14.7, 58.8 + i * 2.2, 2.2), (14.7, 58.8 + i * 2.2, 2.2)], rot=(8, 0, 12)) for i in range(3)]
+_diaphragms = [box(11.4, 0.85, 2.5, at=(0, -120 + i * 24, -2.75)) for i in range(11)]
+
+Steel = _joints | add(_rails) | add(_posts_l) | add(_posts_m) | add(_posts_r) | add(_gap_posts) | add(_rebar) | add(_diaphragms) | flat() | mat("RustSteel", color=(0.35, 0.18, 0.08), metallic=0.6, roughness=0.6)

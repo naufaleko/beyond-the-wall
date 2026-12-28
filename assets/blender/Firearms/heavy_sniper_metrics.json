@@ -1,0 +1,24 @@
+{
+  "HeavySniper": {
+    "weaponId": "HeavySniper",
+    "meshName": "HeavySniperMesh",
+    "verts": 2032,
+    "tris": 3700,
+    "sizeStuds": [
+      0.685,
+      1.74,
+      4.695
+    ],
+    "robloxMeshOffsetFromHandle": [
+      0.1027,
+      0.335,
+      -1.2225
+    ],
+    "robloxMuzzleFromHandle": [
+      -0.0,
+      0.53,
+      -3.56
+    ],
+    "glbFile": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\Firearms\\HeavySniper.glb"
+  }
+}

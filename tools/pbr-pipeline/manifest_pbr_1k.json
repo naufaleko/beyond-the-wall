@@ -1,0 +1,96 @@
+{
+  "ScrapCleaverBlade": {
+    "AlbedoDecal": 139280139738043,
+    "NormalDecal": 103150105542198,
+    "MetalnessDecal": 107575484938523,
+    "RoughnessDecal": 128568355163274,
+    "AlbedoImage": 113488359905038,
+    "NormalImage": 96887019911881,
+    "MetalnessImage": 102143405175944,
+    "RoughnessImage": 85861419873150
+  },
+  "Firearms": {
+    "AlbedoDecal": 115749398196701,
+    "NormalDecal": 120638686961079,
+    "MetalnessDecal": 110453548448488,
+    "RoughnessDecal": 132183195831077,
+    "AlbedoImage": 140561880285144,
+    "NormalImage": 108481747134550,
+    "MetalnessImage": 121272864091898,
+    "RoughnessImage": 132977187097146
+  },
+  "MutantBeast": {
+    "AlbedoDecal": 88650542877817,
+    "NormalDecal": 87366863804243,
+    "MetalnessDecal": 120031729463276,
+    "RoughnessDecal": 108948793399736,
+    "AlbedoImage": 112830457500264,
+    "NormalImage": 113313847570865,
+    "MetalnessImage": 106827585358960,
+    "RoughnessImage": 107118856491934
+  },
+  "MonsterCarveDrops": {
+    "AlbedoDecal": 134717095210438,
+    "NormalDecal": 70944500606679,
+    "MetalnessDecal": 101890903789629,
+    "RoughnessDecal": 90954625193941,
+    "AlbedoImage": 128767948485651,
+    "NormalImage": 86299961752012,
+    "MetalnessImage": 104653501743028,
+    "RoughnessImage": 122152006263052
+  },
+  "MedicalGear": {
+    "AlbedoDecal": 112270127923901,
+    "NormalDecal": 79546164109455,
+    "MetalnessDecal": 121380136807332,
+    "RoughnessDecal": 134232941369515,
+    "AlbedoImage": 83340250142029,
+    "NormalImage": 125690289714707,
+    "MetalnessImage": 90696211490497,
+    "RoughnessImage": 116107575972343
+  },
+  "FrontierFort": {
+    "AlbedoDecal": 85565382175908,
+    "NormalDecal": 128842786213723,
+    "MetalnessDecal": 93954840407100,
+    "RoughnessDecal": 124438309173119,
+    "AlbedoImage": 127143276341186,
+    "NormalImage": 75330249218411,
+    "MetalnessImage": 85228149263977,
+    "RoughnessImage": 101927698324404
+  },
+  "JakartaRock": {
+    "AlbedoDecal": 115407646829500,
+    "NormalDecal": 135966769698366,
+    "MetalnessDecal": 74415865706426,
+    "RoughnessDecal": 138450025066566,
+    "AlbedoImage": 93576889511386,
+    "NormalImage": 94633019474700,
+    "MetalnessImage": 95303677442274,
+    "RoughnessImage": 133832701790834
+  },
+  "JakartaHighrise": {
+    "AlbedoImage": 81170079444679,
+    "NormalImage": 92318918161144,
+    "MetalnessImage": 80023939815728,
+    "RoughnessImage": 100473091125343
+  },
+  "JakartaInfrastructure": {
+    "AlbedoImage": 133207609184991,
+    "NormalImage": 73160237655980,
+    "MetalnessImage": 81652075012180,
+    "RoughnessImage": 101943370930266
+  },
+  "JakartaKampungRuko": {
+    "AlbedoImage": 116725133509966,
+    "NormalImage": 85654620154760,
+    "MetalnessImage": 115248535980990,
+    "RoughnessImage": 127834334724229
+  },
+  "JakartaFoliageAndCamp": {
+    "AlbedoImage": 103508854604422,
+    "NormalImage": 97278247929050,
+    "MetalnessImage": 76636559617729,
+    "RoughnessImage": 140652574989248
+  }
+}

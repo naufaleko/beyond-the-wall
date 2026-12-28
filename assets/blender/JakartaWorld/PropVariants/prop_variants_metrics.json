@@ -1,0 +1,226 @@
+{
+  "TropicalBanyanTree_V2": {
+    "file": "TropicalBanyanTree_V2.glb",
+    "fileBytes": 402976,
+    "verts": 1674,
+    "tris": 1484,
+    "sizeStuds": [
+      28.68,
+      26.25,
+      23.34
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      11.125,
+      -0.15
+    ]
+  },
+  "TropicalTrembesi_V3": {
+    "file": "TropicalTrembesi_V3.glb",
+    "fileBytes": 377180,
+    "verts": 995,
+    "tris": 964,
+    "sizeStuds": [
+      30.48,
+      32.24,
+      28.88
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      14.12,
+      -1.4
+    ]
+  },
+  "TropicalKapokPalm_V4": {
+    "file": "TropicalKapokPalm_V4.glb",
+    "fileBytes": 385664,
+    "verts": 1230,
+    "tris": 1104,
+    "sizeStuds": [
+      19.92,
+      35.05,
+      19.356
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      15.525,
+      -0.0
+    ]
+  },
+  "TropicalUnderbrush_V2": {
+    "file": "TropicalUnderbrush_V2.glb",
+    "fileBytes": 352148,
+    "verts": 416,
+    "tris": 324,
+    "sizeStuds": [
+      9.438,
+      5.375,
+      9.438
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      2.187,
+      -0.0
+    ]
+  },
+  "TropicalUnderbrush_V3": {
+    "file": "TropicalUnderbrush_V3.glb",
+    "fileBytes": 363720,
+    "verts": 645,
+    "tris": 620,
+    "sizeStuds": [
+      10.44,
+      6.64,
+      6.572
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      2.82,
+      -0.206
+    ]
+  },
+  "TropicalUnderbrush_V4": {
+    "file": "TropicalUnderbrush_V4.glb",
+    "fileBytes": 358204,
+    "verts": 532,
+    "tris": 546,
+    "sizeStuds": [
+      9.64,
+      2.775,
+      6.794
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      -0.05,
+      1.087,
+      -0.229
+    ]
+  },
+  "KampungHouse_V2": {
+    "file": "KampungHouse_V2.glb",
+    "fileBytes": 301596,
+    "verts": 216,
+    "tris": 138,
+    "sizeStuds": [
+      22.0,
+      20.0,
+      20.5
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      6.5,
+      -0.25
+    ]
+  },
+  "KampungHouse_V3": {
+    "file": "KampungHouse_V3.glb",
+    "fileBytes": 300624,
+    "verts": 191,
+    "tris": 110,
+    "sizeStuds": [
+      19.6,
+      29.0,
+      22.0
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      11.0,
+      -0.0
+    ]
+  },
+  "KampungHouse_V4": {
+    "file": "KampungHouse_V4.glb",
+    "fileBytes": 298744,
+    "verts": 138,
+    "tris": 72,
+    "sizeStuds": [
+      18.4,
+      19.1,
+      16.725
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      6.05,
+      0.163
+    ]
+  },
+  "Ruko_V2": {
+    "file": "Ruko_V2.glb",
+    "fileBytes": 303220,
+    "verts": 264,
+    "tris": 156,
+    "sizeStuds": [
+      20.0,
+      30.8,
+      25.4
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      11.9,
+      0.7
+    ]
+  },
+  "SimatupangTower_V2": {
+    "file": "SimatupangTower_V2.glb",
+    "fileBytes": 238048,
+    "verts": 360,
+    "tris": 180,
+    "sizeStuds": [
+      48.0,
+      116.85,
+      38.0
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      50.425,
+      -0.0
+    ]
+  },
+  "SimatupangTower_V3": {
+    "file": "SimatupangTower_V3.glb",
+    "fileBytes": 238924,
+    "verts": 384,
+    "tris": 200,
+    "sizeStuds": [
+      54.0,
+      103.25,
+      36.0
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      43.625,
+      -0.0
+    ]
+  },
+  "SimatupangMidOffice_V2": {
+    "file": "SimatupangMidOffice_V2.glb",
+    "fileBytes": 242652,
+    "verts": 480,
+    "tris": 260,
+    "sizeStuds": [
+      36.0,
+      59.8,
+      28.4
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      23.4,
+      0.2
+    ]
+  },
+  "SimatupangMidOffice_V3": {
+    "file": "SimatupangMidOffice_V3.glb",
+    "fileBytes": 236120,
+    "verts": 304,
+    "tris": 156,
+    "sizeStuds": [
+      40.0,
+      54.35,
+      36.0
+    ],
+    "robloxCenterOffsetFromOrigin": [
+      0.0,
+      20.675,
+      -0.0
+    ]
+  }
+}

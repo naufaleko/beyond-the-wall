@@ -1,0 +1,73 @@
+{
+  "asset": "JakartaRoadSurfaceKit",
+  "moduleMeshes": 36,
+  "families": [
+    "Asphalt",
+    "Paint"
+  ],
+  "verts": 11030,
+  "tris": 13612,
+  "boundsBlenderStuds": {
+    "min": [
+      -186.0,
+      -245.00686645507812,
+      -8.694992256307998e-16
+    ],
+    "max": [
+      170.83531188964844,
+      68.0,
+      2.353670358657837
+    ]
+  },
+  "sizeStuds": [
+    356.8353,
+    2.3537,
+    313.0069
+  ],
+  "pivotOffsetStuds": [
+    -7.5823,
+    1.1768,
+    88.5034
+  ],
+  "textureResolution": 1024,
+  "maps": {
+    "Asphalt": {
+      "Albedo": "textures\\JakartaRoadSurfaceKit_Asphalt_Albedo.png",
+      "Normal": "textures\\JakartaRoadSurfaceKit_Asphalt_Normal.png",
+      "Metalness": "textures\\JakartaRoadSurfaceKit_Asphalt_Metalness.png",
+      "Roughness": "textures\\JakartaRoadSurfaceKit_Asphalt_Roughness.png"
+    },
+    "Paint": {
+      "Albedo": "textures\\JakartaRoadSurfaceKit_Paint_Albedo.png",
+      "Normal": "textures\\JakartaRoadSurfaceKit_Paint_Normal.png",
+      "Metalness": "textures\\JakartaRoadSurfaceKit_Paint_Metalness.png",
+      "Roughness": "textures\\JakartaRoadSurfaceKit_Paint_Roughness.png"
+    }
+  },
+  "renders": {
+    "full_kit_iso": {
+      "ndcX": [
+        0.1007,
+        0.8507
+      ],
+      "ndcY": [
+        0.2588,
+        0.7807
+      ],
+      "allInsideFrame": true
+    },
+    "full_kit_top": {
+      "ndcX": [
+        0.2566,
+        0.7909
+      ],
+      "ndcY": [
+        0.1119,
+        0.8619
+      ],
+      "allInsideFrame": true
+    }
+  },
+  "fileBytes": 7634732,
+  "uploadFile": "road_surface_kit_upload.glb"
+}

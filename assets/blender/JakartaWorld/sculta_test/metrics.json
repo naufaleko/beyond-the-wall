@@ -1,0 +1,159 @@
+{
+  "parts": {
+    "Asphalt": {
+      "pxPerStud": 10.0,
+      "uvMode": "unique bake",
+      "maps": {
+        "Albedo": "textures\\CiliwungHighwayBridge_Asphalt_Albedo.png",
+        "Normal": "textures\\CiliwungHighwayBridge_Asphalt_Normal.png",
+        "Metalness": "textures\\CiliwungHighwayBridge_Asphalt_Metalness.png",
+        "Roughness": "textures\\CiliwungHighwayBridge_Asphalt_Roughness.png"
+      }
+    },
+    "Concrete": {
+      "pxPerStud": 42.39,
+      "uvMode": "tiling 24 studs",
+      "maps": {
+        "Albedo": "textures\\CiliwungHighwayBridge_Concrete_Albedo.png",
+        "Normal": "textures\\CiliwungHighwayBridge_Concrete_Normal.png",
+        "Metalness": "textures\\CiliwungHighwayBridge_Concrete_Metalness.png",
+        "Roughness": "textures\\CiliwungHighwayBridge_Concrete_Roughness.png"
+      }
+    },
+    "Steel": {
+      "pxPerStud": 8.92,
+      "uvMode": "unique bake",
+      "maps": {
+        "Albedo": "textures\\CiliwungHighwayBridge_Steel_Albedo.png",
+        "Normal": "textures\\CiliwungHighwayBridge_Steel_Normal.png",
+        "Metalness": "textures\\CiliwungHighwayBridge_Steel_Metalness.png",
+        "Roughness": "textures\\CiliwungHighwayBridge_Steel_Roughness.png"
+      }
+    }
+  },
+  "asset": "CiliwungHighwayBridge",
+  "file": "CiliwungHighwayBridge.glb",
+  "fileBytes": 8456840,
+  "verts": 4346,
+  "tris": 2524,
+  "minBlender": [
+    -16.0,
+    -144.0,
+    -78.0
+  ],
+  "maxBlender": [
+    16.0,
+    144.0,
+    4.75
+  ],
+  "sizeStuds": [
+    32.0,
+    82.75,
+    288.0
+  ],
+  "pivotOffsetStuds": [
+    0.0,
+    -36.625,
+    -0.0
+  ],
+  "materials": [
+    "Asphalt_Baked.001",
+    "Concrete_Baked.001",
+    "RustSteel_Baked.001"
+  ],
+  "embeddedImages": 9,
+  "textureRes": 1024,
+  "specSizeStuds": [
+    32,
+    82.75,
+    288
+  ],
+  "colliderBoxes": 27,
+  "uploadFile": "CiliwungHighwayBridge_upload.glb",
+  "renders": {
+    "front": {
+      "ndcX": [
+        0.4043,
+        0.5957
+      ],
+      "ndcY": [
+        0.06,
+        0.94
+      ],
+      "allInside": true,
+      "projection": "ortho"
+    },
+    "side": {
+      "ndcX": [
+        0.06,
+        0.94
+      ],
+      "ndcY": [
+        0.2752,
+        0.7248
+      ],
+      "allInside": true,
+      "projection": "ortho"
+    },
+    "top": {
+      "ndcX": [
+        0.06,
+        0.94
+      ],
+      "ndcY": [
+        0.4131,
+        0.5869
+      ],
+      "allInside": true,
+      "projection": "ortho"
+    },
+    "three_quarter": {
+      "ndcX": [
+        0.11,
+        0.89
+      ],
+      "ndcY": [
+        0.06,
+        0.94
+      ],
+      "allInside": true,
+      "projection": "persp 35.0mm"
+    },
+    "scale_r15": {
+      "ndcX": [
+        0.06,
+        0.94
+      ],
+      "ndcY": [
+        0.1838,
+        0.8162
+      ],
+      "allInside": true,
+      "projection": "persp 30.0mm"
+    },
+    "collider": {
+      "ndcX": [
+        0.11,
+        0.89
+      ],
+      "ndcY": [
+        0.06,
+        0.94
+      ],
+      "allInside": true,
+      "projection": "persp 35.0mm"
+    },
+    "concrete_closeup": {
+      "ndcX": [
+        0.2873,
+        0.7127
+      ],
+      "ndcY": [
+        0.06,
+        0.94
+      ],
+      "allInside": true,
+      "projection": "persp 35.0mm"
+    }
+  }
+}

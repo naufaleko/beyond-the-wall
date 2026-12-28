@@ -1,0 +1,82 @@
+{
+  "resolution": "1024x1024",
+  "family_count": 11,
+  "total_maps": 44,
+  "uv_subtile_max_rgb_diff": {
+    "ScrapCleaverBlade": 6.44,
+    "Firearms": 3.55,
+    "MutantBeast": 2.71,
+    "MonsterCarveDrops": 6.4,
+    "MedicalGear": 3.5,
+    "FrontierFort": 9.75,
+    "JakartaRock": 5.23
+  },
+  "families": {
+    "ScrapCleaverBlade": {
+      "Albedo": "tools/pbr-pipeline/generated_1k/ScrapCleaverBlade/ScrapCleaverBlade_Albedo.png",
+      "Normal": "tools/pbr-pipeline/generated_1k/ScrapCleaverBlade/ScrapCleaverBlade_Normal.png",
+      "Metalness": "tools/pbr-pipeline/generated_1k/ScrapCleaverBlade/ScrapCleaverBlade_Metalness.png",
+      "Roughness": "tools/pbr-pipeline/generated_1k/ScrapCleaverBlade/ScrapCleaverBlade_Roughness.png"
+    },
+    "Firearms": {
+      "Albedo": "tools/pbr-pipeline/generated_1k/Firearms/Firearms_Albedo.png",
+      "Normal": "tools/pbr-pipeline/generated_1k/Firearms/Firearms_Normal.png",
+      "Metalness": "tools/pbr-pipeline/generated_1k/Firearms/Firearms_Metalness.png",
+      "Roughness": "tools/pbr-pipeline/generated_1k/Firearms/Firearms_Roughness.png"
+    },
+    "MutantBeast": {
+      "Albedo": "tools/pbr-pipeline/generated_1k/MutantBeast/MutantBeast_Albedo.png",
+      "Normal": "tools/pbr-pipeline/generated_1k/MutantBeast/MutantBeast_Normal.png",
+      "Metalness": "tools/pbr-pipeline/generated_1k/MutantBeast/MutantBeast_Metalness.png",
+      "Roughness": "tools/pbr-pipeline/generated_1k/MutantBeast/MutantBeast_Roughness.png"
+    },
+    "MonsterCarveDrops": {
+      "Albedo": "tools/pbr-pipeline/generated_1k/MonsterCarveDrops/MonsterCarveDrops_Albedo.png",
+      "Normal": "tools/pbr-pipeline/generated_1k/MonsterCarveDrops/MonsterCarveDrops_Normal.png",
+      "Metalness": "tools/pbr-pipeline/generated_1k/MonsterCarveDrops/MonsterCarveDrops_Metalness.png",
+      "Roughness": "tools/pbr-pipeline/generated_1k/MonsterCarveDrops/MonsterCarveDrops_Roughness.png"
+    },
+    "MedicalGear": {
+      "Albedo": "tools/pbr-pipeline/generated_1k/MedicalGear/MedicalGear_Albedo.png",
+      "Normal": "tools/pbr-pipeline/generated_1k/MedicalGear/MedicalGear_Normal.png",
+      "Metalness": "tools/pbr-pipeline/generated_1k/MedicalGear/MedicalGear_Metalness.png",
+      "Roughness": "tools/pbr-pipeline/generated_1k/MedicalGear/MedicalGear_Roughness.png"
+    },
+    "FrontierFort": {
+      "Albedo": "tools/pbr-pipeline/generated_1k/FrontierFort/FrontierFort_Albedo.png",
+      "Normal": "tools/pbr-pipeline/generated_1k/FrontierFort/FrontierFort_Normal.png",
+      "Metalness": "tools/pbr-pipeline/generated_1k/FrontierFort/FrontierFort_Metalness.png",
+      "Roughness": "tools/pbr-pipeline/generated_1k/FrontierFort/FrontierFort_Roughness.png"
+    },
+    "JakartaRock": {
+      "Albedo": "tools/pbr-pipeline/generated_1k/JakartaRock/JakartaRock_Albedo.png",
+      "Normal": "tools/pbr-pipeline/generated_1k/JakartaRock/JakartaRock_Normal.png",
+      "Metalness": "tools/pbr-pipeline/generated_1k/JakartaRock/JakartaRock_Metalness.png",
+      "Roughness": "tools/pbr-pipeline/generated_1k/JakartaRock/JakartaRock_Roughness.png"
+    },
+    "JakartaHighrise": {
+      "Albedo": "tools/pbr-pipeline/generated_1k/JakartaHighrise/JakartaHighrise_Albedo.png",
+      "Normal": "tools/pbr-pipeline/generated_1k/JakartaHighrise/JakartaHighrise_Normal.png",
+      "Metalness": "tools/pbr-pipeline/generated_1k/JakartaHighrise/JakartaHighrise_Metalness.png",
+      "Roughness": "tools/pbr-pipeline/generated_1k/JakartaHighrise/JakartaHighrise_Roughness.png"
+    },
+    "JakartaInfrastructure": {
+      "Albedo": "tools/pbr-pipeline/generated_1k/JakartaInfrastructure/JakartaInfrastructure_Albedo.png",
+      "Normal": "tools/pbr-pipeline/generated_1k/JakartaInfrastructure/JakartaInfrastructure_Normal.png",
+      "Metalness": "tools/pbr-pipeline/generated_1k/JakartaInfrastructure/JakartaInfrastructure_Metalness.png",
+      "Roughness": "tools/pbr-pipeline/generated_1k/JakartaInfrastructure/JakartaInfrastructure_Roughness.png"
+    },
+    "JakartaKampungRuko": {
+      "Albedo": "tools/pbr-pipeline/generated_1k/JakartaKampungRuko/JakartaKampungRuko_Albedo.png",
+      "Normal": "tools/pbr-pipeline/generated_1k/JakartaKampungRuko/JakartaKampungRuko_Normal.png",
+      "Metalness": "tools/pbr-pipeline/generated_1k/JakartaKampungRuko/JakartaKampungRuko_Metalness.png",
+      "Roughness": "tools/pbr-pipeline/generated_1k/JakartaKampungRuko/JakartaKampungRuko_Roughness.png"
+    },
+    "JakartaFoliageAndCamp": {
+      "Albedo": "tools/pbr-pipeline/generated_1k/JakartaFoliageAndCamp/JakartaFoliageAndCamp_Albedo.png",
+      "Normal": "tools/pbr-pipeline/generated_1k/JakartaFoliageAndCamp/JakartaFoliageAndCamp_Normal.png",
+      "Metalness": "tools/pbr-pipeline/generated_1k/JakartaFoliageAndCamp/JakartaFoliageAndCamp_Metalness.png",
+      "Roughness": "tools/pbr-pipeline/generated_1k/JakartaFoliageAndCamp/JakartaFoliageAndCamp_Roughness.png"
+    }
+  }
+}

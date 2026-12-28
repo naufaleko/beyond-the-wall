@@ -1,0 +1,16 @@
+{
+  "title": "Quadruped Gait Bob Preview and Rebake",
+  "port": 4849,
+  "outputPath": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\Monsters\\preview\\blocking\\MONSTER_CINDERGOLIATH_GAIT_BOB_WALK_RUN.png",
+  "previewDir": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\Monsters\\preview\\blocking",
+  "previewPattern": "\\.(png|jpg)$",
+  "steps": [
+    {
+      "name": "Cycles gait previews and RBXMX staging",
+      "type": "blender",
+      "logPath": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\Monsters\\staging\\gait_bob_20261220\\gait-bob-preview.log",
+      "totalFrames": 24,
+      "weight": 100
+    }
+  ]
+}

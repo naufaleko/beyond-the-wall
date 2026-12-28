@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#171a1c">
+    <title>Asset Workbench | Beyond the Wall</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/node_modules/three/build/three.module.js",
+          "three/addons/": "/node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Beyond the Wall Asset Workbench">
+          <span class="brand-mark" aria-hidden="true">BW</span>
+          <span class="brand-copy">
+            <span class="brand-title">Beyond the Wall</span>
+            <span class="brand-subtitle">Asset workbench</span>
+          </span>
+        </a>
+        <div class="local-indicator">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Local session</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="page-heading" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">Blender to Open Cloud</p>
+            <h1 id="page-title">Asset workbench</h1>
+            <p class="page-intro">Browse weapons and props, generate build specs, inspect models, then export or upload.</p>
+          </div>
+          <button class="button button-secondary" id="refresh-button" type="button">Refresh list</button>
+        </section>
+
+        <section class="summary-grid" aria-label="Asset production summary">
+          <article class="summary-card">
+            <span class="summary-label">Model assets</span>
+            <strong class="summary-value" id="summary-total">--</strong>
+            <span class="summary-detail">Weapons and props, excluding monsters</span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">Done</span>
+            <strong class="summary-value" id="summary-done">--</strong>
+            <span class="summary-detail">Marked complete in the list</span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">In production</span>
+            <strong class="summary-value" id="summary-pending">--</strong>
+            <span class="summary-detail">Pending or proposed models</span>
+          </article>
+          <article class="summary-card summary-card-accent">
+            <span class="summary-label">Local GLB files</span>
+            <strong class="summary-value" id="summary-glb">--</strong>
+            <span class="summary-detail">Ready to inspect or upload</span>
+          </article>
+        </section>
+
+        <section class="workbench-grid" aria-label="Asset workspace">
+          <aside class="panel inventory-panel" aria-labelledby="inventory-title">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Production list</p>
+                <h2 id="inventory-title">Models</h2>
+              </div>
+              <span class="count-pill" id="inventory-count">--</span>
+            </div>
+            <label class="field-label" for="model-search">Find a model</label>
+            <input id="model-search" class="text-field" type="search" autocomplete="off" spellcheck="false">
+            <div class="filter-row" role="group" aria-label="Filter model assets">
+              <button class="filter-button is-active" data-filter="all" type="button" aria-pressed="true">All</button>
+              <button class="filter-button" data-filter="weapons" type="button" aria-pressed="false">Weapons</button>
+              <button class="filter-button" data-filter="props" type="button" aria-pressed="false">Props</button>
+              <button class="filter-button" data-filter="ready" type="button" aria-pressed="false">GLB ready</button>
+              <button class="filter-button" data-filter="missing" type="button" aria-pressed="false">No GLB</button>
+            </div>
+            <section class="spec-tools" aria-labelledby="spec-tools-title">
+              <div>
+                <h3 id="spec-tools-title">Model request specs</h3>
+                <p>Generate one Markdown brief per weapon or prop. Existing files are kept.</p>
+              </div>
+              <button id="generate-specs-button" class="button button-secondary full-width" type="button">Generate missing specs</button>
+              <p id="spec-status" class="field-help" role="status" aria-live="polite">Files will be written to assets/model-requests.</p>
+            </section>
+            <div id="inventory-state" class="inline-state" role="status" aria-live="polite">Loading production list</div>
+            <ul id="inventory-list" class="inventory-list" aria-label="Weapon and prop models"></ul>
+          </aside>
+
+          <section class="panel preview-panel" aria-labelledby="preview-title">
+            <div class="panel-heading preview-heading">
+              <div>
+                <p class="eyebrow">Mesh inspection</p>
+                <h2 id="preview-title">Select a model</h2>
+              </div>
+              <div class="preview-actions">
+                <button id="choose-glb-button" class="button button-secondary" type="button">Choose GLB file</button>
+                <input id="local-glb-file" class="visually-hidden" type="file" accept=".glb,model/gltf-binary" aria-label="Choose a local GLB file">
+                <button id="import-glb-button" class="button button-primary" type="button" hidden>Use for selected asset</button>
+                <span id="preview-status" class="status-pill">Waiting</span>
+              </div>
+            </div>
+            <div class="viewer-frame" id="viewer-frame">
+              <div class="viewer-toolbar">
+                <span id="viewer-filename">No model selected</span>
+                <span class="viewer-controls">Drag to rotate · Scroll to zoom</span>
+              </div>
+              <canvas id="model-canvas" aria-label="Interactive 3D model preview"></canvas>
+              <div id="viewer-state" class="viewer-state">
+                <div class="viewer-state-mark" aria-hidden="true">GLB</div>
+                <strong>Choose a model to inspect</strong>
+                <span>Local files stay on this machine</span>
+              </div>
+            </div>
+            <div class="model-meta" id="model-meta">
+              <div class="meta-block">
+                <span class="meta-label">Asset key</span>
+                <span class="meta-value" id="meta-key">None</span>
+              </div>
+              <div class="meta-block">
+                <span class="meta-label">Production status</span>
+                <span class="meta-value" id="meta-status">Select a model</span>
+              </div>
+              <div class="meta-block meta-path">
+                <span class="meta-label">Local file</span>
+                <span class="meta-value" id="meta-file">Not available</span>
+              </div>
+            </div>
+            <section class="texture-workbench" aria-labelledby="texture-title">
+              <div class="texture-heading">
+                <div>
+                  <p class="eyebrow">Material inspection</p>
+                  <h3 id="texture-title">Texture maps</h3>
+                </div>
+                <button id="choose-textures-button" class="button button-secondary" type="button">Choose images</button>
+                <input id="texture-files" class="visually-hidden" type="file" accept="image/png,image/jpeg,image/webp" multiple aria-label="Choose texture image files">
+              </div>
+              <div class="texture-controls">
+                <div class="texture-field">
+                  <label class="field-label" for="texture-file-select">Local image</label>
+                  <select id="texture-file-select" class="text-field" disabled>
+                    <option>No image selected</option>
+                  </select>
+                </div>
+                <div class="texture-field">
+                  <label class="field-label" for="texture-channel">Preview as</label>
+                  <select id="texture-channel" class="text-field">
+                    <option value="map">Base color</option>
+                    <option value="normalMap">Normal</option>
+                    <option value="roughnessMap">Roughness</option>
+                    <option value="metalnessMap">Metalness</option>
+                    <option value="emissiveMap">Emissive</option>
+                  </select>
+                </div>
+                <button id="apply-texture-button" class="button button-secondary" type="button" disabled>Apply to preview</button>
+              </div>
+              <p id="texture-help" class="field-help">Embedded GLB maps appear below. Choose local images to preview or apply a map to the model.</p>
+              <div id="texture-gallery" class="texture-gallery" aria-live="polite">
+                <p class="texture-empty">No texture maps loaded.</p>
+              </div>
+            </section>
+          </section>
+
+          <aside class="panel pipeline-panel" aria-labelledby="pipeline-title">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Build and publish</p>
+                <h2 id="pipeline-title">Pipeline</h2>
+              </div>
+            </div>
+            <div class="pipeline-step">
+              <span class="step-index">01</span>
+              <div class="step-copy">
+                <h3>Export from Blender</h3>
+                <p>Run a project exporter against the selected asset.</p>
+              </div>
+            </div>
+            <label class="field-label" for="export-script">Exporter script</label>
+            <select id="export-script" class="text-field" disabled></select>
+            <button id="export-button" class="button button-primary full-width" type="button" disabled>Run exporter</button>
+            <p id="export-help" class="field-help">Select a model and an exporter script.</p>
+            <section class="exporter-editor" aria-labelledby="exporter-editor-title">
+              <div class="exporter-editor-heading">
+                <div>
+                  <p class="eyebrow">Add your own</p>
+                  <h3 id="exporter-editor-title">Exporter script</h3>
+                </div>
+                <button id="choose-exporter-button" class="button button-secondary" type="button">Choose .py file</button>
+                <input id="exporter-file" class="visually-hidden" type="file" accept=".py,text/x-python" aria-label="Choose a Python exporter file">
+              </div>
+              <p id="exporter-file-name" class="field-help">Or paste Python code below.</p>
+              <label class="field-label" for="new-exporter-name">Save as</label>
+              <input id="new-exporter-name" class="text-field" type="text" spellcheck="false" autocomplete="off">
+              <label class="field-label code-label" for="exporter-source">Blender Python code</label>
+              <textarea id="exporter-source" class="code-field" rows="8" spellcheck="false" autocomplete="off" placeholder="Paste an exporter that builds the selected model and writes to the ASSET_OUTPUT_PATH environment variable."></textarea>
+              <button id="save-exporter-button" class="button button-secondary full-width" type="button">Validate and save exporter</button>
+              <p class="field-help">Saving checks syntax only. Run exporter executes this code in Blender on this computer.</p>
+            </section>
+
+            <div class="pipeline-divider"></div>
+            <div class="pipeline-step">
+              <span class="step-index">02</span>
+              <div class="step-copy">
+                <h3>Upload to Roblox</h3>
+                <p>Create a new Roblox asset from the selected GLB, then review its registry patch.</p>
+              </div>
+            </div>
+            <button id="upload-button" class="button button-secondary full-width" type="button" disabled>Upload selected GLB</button>
+            <p class="field-help">The selected local image uploads as an Albedo decal with the GLB. If none is selected, the preview's embedded Albedo is used when available.</p>
+            <p class="field-help">Upload creates new Roblox assets. The API key stays on the server.</p>
+
+            <div class="job-status" id="job-status" role="status" aria-live="polite">
+              <span class="job-status-indicator" aria-hidden="true"></span>
+              <span id="job-status-text">No active job</span>
+            </div>
+            <div class="log-panel">
+              <div class="log-heading">
+                <span>Process output</span>
+                <span id="log-count">0 lines</span>
+              </div>
+              <pre id="process-log" aria-label="Exporter and upload output">Waiting for an export or upload.</pre>
+            </div>
+          </aside>
+        </section>
+
+        <section id="patch-panel" class="panel patch-panel" aria-labelledby="patch-title" hidden>
+          <div class="panel-heading patch-heading">
+            <div>
+              <p class="eyebrow">Review before writing</p>
+              <h2 id="patch-title">Upload patch</h2>
+              <p id="patch-summary" class="patch-summary"></p>
+            </div>
+            <button id="apply-patch-button" class="button button-primary" type="button">Review and apply patch</button>
+          </div>
+          <p id="patch-note" class="field-help"></p>
+          <pre id="patch-diff" class="diff-view" tabindex="0" aria-label="Proposed file changes"></pre>
+        </section>
+
+        <div id="page-error" class="page-error" role="alert" hidden></div>
+      </main>
+      <footer class="footer">
+        <span>Runs on this computer at 127.0.0.1</span>
+        <span>Changes require explicit patch approval</span>
+      </footer>
+    </div>
+
+    <dialog id="apply-dialog" class="confirm-dialog" aria-labelledby="confirm-title">
+      <form method="dialog">
+        <p class="eyebrow">Confirm file changes</p>
+        <h2 id="confirm-title">Apply this upload patch?</h2>
+        <p>The previewed registry and production-list changes will be written to the project.</p>
+        <div class="dialog-actions">
+          <button class="button button-secondary" value="cancel">Keep preview</button>
+          <button id="confirm-apply-button" class="button button-primary" value="confirm">Apply patch</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="import-dialog" class="confirm-dialog" aria-labelledby="import-title">
+      <form method="dialog">
+        <p class="eyebrow">Import local model</p>
+        <h2 id="import-title">Use this GLB for the selected asset?</h2>
+        <p id="import-confirm-copy">The selected file will be copied into the project Firearms folder. An existing file may be replaced.</p>
+        <div class="dialog-actions">
+          <button class="button button-secondary" value="cancel">Cancel</button>
+          <button id="confirm-import-button" class="button button-primary" value="confirm">Import GLB</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

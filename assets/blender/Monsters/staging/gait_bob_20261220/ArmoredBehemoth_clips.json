@@ -1,0 +1,82 @@
+{
+  "monster": "ArmoredBehemoth",
+  "fps": 30,
+  "clips": {
+    "ArmoredBehemoth_Idle": {
+      "frames": 132,
+      "seconds": 4.4,
+      "loop": true
+    },
+    "ArmoredBehemoth_Walk": {
+      "frames": 48,
+      "seconds": 1.6,
+      "loop": true
+    },
+    "ArmoredBehemoth_Run": {
+      "frames": 30,
+      "seconds": 1.0,
+      "loop": true
+    },
+    "ArmoredBehemoth_TurnL": {
+      "frames": 48,
+      "seconds": 1.6,
+      "loop": true
+    },
+    "ArmoredBehemoth_TurnR": {
+      "frames": 48,
+      "seconds": 1.6,
+      "loop": true
+    },
+    "ArmoredBehemoth_Attack1": {
+      "frames": 72,
+      "seconds": 2.4,
+      "loop": false
+    },
+    "ArmoredBehemoth_Attack2": {
+      "frames": 112,
+      "seconds": 3.733,
+      "loop": false
+    },
+    "ArmoredBehemoth_Attack3": {
+      "frames": 116,
+      "seconds": 3.867,
+      "loop": false
+    },
+    "ArmoredBehemoth_Stagger": {
+      "frames": 55,
+      "seconds": 1.833,
+      "loop": false
+    }
+  },
+  "previews": {
+    "ArmoredBehemoth_Walk_compression": {
+      "frames": 48,
+      "seconds": 1.6,
+      "loop": true,
+      "preview_frame": 13,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_ARMOREDBEHEMOTH_WALK_COMPRESSION_GAIT_BOB.png"
+    },
+    "ArmoredBehemoth_Walk_lift": {
+      "frames": 48,
+      "seconds": 1.6,
+      "loop": true,
+      "preview_frame": 25,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_ARMOREDBEHEMOTH_WALK_LIFT_GAIT_BOB.png"
+    },
+    "ArmoredBehemoth_Run_compression": {
+      "frames": 30,
+      "seconds": 1.0,
+      "loop": true,
+      "preview_frame": 1,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_ARMOREDBEHEMOTH_RUN_COMPRESSION_GAIT_BOB.png"
+    },
+    "ArmoredBehemoth_Run_airborne": {
+      "frames": 30,
+      "seconds": 1.0,
+      "loop": true,
+      "preview_frame": 16,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_ARMOREDBEHEMOTH_RUN_AIRBORNE_GAIT_BOB.png"
+    },
+    "sheet": "assets/blender/Monsters/preview/blocking/MONSTER_ARMOREDBEHEMOTH_GAIT_BOB_WALK_RUN.png"
+  }
+}

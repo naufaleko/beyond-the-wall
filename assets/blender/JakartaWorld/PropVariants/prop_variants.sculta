@@ -1,0 +1,145 @@
+# Beyond the Wall: 14 South Jakarta Prop Variants (Trees, Bushes, Houses, Buildings)
+# 1 unit = 1 Roblox stud, Z-up, Z = 0 ground plane, X/Y centered at 0.0.
+# Named as <AssetKey>__<AtlasRegion> so build_prop_variants.py assigns exact 1K PBR atlas UVs.
+
+# ==============================================================================
+# 1. TREES (JakartaFoliageAndCamp: Banyan_Bark, Tropical_Foliage)
+# ==============================================================================
+
+# TropicalBanyanTree_V2: Wide sprawling banyan with hanging aerial roots
+_bt2_trunk = cyl(1.6, 12.0, segs=12, at=(0, 0, 4.0)) | add(cyl(2.2, 4.0, segs=12, at=(0, 0, 0.0)))
+_bt2_roots = cyl(0.55, 6.5, segs=8, rot=(38, 0, 0), at=(0, 2.2, 1.5)) | add(cyl(0.55, 6.5, segs=8, rot=(-36, 0, 110), at=(-2.0, -1.2, 1.5))) | add(cyl(0.55, 6.5, segs=8, rot=(-36, 0, -110), at=(2.0, -1.2, 1.5)))
+_bt2_boughs = cyl(0.75, 11.0, segs=8, rot=(52, 0, 20), at=(-3.2, 3.6, 11.5)) | add(cyl(0.75, 11.0, segs=8, rot=(-50, 0, -25), at=(3.5, -3.2, 11.5))) | add(cyl(0.70, 10.5, segs=8, rot=(0, 52, 15), at=(3.8, 2.8, 12.0))) | add(cyl(0.70, 10.5, segs=8, rot=(0, -52, -15), at=(-3.8, -2.6, 12.0)))
+_bt2_aerial = cyl(0.28, 13.0, segs=8, at=[(-7.2, 4.5, 6.0), (7.0, -4.2, 6.0), (6.5, 5.2, 6.0), (-6.8, -4.8, 6.0)])
+TropicalBanyanTree_V2__Banyan_Bark = _bt2_trunk | add(_bt2_roots) | add(_bt2_boughs) | add(_bt2_aerial)
+
+_bt2_canopy = sphere(7.5, segs=14, rings=10) | scale(1.4, 1.3, 0.55) | move(0, 0, 17.5)
+_bt2_l1 = sphere(5.8, segs=12, rings=8) | scale(1.3, 1.2, 0.55) | move(-6.8, 4.2, 15.2)
+_bt2_l2 = sphere(5.8, segs=12, rings=8) | scale(1.3, 1.2, 0.55) | move(6.8, -3.8, 15.4)
+_bt2_l3 = sphere(5.4, segs=12, rings=8) | scale(1.2, 1.3, 0.55) | move(6.0, 4.8, 16.0)
+_bt2_l4 = sphere(5.4, segs=12, rings=8) | scale(1.2, 1.3, 0.55) | move(-6.2, -4.5, 15.8)
+_bt2_top = sphere(5.0, segs=12, rings=8) | scale(1.2, 1.2, 0.65) | move(0, 0, 21.0)
+TropicalBanyanTree_V2__Tropical_Foliage = _bt2_canopy | add(_bt2_l1) | add(_bt2_l2) | add(_bt2_l3) | add(_bt2_l4) | add(_bt2_top)
+
+# TropicalTrembesi_V3: Tall umbrella rain tree with spreading Y-branches
+_tr3_trunk = cyl(1.35, 16.0, segs=12, at=(0, 0, 6.0)) | add(cyl(1.9, 4.0, segs=12, at=(0, 0, 0.0)))
+_tr3_boughs = cyl(0.68, 13.0, segs=8, rot=(46, 0, 0), at=(0, 4.2, 17.5)) | add(cyl(0.68, 13.0, segs=8, rot=(-46, 0, 120), at=(-3.8, -2.4, 17.5))) | add(cyl(0.68, 13.0, segs=8, rot=(-46, 0, -120), at=(3.8, -2.4, 17.5)))
+TropicalTrembesi_V3__Banyan_Bark = _tr3_trunk | add(_tr3_boughs)
+
+_tr3_c0 = sphere(8.5, segs=14, rings=10) | scale(1.45, 1.45, 0.42) | move(0, 0, 25.0)
+_tr3_c1 = sphere(6.4, segs=12, rings=8) | scale(1.35, 1.35, 0.42) | move(0, 7.2, 23.2)
+_tr3_c2 = sphere(6.4, segs=12, rings=8) | scale(1.35, 1.35, 0.42) | move(-6.6, -4.4, 23.2)
+_tr3_c3 = sphere(6.4, segs=12, rings=8) | scale(1.35, 1.35, 0.42) | move(6.6, -4.4, 23.2)
+_tr3_c4 = sphere(5.5, segs=12, rings=8) | scale(1.3, 1.3, 0.48) | move(0, 0, 27.6)
+TropicalTrembesi_V3__Tropical_Foliage = _tr3_c0 | add(_tr3_c1) | add(_tr3_c2) | add(_tr3_c3) | add(_tr3_c4)
+
+# TropicalKapokPalm_V4: Tall slender kapok/tropical palm with tiered crown
+_kp4_trunk = cone(1.45, 0.72, 28.0, segs=10, at=(0, 0, 12.0)) | add(cyl(1.8, 3.0, segs=10, at=(0, 0, 0.0)))
+_kp4_limbs = box(10.0, 0.55, 0.55, at=(0, 0, 23.0)) | add(box(0.55, 10.0, 0.55, at=(0, 0, 23.0))) | add(box(7.5, 0.50, 0.50, at=(0, 0, 26.5)) | rot(0, 0, 45)) | add(box(0.50, 7.5, 0.50, at=(0, 0, 26.5)) | rot(0, 0, 45))
+TropicalKapokPalm_V4__Banyan_Bark = _kp4_trunk | add(_kp4_limbs)
+
+_kp4_f1 = sphere(3.6, segs=10, rings=8) | scale(1.6, 0.9, 0.45) | move(4.2, 0, 23.6)
+_kp4_f2 = sphere(3.6, segs=10, rings=8) | scale(1.6, 0.9, 0.45) | move(-4.2, 0, 23.6)
+_kp4_f3 = sphere(3.6, segs=10, rings=8) | scale(0.9, 1.6, 0.45) | move(0, 4.2, 23.6)
+_kp4_f4 = sphere(3.6, segs=10, rings=8) | scale(0.9, 1.6, 0.45) | move(0, -4.2, 23.6)
+_kp4_f5 = sphere(4.2, segs=12, rings=8) | scale(1.3, 1.3, 0.55) | move(0, 0, 27.6)
+_kp4_top = sphere(3.0, segs=10, rings=8) | scale(1.1, 1.1, 0.75) | move(0, 0, 30.8)
+TropicalKapokPalm_V4__Tropical_Foliage = _kp4_f1 | add(_kp4_f2) | add(_kp4_f3) | add(_kp4_f4) | add(_kp4_f5) | add(_kp4_top)
+
+# ==============================================================================
+# 2. BUSHES (JakartaFoliageAndCamp: Banyan_Bark, Tropical_Foliage)
+# ==============================================================================
+
+# TropicalUnderbrush_V2: Broad fern/pandan fan thicket
+TropicalUnderbrush_V2__Banyan_Bark = cyl(1.0, 1.2, segs=8, at=(0, 0, 0.1))
+_ub2_b1 = box(6.8, 1.2, 0.35, at=(2.4, 0, 1.6)) | rot(0, -24, 0)
+_ub2_b2 = box(6.8, 1.2, 0.35, at=(-2.4, 0, 1.6)) | rot(0, 24, 0)
+_ub2_b3 = box(1.2, 6.8, 0.35, at=(0, 2.4, 1.6)) | rot(24, 0, 0)
+_ub2_b4 = box(1.2, 6.8, 0.35, at=(0, -2.4, 1.6)) | rot(-24, 0, 0)
+_ub2_b5 = box(5.8, 1.1, 0.35, at=(2.0, 2.0, 2.4)) | rot(0, -34, 45)
+_ub2_b6 = box(5.8, 1.1, 0.35, at=(-2.0, -2.0, 2.4)) | rot(0, 34, 45)
+_ub2_c = sphere(1.8, segs=10, rings=8) | scale(1.1, 1.1, 0.65) | move(0, 0, 1.4)
+TropicalUnderbrush_V2__Tropical_Foliage = _ub2_b1 | add(_ub2_b2) | add(_ub2_b3) | add(_ub2_b4) | add(_ub2_b5) | add(_ub2_b6) | add(_ub2_c)
+
+# TropicalUnderbrush_V3: Tall dense tactical cover hedge/bush
+TropicalUnderbrush_V3__Banyan_Bark = cyl(0.45, 3.0, segs=8, at=[(-1.4, 0, 1.0), (1.4, 0, 1.0)])
+_ub3_m1 = sphere(2.8, segs=12, rings=8) | scale(1.4, 1.1, 1.05) | move(0, 0, 3.2)
+_ub3_m2 = sphere(2.2, segs=10, rings=8) | scale(1.1, 1.0, 0.95) | move(-2.8, 0.6, 2.6)
+_ub3_m3 = sphere(2.2, segs=10, rings=8) | scale(1.1, 1.0, 0.95) | move(2.8, -0.5, 2.5)
+_ub3_m4 = sphere(2.0, segs=10, rings=8) | scale(1.1, 1.1, 0.9) | move(0.4, 1.4, 4.2)
+TropicalUnderbrush_V3__Tropical_Foliage = _ub3_m1 | add(_ub3_m2) | add(_ub3_m3) | add(_ub3_m4)
+
+# TropicalUnderbrush_V4: Low creeping ground shrub mound
+TropicalUnderbrush_V4__Banyan_Bark = cyl(1.4, 0.8, segs=8, at=(0, 0, 0.1))
+_ub4_m1 = sphere(2.5, segs=10, rings=8) | scale(1.5, 1.3, 0.55) | move(0, 0, 1.1)
+_ub4_m2 = sphere(1.9, segs=10, rings=8) | scale(1.3, 1.2, 0.50) | move(-2.4, 1.1, 0.8)
+_ub4_m3 = sphere(1.9, segs=10, rings=8) | scale(1.3, 1.2, 0.50) | move(2.3, -1.0, 0.8)
+_ub4_m4 = sphere(1.6, segs=10, rings=8) | scale(1.2, 1.2, 0.55) | move(0.8, 1.8, 0.9)
+TropicalUnderbrush_V4__Tropical_Foliage = _ub4_m1 | add(_ub4_m2) | add(_ub4_m3) | add(_ub4_m4)
+
+# ==============================================================================
+# 3. HOUSES (JakartaKampungRuko: Damp_Plaster, Exposed_Brick, Rolling_Door, Clay_RoofTile, Corrugated_Zinc, Weathered_Wood)
+# ==============================================================================
+
+# KampungHouse_V2: L-shaped kampung house with corrugated zinc roof & front porch
+KampungHouse_V2__Exposed_Brick = box(22.0, 20.0, 4.0, at=(0, 0, -1.5)) | add(box(20.0, 12.0, 10.5, at=(0, 3.0, 5.75)))
+KampungHouse_V2__Damp_Plaster = box(10.0, 10.0, 10.5, at=(-5.0, -5.0, 5.75))
+KampungHouse_V2__Weathered_Wood = box(0.7, 0.7, 9.5, at=[(2.0, -8.5, 5.25), (8.8, -8.5, 5.25)]) | add(box(9.6, 5.6, 0.8, at=(5.4, -6.0, 0.9)))
+_kh2_r1 = extrude2d([(-10.8, 10.5), (10.8, 10.5), (0.0, 16.5)], -3.5, 9.6) | rot(90, 0, 0)
+_kh2_r2 = extrude2d([(-5.8, 10.5), (5.8, 10.5), (0.0, 15.0)], -10.5, 0.0) | rot(90, 0, 0) | move(-5.0, 0, 0)
+KampungHouse_V2__Corrugated_Zinc = _kh2_r1 | add(_kh2_r2)
+
+# KampungHouse_V3: 2-story narrow kampung house with clay tile gable roof
+KampungHouse_V3__Exposed_Brick = box(18.0, 22.0, 4.0, at=(0, 0, -1.5)) | add(box(16.6, 20.0, 10.0, at=(0, 0, 5.5)))
+KampungHouse_V3__Damp_Plaster = box(17.2, 17.0, 8.8, at=(0, 1.5, 14.9))
+KampungHouse_V3__Weathered_Wood = box(17.2, 3.6, 0.7, at=(0, -8.6, 10.8)) | add(box(17.2, 0.5, 2.4, at=(0, -10.2, 12.1))) | add(box(0.6, 0.6, 9.8, at=[(-7.8, -9.8, 5.4), (7.8, -9.8, 5.4)]))
+KampungHouse_V3__Clay_RoofTile = extrude2d([(-9.8, 19.2), (9.8, 19.2), (0.0, 25.5)], -11.0, 11.0) | rot(90, 0, 0)
+
+# KampungHouse_V4: Corner warung / neighborhood kiosk with front awning
+KampungHouse_V4__Exposed_Brick = box(18.0, 16.0, 4.0, at=(0, 0, -1.5)) | add(box(16.0, 14.0, 4.2, at=(0, 0.5, 2.6)))
+KampungHouse_V4__Damp_Plaster = box(16.0, 14.0, 6.2, at=(0, 0.5, 7.8))
+KampungHouse_V4__Rolling_Door = box(10.0, 0.6, 5.6, at=(0, -6.6, 6.8))
+KampungHouse_V4__Corrugated_Zinc = box(17.4, 5.5, 0.5, at=(0, -8.8, 9.6)) | rot(-16, 0, 0)
+KampungHouse_V4__Clay_RoofTile = extrude2d([(-9.2, 10.8), (9.2, 10.8), (0.0, 15.6)], -8.2, 8.2) | rot(90, 0, 0)
+
+# Ruko_V2: 2-story Jakarta ruko with concrete balcony fins & rolling door
+Ruko_V2__Exposed_Brick = box(20.0, 24.0, 4.0, at=(0, 0, -1.5))
+Ruko_V2__Damp_Plaster = box(18.8, 22.0, 24.0, at=(0, 0, 12.5)) | add(box(19.6, 3.6, 1.0, at=(0, -11.6, 12.6))) | add(box(0.9, 3.2, 11.4, at=[(-9.0, -11.8, 18.8), (0.0, -11.8, 18.8), (9.0, -11.8, 18.8)])) | add(box(19.6, 22.8, 1.8, at=(0, 0, 25.4)))
+Ruko_V2__Rolling_Door = box(14.0, 0.8, 10.4, at=(0, -11.1, 5.7))
+Ruko_V2__Corrugated_Zinc = box(19.4, 22.4, 1.0, at=(0, 0, 26.8))
+
+# ==============================================================================
+# 4. BUILDINGS (JakartaHighrise: Curtain_Glass, Mossy_Concrete, Sun_Louvre, Lobby_Granite, Rooftop_Mech)
+# ==============================================================================
+
+# SimatupangTower_V2: Stepped tiered glass & concrete high-rise tower (~106h)
+SimatupangTower_V2__Mossy_Concrete = box(48.0, 38.0, 8.5, at=(0, 0, -3.75)) | add(box(47.2, 37.2, 2.4, at=(0, 0, 15.2))) | add(box(39.2, 31.2, 2.4, at=(0, 0, 59.2))) | add(box(31.2, 25.2, 2.4, at=(0, 0, 87.2)))
+_st2_core = box(18.0, 12.0, 15.0, at=(0, 0, 8.0))
+_st2_cols = box(3.6, 3.6, 15.0, at=[(-21, -15, 8.0), (0, -15, 8.0), (21, -15, 8.0), (-21, 15, 8.0), (0, 15, 8.0), (21, 15, 8.0)])
+SimatupangTower_V2__Lobby_Granite = _st2_core | add(_st2_cols)
+SimatupangTower_V2__Curtain_Glass = box(46.0, 36.0, 42.0, at=(0, 0, 37.4)) | add(box(38.0, 30.0, 26.0, at=(0, 0, 73.4))) | add(box(30.0, 24.0, 14.0, at=(0, 0, 95.4)))
+SimatupangTower_V2__Rooftop_Mech = box(16.0, 12.0, 6.5, at=(0, 0, 105.6))
+
+# SimatupangTower_V3: Twin-wing corporate tower with sky-bridge (~96h)
+SimatupangTower_V3__Mossy_Concrete = box(54.0, 36.0, 8.5, at=(0, 0, -3.75)) | add(box(53.0, 35.0, 2.4, at=(0, 0, 15.2))) | add(box(20.0, 34.0, 2.0, at=[(-16.0, 0, 89.0), (16.0, 0, 89.0)]))
+SimatupangTower_V3__Lobby_Granite = box(22.0, 14.0, 15.0, at=(0, 0, 8.0)) | add(box(3.4, 3.4, 15.0, at=[(-24, -14, 8.0), (24, -14, 8.0), (-24, 14, 8.0), (24, 14, 8.0)]))
+SimatupangTower_V3__Curtain_Glass = box(19.0, 32.0, 72.0, at=[(-16.0, 0, 52.0), (16.0, 0, 52.0)]) | add(box(14.0, 18.0, 12.0, at=(0, 0, 52.0)))
+SimatupangTower_V3__Sun_Louvre = box(2.0, 33.0, 70.0, at=[(-25.8, 0, 52.0), (25.8, 0, 52.0)])
+SimatupangTower_V3__Rooftop_Mech = box(12.0, 14.0, 5.5, at=[(-16.0, 0, 92.5), (16.0, 0, 92.5)])
+
+# SimatupangMidOffice_V2: Concrete frame mid-rise with sun louvres & rooftop water tank (~52h)
+SimatupangMidOffice_V2__Mossy_Concrete = box(36.0, 28.0, 7.0, at=(0, 0, -3.0)) | add(box(35.6, 27.6, 2.2, at=(0, 0, 13.1))) | add(box(35.6, 27.6, 2.2, at=(0, 0, 24.5))) | add(box(35.6, 27.6, 2.2, at=(0, 0, 35.9))) | add(box(35.6, 27.6, 2.6, at=(0, 0, 46.8)))
+SimatupangMidOffice_V2__Lobby_Granite = box(24.0, 14.0, 12.5, at=(0, 0, 6.75)) | add(box(2.6, 2.6, 12.5, at=[(-15, -11.5, 6.75), (0, -11.5, 6.75), (15, -11.5, 6.75), (-15, 11.5, 6.75), (0, 11.5, 6.75), (15, 11.5, 6.75)]))
+SimatupangMidOffice_V2__Curtain_Glass = box(33.0, 25.0, 32.0, at=(0, 0, 30.0))
+SimatupangMidOffice_V2__Sun_Louvre = box(1.2, 1.6, 33.0, at=[(-12, -13.6, 30.0), (-4, -13.6, 30.0), (4, -13.6, 30.0), (12, -13.6, 30.0)])
+SimatupangMidOffice_V2__Rooftop_Mech = box(12.0, 10.0, 5.0, at=(-6.0, 2.0, 50.6)) | add(cyl(3.2, 5.2, segs=12, at=(8.0, -3.0, 50.7)))
+
+# SimatupangMidOffice_V3: L-shaped corner commercial plaza (~46h)
+_mo3_p1 = box(40.0, 20.0, 7.0, at=(0, 8.0, -3.0))
+_mo3_p2 = box(20.0, 16.0, 7.0, at=(-10.0, -10.0, -3.0))
+_mo3_r1 = box(39.6, 19.6, 2.4, at=(0, 8.0, 42.2))
+_mo3_r2 = box(19.6, 15.6, 2.4, at=(-10.0, -10.0, 42.2))
+SimatupangMidOffice_V3__Mossy_Concrete = _mo3_p1 | add(_mo3_p2) | add(_mo3_r1) | add(_mo3_r2)
+SimatupangMidOffice_V3__Lobby_Granite = box(30.0, 12.0, 12.0, at=(0, 8.0, 6.5)) | add(box(12.0, 14.0, 12.0, at=(-10.0, -6.0, 6.5))) | add(box(2.6, 2.6, 12.0, at=[(17, -0.5, 6.5), (17, 16.5, 6.5), (-18, -16.5, 6.5), (-2, -16.5, 6.5)]))
+SimatupangMidOffice_V3__Curtain_Glass = box(38.0, 18.0, 29.0, at=(0, 8.0, 27.0)) | add(box(18.0, 15.0, 29.0, at=(-10.0, -9.5, 27.0)))
+SimatupangMidOffice_V3__Rooftop_Mech = box(14.0, 10.0, 4.5, at=(4.0, 8.0, 45.6))

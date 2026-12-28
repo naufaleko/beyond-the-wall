@@ -1,0 +1,82 @@
+{
+  "monster": "StalkerHound",
+  "fps": 30,
+  "clips": {
+    "StalkerHound_Idle": {
+      "frames": 96,
+      "seconds": 3.2,
+      "loop": true
+    },
+    "StalkerHound_Walk": {
+      "frames": 32,
+      "seconds": 1.067,
+      "loop": true
+    },
+    "StalkerHound_Run": {
+      "frames": 20,
+      "seconds": 0.667,
+      "loop": true
+    },
+    "StalkerHound_TurnL": {
+      "frames": 32,
+      "seconds": 1.067,
+      "loop": true
+    },
+    "StalkerHound_TurnR": {
+      "frames": 32,
+      "seconds": 1.067,
+      "loop": true
+    },
+    "StalkerHound_Attack1": {
+      "frames": 34,
+      "seconds": 1.133,
+      "loop": false
+    },
+    "StalkerHound_Attack2": {
+      "frames": 41,
+      "seconds": 1.367,
+      "loop": false
+    },
+    "StalkerHound_Attack3": {
+      "frames": 49,
+      "seconds": 1.633,
+      "loop": false
+    },
+    "StalkerHound_Stagger": {
+      "frames": 39,
+      "seconds": 1.3,
+      "loop": false
+    }
+  },
+  "previews": {
+    "StalkerHound_Walk_compression": {
+      "frames": 32,
+      "seconds": 1.067,
+      "loop": true,
+      "preview_frame": 9,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_STALKERHOUND_WALK_COMPRESSION_GAIT_BOB.png"
+    },
+    "StalkerHound_Walk_lift": {
+      "frames": 32,
+      "seconds": 1.067,
+      "loop": true,
+      "preview_frame": 17,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_STALKERHOUND_WALK_LIFT_GAIT_BOB.png"
+    },
+    "StalkerHound_Run_compression": {
+      "frames": 20,
+      "seconds": 0.667,
+      "loop": true,
+      "preview_frame": 1,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_STALKERHOUND_RUN_COMPRESSION_GAIT_BOB.png"
+    },
+    "StalkerHound_Run_airborne": {
+      "frames": 20,
+      "seconds": 0.667,
+      "loop": true,
+      "preview_frame": 11,
+      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_STALKERHOUND_RUN_AIRBORNE_GAIT_BOB.png"
+    },
+    "sheet": "assets/blender/Monsters/preview/blocking/MONSTER_STALKERHOUND_GAIT_BOB_WALK_RUN.png"
+  }
+}

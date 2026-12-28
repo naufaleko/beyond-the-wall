@@ -1,0 +1,24 @@
+{
+  "FrontierRifle": {
+    "weaponId": "FrontierRifle",
+    "meshName": "FrontierRifle",
+    "verts": 1208,
+    "tris": 2212,
+    "sizeStuds": [
+      0.528,
+      1.31,
+      3.845
+    ],
+    "robloxMeshOffsetFromHandle": [
+      0.066,
+      0.165,
+      -0.8375
+    ],
+    "robloxMuzzleFromHandle": [
+      -0.0,
+      0.48,
+      -2.74
+    ],
+    "glbFile": "C:\\Users\\ASUS\\Documents\\Code\\Roblox Development\\Test-map\\assets\\blender\\Firearms\\FrontierRifle.glb"
+  }
+}
