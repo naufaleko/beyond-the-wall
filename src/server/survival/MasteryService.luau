@@ -26,7 +26,8 @@ type TrackState = {
 
 type PlayerMastery = {
 	Tracks: { [string]: TrackState },
-	ActivePerks: { string },
+	UnlockedNodes: { string },
+	ActivePerks: { string }, -- Equipped Tier 3 Diamond Keystones (max 2)
 	AgentLevel: number,
 	AgentXp: number,
 	Stats: AgentStatAllocation,
@@ -62,6 +63,33 @@ local function computeAvailableStatPoints(profile: PlayerMastery): number
 	return math.max(0, computeTotalStatPoints(profile) - computeSpentStatPoints(profile.Stats))
 end
 
+local function computeTotalMasteryPoints(profile: PlayerMastery): number
+	local total = MasteryConfig.StarterMasteryPoints
+		+ math.max(0, profile.AgentLevel - 1) * MasteryConfig.MasteryPointsPerAgentLevel
+	for _, track in MasteryConfig.TrackList do
+		local st = profile.Tracks[track]
+		if st and st.Level > 1 then
+			total += (st.Level - 1) * MasteryConfig.MasteryPointsPerTrackLevel
+		end
+	end
+	return total
+end
+
+local function computeSpentMasteryPoints(profile: PlayerMastery): number
+	local spent = 0
+	for _, perkId in profile.UnlockedNodes do
+		local perk = PERKS[perkId]
+		if perk then
+			spent += perk.CostMP or 1
+		end
+	end
+	return spent
+end
+
+local function computeAvailableMasteryPoints(profile: PlayerMastery): number
+	return math.max(0, computeTotalMasteryPoints(profile) - computeSpentMasteryPoints(profile))
+end
+
 local function getProfile(player: Player): PlayerMastery
 	local existing = profiles[player]
 	if existing then
@@ -73,6 +101,7 @@ local function getProfile(player: Player): PlayerMastery
 	end
 	local profile: PlayerMastery = {
 		Tracks = tracks,
+		UnlockedNodes = {},
 		ActivePerks = {},
 		AgentLevel = 1,
 		AgentXp = 0,
@@ -89,53 +118,107 @@ local function toast(player: Player, category: string, message: string)
 	end
 end
 
+local function applyPerkToBonuses(bonuses: MasteryBonuses, perk: PerkDefinition)
+	bonuses.TearPowerMult += perk.TearPowerAdd or 0
+	bonuses.ReviveSpeedMult += perk.ReviveSpeedAdd or 0
+	bonuses.SplintHealBonus += perk.SplintHealAdd or 0
+	bonuses.FocusRangeMult += perk.FocusRangeAdd or 0
+	bonuses.BountyGoldMult += perk.BountyGoldAdd or 0
+	bonuses.CarveBonusChance += perk.CarveBonusAdd or 0
+	bonuses.ReloadSpeedMult += perk.ReloadSpeedAdd or 0
+	bonuses.CoreStaggerMult += perk.CoreStaggerAdd or 0
+	bonuses.MeleeDamageMult += perk.MeleeDamageAdd or 0
+	bonuses.WeakpointDamageMult += perk.WeakpointDamageAdd or 0
+	bonuses.MoveSpeedMult += perk.MoveSpeedAdd or 0
+	if perk.DodgeStaminaDelta then
+		bonuses.DodgeStaminaMult = math.clamp(bonuses.DodgeStaminaMult + perk.DodgeStaminaDelta, 0.45, 1.2)
+	end
+	if perk.MedkitHealsBrokenLegs then
+		bonuses.MedkitHealsBrokenLegs = true
+	end
+	if perk.TrackScanner then
+		bonuses.TrackScanner = true
+	end
+	if perk.ShockwaveSmash then
+		bonuses.ShockwaveSmash = true
+	end
+	if perk.AdrenalineTriage then
+		bonuses.AdrenalineTriage = true
+	end
+	if perk.WardenMomentum then
+		bonuses.WardenMomentum = true
+	end
+	if perk.SalvageRecycler then
+		bonuses.SalvageRecycler = true
+	end
+	bonuses.GunRecoilMult = math.clamp(bonuses.GunRecoilMult + (perk.GunRecoilMultDelta or 0), 0.40, 1.5)
+	bonuses.CoreCritBonusMult += perk.CoreCritBonusAdd or 0
+	bonuses.BanditDamageReduction = math.clamp(
+		bonuses.BanditDamageReduction + (perk.BanditDamageReductionAdd or 0),
+		0.0,
+		0.60
+	)
+	bonuses.MedCapacityBonus += perk.MedCapacityBonusAdd or 0
+	bonuses.ArmorEfficiencyMult += perk.ArmorEfficiencyAdd or 0
+
+	-- Crafting, Modular & Special Skill modifiers
+	if perk.ForgeCostMultDelta then
+		bonuses.ForgeCostMult = math.clamp(bonuses.ForgeCostMult + perk.ForgeCostMultDelta, 0.55, 1.0)
+	end
+	if perk.UpgradeCostMultDelta then
+		bonuses.UpgradeCostMult = math.clamp(bonuses.UpgradeCostMult + perk.UpgradeCostMultDelta, 0.50, 1.0)
+	end
+	bonuses.AmmoYieldMult += perk.AmmoYieldAdd or 0
+	bonuses.RefineDoubleChance = math.clamp(bonuses.RefineDoubleChance + (perk.RefineDoubleChanceAdd or 0), 0, 0.75)
+	bonuses.FreeCraftRefundChance = math.clamp(bonuses.FreeCraftRefundChance + (perk.FreeCraftRefundAdd or 0), 0, 0.50)
+	bonuses.SkillCorePotencyMult += perk.SkillCorePotencyAdd or 0
+	if perk.SkillCooldownMultDelta then
+		bonuses.SkillCooldownMult = math.clamp(bonuses.SkillCooldownMult + perk.SkillCooldownMultDelta, 0.50, 1.0)
+	end
+	bonuses.SkillBlastRadiusMult += perk.SkillBlastRadiusAdd or 0
+	bonuses.PostureBreakMult += perk.PostureBreakAdd or 0
+	if perk.CanCraftRing2Special then
+		bonuses.CanCraftRing2Special = true
+	end
+	if perk.CanCraftRing3Special then
+		bonuses.CanCraftRing3Special = true
+	end
+	if perk.CanCraftWeaponMods then
+		bonuses.CanCraftWeaponMods = true
+	end
+	if perk.CanCraftSkillCores then
+		bonuses.CanCraftSkillCores = true
+	end
+	if perk.CanProcessRaw then
+		bonuses.CanProcessRaw = true
+	end
+end
+
 function MasteryService.RegisterProfileChangedCallback(cb: (player: Player) -> ())
 	table.insert(onProfileChangedCallbacks, cb)
 end
 
+-- Hybrid evaluation: all unlocked Tier 1-2 nodes apply permanently, plus equipped Tier 3 Keystones in ActivePerks
 function MasteryService.GetBonuses(player: Player): MasteryBonuses
 	local bonuses = MasteryConfig.CreateDefaultBonuses()
 	local profile = getProfile(player)
-	for _, perkId in profile.ActivePerks do
+	local applied: { [string]: boolean } = {}
+
+	for _, perkId in profile.UnlockedNodes do
 		local perk = PERKS[perkId]
-		if perk then
-			bonuses.TearPowerMult += perk.TearPowerAdd or 0
-			bonuses.ReviveSpeedMult += perk.ReviveSpeedAdd or 0
-			bonuses.SplintHealBonus += perk.SplintHealAdd or 0
-			bonuses.FocusRangeMult += perk.FocusRangeAdd or 0
-			bonuses.BountyGoldMult += perk.BountyGoldAdd or 0
-			bonuses.CarveBonusChance += perk.CarveBonusAdd or 0
-			bonuses.ReloadSpeedMult += perk.ReloadSpeedAdd or 0
-			bonuses.CoreStaggerMult += perk.CoreStaggerAdd or 0
-			if perk.MedkitHealsBrokenLegs then
-				bonuses.MedkitHealsBrokenLegs = true
-			end
-			if perk.TrackScanner then
-				bonuses.TrackScanner = true
-			end
-			if perk.ShockwaveSmash then
-				bonuses.ShockwaveSmash = true
-			end
-			if perk.AdrenalineTriage then
-				bonuses.AdrenalineTriage = true
-			end
-			if perk.WardenMomentum then
-				bonuses.WardenMomentum = true
-			end
-			if perk.SalvageRecycler then
-				bonuses.SalvageRecycler = true
-			end
-			bonuses.GunRecoilMult = math.clamp(bonuses.GunRecoilMult + (perk.GunRecoilMultDelta or 0), 0.45, 1.5)
-			bonuses.CoreCritBonusMult += perk.CoreCritBonusAdd or 0
-			bonuses.BanditDamageReduction = math.clamp(
-				bonuses.BanditDamageReduction + (perk.BanditDamageReductionAdd or 0),
-				0.0,
-				0.55
-			)
-			bonuses.MedCapacityBonus += perk.MedCapacityBonusAdd or 0
-			bonuses.ArmorEfficiencyMult += perk.ArmorEfficiencyAdd or 0
+		if perk and not perk.IsKeystone and not applied[perkId] then
+			applied[perkId] = true
+			applyPerkToBonuses(bonuses, perk)
 		end
 	end
+	for _, perkId in profile.ActivePerks do
+		local perk = PERKS[perkId]
+		if perk and not applied[perkId] then
+			applied[perkId] = true
+			applyPerkToBonuses(bonuses, perk)
+		end
+	end
+
 	MasteryConfig.ApplyStatsToBonuses(bonuses, profile.Stats)
 	return bonuses
 end
@@ -146,6 +229,7 @@ local function applyCharacterStatAttributes(player: Player)
 	player:SetAttribute(ATTR.AgentLevel, profile.AgentLevel)
 	player:SetAttribute("SurvivalFocusRangeMult", bonuses.FocusRangeMult)
 	player:SetAttribute("SurvivalTrackScanner", bonuses.TrackScanner)
+	player:SetAttribute("MasteryPointsAvailable", computeAvailableMasteryPoints(profile))
 
 	local char = player.Character
 	if char and char.Parent then
@@ -179,6 +263,9 @@ function MasteryService.GetSnapshot(player: Player): MasterySnapshot
 	return {
 		Tracks = tracks,
 		ActivePerks = table.clone(profile.ActivePerks),
+		UnlockedNodes = table.clone(profile.UnlockedNodes),
+		MasteryPointsAvailable = computeAvailableMasteryPoints(profile),
+		MasteryPointsTotal = computeTotalMasteryPoints(profile),
 		AgentLevel = agentLv,
 		AgentXp = profile.AgentXp,
 		AgentNextXp = if agentLv >= MasteryConfig.MaxAgentLevel
@@ -240,7 +327,6 @@ function MasteryService.AddXp(player: Player, track: MasteryTrack, amount: numbe
 		end
 	end
 
-	-- Every Mastery XP gain also feeds global Agent Level progression (+2 SP per Agent Level)
 	local agentLeveledTo: number? = nil
 	if profile.AgentLevel < MasteryConfig.MaxAgentLevel then
 		profile.AgentXp += gain
@@ -262,7 +348,13 @@ function MasteryService.AddXp(player: Player, track: MasteryTrack, amount: numbe
 		toast(
 			player,
 			"Mastery",
-			string.format("%s Mastery Lv %d (+%d Stat Point!).", track, trackLeveledTo, MasteryConfig.StatPointsPerMasteryLevel)
+			string.format(
+				"%s Mastery Lv %d (+%d MP, +%d SP).",
+				track,
+				trackLeveledTo,
+				MasteryConfig.MasteryPointsPerTrackLevel,
+				MasteryConfig.StatPointsPerMasteryLevel
+			)
 		)
 	end
 	if agentLeveledTo then
@@ -270,8 +362,9 @@ function MasteryService.AddXp(player: Player, track: MasteryTrack, amount: numbe
 			player,
 			"Mastery",
 			string.format(
-				"AGENT LEVEL %d (+%d Stat Points! Open [M] -> Stats).",
+				"AGENT LEVEL %d (+%d MP, +%d SP! Open [M] -> Mastery).",
 				agentLeveledTo,
+				MasteryConfig.MasteryPointsPerAgentLevel,
 				MasteryConfig.StatPointsPerAgentLevel
 			)
 		)
@@ -279,12 +372,93 @@ function MasteryService.AddXp(player: Player, track: MasteryTrack, amount: numbe
 	syncPlayer(player)
 end
 
+function MasteryService.HasNodeUnlocked(player: Player, perkId: string): boolean
+	return table.find(getProfile(player).UnlockedNodes, perkId) ~= nil
+end
+
 function MasteryService.HasPerk(player: Player, perkId: string): boolean
-	return table.find(getProfile(player).ActivePerks, perkId) ~= nil
+	local perk = PERKS[perkId]
+	if not perk then
+		return false
+	end
+	local profile = getProfile(player)
+	if perk.IsKeystone then
+		return table.find(profile.ActivePerks, perkId) ~= nil
+	end
+	return table.find(profile.UnlockedNodes, perkId) ~= nil or table.find(profile.ActivePerks, perkId) ~= nil
 end
 
 function MasteryService.GetReloadSpeedMult(player: Player): number
 	return MasteryService.GetBonuses(player).ReloadSpeedMult
+end
+
+local function hasParentSatisfied(profile: PlayerMastery, perk: PerkDefinition): boolean
+	local parents = perk.Parents
+	if not parents or #parents == 0 then
+		return true
+	end
+	for _, parentId in parents do
+		if table.find(profile.UnlockedNodes, parentId) ~= nil then
+			return true
+		end
+	end
+	return false
+end
+
+function MasteryService.UnlockNode(player: Player, perkId: string): boolean
+	local perk = PERKS[perkId]
+	if not perk then
+		return false
+	end
+	local profile = getProfile(player)
+	if table.find(profile.UnlockedNodes, perkId) ~= nil then
+		toast(player, "Info", perk.DisplayName .. " is already unlocked.")
+		return false
+	end
+	local st = profile.Tracks[perk.Track]
+	local trackLv = if st then st.Level else 1
+	if trackLv < perk.UnlockLevel then
+		toast(player, "Info", string.format("%s requires %s Lv %d.", perk.DisplayName, perk.Track, perk.UnlockLevel))
+		return false
+	end
+	if not hasParentSatisfied(profile, perk) then
+		toast(player, "Info", "Unlock a connected parent node first.")
+		return false
+	end
+	local cost = perk.CostMP or 1
+	if computeAvailableMasteryPoints(profile) < cost then
+		toast(player, "Info", string.format("Requires %d Global MP. Level up tracks or Agent Level.", cost))
+		return false
+	end
+
+	table.insert(profile.UnlockedNodes, perkId)
+	-- Auto-equip unlocked Keystone if a slot is free
+	if perk.IsKeystone and #profile.ActivePerks < MasteryConfig.MaxActivePerks then
+		table.insert(profile.ActivePerks, perkId)
+		toast(player, "Mastery", string.format("Unlocked & equipped Keystone: %s.", perk.DisplayName))
+	else
+		toast(player, "Mastery", string.format("Unlocked Mastery node: %s.", perk.DisplayName))
+	end
+	syncPlayer(player)
+	return true
+end
+
+function MasteryService.RespecNodes(player: Player): boolean
+	local char = player.Character
+	if not char or not ZoneService.GetCharacterZone(char).AllowsPerkSwap then
+		toast(player, "Info", "Return to Safe Shelter to respec Mastery Tree nodes.")
+		return false
+	end
+	local profile = getProfile(player)
+	if #profile.UnlockedNodes == 0 and #profile.ActivePerks == 0 then
+		return false
+	end
+	local refunded = computeSpentMasteryPoints(profile)
+	profile.UnlockedNodes = {}
+	profile.ActivePerks = {}
+	toast(player, "Mastery", string.format("Mastery Tree reset. Refunded %d Global MP.", refunded))
+	syncPlayer(player)
+	return true
 end
 
 local function handleEquipRequest(player: Player, rawPerkIds: unknown)
@@ -293,7 +467,7 @@ local function handleEquipRequest(player: Player, rawPerkIds: unknown)
 	end
 	local char = player.Character
 	if not char or not ZoneService.GetCharacterZone(char).AllowsPerkSwap then
-		toast(player, "Info", "Mastery Tree perks can only be changed inside Safe Shelter.")
+		toast(player, "Info", "Keystones can only be swapped inside Safe Shelter.")
 		return
 	end
 
@@ -306,31 +480,20 @@ local function handleEquipRequest(player: Player, rawPerkIds: unknown)
 			break
 		end
 		if idx > MasteryConfig.MaxActivePerks then
-			toast(player, "Info", string.format("You can equip up to %d Mastery nodes.", MasteryConfig.MaxActivePerks))
+			toast(player, "Info", string.format("You can equip up to %d Keystones.", MasteryConfig.MaxActivePerks))
 			return
 		end
 		if typeof(rawId) ~= "string" or table.find(chosen, rawId) then
 			return
 		end
 		local perk = PERKS[rawId]
-		if not perk then
+		if not perk or not perk.IsKeystone then
+			toast(player, "Info", "Only Tier 3 Diamond Keystones need to be equipped; Tier 1-2 nodes are permanent.")
 			return
 		end
-		local state = profile.Tracks[perk.Track]
-		local level = if state then state.Level else 1
-		if level < perk.UnlockLevel then
-			toast(
-				player,
-				"Info",
-				string.format("%s unlocks at %s Lv %d.", perk.DisplayName, perk.Track, perk.UnlockLevel)
-			)
+		if table.find(profile.UnlockedNodes, rawId) == nil then
+			toast(player, "Info", string.format("Unlock %s with Global MP before equipping it.", perk.DisplayName))
 			return
-		end
-		if perk.PrerequisitePerkId then
-			local prePerk = PERKS[perk.PrerequisitePerkId]
-			if prePerk and level < prePerk.UnlockLevel then
-				return
-			end
 		end
 		table.insert(chosen, rawId)
 		table.insert(names, perk.DisplayName)
@@ -338,17 +501,16 @@ local function handleEquipRequest(player: Player, rawPerkIds: unknown)
 
 	profile.ActivePerks = chosen
 	if #names == 0 then
-		toast(player, "Mastery", "All Mastery Tree perks unequipped.")
+		toast(player, "Mastery", "All Keystones unequipped.")
 	else
-		toast(player, "Mastery", "Active Mastery perks: " .. table.concat(names, ", ") .. ".")
+		toast(player, "Mastery", "Active Keystones: " .. table.concat(names, ", ") .. ".")
 	end
 	syncPlayer(player)
 end
 
 local lastSyncReqByPlayer: { [Player]: number } = setmetatable({}, { __mode = "k" }) :: any
 
--- Unspent SP can be added anywhere (even mid-expedition after leveling up); refunding/resetting requires Safe Shelter
-local function handleStatAdjustRequest(player: Player, rawAction: unknown, rawStatId: unknown)
+local function handleStatAdjustRequest(player: Player, rawAction: unknown, rawArg: unknown)
 	if typeof(rawAction) ~= "string" then
 		return
 	end
@@ -366,6 +528,16 @@ local function handleStatAdjustRequest(player: Player, rawAction: unknown, rawSt
 		return
 	end
 
+	if rawAction == "UnlockNode" and typeof(rawArg) == "string" then
+		MasteryService.UnlockNode(player, rawArg)
+		return
+	end
+
+	if rawAction == "RespecNodes" then
+		MasteryService.RespecNodes(player)
+		return
+	end
+
 	if rawAction == "Reset" then
 		if not inShelter then
 			toast(player, "Info", "Return to Safe Shelter to reset invested Stat Points.")
@@ -380,10 +552,10 @@ local function handleStatAdjustRequest(player: Player, rawAction: unknown, rawSt
 		return
 	end
 
-	if not MasteryConfig.IsValidStat(rawStatId) then
+	if not MasteryConfig.IsValidStat(rawArg) then
 		return
 	end
-	local statKey = rawStatId :: AgentStatId
+	local statKey = rawArg :: AgentStatId
 	local curVal = (profile.Stats :: any)[statKey] :: number
 
 	if rawAction == "Add" then
@@ -395,7 +567,8 @@ local function handleStatAdjustRequest(player: Player, rawAction: unknown, rawSt
 			toast(player, "Info", string.format("%s is already at max (%d).", statKey, MasteryConfig.MaxPointsPerStat))
 			return
 		end
-		(profile.Stats :: any)[statKey] = curVal + 1
+		local statsMap: { [string]: number } = profile.Stats :: any
+		statsMap[statKey] = curVal + 1
 		syncPlayer(player)
 	elseif rawAction == "Sub" then
 		if not inShelter then
@@ -405,7 +578,8 @@ local function handleStatAdjustRequest(player: Player, rawAction: unknown, rawSt
 		if curVal <= 0 then
 			return
 		end
-		(profile.Stats :: any)[statKey] = curVal - 1
+		local statsMap: { [string]: number } = profile.Stats :: any
+		statsMap[statKey] = curVal - 1
 		syncPlayer(player)
 	end
 end
@@ -424,6 +598,7 @@ function MasteryService.ExportProfileData(player: Player): { [string]: any }
 		AgentLevel = profile.AgentLevel,
 		AgentXp = profile.AgentXp,
 		Tracks = tracksOut,
+		UnlockedNodes = table.clone(profile.UnlockedNodes),
 		ActivePerks = table.clone(profile.ActivePerks),
 		Stats = {
 			VIT = profile.Stats.VIT,
@@ -442,6 +617,7 @@ function MasteryService.ApplyProfileData(player: Player, rawData: unknown)
 	end
 	local profile: PlayerMastery = {
 		Tracks = tracks,
+		UnlockedNodes = {},
 		ActivePerks = {},
 		AgentLevel = 1,
 		AgentXp = 0,
@@ -477,24 +653,43 @@ function MasteryService.ApplyProfileData(player: Player, rawData: unknown)
 				end
 			end
 		end
-		-- Validate active perks against unlocked track levels and prerequisites
+
+		-- Restore unlocked nodes within MP budget & track level requirements
+		local mpBudget = computeTotalMasteryPoints(profile)
+		local mpSpent = 0
+		local seenUnlocked: { [string]: boolean } = {}
+		if type(data.UnlockedNodes) == "table" then
+			for _, rawId in data.UnlockedNodes :: { any } do
+				if type(rawId) == "string" and not seenUnlocked[rawId] then
+					local perk = PERKS[rawId]
+					local trState = if perk then tracks[perk.Track] else nil
+					local cost = if perk then (perk.CostMP or 1) else 1
+					if perk and trState and trState.Level >= perk.UnlockLevel and (mpSpent + cost) <= mpBudget then
+						seenUnlocked[rawId] = true
+						mpSpent += cost
+						table.insert(profile.UnlockedNodes, rawId)
+					end
+				end
+			end
+		end
+
+		-- Restore equipped Keystones (only unlocked Tier 3 Keystones)
 		if type(data.ActivePerks) == "table" then
-			local seen: { [string]: boolean } = {}
+			local seenKs: { [string]: boolean } = {}
 			for _, rawPerkId in data.ActivePerks :: { any } do
 				if #profile.ActivePerks >= MasteryConfig.MaxActivePerks then
 					break
 				end
-				if type(rawPerkId) == "string" and not seen[rawPerkId] then
+				if type(rawPerkId) == "string" and not seenKs[rawPerkId] then
 					local perk = PERKS[rawPerkId]
-					local trState = if perk then tracks[perk.Track] else nil
-					if perk and trState and trState.Level >= perk.UnlockLevel then
-						seen[rawPerkId] = true
+					if perk and perk.IsKeystone and seenUnlocked[rawPerkId] then
+						seenKs[rawPerkId] = true
 						table.insert(profile.ActivePerks, rawPerkId)
 					end
 				end
 			end
 		end
-		-- Clamp stats to both per-stat cap and total earned stat points
+
 		if type(data.Stats) == "table" then
 			local rawStats = data.Stats :: { [string]: any }
 			local budget = computeTotalStatPoints(profile)
@@ -504,7 +699,8 @@ function MasteryService.ApplyProfileData(player: Player, rawData: unknown)
 				if type(rawVal) == "number" and rawVal == rawVal then
 					local want = math.clamp(math.floor(rawVal), 0, MasteryConfig.MaxPointsPerStat)
 					local grant = math.min(want, math.max(0, budget - spent))
-					;(profile.Stats :: any)[statKey] = grant
+					local statsMap: { [string]: number } = profile.Stats :: any
+					statsMap[statKey] = grant
 					spent += grant
 				end
 			end
@@ -542,7 +738,6 @@ function MasteryService.Start(survivalRemotes: SurvivalRemoteBundle)
 	end
 	Players.PlayerAdded:Connect(bindPlayer)
 	Players.PlayerRemoving:Connect(function(player: Player)
-		-- Defer cleanup so PlayerProfileService can snapshot on disconnect before memory is freed
 		task.delay(20.0, function()
 			if not player.Parent then
 				profiles[player] = nil

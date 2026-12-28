@@ -1,10 +1,32 @@
 --!strict
 
-export type RecipeCategory = "weapons" | "ammo" | "gadgets"
+export type RecipeCategory = "special" | "weapons" | "smelt" | "mold" | "ammo" | "gadgets"
 
-export type RecipeOutputKind = "UnlockWeapon" | "GrantAmmo" | "GrantSuppressor" | "GrantThrowable" | "GrantMedkit"
+export type RecipeOutputKind = "UnlockWeapon" | "GrantAmmo" | "GrantSuppressor" | "GrantThrowable" | "GrantMedkit" | "GrantMaterial"
 
 export type ThrowableKind = "DecoyCan" | "AcidVial"
+
+export type WeaponModSlot = "Muzzle" | "Optic" | "Core"
+
+export type WeaponModDef = {
+	Id: string,
+	Slot: WeaponModSlot,
+	AppliesTo: "Firearm" | "Melee" | "All",
+	DisplayName: string,
+	Summary: string,
+	ElementTag: string?,
+	ElementColor: Color3?,
+	DamageAdd: number,
+	TearAdd: number,
+	NoiseDelta: number,
+	RecoilMultDelta: number,
+	MagCapBonusPct: number,
+	CooldownMultDelta: number,
+	StaminaRefundOnHit: number,
+	RequiredPerkId: string?,
+	ArtisanXp: number,
+	Costs: { [string]: number },
+}
 
 export type WorkbenchRecipeDef = {
 	Id: string,
@@ -15,7 +37,10 @@ export type WorkbenchRecipeDef = {
 	OutputLabel: string,
 	OutputKind: RecipeOutputKind,
 	PermanentHoldForge: boolean,
+	SupportsBatch: boolean?,
+	RequiredPerkId: string?,
 	TargetWeaponId: string?,
+	OutputMaterialId: string?,
 	AmmoType: string?,
 	AmmoAmount: number?,
 	ThrowableKind: ThrowableKind?,
@@ -104,23 +129,39 @@ WorkbenchConfig.AcidSoftenDurationSec = 10.0
 WorkbenchConfig.AcidSoftenTearMult = 1.45
 
 WorkbenchConfig.CategoriesOrder = table.freeze({
+	"special",
 	"weapons",
+	"smelt",
+	"mold",
 	"ammo",
 	"gadgets",
 }) :: { RecipeCategory }
 
 WorkbenchConfig.CategoryLabels = table.freeze({
-	weapons = "[1] Firearms & Blades",
-	ammo = "[2] Ammunition",
-	gadgets = "[3] Tactical Tools",
+	special = "[1] Special Weapons",
+	weapons = "[2] Firearms & Blades",
+	smelt = "[3] Smelt & Distill",
+	mold = "[4] Mold Casting",
+	ammo = "[5] Ammo & Tools",
+	gadgets = "[5] Tactical Tools",
 })
 
 WorkbenchConfig.RecipesOrder = table.freeze({
+	"Craft_TwinKatanas",
+	"Craft_Halberd",
+	"Craft_Greatsword",
+	"Craft_Warhammer",
 	"Craft_TacticalHatchet",
 	"Craft_BlockSMG",
 	"Craft_BlockShotgun",
 	"Craft_FrontierRifle",
 	"Craft_HeavySniper",
+	"Smelt_BioResin",
+	"Smelt_AlloyCharge",
+	"Process_ReactorCell",
+	"Mold_BioPolymer",
+	"Mold_WeaponBlank",
+	"Mold_VolcanicIngot",
 	"Craft_AmmoLight12",
 	"Craft_AmmoShell6",
 	"Craft_AmmoHeavy5",
@@ -132,6 +173,196 @@ WorkbenchConfig.RecipesOrder = table.freeze({
 })
 
 WorkbenchConfig.Recipes = table.freeze({
+	Craft_TwinKatanas = table.freeze({
+		Id = "Craft_TwinKatanas",
+		DisplayName = "OVERRIDE TWINS",
+		Category = "special",
+		RoleTag = "Dual Astral Blades (23 DMG, 26 Tear, 5.4m)",
+		Summary = "Stage 3 Forge: Assemble from Molded Weapon Blank, Molded Bio-Polymer, and Stabilized Reactor Cell. Requires Alloy Blueprints.",
+		OutputLabel = "Permanent Special Weapon",
+		OutputKind = "UnlockWeapon",
+		PermanentHoldForge = true,
+		RequiredPerkId = "AlloyBlueprints",
+		TargetWeaponId = "TwinKatanas",
+		ArtisanXp = 110,
+		Costs = table.freeze({
+			MoldedWeaponBlank_R2 = 2,
+			RefinedBioPolymer_R2 = 2,
+			StabilizedReactorCell_R2 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_Halberd = table.freeze({
+		Id = "Craft_Halberd",
+		DisplayName = "TEMPEST LANCE",
+		Category = "special",
+		RoleTag = "Storm Halberd (27 DMG, 31 Tear, 8.4m)",
+		Summary = "Stage 3 Forge: Assemble from Molded Weapon Blanks, Molded Bio-Polymer, and Stabilized Reactor Cells. Requires Alloy Blueprints.",
+		OutputLabel = "Permanent Special Weapon",
+		OutputKind = "UnlockWeapon",
+		PermanentHoldForge = true,
+		RequiredPerkId = "AlloyBlueprints",
+		TargetWeaponId = "Halberd",
+		ArtisanXp = 120,
+		Costs = table.freeze({
+			MoldedWeaponBlank_R2 = 2,
+			RefinedBioPolymer_R2 = 1,
+			StabilizedReactorCell_R2 = 2,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_Greatsword = table.freeze({
+		Id = "Craft_Greatsword",
+		DisplayName = "SOLARIS BLADE",
+		Category = "special",
+		RoleTag = "Apex Solar Greatsword (29 DMG, 34 Tear, 6.8m)",
+		Summary = "Stage 3 Apex Forge: Assemble from Cast Apex Slag Mold, Molded Weapon Blank, Reactor Cell, and Apex Furnace Core.",
+		OutputLabel = "Permanent Apex Special",
+		OutputKind = "UnlockWeapon",
+		PermanentHoldForge = true,
+		RequiredPerkId = "ApexSchematic",
+		TargetWeaponId = "Greatsword",
+		ArtisanXp = 165,
+		Costs = table.freeze({
+			MoldedWeaponBlank_R2 = 1,
+			StabilizedReactorCell_R2 = 1,
+			VolcanicAlloyIngot_R3 = 1,
+			ApexFurnaceCore_T3 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_Warhammer = table.freeze({
+		Id = "Craft_Warhammer",
+		DisplayName = "FORGEBREAKER",
+		Category = "special",
+		RoleTag = "Apex Pyro Warhammer (39 DMG, 45 Tear, 6.0m)",
+		Summary = "Stage 3 Apex Forge: Assemble from 2 Cast Apex Slag Molds, Molded Weapon Blank, and Apex Furnace Core.",
+		OutputLabel = "Permanent Apex Special",
+		OutputKind = "UnlockWeapon",
+		PermanentHoldForge = true,
+		RequiredPerkId = "ApexSchematic",
+		TargetWeaponId = "Warhammer",
+		ArtisanXp = 180,
+		Costs = table.freeze({
+			MoldedWeaponBlank_R2 = 1,
+			VolcanicAlloyIngot_R3 = 2,
+			ApexFurnaceCore_T3 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Smelt_BioResin = table.freeze({
+		Id = "Smelt_BioResin",
+		DisplayName = "Distill Bio-Resin",
+		Category = "smelt",
+		RoleTag = "Stage 1 Distill (Raw Organ -> Resin)",
+		Summary = "Distills raw Stalker Sinew and Acid Glands into liquid Bio-Resin ready for the Molding Press.",
+		OutputLabel = "+1 Distilled Bio-Resin",
+		OutputKind = "GrantMaterial",
+		PermanentHoldForge = false,
+		SupportsBatch = true,
+		OutputMaterialId = "DistilledBioResin_R1",
+		GrantCount = 1,
+		ArtisanXp = 18,
+		Costs = table.freeze({
+			StalkerSinew_T1 = 2,
+			AcidGland_T1 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Smelt_AlloyCharge = table.freeze({
+		Id = "Smelt_AlloyCharge",
+		DisplayName = "Smelt Alloy Charge",
+		Category = "smelt",
+		RoleTag = "Stage 1 Smelt (Raw Scrap + Chitin -> Alloy)",
+		Summary = "Smelts Scrap Receivers and Hound Chitin Plates into molten alloy charge ready for the Molding Press.",
+		OutputLabel = "+1 Smelted Alloy Charge",
+		OutputKind = "GrantMaterial",
+		PermanentHoldForge = false,
+		SupportsBatch = true,
+		OutputMaterialId = "MoltenScrapAlloy_R2",
+		GrantCount = 1,
+		ArtisanXp = 24,
+		Costs = table.freeze({
+			ScrapReceiver_T1 = 2,
+			HoundChitinPlate_T1 = 2,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Process_ReactorCell = table.freeze({
+		Id = "Process_ReactorCell",
+		DisplayName = "Distill Reactor Cell",
+		Category = "smelt",
+		RoleTag = "Stage 1 Distill (Core Shard -> Reactor Cell)",
+		Summary = "Distills and stabilizes raw Behemoth Core Shards into Reactor Cells for Special Weapons and Skill Cores.",
+		OutputLabel = "+1 Stabilized Reactor Cell",
+		OutputKind = "GrantMaterial",
+		PermanentHoldForge = false,
+		SupportsBatch = true,
+		OutputMaterialId = "StabilizedReactorCell_R2",
+		GrantCount = 1,
+		ArtisanXp = 34,
+		Costs = table.freeze({
+			BehemothCoreShard_T2 = 1,
+			SalvagedPowder_T1 = 2,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Mold_BioPolymer = table.freeze({
+		Id = "Mold_BioPolymer",
+		DisplayName = "Cast Bio-Polymer Mold",
+		Category = "mold",
+		RoleTag = "Stage 2 Mold Cast (Resin -> Bio-Polymer)",
+		Summary = "Presses Distilled Bio-Resin into a cured Molded Bio-Polymer block for Silencers, Optics, and Special Weapons.",
+		OutputLabel = "+1 Molded Bio-Polymer",
+		OutputKind = "GrantMaterial",
+		PermanentHoldForge = false,
+		SupportsBatch = true,
+		OutputMaterialId = "RefinedBioPolymer_R2",
+		GrantCount = 1,
+		ArtisanXp = 22,
+		Costs = table.freeze({
+			DistilledBioResin_R1 = 1,
+			TemperedSpring_T1 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Mold_WeaponBlank = table.freeze({
+		Id = "Mold_WeaponBlank",
+		DisplayName = "Cast Alloy Weapon Blank",
+		Category = "mold",
+		RoleTag = "Stage 2 Mold Cast (Alloy -> Weapon Blank)",
+		Summary = "Pours Smelted Alloy Charge into a precision SHD weapon mold to form a reinforced blade/receiver blank.",
+		OutputLabel = "+1 Cast Alloy Weapon Blank",
+		OutputKind = "GrantMaterial",
+		PermanentHoldForge = false,
+		SupportsBatch = true,
+		OutputMaterialId = "MoldedWeaponBlank_R2",
+		GrantCount = 1,
+		ArtisanXp = 30,
+		Costs = table.freeze({
+			MoltenScrapAlloy_R2 = 1,
+			TemperedSpring_T1 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Mold_VolcanicIngot = table.freeze({
+		Id = "Mold_VolcanicIngot",
+		DisplayName = "Cast Apex Slag Mold",
+		Category = "mold",
+		RoleTag = "Stage 2 Apex Mold (Slag + Alloy -> Apex Mold)",
+		Summary = "Casts raw Cinder Goliath Volcanic Slag with Smelted Alloy Charge into an Apex Slag Mold for Solaris & Forgebreaker.",
+		OutputLabel = "+1 Cast Apex Slag Mold",
+		OutputKind = "GrantMaterial",
+		PermanentHoldForge = false,
+		SupportsBatch = true,
+		OutputMaterialId = "VolcanicAlloyIngot_R3",
+		GrantCount = 1,
+		ArtisanXp = 54,
+		Costs = table.freeze({
+			VolcanicSlagBarrel_T3 = 1,
+			MoltenScrapAlloy_R2 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
 	Craft_TacticalHatchet = table.freeze({
 		Id = "Craft_TacticalHatchet",
 		DisplayName = "Tactical Hatchet",
@@ -435,6 +666,389 @@ WorkbenchConfig.WeaponUpgradeTiers = table.freeze({
 		}),
 	}) :: WeaponUpgradeTierDef,
 })
+
+WorkbenchConfig.WeaponModsOrder = table.freeze({
+	-- Firearm Muzzle
+	"Silencer",
+	"Compensator",
+	"ApexSuppressor",
+	-- Firearm Optic / Rail
+	"TacticalScope",
+	"ThermalOptic",
+	"ExtendedMag",
+	-- Melee Edge / Head
+	"SerratedEdge",
+	"WeightedPommel",
+	-- Melee Grip / Hilt
+	"KineticGrip",
+	"ServoHilt",
+	-- Skill Cores [V]
+	"SolarCore",
+	"PyroCore",
+	"StormCore",
+	"AstralCore",
+	"ImpactCore",
+})
+
+WorkbenchConfig.WeaponMods = table.freeze({
+	Silencer = table.freeze({
+		Id = "Silencer",
+		Slot = "Muzzle",
+		AppliesTo = "Firearm",
+		DisplayName = "Tactical Silencer",
+		Summary = "Permanent -65% gunshot noise radius and damped muzzle flash.",
+		DamageAdd = 0,
+		TearAdd = 0,
+		NoiseDelta = -120,
+		RecoilMultDelta = -0.05,
+		MagCapBonusPct = 0,
+		CooldownMultDelta = 0,
+		StaminaRefundOnHit = 0,
+		RequiredPerkId = "ModularRailworks",
+		ArtisanXp = 36,
+		Costs = table.freeze({
+			RefinedBioPolymer_R2 = 1,
+			VocalSac_T1 = 1,
+		}),
+	}) :: WeaponModDef,
+	Compensator = table.freeze({
+		Id = "Compensator",
+		Slot = "Muzzle",
+		AppliesTo = "Firearm",
+		DisplayName = "Heavy Brake Compensator",
+		Summary = "+4 Damage, +6 Armor Tear, and -22% gun recoil.",
+		DamageAdd = 4,
+		TearAdd = 6,
+		NoiseDelta = 20,
+		RecoilMultDelta = -0.22,
+		MagCapBonusPct = 0,
+		CooldownMultDelta = 0,
+		StaminaRefundOnHit = 0,
+		RequiredPerkId = "ModularRailworks",
+		ArtisanXp = 42,
+		Costs = table.freeze({
+			ScrapReceiver_T1 = 2,
+			RefinedBioPolymer_R2 = 1,
+		}),
+	}) :: WeaponModDef,
+	ApexSuppressor = table.freeze({
+		Id = "ApexSuppressor",
+		Slot = "Muzzle",
+		AppliesTo = "Firearm",
+		DisplayName = "Bio-Baffle Apex Silencer",
+		Summary = "Permanent -175m gunshot noise, +3 Damage, +8 Armor Tear.",
+		DamageAdd = 3,
+		TearAdd = 8,
+		NoiseDelta = -175,
+		RecoilMultDelta = -0.10,
+		MagCapBonusPct = 0,
+		CooldownMultDelta = 0,
+		StaminaRefundOnHit = 0,
+		RequiredPerkId = "ModularRailworks",
+		ArtisanXp = 65,
+		Costs = table.freeze({
+			RefinedBioPolymer_R2 = 2,
+			StabilizedReactorCell_R2 = 1,
+		}),
+	}) :: WeaponModDef,
+	TacticalScope = table.freeze({
+		Id = "TacticalScope",
+		Slot = "Optic",
+		AppliesTo = "Firearm",
+		DisplayName = "2.5x Tactical Scope",
+		Summary = "+6 Weakpoint Damage, +2 Armor Tear, and -15% ADS recoil.",
+		DamageAdd = 6,
+		TearAdd = 2,
+		NoiseDelta = 0,
+		RecoilMultDelta = -0.15,
+		MagCapBonusPct = 0,
+		CooldownMultDelta = 0,
+		StaminaRefundOnHit = 0,
+		RequiredPerkId = "ModularRailworks",
+		ArtisanXp = 40,
+		Costs = table.freeze({
+			TemperedSpring_T1 = 2,
+			RefinedBioPolymer_R2 = 1,
+		}),
+	}) :: WeaponModDef,
+	ThermalOptic = table.freeze({
+		Id = "ThermalOptic",
+		Slot = "Optic",
+		AppliesTo = "Firearm",
+		DisplayName = "SHD Thermal Optic",
+		Summary = "+10 Damage, +4 Armor Tear, and steady core tracking.",
+		DamageAdd = 10,
+		TearAdd = 4,
+		NoiseDelta = 0,
+		RecoilMultDelta = -0.12,
+		MagCapBonusPct = 0,
+		CooldownMultDelta = 0,
+		StaminaRefundOnHit = 0,
+		RequiredPerkId = "CoreChambering",
+		ArtisanXp = 64,
+		Costs = table.freeze({
+			StabilizedReactorCell_R2 = 2,
+		}),
+	}) :: WeaponModDef,
+	ExtendedMag = table.freeze({
+		Id = "ExtendedMag",
+		Slot = "Optic",
+		AppliesTo = "Firearm",
+		DisplayName = "Extended Drum Mag",
+		Summary = "+35% magazine capacity and +2 Damage per round.",
+		DamageAdd = 2,
+		TearAdd = 0,
+		NoiseDelta = 0,
+		RecoilMultDelta = 0,
+		MagCapBonusPct = 0.35,
+		CooldownMultDelta = 0,
+		StaminaRefundOnHit = 0,
+		RequiredPerkId = "ModularRailworks",
+		ArtisanXp = 44,
+		Costs = table.freeze({
+			ScrapReceiver_T1 = 2,
+			RefinedBioPolymer_R2 = 1,
+		}),
+	}) :: WeaponModDef,
+	SerratedEdge = table.freeze({
+		Id = "SerratedEdge",
+		Slot = "Muzzle",
+		AppliesTo = "Melee",
+		DisplayName = "Serrated Monofilament Edge",
+		Summary = "+4 Damage and +10 Armor Tear on melee swings.",
+		DamageAdd = 4,
+		TearAdd = 10,
+		NoiseDelta = 0,
+		RecoilMultDelta = 0,
+		MagCapBonusPct = 0,
+		CooldownMultDelta = 0,
+		StaminaRefundOnHit = 0,
+		RequiredPerkId = "ModularRailworks",
+		ArtisanXp = 40,
+		Costs = table.freeze({
+			RefinedBioPolymer_R2 = 1,
+			HoundChitinPlate_T1 = 2,
+		}),
+	}) :: WeaponModDef,
+	WeightedPommel = table.freeze({
+		Id = "WeightedPommel",
+		Slot = "Muzzle",
+		AppliesTo = "Melee",
+		DisplayName = "Slag Weighted Head",
+		Summary = "+8 Damage and +14 Armor Tear for heavy posture breaks.",
+		DamageAdd = 8,
+		TearAdd = 14,
+		NoiseDelta = 0,
+		RecoilMultDelta = 0,
+		MagCapBonusPct = 0,
+		CooldownMultDelta = 0,
+		StaminaRefundOnHit = 0,
+		RequiredPerkId = "ModularRailworks",
+		ArtisanXp = 62,
+		Costs = table.freeze({
+			VolcanicAlloyIngot_R3 = 1,
+		}),
+	}) :: WeaponModDef,
+	KineticGrip = table.freeze({
+		Id = "KineticGrip",
+		Slot = "Optic",
+		AppliesTo = "Melee",
+		DisplayName = "Kinetic Dampener Grip",
+		Summary = "+3 Damage, +2 Tear, and +8 Stamina refunded on clean hits.",
+		DamageAdd = 3,
+		TearAdd = 2,
+		NoiseDelta = 0,
+		RecoilMultDelta = 0,
+		MagCapBonusPct = 0,
+		CooldownMultDelta = -0.06,
+		StaminaRefundOnHit = 8,
+		RequiredPerkId = "ModularRailworks",
+		ArtisanXp = 38,
+		Costs = table.freeze({
+			RefinedBioPolymer_R2 = 1,
+			StalkerTendon_T1 = 2,
+		}),
+	}) :: WeaponModDef,
+	ServoHilt = table.freeze({
+		Id = "ServoHilt",
+		Slot = "Optic",
+		AppliesTo = "Melee",
+		DisplayName = "Hydraulic Servo Hilt",
+		Summary = "+8 Heavy Damage, +6 Armor Tear, and -10% Skill [V] cooldown.",
+		DamageAdd = 8,
+		TearAdd = 6,
+		NoiseDelta = 0,
+		RecoilMultDelta = 0,
+		MagCapBonusPct = 0,
+		CooldownMultDelta = -0.10,
+		StaminaRefundOnHit = 6,
+		RequiredPerkId = "CoreChambering",
+		ArtisanXp = 58,
+		Costs = table.freeze({
+			RefinedBioPolymer_R2 = 1,
+			StabilizedReactorCell_R2 = 1,
+		}),
+	}) :: WeaponModDef,
+	SolarCore = table.freeze({
+		Id = "SolarCore",
+		Slot = "Core",
+		AppliesTo = "All",
+		DisplayName = "Solar Core",
+		Summary = "Skill [V] channels Solar heat: +6 Damage, +8 Armor Tear.",
+		ElementTag = "SOLAR",
+		ElementColor = Color3.fromRGB(246, 116, 32),
+		DamageAdd = 6,
+		TearAdd = 8,
+		NoiseDelta = 0,
+		RecoilMultDelta = 0,
+		MagCapBonusPct = 0,
+		CooldownMultDelta = -0.05,
+		StaminaRefundOnHit = 0,
+		RequiredPerkId = "CoreChambering",
+		ArtisanXp = 65,
+		Costs = table.freeze({
+			StabilizedReactorCell_R2 = 1,
+			StalkerCore_T1 = 1,
+		}),
+	}) :: WeaponModDef,
+	PyroCore = table.freeze({
+		Id = "PyroCore",
+		Slot = "Core",
+		AppliesTo = "All",
+		DisplayName = "Pyro Core",
+		Summary = "Skill [V] ignites volcanic blasts: +10 Damage, +12 Armor Tear.",
+		ElementTag = "PYRO",
+		ElementColor = Color3.fromRGB(255, 68, 34),
+		DamageAdd = 10,
+		TearAdd = 12,
+		NoiseDelta = 0,
+		RecoilMultDelta = 0,
+		MagCapBonusPct = 0,
+		CooldownMultDelta = 0,
+		StaminaRefundOnHit = 0,
+		RequiredPerkId = "CoreChambering",
+		ArtisanXp = 85,
+		Costs = table.freeze({
+			VolcanicAlloyIngot_R3 = 1,
+			StabilizedReactorCell_R2 = 1,
+		}),
+	}) :: WeaponModDef,
+	StormCore = table.freeze({
+		Id = "StormCore",
+		Slot = "Core",
+		AppliesTo = "All",
+		DisplayName = "Storm Core",
+		Summary = "Skill [V] overclocks arc lightning: -20% cooldown, +5 Damage, +6 Tear.",
+		ElementTag = "STORM",
+		ElementColor = Color3.fromRGB(86, 212, 255),
+		DamageAdd = 5,
+		TearAdd = 6,
+		NoiseDelta = 0,
+		RecoilMultDelta = 0,
+		MagCapBonusPct = 0,
+		CooldownMultDelta = -0.20,
+		StaminaRefundOnHit = 0,
+		RequiredPerkId = "CoreChambering",
+		ArtisanXp = 65,
+		Costs = table.freeze({
+			StabilizedReactorCell_R2 = 1,
+			CrawlerBileGland_T2 = 1,
+		}),
+	}) :: WeaponModDef,
+	AstralCore = table.freeze({
+		Id = "AstralCore",
+		Slot = "Core",
+		AppliesTo = "All",
+		DisplayName = "Astral Core",
+		Summary = "Skill [V] restores +25 Stamina on hit, +4 Damage, -10% cooldown.",
+		ElementTag = "ASTRAL",
+		ElementColor = Color3.fromRGB(176, 124, 255),
+		DamageAdd = 4,
+		TearAdd = 5,
+		NoiseDelta = 0,
+		RecoilMultDelta = 0,
+		MagCapBonusPct = 0,
+		CooldownMultDelta = -0.10,
+		StaminaRefundOnHit = 25,
+		RequiredPerkId = "CoreChambering",
+		ArtisanXp = 75,
+		Costs = table.freeze({
+			StabilizedReactorCell_R2 = 2,
+		}),
+	}) :: WeaponModDef,
+	ImpactCore = table.freeze({
+		Id = "ImpactCore",
+		Slot = "Core",
+		AppliesTo = "All",
+		DisplayName = "Impact Core",
+		Summary = "Reinforces kinetic shock: +7 Damage and +15 Armor Tear on strikes.",
+		ElementTag = "IMPACT",
+		ElementColor = Color3.fromRGB(56, 228, 164),
+		DamageAdd = 7,
+		TearAdd = 15,
+		NoiseDelta = 0,
+		RecoilMultDelta = 0,
+		MagCapBonusPct = 0,
+		CooldownMultDelta = -0.05,
+		StaminaRefundOnHit = 0,
+		RequiredPerkId = "CoreChambering",
+		ArtisanXp = 65,
+		Costs = table.freeze({
+			RefinedBioPolymer_R2 = 2,
+			StabilizedReactorCell_R2 = 1,
+		}),
+	}) :: WeaponModDef,
+})
+
+function WorkbenchConfig.GetWeaponMod(modId: string): WeaponModDef?
+	return (WorkbenchConfig.WeaponMods :: { [string]: WeaponModDef })[modId]
+end
+
+export type EvaluatedModBonuses = {
+	DamageAdd: number,
+	TearAdd: number,
+	NoiseDelta: number,
+	RecoilMultDelta: number,
+	MagCapBonusPct: number,
+	CooldownMultDelta: number,
+	StaminaRefundOnHit: number,
+	CoreElementTag: string?,
+}
+
+function WorkbenchConfig.EvaluateToolModBonuses(tool: Instance?): EvaluatedModBonuses
+	local out: EvaluatedModBonuses = {
+		DamageAdd = 0,
+		TearAdd = 0,
+		NoiseDelta = 0,
+		RecoilMultDelta = 0,
+		MagCapBonusPct = 0,
+		CooldownMultDelta = 0,
+		StaminaRefundOnHit = 0,
+		CoreElementTag = nil,
+	}
+	if not tool then
+		return out
+	end
+	for _, attrName in { "WeaponMod_Muzzle", "WeaponMod_Optic", "WeaponMod_Core" } do
+		local raw = tool:GetAttribute(attrName)
+		if typeof(raw) == "string" and raw ~= "" then
+			local def = WorkbenchConfig.GetWeaponMod(raw)
+			if def then
+				out.DamageAdd += def.DamageAdd
+				out.TearAdd += def.TearAdd
+				out.NoiseDelta += def.NoiseDelta
+				out.RecoilMultDelta += def.RecoilMultDelta
+				out.MagCapBonusPct += def.MagCapBonusPct
+				out.CooldownMultDelta += def.CooldownMultDelta
+				out.StaminaRefundOnHit += def.StaminaRefundOnHit
+				if def.Slot == "Core" and def.ElementTag then
+					out.CoreElementTag = def.ElementTag
+				end
+			end
+		end
+	end
+	return out
+end
 
 function WorkbenchConfig.GetWeaponUpgradeTier(tier: number): WeaponUpgradeTierDef?
 	return (WorkbenchConfig.WeaponUpgradeTiers :: { [number]: WeaponUpgradeTierDef })[tier]

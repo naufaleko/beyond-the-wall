@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Beyond the Wall - 3D AR Workbench & MMORPG Mastery Prototype</title>
+<style>
+  :root {
+    --obsidian: #07090c;
+    --smoke: #0d1117;
+    --surface: #141922;
+    --surface-hi: #1c2330;
+    --line: rgba(140, 154, 174, 0.24);
+    --line-hi: rgba(190, 204, 224, 0.44);
+    --orange: #f67420;
+    --orange-hi: #ff9248;
+    --orange-soft: rgba(246, 116, 32, 0.16);
+    --ink: #070a0e;
+    --text-1: #eef1f5;
+    --text-2: #c5ceda;
+    --text-3: #8c98a9;
+    --emerald: #38e4a4;
+    --emerald-bg: rgba(14, 48, 36, 0.80);
+    --amber: #ffbc20;
+    --amber-bg: rgba(58, 42, 10, 0.80);
+    --cyan: #56d4ff;
+    --cyan-bg: rgba(14, 40, 56, 0.82);
+    --red: #f84452;
+    --red-bg: rgba(68, 16, 22, 0.80);
+    --violet: #b07cff;
+    --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--obsidian);
+    color: var(--text-1);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.48;
+    overflow-x: hidden;
+  }
+  button { font-family: inherit; font-size: 14px; color: inherit; }
+  button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .hidden { display: none !important; }
+
+  .shell {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 12px 16px 24px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--smoke);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--orange);
+  }
+  .brand small {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--orange);
+    letter-spacing: 0.05em;
+  }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 600; }
+
+  .nav {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    padding: 4px;
+    border: 1px solid var(--line);
+  }
+  .nav-btn {
+    min-height: 44px;
+    padding: 0 15px;
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 140ms var(--ease), color 140ms var(--ease);
+  }
+  .nav-btn:hover { background: var(--surface-hi); color: var(--text-1); }
+  .nav-btn.active { background: var(--orange); color: var(--ink); font-weight: 600; }
+
+  .res-strip { display: flex; gap: 8px; flex-wrap: wrap; }
+  .res-chip {
+    min-height: 44px;
+    padding: 6px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .res-chip span { font-size: 12px; color: var(--text-3); }
+  .res-chip strong { font-size: 15px; }
+
+  .toast {
+    min-height: 38px;
+    padding: 8px 14px;
+    background: var(--smoke);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--cyan);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-2);
+  }
+  .toast.ok { border-left-color: var(--emerald); color: var(--text-1); }
+  .toast.warn { border-left-color: var(--red); color: var(--text-1); }
+
+  .panel {
+    background: var(--smoke);
+    border: 1px solid var(--line);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .panel-head h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  .sub { font-size: 12px; color: var(--text-3); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    border: 1px solid var(--line);
+    color: var(--text-2);
+  }
+  .badge.ok { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-bg); }
+  .badge.accent { border-color: var(--orange); color: var(--orange); background: var(--orange-soft); }
+  .badge.ks { border-color: var(--amber); color: var(--amber); background: var(--amber-bg); }
+  .badge.warn { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+  .badge.cyan { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-bg); }
+
+  .btn-primary, .btn-secondary {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 140ms var(--ease), transform 90ms var(--ease);
+  }
+  .btn-primary { background: var(--orange); color: var(--ink); }
+  .btn-primary:hover:not(:disabled) { background: var(--orange-hi); }
+  .btn-primary:active:not(:disabled), .btn-secondary:active:not(:disabled) { transform: scale(0.98); }
+  .btn-secondary { background: var(--surface-hi); border-color: var(--line); color: var(--text-1); }
+  .btn-secondary:hover:not(:disabled) { border-color: var(--line-hi); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* =========================================================
+     TAB 1: EXPANDED 60-NODE MMORPG TALENT WEB
+     ========================================================= */
+  .mmo-layout {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr) 320px;
+    gap: 14px;
+    align-items: start;
+  }
+  .track-btn {
+    width: 100%;
+    min-height: 54px;
+    padding: 8px 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid transparent;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .track-btn:hover { background: var(--surface-hi); }
+  .track-btn.active { background: var(--surface-hi); border-color: var(--line-hi); border-left-color: var(--orange); }
+  .icon-box {
+    width: 34px; height: 34px;
+    display: grid; place-items: center;
+    background: var(--smoke);
+    border: 1px solid var(--line);
+    color: var(--orange);
+    flex-shrink: 0;
+  }
+  .icon-box svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  .keystone-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .ks-slot {
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--amber);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ks-slot.empty { border-top-color: var(--line); }
+
+  .graph-stage {
+    position: relative;
+    width: 100%;
+    height: 620px;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(246, 116, 32, 0.06), transparent 64%),
+      linear-gradient(rgba(140, 154, 174, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(140, 154, 174, 0.055) 1px, transparent 1px),
+      var(--obsidian);
+    background-size: 100% 100%, 34px 34px, 34px 34px, 100% 100%;
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .graph-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .branch-tag {
+    position: absolute;
+    top: 10px;
+    transform: translateX(-50%);
+    padding: 3px 8px;
+    background: rgba(13, 17, 23, 0.88);
+    border: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-3);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .mmo-node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--line-hi);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    color: var(--text-3);
+    transition: border-color 140ms var(--ease), background-color 140ms var(--ease), box-shadow 140ms var(--ease);
+  }
+  .mmo-node svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .mmo-node.minor { width: 50px; height: 50px; }
+  .mmo-node.minor svg { width: 19px; height: 19px; }
+  .mmo-node.keystone {
+    width: 66px;
+    height: 66px;
+    border-radius: 11px;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .mmo-node.keystone > .inner-rot { transform: rotate(-45deg); display: grid; place-items: center; }
+  .mmo-node:hover { border-color: var(--orange); color: var(--text-1); background: var(--surface-hi); }
+  .mmo-node.available { border-color: var(--orange); color: var(--orange); box-shadow: 0 0 0 3px rgba(246, 116, 32, 0.16); }
+  .mmo-node.unlocked { border-color: var(--emerald); color: var(--emerald); background: var(--emerald-bg); box-shadow: 0 0 0 3px rgba(56, 228, 164, 0.14); }
+  .mmo-node.equipped { border-color: var(--amber); color: var(--amber); background: var(--amber-bg); box-shadow: 0 0 0 5px rgba(255, 188, 32, 0.24); }
+  .mmo-node.selected { box-shadow: 0 0 0 4px rgba(246, 116, 32, 0.48); border-color: var(--orange-hi); }
+
+  .node-cap {
+    position: absolute;
+    transform: translate(-50%, 0);
+    text-align: center;
+    width: 126px;
+    pointer-events: none;
+  }
+  .node-cap strong {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-1);
+    text-shadow: 0 1px 4px #000;
+    line-height: 1.2;
+  }
+  .node-cap span { font-family: var(--font-mono); font-size: 10px; color: var(--text-3); }
+
+  /* =========================================================
+     TAB 2 & 3: 3D AR STAGE + FLOATING 3D CARDS + FLOATING STATS
+     ========================================================= */
+  .ar-layout {
+    display: grid;
+    grid-template-columns: 256px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .ar-layout.with-right {
+    grid-template-columns: 256px minmax(0, 1fr) 340px;
+  }
+  .stage-card {
+    position: relative;
+    height: 660px;
+    background: radial-gradient(circle at 50% 44%, #182130 0%, #090d13 62%, #05070a 100%);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .stage-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  .stage-canvas:active { cursor: grabbing; }
+
+  .stage-hud-top {
+    position: absolute;
+    top: 12px; left: 12px; right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 6;
+  }
+  .stage-hud-top > * { pointer-events: auto; }
+  .stage-title-box {
+    background: rgba(9, 12, 17, 0.86);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--orange);
+    padding: 8px 12px;
+  }
+  .stage-title-box small { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--orange); }
+  .stage-title-box strong { font-size: 17px; }
+
+  .stage-hud-bottom {
+    position: absolute;
+    bottom: 12px; left: 12px; right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 6;
+  }
+  .stage-hud-bottom > * { pointer-events: auto; }
+  .hint-pill {
+    padding: 6px 10px;
+    background: rgba(9, 12, 17, 0.86);
+    border: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-2);
+  }
+
+  /* 3D AR Layer */
+  .ar-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+  .ar-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  /* 3D AR Slot Pins */
+  .ar-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    min-height: 44px;
+    padding: 6px 10px;
+    background: rgba(10, 14, 20, 0.90);
+    border: 1px solid var(--line-hi);
+    border-left: 3px solid var(--cyan);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 146px;
+    transition: border-color 120ms var(--ease), background-color 120ms var(--ease);
+  }
+  .ar-pin.empty-slot { border-left-color: var(--text-3); border-style: dashed; border-left-style: solid; }
+  .ar-pin.core { border-left-color: var(--amber); }
+  .ar-pin:hover, .ar-pin.active {
+    border-color: var(--orange);
+    border-left-color: var(--orange);
+    border-style: solid;
+    background: rgba(24, 31, 42, 0.96);
+  }
+  .ar-pin small { font-family: var(--font-mono); font-size: 10px; color: var(--text-3); }
+  .ar-pin strong { font-size: 13px; color: var(--text-1); white-space: nowrap; }
+
+  /* Floating 3D AR Stats Card (inside viewport, bottom-left above hint) */
+  .ar-float-stats {
+    position: absolute;
+    left: 14px;
+    bottom: 56px;
+    width: 248px;
+    background: rgba(9, 13, 19, 0.88);
+    border: 1px solid var(--line-hi);
+    border-left: 3px solid var(--cyan);
+    padding: 10px 12px;
+    pointer-events: auto;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ar-float-stats h4 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--cyan);
+    display: flex;
+    justify-content: space-between;
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: 62px 1fr 62px;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .stat-track { height: 6px; background: var(--obsidian); border: 1px solid var(--line); }
+  .stat-fill { height: 100%; background: var(--orange); }
+  .stat-fill.ok { background: var(--emerald); }
+  .delta-pos { color: var(--emerald); font-family: var(--font-mono); font-size: 11px; }
+  .delta-neg { color: var(--red); font-family: var(--font-mono); font-size: 11px; }
+
+  /* Floating 3D AR Attachment / Core Drawer Card (projected/docked right inside 3D viewport!) */
+  .ar-float-card {
+    position: absolute;
+    right: 14px;
+    top: 76px;
+    bottom: 56px;
+    width: 332px;
+    background: rgba(10, 14, 21, 0.92);
+    border: 1px solid var(--orange);
+    border-top: 3px solid var(--orange);
+    padding: 12px;
+    pointer-events: auto;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+  }
+  .ar-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ar-card-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .ar-section-lbl {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+  .ar-mod-item {
+    width: 100%;
+    padding: 9px 10px;
+    background: rgba(20, 25, 34, 0.92);
+    border: 1px solid var(--line);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 120ms var(--ease), background-color 120ms var(--ease);
+  }
+  .ar-mod-item:hover { border-color: var(--cyan); background: rgba(28, 36, 48, 0.96); }
+  .ar-mod-item.installed { border-color: var(--emerald); background: var(--emerald-bg); }
+  .ar-mod-item.holo-preview { border-color: var(--cyan); border-style: dashed; background: var(--cyan-bg); }
+  .ar-mod-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .ar-mod-cost { font-family: var(--font-mono); font-size: 11px; color: var(--amber); }
+
+  /* Lists & Cards */
+  .list-col { display: flex; flex-direction: column; gap: 8px; max-height: 540px; overflow-y: auto; }
+  .select-row {
+    width: 100%;
+    min-height: 54px;
+    padding: 9px 11px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid transparent;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .select-row:hover { background: var(--surface-hi); }
+  .select-row.active { background: var(--surface-hi); border-color: var(--orange); border-left-color: var(--orange); }
+
+  .cost-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    gap: 8px;
+  }
+  .pipe-steps {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .pipe-box { padding: 8px; background: var(--smoke); border: 1px solid var(--line); }
+  .progress-bar { width: 100%; height: 6px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+  .progress-fill { width: 0%; height: 100%; background: var(--orange); transition: width 120ms linear; }
+
+  @media (max-width: 1200px) {
+    .mmo-layout, .ar-layout, .ar-layout.with-right { grid-template-columns: 1fr; }
+    .stage-card { height: 560px; }
+    .ar-float-card { width: 290px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <small>SHD 3D AR PROTOTYPE V2 / FOCUSED MUZZLE CAMERA + HOLO PREVIEW + X-RAY CORE + 60-NODE TREE</small>
+      <h1>Beyond the Wall: Mastery & Modular Forge</h1>
+    </div>
+    <nav class="nav" role="tablist">
+      <button id="tabMmo" class="nav-btn" type="button">1. Mastery Web (60 Nodes)</button>
+      <button id="tabUpgrade" class="nav-btn active" type="button">2. 3D AR Modular Upgrade</button>
+      <button id="tabBench" class="nav-btn" type="button">3. Workbench (Process & Forge)</button>
+    </nav>
+    <div class="res-strip">
+      <div class="res-chip"><span>Global MP</span><strong id="hdrMp" class="num" style="color:var(--orange)">14</strong></div>
+      <div class="res-chip"><span>Keystones</span><strong id="hdrKs" class="num">0 / 2</strong></div>
+      <div class="res-chip"><span>Bio-Poly</span><strong id="hdrPoly" class="num" style="color:var(--emerald)">4</strong></div>
+      <div class="res-chip"><span>Reactor Cell</span><strong id="hdrCell" class="num" style="color:var(--cyan)">3</strong></div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast">
+    <span id="toastText">Click an Empty Slot (like MUZZLE) to focus the camera on it and open the floating 3D AR card. Click SKILL CORE [V] to enter Center X-Ray Hologram mode!</span>
+    <span id="loaderStatus" class="num" style="font-size:12px;">3D ENGINE: READY</span>
+  </div>
+
+  <!-- =========================================================
+       TAB 1: 60-NODE MMORPG TALENT WEB (12 NODES x 5 TRACKS)
+       ========================================================= -->
+  <section id="viewMmo" class="mmo-layout hidden">
+    <aside class="panel">
+      <div class="panel-head">
+        <div><h2>Disciplines</h2><div class="sub">5 tracks, 12 nodes each (60 total)</div></div>
+      </div>
+      <div id="mmoTrackList" class="list-col"></div>
+      <button id="btnRespec" class="btn-secondary" type="button">Respec All MP (Shelter)</button>
+    </aside>
+
+    <main class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 id="mmoTitle">Artisan Talent Web</h2>
+          <div class="sub">3 main branches + cross-branch synergy links + 3 Diamond Keystones (equip max 2).</div>
+        </div>
+        <span id="mmoTrackLv" class="badge accent num">LV 8</span>
+      </div>
+      <div id="ksStrip" class="keystone-strip"></div>
+      <div id="graphStage" class="graph-stage">
+        <svg id="graphSvg" class="graph-svg" viewBox="0 0 1000 620" preserveAspectRatio="none"></svg>
+        <div id="bLbl1" class="branch-tag" style="left:19%;">BRANCH I</div>
+        <div id="bLbl2" class="branch-tag" style="left:50%;">BRANCH II</div>
+        <div id="bLbl3" class="branch-tag" style="left:81%;">BRANCH III</div>
+        <div id="graphNodes"></div>
+      </div>
+    </main>
+
+    <aside class="panel">
+      <div class="panel-head">
+        <div><h2>Talent Inspector</h2><div class="sub">Prerequisites & combat impact</div></div>
+      </div>
+      <div id="mmoInspector"></div>
+    </aside>
+  </section>
+
+  <!-- =========================================================
+       TAB 2 & 3: 3D AR STAGE (UPGRADE & WORKBENCH)
+       ========================================================= -->
+  <section id="view3d" class="ar-layout">
+    <!-- Left Sidebar -->
+    <aside class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 id="leftTitle">Arsenal Loadout</h2>
+          <div id="leftSub" class="sub">Select a weapon for 3D AR tuning</div>
+        </div>
+      </div>
+      <div id="benchSubTabs" class="nav hidden" style="width:100%;">
+        <button id="subProcess" class="nav-btn active" style="flex:1;" type="button">1. Process Raw</button>
+        <button id="subForge" class="nav-btn" style="flex:1;" type="button">2. Forge</button>
+      </div>
+      <div id="leftList" class="list-col"></div>
+    </aside>
+
+    <!-- Center 3D AR Viewport (with Floating 3D AR Card + Floating Stats!) -->
+    <div class="stage-card">
+      <canvas id="threeCanvas" class="stage-canvas"></canvas>
+      <div id="arOverlay" class="ar-overlay">
+        <svg id="arLines" class="ar-lines"></svg>
+        <div id="arPins"></div>
+      </div>
+
+      <div class="stage-hud-top">
+        <div class="stage-title-box">
+          <small id="stageKicker">3D AR MODULAR UPGRADE // MUZZLE FOCUS</small>
+          <strong id="stageName">FRONTIER RIFLE .308</strong>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="btnFocusOverview" class="btn-secondary" style="min-height:40px;padding:0 12px;" type="button">Overview</button>
+          <button id="btnFocusMuzzle" class="btn-secondary" style="min-height:40px;padding:0 12px;" type="button">Focus Muzzle</button>
+          <button id="btnFocusCore" class="btn-secondary" style="min-height:40px;padding:0 12px;border-color:var(--amber);color:var(--amber);" type="button">Core X-Ray [V]</button>
+          <button id="btnAutoSpin" class="btn-secondary" style="min-height:40px;padding:0 12px;" type="button">Spin: OFF</button>
+        </div>
+      </div>
+
+      <!-- Floating AR Stats Card -->
+      <div id="arFloatStats" class="ar-float-stats"></div>
+
+      <!-- Floating 3D AR Slot Card (Opens when clicking any Empty/Filled Slot!) -->
+      <div id="arFloatCard" class="ar-float-card hidden"></div>
+
+      <div class="stage-hud-bottom">
+        <div class="hint-pill">Drag: Orbit | Click Empty/Slot Pin: Open 3D AR Card | Unowned items preview as Cyan Hologram</div>
+        <div id="glbBadge" class="badge ok">GLB STREAM</div>
+      </div>
+    </div>
+
+    <!-- Right Column (Only shown in Workbench mode; Upgrade uses the Floating 3D AR Card!) -->
+    <aside id="benchRightPanel" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2 id="rightTitle">Raw Extraction Press</h2>
+          <div id="rightSub" class="sub">Process raw monster organs into refined components</div>
+        </div>
+      </div>
+      <div id="rightBody"></div>
+    </aside>
+  </section>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+/* =========================================================
+   VECTOR SVG ICONS (MMORPG TALENT NODES)
+   ========================================================= */
+const ICONS = {
+  anvil: `<svg viewBox="0 0 24 24"><path d="M4 10h16l-2 5H6l-2-5z"/><path d="M8 15l-1 5h10l-1-5"/><path d="M6 10V7h12v3"/></svg>`,
+  hammer: `<svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6 3-3z"/><path d="M11 7L4 14l3 3 7-7"/><path d="M3 20l4-4"/></svg>`,
+  flame: `<svg viewBox="0 0 24 24"><path d="M12 3c2 3 5 5.5 5 10a5 5 0 1 1-10 0c0-2.5 1.2-4.6 2.5-6.2.3 1.8 1.5 2.7 2.5 2.7C12 7 11.2 4.8 12 3z"/></svg>`,
+  recycle: `<svg viewBox="0 0 24 24"><path d="M7 19H4l3-5"/><path d="M17 19h3l-3-5"/><path d="M12 4l3 5H9l3-5z"/><path d="M5 14a7 7 0 0 1 7-7"/><path d="M19 14a7 7 0 0 1-7 7"/></svg>`,
+  ammo: `<svg viewBox="0 0 24 24"><path d="M7 20V9a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2v11H7z"/><path d="M13 20V9a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2v11h-4z"/><path d="M9 7V4"/><path d="M15 7V4"/></svg>`,
+  crown: `<svg viewBox="0 0 24 24"><path d="M3 18h18l-2-10-4 4-3-6-3 6-4-4-2 10z"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>`,
+  sword: `<svg viewBox="0 0 24 24"><path d="M19 5l-9 9"/><path d="M15 4h5v5"/><path d="M7 13l4 4"/><path d="M5 19l3-3"/></svg>`,
+  bolt: `<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>`,
+  cross: `<svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"/></svg>`,
+  target: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>`,
+  eye: `<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+  star: `<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.4L20.5 9l-4.2 4.1 1 5.9L12 16.2 6.7 19l1-5.9L3.5 9l5.9-.6L12 3z"/></svg>`,
+  gem: `<svg viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10l4-6z"/><path d="M2 10h20"/></svg>`,
+  gear: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1l2.1-2.1M17 7l2.1-2.1"/></svg>`,
+  skull: `<svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="6"/><path d="M9 16v4h6v-4"/><circle cx="10" cy="10" r="1"/><circle cx="14" cy="10" r="1"/></svg>`,
+};
+
+/* =========================================================
+   60-NODE MMORPG TALENT WEB (12 NODES PER TRACK, 3 BRANCHES + CROSS LINKS)
+   ========================================================= */
+// Coordinates inside 1000x620 viewBox
+const P = {
+  root: [500, 56],
+  L1: [190, 158], M1: [500, 158], R1: [810, 158],
+  L2: [115, 286], LM: [350, 286], MR: [650, 286], R2: [885, 286],
+  L3: [190, 412], M3: [500, 412], R3: [810, 412],
+  KL: [190, 536], KM: [500, 536], KR: [810, 536],
+};
+
+function makeTrack(lv, icon, branches, defs) {
+  return { lv, icon, branches, nodes: defs };
+}
+
+const TRACKS = {
+  Artisan: makeTrack(8, "anvil", ["WEAPON FORGING", "CORE & MODDING", "REFINERY & AMMO"], [
+    { id: "ART_0", pos: P.root, code: "ART-0", icon: "hammer", name: "Precision Carve", req: 1, cost: 1, parents: [], desc: "+25% chance for bonus raw monster organs when carving." },
+    { id: "ART_L1", pos: P.L1, code: "ART-F1", icon: "anvil", name: "Alloy Blueprints", req: 2, cost: 1, parents: ["ART_0"], desc: "Unlocks Ring 2 Special Weapons (Override Twins, Tempest Lance) & -15% forge cost." },
+    { id: "ART_M1", pos: P.M1, code: "ART-C1", icon: "gear", name: "Modular Railworks", req: 2, cost: 1, parents: ["ART_0"], desc: "Unlocks Firearm Silencer, Tactical Scope, and Melee Edge crafting." },
+    { id: "ART_R1", pos: P.R1, code: "ART-R1", icon: "recycle", name: "Raw Extraction", req: 2, cost: 1, parents: ["ART_0"], desc: "Unlocks Raw-to-Refined Processing press & +30% crate salvage." },
+    { id: "ART_L2", pos: P.L2, code: "ART-F2", icon: "flame", name: "Apex Schematic", req: 4, cost: 1, parents: ["ART_L1"], desc: "Unlocks Ring 3 Special Weapons (Solaris Blade, Forgebreaker)." },
+    { id: "ART_LM", pos: P.LM, code: "ART-FC", icon: "gem", name: "Core Chambering", req: 4, cost: 1, parents: ["ART_L1", "ART_M1"], minor: true, desc: "Synergy: Unlocks Solar, Pyro, Storm, Astral & Impact Skill Cores [V]." },
+    { id: "ART_MR", pos: P.MR, code: "ART-CR", icon: "bolt", name: "Catalyst Press", req: 4, cost: 1, parents: ["ART_M1", "ART_R1"], minor: true, desc: "Synergy: Processing raw monster organs has 25% chance to yield double." },
+    { id: "ART_R2", pos: P.R2, code: "ART-R2", icon: "ammo", name: "Munitions Press", req: 4, cost: 1, parents: ["ART_R1"], desc: "+25% bonus ammo output on Workbench batch crafting." },
+    { id: "ART_L3", pos: P.L3, code: "ART-F3", icon: "sword", name: "Master Tempering", req: 6, cost: 1, parents: ["ART_L2", "ART_LM"], desc: "Frame Tier II & III upgrades grant +6% extra base damage." },
+    { id: "ART_M3", pos: P.M3, code: "ART-C3", icon: "star", name: "Harmonic Resonance", req: 6, cost: 1, parents: ["ART_LM", "ART_MR"], desc: "Skill Core [V] cooldown reduced by 12% across all weapons." },
+    { id: "ART_R3", pos: P.R3, code: "ART-R3", icon: "shield", name: "Field Pouches", req: 6, cost: 1, parents: ["ART_MR", "ART_R2"], desc: "+2 max pouch capacity for Bandages, Splints, and Throwables." },
+    { id: "ART_KL", pos: P.KL, code: "KEY-AF", icon: "crown", name: "Grand Forgemaster", req: 8, cost: 2, parents: ["ART_L3"], ks: true, desc: "Keystone: Frame Upgrades cost -25% and forged weapons gain +10% Tear." },
+    { id: "ART_KM", pos: P.KM, code: "KEY-AC", icon: "gem", name: "Arcane Resonator", req: 8, cost: 2, parents: ["ART_M3"], ks: true, desc: "Keystone: Equipped Skill Cores gain +30% elemental potency & blast radius." },
+    { id: "ART_KR", pos: P.KR, code: "KEY-AR", icon: "shield", name: "Master Armorsmith", req: 8, cost: 2, parents: ["ART_R3"], ks: true, desc: "Keystone: +15% Regional Armor mitigation & 25% free craft refund." },
+  ]),
+  Breaker: makeTrack(7, "hammer", ["ARMOR SHATTER", "SPECIAL SKILLS", "POISE CRUSHER"], [
+    { id: "BRK_0", pos: P.root, code: "BRK-0", icon: "hammer", name: "Armor Shatter", req: 1, cost: 1, parents: [], desc: "+25% TearPower against monster armor plates." },
+    { id: "BRK_L1", pos: P.L1, code: "BRK-1L", icon: "bolt", name: "Shockwave Smash", req: 2, cost: 1, parents: ["BRK_0"], desc: "Breaking armor triggers 0.85s stagger blast (+18 DMG)." },
+    { id: "BRK_M1", pos: P.M1, code: "BRK-1M", icon: "flame", name: "Cleaving Momentum", req: 2, cost: 1, parents: ["BRK_0"], desc: "Special weapon heavy swings cost 18% less stamina." },
+    { id: "BRK_R1", pos: P.R1, code: "BRK-1R", icon: "shield", name: "Concussive Impact", req: 2, cost: 1, parents: ["BRK_0"], desc: "+20% Core stagger duration & +15% TearPower." },
+    { id: "BRK_L2", pos: P.L2, code: "BRK-2L", icon: "skull", name: "Carapace Rend", req: 4, cost: 1, parents: ["BRK_L1"], desc: "+20% Tear vs Ring 2-3 heavy Behemoth & Goliath plates." },
+    { id: "BRK_LM", pos: P.LM, code: "BRK-LM", icon: "sword", name: "Sundering Arc", req: 4, cost: 1, parents: ["BRK_L1", "BRK_M1"], minor: true, desc: "Synergy: Skill [V] strips +25% bonus armor on hit." },
+    { id: "BRK_MR", pos: P.MR, code: "BRK-MR", icon: "bolt", name: "Unstoppable Swing", req: 4, cost: 1, parents: ["BRK_M1", "BRK_R1"], minor: true, desc: "Synergy: Gain hyper-armor during final 0.3s of heavy swings." },
+    { id: "BRK_R2", pos: P.R2, code: "BRK-2R", icon: "shield", name: "Poise Crusher", req: 4, cost: 1, parents: ["BRK_R1"], desc: "+22% duel and boss guard posture break." },
+    { id: "BRK_L3", pos: P.L3, code: "BRK-3L", icon: "hammer", name: "Exposed Punish", req: 6, cost: 1, parents: ["BRK_L2", "BRK_LM"], desc: "+18% melee damage against exposed monster weakpoint cores." },
+    { id: "BRK_M3", pos: P.M3, code: "BRK-3M", icon: "flame", name: "Overcharged Slam", req: 6, cost: 1, parents: ["BRK_LM", "BRK_MR"], desc: "Skill [V] blast radius increased by +20%." },
+    { id: "BRK_R3", pos: P.R3, code: "BRK-3R", icon: "skull", name: "Executioner", req: 6, cost: 1, parents: ["BRK_MR", "BRK_R2"], desc: "Finishers restore +30 Stamina and +15 Vitality." },
+    { id: "BRK_KL", pos: P.KL, code: "KEY-BL", icon: "crown", name: "Titan Breaker", req: 7, cost: 2, parents: ["BRK_L3"], ks: true, desc: "Keystone: +40% TearPower & armor breaks apply Vulnerability." },
+    { id: "BRK_KM", pos: P.KM, code: "KEY-BM", icon: "star", name: "Seismic Overdrive", req: 7, cost: 2, parents: ["BRK_M3"], ks: true, desc: "Keystone: Skill [V] triggers a secondary aftershock for 50% DMG." },
+    { id: "BRK_KR", pos: P.KR, code: "KEY-BR", icon: "shield", name: "Juggernaut", req: 7, cost: 2, parents: ["BRK_R3"], ks: true, desc: "Keystone: Guard break grants 4s +25% melee speed & zero stagger." },
+  ]),
+  Scout: makeTrack(6, "target", ["RECON & STEALTH", "OPTICS & CRIT", "BALLISTICS"], [
+    { id: "SCT_0", pos: P.root, code: "SCT-0", icon: "eye", name: "Trail Sense", req: 1, cost: 1, parents: [], desc: "+30% Focus Scan range and +12% reload speed." },
+    { id: "SCT_L1", pos: P.L1, code: "SCT-1L", icon: "eye", name: "Track Scanner", req: 2, cost: 1, parents: ["SCT_0"], desc: "Shares monster weakpoint glow and tracks with party." },
+    { id: "SCT_M1", pos: P.M1, code: "SCT-1M", icon: "target", name: "Optic Calibration", req: 2, cost: 1, parents: ["SCT_0"], desc: "Scope attachments grant +15% weakpoint critical damage." },
+    { id: "SCT_R1", pos: P.R1, code: "SCT-1R", icon: "ammo", name: "Ballistic Focus", req: 2, cost: 1, parents: ["SCT_0"], desc: "-22% gun recoil and +15% reload speed." },
+    { id: "SCT_L2", pos: P.L2, code: "SCT-2L", icon: "bolt", name: "Silent Stalker", req: 4, cost: 1, parents: ["SCT_L1"], desc: "-30% gear clank radius and +12% crouch speed." },
+    { id: "SCT_LM", pos: P.LM, code: "SCT-LM", icon: "target", name: "Suppressed Lethality", req: 4, cost: 1, parents: ["SCT_L1", "SCT_M1"], minor: true, desc: "Synergy: Silencer shots deal +15% damage to unaware targets." },
+    { id: "SCT_MR", pos: P.MR, code: "SCT-MR", icon: "gear", name: "Match Barrel", req: 4, cost: 1, parents: ["SCT_M1", "SCT_R1"], minor: true, desc: "Synergy: Extended Mag & Compensator gain +10% Tear." },
+    { id: "SCT_R2", pos: P.R2, code: "SCT-2R", icon: "ammo", name: "Quick Mag", req: 4, cost: 1, parents: ["SCT_R1"], desc: "Tactical reload speed +20% when mag is not empty." },
+    { id: "SCT_L3", pos: P.L3, code: "SCT-3L", icon: "eye", name: "Hunter Mark", req: 6, cost: 1, parents: ["SCT_L2", "SCT_LM"], desc: "Focus Scan highlights monster attack windups." },
+    { id: "SCT_M3", pos: P.M3, code: "SCT-3M", icon: "target", name: "Heartseeker", req: 6, cost: 1, parents: ["SCT_LM", "SCT_MR"], desc: "+20% crit damage on exposed thermal cores." },
+    { id: "SCT_R3", pos: P.R3, code: "SCT-3R", icon: "bolt", name: "Deadeye Rhythm", req: 6, cost: 1, parents: ["SCT_MR", "SCT_R2"], desc: "Consecutive weakpoint hits refund 1 round to mag." },
+    { id: "SCT_KL", pos: P.KL, code: "KEY-SL", icon: "star", name: "Apex Pathfinder", req: 6, cost: 2, parents: ["SCT_L3"], ks: true, desc: "Keystone: Scanned targets take +18% team damage for 12s." },
+    { id: "SCT_KM", pos: P.KM, code: "KEY-SM", icon: "crown", name: "Weakpoint Hunter", req: 6, cost: 2, parents: ["SCT_M3"], ks: true, desc: "Keystone: +25% Crit DMG on exposed cores & headshots." },
+    { id: "SCT_KR", pos: P.KR, code: "KEY-SR", icon: "ammo", name: "Lead Storm", req: 6, cost: 2, parents: ["SCT_R3"], ks: true, desc: "Keystone: Reloading after a kill grants +25% fire rate for 5s." },
+  ]),
+  Medic: makeTrack(5, "cross", ["FIELD TRIAGE", "BIO-STIM", "TRAUMA SURGEON"], [
+    { id: "MED_0", pos: P.root, code: "MED-0", icon: "cross", name: "Combat Triage", req: 1, cost: 1, parents: [], desc: "Revive allies 1.8x faster and stop bleeding immediately." },
+    { id: "MED_L1", pos: P.L1, code: "MED-1L", icon: "bolt", name: "Adrenaline Triage", req: 2, cost: 1, parents: ["MED_0"], desc: "Reviving restores +35 Stamina to both players." },
+    { id: "MED_M1", pos: P.M1, code: "MED-1M", icon: "recycle", name: "Bio-Stabilizer", req: 2, cost: 1, parents: ["MED_0"], desc: "-20% bleed tick rate after any treatment." },
+    { id: "MED_R1", pos: P.R1, code: "MED-1R", icon: "shield", name: "Bone Setter", req: 2, cost: 1, parents: ["MED_0"], desc: "Splints restore +25 bonus limb health." },
+    { id: "MED_L2", pos: P.L2, code: "MED-2L", icon: "cross", name: "Rapid Tourniquet", req: 4, cost: 1, parents: ["MED_L1"], desc: "+25% bandage and medkit application speed." },
+    { id: "MED_LM", pos: P.LM, code: "MED-LM", icon: "bolt", name: "Combat Stim", req: 4, cost: 1, parents: ["MED_L1", "MED_M1"], minor: true, desc: "Synergy: Healing grants +12% sprint speed for 6s." },
+    { id: "MED_MR", pos: P.MR, code: "MED-MR", icon: "gem", name: "Clean Reattach", req: 4, cost: 1, parents: ["MED_M1", "MED_R1"], minor: true, desc: "Synergy: Limb reattachment takes 35% less time." },
+    { id: "MED_R2", pos: P.R2, code: "MED-2R", icon: "shield", name: "Trauma Padding", req: 4, cost: 1, parents: ["MED_R1"], desc: "-18% limb fracture severity from heavy slams." },
+    { id: "MED_L3", pos: P.L3, code: "MED-3L", icon: "cross", name: "Rescue Dash", req: 5, cost: 1, parents: ["MED_L2", "MED_LM"], desc: "+20% move speed while carrying a downed ally." },
+    { id: "MED_M3", pos: P.M3, code: "MED-3M", icon: "star", name: "Vitality Surge", req: 5, cost: 1, parents: ["MED_LM", "MED_MR"], desc: "Medkits grant +20 temporary overheal shield." },
+    { id: "MED_R3", pos: P.R3, code: "MED-3R", icon: "shield", name: "Skeletal Brace", req: 5, cost: 1, parents: ["MED_MR", "MED_R2"], desc: "Splinted limbs resist re-fracture for 20s." },
+    { id: "MED_KL", pos: P.KL, code: "KEY-ML", icon: "star", name: "Combat Lifesaver", req: 5, cost: 2, parents: ["MED_L3"], ks: true, desc: "Keystone: Revived allies gain 4s shield & +30 HP." },
+    { id: "MED_KM", pos: P.KM, code: "KEY-MM", icon: "gem", name: "Nano-Med Aura", req: 5, cost: 2, parents: ["MED_M3"], ks: true, desc: "Keystone: Using a Medkit heals nearby allies for 35%." },
+    { id: "MED_KR", pos: P.KR, code: "KEY-MR", icon: "crown", name: "Field Surgeon", req: 5, cost: 2, parents: ["MED_R3"], ks: true, desc: "Keystone: Medkits heal broken legs & +40% revive speed." },
+  ]),
+  Warden: makeTrack(5, "shield", ["BOUNTY HUNTER", "DUEL PARRY", "BASTION GUARD"], [
+    { id: "WRD_0", pos: P.root, code: "WRD-0", icon: "shield", name: "Bounty License", req: 1, cost: 1, parents: [], desc: "+25% Gold payout from Wanted Bandits and Convoys." },
+    { id: "WRD_L1", pos: P.L1, code: "WRD-1L", icon: "bolt", name: "Warden Momentum", req: 2, cost: 1, parents: ["WRD_0"], desc: "+20% Gold and +25 Stamina on takedowns." },
+    { id: "WRD_M1", pos: P.M1, code: "WRD-1M", icon: "sword", name: "Iron Bulwark", req: 2, cost: 1, parents: ["WRD_0"], desc: "+12% parry window and reduced block chip damage." },
+    { id: "WRD_R1", pos: P.R1, code: "WRD-1R", icon: "shield", name: "Peacekeeper", req: 2, cost: 1, parents: ["WRD_0"], desc: "-15% incoming damage from Wanted Rogues & Bandits." },
+    { id: "WRD_L2", pos: P.L2, code: "WRD-2L", icon: "anvil", name: "Convoy Intercept", req: 4, cost: 1, parents: ["WRD_L1"], desc: "Guaranteed bonus T2 salvage drop on convoy clears." },
+    { id: "WRD_LM", pos: P.LM, code: "WRD-LM", icon: "sword", name: "Riposte Edge", req: 4, cost: 1, parents: ["WRD_L1", "WRD_M1"], minor: true, desc: "Synergy: Counter-strikes deal +20% bleed & posture DMG." },
+    { id: "WRD_MR", pos: P.MR, code: "WRD-MR", icon: "shield", name: "Stalwart Stance", req: 4, cost: 1, parents: ["WRD_M1", "WRD_R1"], minor: true, desc: "Synergy: Blocking drains 20% less stamina." },
+    { id: "WRD_R2", pos: P.R2, code: "WRD-2R", icon: "shield", name: "Riot Plating", req: 4, cost: 1, parents: ["WRD_R1"], desc: "-12% ranged damage taken while sprinting." },
+    { id: "WRD_L3", pos: P.L3, code: "WRD-3L", icon: "skull", name: "Wanted Tracker", req: 5, cost: 1, parents: ["WRD_L2", "WRD_LM"], desc: "+25% damage vs Wanted targets & Bandit bosses." },
+    { id: "WRD_M3", pos: P.M3, code: "WRD-3M", icon: "bolt", name: "Deflect Flow", req: 5, cost: 1, parents: ["WRD_LM", "WRD_MR"], desc: "Perfect deflect reduces Skill [V] cooldown by 2s." },
+    { id: "WRD_R3", pos: P.R3, code: "WRD-3R", icon: "shield", name: "Unbreakable", req: 5, cost: 1, parents: ["WRD_MR", "WRD_R2"], desc: "Survive lethal hit once per 120s with 15 HP." },
+    { id: "WRD_KL", pos: P.KL, code: "KEY-WL", icon: "crown", name: "High Marshal", req: 5, cost: 2, parents: ["WRD_L3"], ks: true, desc: "Keystone: +45% Gold payout & -20% Rogue damage." },
+    { id: "WRD_KM", pos: P.KM, code: "KEY-WM", icon: "star", name: "Sentinel Counter", req: 5, cost: 2, parents: ["WRD_M3"], ks: true, desc: "Keystone: Perfect deflect restores 30 Stamina & +35% next strike." },
+    { id: "WRD_KR", pos: P.KR, code: "KEY-WR", icon: "shield", name: "Aegis Protocol", req: 5, cost: 2, parents: ["WRD_R3"], ks: true, desc: "Keystone: Guarding absorbs 100% chip DMG and reflects stagger." },
+  ]),
+};
+
+/* =========================================================
+   WEAPONS, ATTACHMENTS (OWNED VS UNOWNED + HOLO PREVIEW) & CORES
+   ========================================================= */
+const STASH = {
+  Raw_StalkerSinew: 6,
+  Raw_BehemothCore: 3,
+  Raw_VolcanicSlag: 3,
+  Raw_ApexFurnace: 2,
+  Ref_BioPolymer: 4,
+  Ref_ReactorCell: 3,
+  Ref_VolcanicIngot: 1,
+};
+
+const STASH_LABELS = {
+  Raw_StalkerSinew: "Raw Stalker Sinew",
+  Raw_BehemothCore: "Raw Behemoth Core",
+  Raw_VolcanicSlag: "Raw Volcanic Slag",
+  Raw_ApexFurnace: "Apex Furnace Core",
+  Ref_BioPolymer: "Refined Bio-Polymer",
+  Ref_ReactorCell: "Stabilized Reactor Cell",
+  Ref_VolcanicIngot: "Volcanic Alloy Ingot",
+};
+
+const OWNED_MODS = new Set([
+  "Silencer", "TacticalScope", "SerratedEdge", "SolarCore", "StormCore"
+]);
+
+const MOD_CATALOG = {
+  firearm_muzzle: [
+    { id: "Silencer", name: "Tactical Silencer", fx: "Noise -140m, damped flash", dDmg: 0, dTear: 0, dNoise: -140, cost: { Ref_BioPolymer: 1 } },
+    { id: "Compensator", name: "Heavy Brake Compensator", fx: "+6 Armor Tear, -22% recoil", dDmg: 4, dTear: 6, dNoise: 20, cost: { Ref_BioPolymer: 1, Ref_ReactorCell: 1 } },
+    { id: "ApexSuppressor", name: "Bio-Baffle Apex Silencer", fx: "Noise -175m, +8 Tear", dDmg: 3, dTear: 8, dNoise: -175, cost: { Ref_BioPolymer: 2, Ref_ReactorCell: 1 } },
+  ],
+  firearm_optic: [
+    { id: "TacticalScope", name: "2.5x Tactical Scope", fx: "+18% Weakpoint Crit, steady ADS", dDmg: 6, dTear: 2, dNoise: 0, cost: { Ref_BioPolymer: 1 } },
+    { id: "ThermalOptic", name: "SHD Thermal Optic", fx: "Highlights cores +10 DMG", dDmg: 10, dTear: 4, dNoise: 0, cost: { Ref_ReactorCell: 2 } },
+    { id: "ExtendedMag", name: "Extended Drum Mag", fx: "+35% Mag Cap, +10% Reload", dDmg: 2, dTear: 0, dNoise: 0, cost: { Ref_BioPolymer: 2 } },
+  ],
+  melee_muzzle: [
+    { id: "SerratedEdge", name: "Serrated Monofilament Edge", fx: "+10 Armor Tear & Bleed", dDmg: 4, dTear: 10, dNoise: 0, cost: { Ref_BioPolymer: 1 } },
+    { id: "WeightedPommel", name: "Slag Weighted Head", fx: "+14 Tear & Posture Break", dDmg: 8, dTear: 14, dNoise: 4, cost: { Ref_VolcanicIngot: 1 } },
+  ],
+  melee_optic: [
+    { id: "KineticGrip", name: "Kinetic Dampener Grip", fx: "+14% Swing Speed, -15% Stamina", dDmg: 3, dTear: 2, dNoise: 0, cost: { Ref_BioPolymer: 1 } },
+    { id: "ServoHilt", name: "Hydraulic Servo Hilt", fx: "+8 Heavy DMG, faster recovery", dDmg: 8, dTear: 6, dNoise: 2, cost: { Ref_ReactorCell: 1, Ref_BioPolymer: 1 } },
+  ],
+  core: [
+    { id: "SolarCore", name: "Solar Core", elem: "SOLAR", fx: "Skill [V] melts armor (-20% resist 6s)", dDmg: 6, dTear: 8, dNoise: 0, color: 0xf67420, cost: { Ref_ReactorCell: 1 } },
+    { id: "PyroCore", name: "Pyro Core", elem: "PYRO", fx: "Skill [V] +25% blast DMG & volcanic crater", dDmg: 10, dTear: 12, dNoise: 10, color: 0xff3b1f, cost: { Ref_VolcanicIngot: 1, Ref_ReactorCell: 1 } },
+    { id: "StormCore", name: "Storm Core", elem: "STORM", fx: "Skill [V] -20% cooldown & lightning chain", dDmg: 5, dTear: 6, dNoise: 4, color: 0x56d4ff, cost: { Ref_ReactorCell: 1 } },
+    { id: "AstralCore", name: "Astral Core", elem: "ASTRAL", fx: "Skill [V] refunds 25 Stamina + phase dash", dDmg: 4, dTear: 5, dNoise: -8, color: 0xb07cff, cost: { Ref_ReactorCell: 2 } },
+    { id: "ImpactCore", name: "Impact Core", elem: "IMPACT", fx: "Heavy / ADS weakpoint hits +30% Tear", dDmg: 7, dTear: 15, dNoise: 0, color: 0x38e4a4, cost: { Ref_BioPolymer: 2, Ref_ReactorCell: 1 } },
+  ]
+};
+
+const WEAPONS = [
+  {
+    id: "FrontierRifle", name: "FRONTIER RIFLE .308", role: "MARKSMAN // .308", kind: "firearm",
+    glb: "../../../assets/blender/Firearms/FrontierRifle.glb",
+    tier: 1, dmg: 48, tear: 28, noise: 215,
+    muzzle: null, optic: null, core: null, // Starts with Empty Slots so user sees Empty Slot -> Click -> AR Card!
+    anchors: { muzzle: [1.32, 0.12, 0], optic: [-0.08, 0.34, 0], core: [0.0, 0.02, 0.0], frame: [-0.82, -0.08, 0] }
+  },
+  {
+    id: "BlockSMG", name: "SMG-9 TACTICAL", role: "AUTO // 9MM", kind: "firearm",
+    glb: "../../../assets/blender/Firearms/BlockSMG.glb",
+    tier: 2, dmg: 15, tear: 8, noise: 135,
+    muzzle: "Silencer", optic: null, core: "StormCore",
+    anchors: { muzzle: [1.14, 0.10, 0], optic: [-0.04, 0.36, 0], core: [0.0, 0.02, 0.0], frame: [-0.68, -0.14, 0] }
+  },
+  {
+    id: "Greatsword", name: "SOLARIS BLADE", role: "GREATSWORD // SOLAR", kind: "melee",
+    glb: "../../../assets/blender/horizon_arsenal/hzd_solaris_blade.glb",
+    tier: 1, dmg: 29, tear: 34, noise: 18,
+    muzzle: null, optic: null, core: "SolarCore",
+    anchors: { muzzle: [1.10, 0.14, 0], optic: [-0.95, -0.06, 0], core: [0.0, 0.04, 0.0], frame: [0.32, -0.10, 0] }
+  },
+  {
+    id: "Warhammer", name: "FORGEBREAKER", role: "WARHAMMER // PYRO", kind: "melee",
+    glb: "../../../assets/blender/horizon_arsenal/hzd_forgebreaker.glb",
+    tier: 2, dmg: 39, tear: 45, noise: 24,
+    muzzle: "SerratedEdge", optic: null, core: null,
+    anchors: { muzzle: [1.05, 0.24, 0], optic: [-0.95, -0.08, 0], core: [0.0, 0.05, 0.0], frame: [-0.15, -0.08, 0] }
+  },
+  {
+    id: "Halberd", name: "TEMPEST LANCE", role: "HALBERD // STORM", kind: "melee",
+    glb: "../../../assets/blender/horizon_arsenal/hzd_tempest_lance.glb",
+    tier: 1, dmg: 27, tear: 31, noise: 16,
+    muzzle: null, optic: null, core: "StormCore",
+    anchors: { muzzle: [1.22, 0.16, 0], optic: [-0.92, -0.06, 0], core: [0.0, 0.04, 0.0], frame: [-0.15, -0.08, 0] }
+  },
+  {
+    id: "TwinKatanas", name: "OVERRIDE TWINS", role: "DUAL BLADE // ASTRAL", kind: "melee",
+    glb: "../../../assets/blender/horizon_arsenal/hzd_override_katana.glb",
+    tier: 1, dmg: 23, tear: 26, noise: 12,
+    muzzle: null, optic: null, core: null,
+    anchors: { muzzle: [1.06, 0.12, 0], optic: [-0.88, -0.06, 0], core: [0.0, 0.04, 0.0], frame: [0.20, -0.08, 0] }
+  }
+];
+
+const PROCESS_RECIPES = [
+  { id: "Proc_Bio", name: "Distill Bio-Polymer", glb: "../../../assets/blender/Monsters/CrawlerBileGland_T2.glb", desc: "Processes Raw Stalker Sinew into stable Bio-Polymer for Silencers, Frames & Special Blades.", inKey: "Raw_StalkerSinew", inQty: 2, outKey: "Ref_BioPolymer", outQty: 1 },
+  { id: "Proc_Cell", name: "Stabilize Reactor Cell", glb: "../../../assets/blender/Monsters/BehemothCoreShard_T2.glb", desc: "Calibrates Raw Behemoth Core Shards into Reactor Cells for Skill Cores [V] & Ring 2 Weapons.", inKey: "Raw_BehemothCore", inQty: 1, outKey: "Ref_ReactorCell", outQty: 1 },
+  { id: "Proc_Slag", name: "Smelt Volcanic Alloy Ingot", glb: "../../../assets/blender/Monsters/VolcanicSlagBarrel_T3.glb", desc: "Smelts Raw Cinder Goliath Slag Barrels into Apex Ingots for Solaris Blade & Forgebreaker.", inKey: "Raw_VolcanicSlag", inQty: 1, outKey: "Ref_VolcanicIngot", outQty: 1 },
+];
+
+const FORGE_RECIPES = [
+  { id: "F_Twins", name: "OVERRIDE TWINS", ring: "Ring 2 Special", reqNode: "ART_L1", reqLabel: "Artisan: Alloy Blueprints", glb: "../../../assets/blender/horizon_arsenal/hzd_override_katana.glb", desc: "Twin astral blades forged from Refined Bio-Polymer and Stabilized Reactor Cells.", costs: { Ref_BioPolymer: 2, Ref_ReactorCell: 1 } },
+  { id: "F_Lance", name: "TEMPEST LANCE", ring: "Ring 2 Special", reqNode: "ART_L1", reqLabel: "Artisan: Alloy Blueprints", glb: "../../../assets/blender/horizon_arsenal/hzd_tempest_lance.glb", desc: "8.4m storm polearm forged from Reactor Cells and Bio-Polymer.", costs: { Ref_BioPolymer: 1, Ref_ReactorCell: 2 } },
+  { id: "F_Solaris", name: "SOLARIS BLADE", ring: "Ring 3 Apex Special", reqNode: "ART_L2", reqLabel: "Artisan: Apex Schematic", glb: "../../../assets/blender/horizon_arsenal/hzd_solaris_blade.glb", desc: "Apex solar greatsword forged from Volcanic Alloy Ingots and Apex Furnace Core.", costs: { Ref_VolcanicIngot: 1, Ref_ReactorCell: 1, Raw_ApexFurnace: 1 } },
+  { id: "F_Hammer", name: "FORGEBREAKER", ring: "Ring 3 Apex Special", reqNode: "ART_L2", reqLabel: "Artisan: Apex Schematic", glb: "../../../assets/blender/horizon_arsenal/hzd_forgebreaker.glb", desc: "Apex pyro warhammer forged from 2 Volcanic Ingots and Apex Furnace Core.", costs: { Ref_VolcanicIngot: 2, Raw_ApexFurnace: 1 } },
+];
+
+const state = {
+  tab: "upgrade", // Start directly on 3D AR Modular Upgrade so user sees the requested camera/muzzle/core upgrade!
+  benchSub: "process",
+  track: "Artisan",
+  nodeId: "ART_LM",
+  mp: 14,
+  unlocked: new Set(["ART_0", "ART_L1", "ART_M1", "ART_R1", "BRK_0"]),
+  keystones: [],
+  weaponId: "FrontierRifle",
+  openSlot: "muzzle", // null | "muzzle" | "optic" | "core" | "frame"
+  previewModId: null, // Hover/click preview for unowned hologram
+  procId: "Proc_Bio",
+  forgeId: "F_Twins",
+  forgedSet: new Set(),
+  autoSpin: false,
+  processing: false,
+};
+
+function setToast(msg, kind = "") {
+  const t = document.getElementById("toast");
+  t.className = "toast" + (kind ? " " + kind : "");
+  document.getElementById("toastText").textContent = msg;
+}
+
+function findNode(id) {
+  for (const tr of Object.values(TRACKS)) {
+    const f = tr.nodes.find(n => n.id === id);
+    if (f) return f;
+  }
+  return null;
+}
+
+function getPool(w, slot) {
+  if (slot === "core") return MOD_CATALOG.core;
+  return MOD_CATALOG[`${w.kind}_${slot}`] || [];
+}
+
+function findModDef(w, slot, id) {
+  if (!id) return null;
+  return getPool(w, slot).find(m => m.id === id) || null;
+}
+
+/* =========================================================
+   THREE.JS 3D AR ENGINE (CAMERA FOCUS + HOLO MODS + X-RAY CORE FX)
+   ========================================================= */
+let renderer, scene, camera, controls, loader;
+let weaponGroup, modelRootGroup, modOverlayGroup, coreFxGroup;
+let originalMaterials = new Map();
+let camGoalPos = new THREE.Vector3(2.2, 0.55, 2.35);
+let camGoalTarget = new THREE.Vector3(0.85, 0.10, 0);
+let camLerping = true;
+let currentGlbUrl = "";
+const glbCache = new Map();
+let threeReady = false;
+let clock = new THREE.Clock();
+
+function initThree() {
+  if (threeReady) return;
+  threeReady = true;
+
+  const canvas = document.getElementById("threeCanvas");
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.25;
+
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+  camera.position.copy(camGoalPos);
+
+  controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 1.1;
+  controls.maxDistance = 6.2;
+  controls.target.copy(camGoalTarget);
+  controls.addEventListener("start", () => { camLerping = false; });
+
+  scene.add(new THREE.AmbientLight(0x8899b2, 1.0));
+  const key = new THREE.DirectionalLight(0xffd2a6, 2.3);
+  key.position.set(3.5, 4.5, 3.2);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x56d4ff, 1.6);
+  rim.position.set(-4.0, 2.2, -2.5);
+  scene.add(rim);
+  const under = new THREE.PointLight(0xf67420, 1.1, 8);
+  under.position.set(0, -1.2, 0.8);
+  scene.add(under);
+
+  const grid = new THREE.GridHelper(6, 18, 0xf67420, 0x263142);
+  grid.position.y = -0.82;
+  grid.material.opacity = 0.30;
+  grid.material.transparent = true;
+  scene.add(grid);
+
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(1.18, 1.22, 64),
+    new THREE.MeshBasicMaterial({ color: 0xf67420, side: THREE.DoubleSide, transparent: true, opacity: 0.44 })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = -0.81;
+  scene.add(ring);
+
+  weaponGroup = new THREE.Group();
+  modelRootGroup = new THREE.Group();
+  modOverlayGroup = new THREE.Group();
+  coreFxGroup = new THREE.Group();
+  weaponGroup.add(modelRootGroup, modOverlayGroup, coreFxGroup);
+  scene.add(weaponGroup);
+
+  loader = new GLTFLoader();
+
+  const resize = () => {
+    const parent = canvas.parentElement;
+    if (!parent || parent.clientWidth === 0) return;
+    renderer.setSize(parent.clientWidth, parent.clientHeight, false);
+    camera.aspect = parent.clientWidth / parent.clientHeight;
+    camera.updateProjectionMatrix();
+  };
+  window.addEventListener("resize", resize);
+  new ResizeObserver(resize).observe(canvas.parentElement);
+
+  const animate = () => {
+    requestAnimationFrame(animate);
+    const dt = clock.getDelta();
+    const t = clock.elapsedTime;
+    if (state.tab !== "mmo") {
+      if (state.autoSpin && weaponGroup) weaponGroup.rotation.y += 0.35 * dt;
+      if (camLerping) {
+        camera.position.lerp(camGoalPos, 0.085);
+        controls.target.lerp(camGoalTarget, 0.085);
+        if (camera.position.distanceTo(camGoalPos) < 0.015) camLerping = false;
+      }
+      animateCoreElementFx(t, dt);
+      controls.update();
+      renderer.render(scene, camera);
+      updateArProjections();
+    }
+  };
+  animate();
+}
+
+function focusCameraForSlot(slot) {
+  const w = WEAPONS.find(x => x.id === state.weaponId);
+  if (!w || !threeReady) return;
+  weaponGroup.rotation.y = 0; // Keep weapon cleanly oriented toward camera when focusing a slot!
+  if (slot === "muzzle") {
+    const a = w.anchors.muzzle;
+    camGoalTarget.set(a[0] - 0.15, a[1], a[2]);
+    camGoalPos.set(a[0] + 0.85, a[1] + 0.38, 1.95); // Angled right onto the muzzle!
+  } else if (slot === "optic") {
+    const a = w.anchors.optic;
+    camGoalTarget.set(a[0], a[1], a[2]);
+    camGoalPos.set(a[0] + 0.25, a[1] + 0.48, 2.05);
+  } else if (slot === "core") {
+    // Center the entire weapon for X-Ray Hologram Core Inspection!
+    camGoalTarget.set(0, 0.04, 0);
+    camGoalPos.set(0.15, 0.45, 2.75);
+  } else if (slot === "frame") {
+    const a = w.anchors.frame;
+    camGoalTarget.set(a[0] + 0.2, a[1], a[2]);
+    camGoalPos.set(a[0] - 0.3, a[1] + 0.45, 2.35);
+  } else {
+    camGoalTarget.set(0.15, 0.04, 0);
+    camGoalPos.set(0.45, 0.65, 3.25);
+  }
+  camLerping = true;
+}
+
+function buildFallbackMesh(kind) {
+  const g = new THREE.Group();
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x2a313c, metalness: 0.72, roughness: 0.35 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0xf67420, metalness: 0.4, roughness: 0.4 });
+  if (kind === "material") {
+    g.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 1), accentMat));
+    return g;
+  }
+  if (kind === "melee") {
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.16, 0.05), darkMat);
+    blade.position.x = 0.35;
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.44, 0.14), darkMat);
+    guard.position.x = -0.52;
+    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.65, 12), darkMat);
+    hilt.rotation.z = Math.PI / 2; hilt.position.x = -0.88;
+    g.add(blade, guard, hilt);
+    return g;
+  }
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.24, 0.16), darkMat);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.05, 16), darkMat);
+  barrel.rotation.z = Math.PI / 2; barrel.position.set(0.85, 0.06, 0);
+  const stock = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.20, 0.12), darkMat);
+  stock.position.set(-0.88, -0.05, 0);
+  g.add(body, barrel, stock);
+  return g;
+}
+
+function normalizeModel(obj) {
+  const box = new THREE.Box3().setFromObject(obj);
+  const size = new THREE.Vector3();
+  const center = new THREE.Vector3();
+  box.getSize(size);
+  box.getCenter(center);
+  const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+  const scale = 2.45 / maxDim;
+  obj.scale.setScalar(scale);
+  obj.position.sub(center.multiplyScalar(scale));
+  if (size.z > size.x && size.z >= size.y) obj.rotation.y = Math.PI / 2;
+  else if (size.y > size.x && size.y >= size.z) obj.rotation.z = -Math.PI / 2;
+  return obj;
+}
+
+function applyWeaponMaterialMode(mode) {
+  // mode: "solid" | "xray-core" | "blueprint"
+  modelRootGroup.traverse(n => {
+    if (!n.isMesh) return;
+    if (!originalMaterials.has(n.uuid)) originalMaterials.set(n.uuid, n.material);
+    if (mode === "solid") {
+      n.material = originalMaterials.get(n.uuid);
+    } else if (mode === "xray-core") {
+      n.material = new THREE.MeshPhysicalMaterial({
+        color: 0x3aa8e0,
+        emissive: 0x0a2b44,
+        emissiveIntensity: 0.6,
+        transparent: true,
+        opacity: 0.22,
+        roughness: 0.15,
+        metalness: 0.1,
+        depthWrite: false,
+        wireframe: false,
+      });
+    } else if (mode === "blueprint") {
+      n.material = new THREE.MeshStandardMaterial({
+        color: 0x56d4ff,
+        emissive: 0x0e4466,
+        transparent: true,
+        opacity: 0.52,
+        wireframe: false,
+      });
+    }
+  });
+}
+
+function makeAttachmentMesh(kind, slot, modId, isHologram) {
+  const mat = isHologram
+    ? new THREE.MeshStandardMaterial({ color: 0x56d4ff, emissive: 0x1c9ed8, emissiveIntensity: 0.9, transparent: true, opacity: 0.56, wireframe: false })
+    : new THREE.MeshStandardMaterial({ color: 0x1f2632, metalness: 0.85, roughness: 0.24, emissive: 0x0c131d });
+
+  const g = new THREE.Group();
+  if (slot === "muzzle") {
+    if (kind === "firearm") {
+      const len = modId === "Compensator" ? 0.30 : (modId === "ApexSuppressor" ? 0.62 : 0.50);
+      const rad = modId === "Compensator" ? 0.075 : 0.068;
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, len, 20), mat);
+      body.rotation.z = Math.PI / 2;
+      g.add(body);
+      if (isHologram) {
+        const wire = new THREE.Mesh(new THREE.CylinderGeometry(rad + 0.008, rad + 0.008, len + 0.02, 12), new THREE.MeshBasicMaterial({ color: 0x56d4ff, wireframe: true, transparent: true, opacity: 0.45 }));
+        wire.rotation.z = Math.PI / 2;
+        g.add(wire);
+      }
+    } else {
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.055, 0.09), mat);
+      g.add(edge);
+    }
+  } else if (slot === "optic") {
+    if (kind === "firearm") {
+      const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.052, 0.48, 18), mat);
+      scope.rotation.z = Math.PI / 2;
+      const mount = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.08), mat);
+      mount.position.y = -0.07;
+      g.add(scope, mount);
+    } else {
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.36, 16), mat);
+      grip.rotation.z = Math.PI / 2;
+      g.add(grip);
+    }
+  }
+  return g;
+}
+
+/* =========================================================
+   ELEMENTAL 3D CORE EFFECTS (CENTER OF X-RAY WEAPON)
+   ========================================================= */
+let activeCoreAnim = null;
+
+function rebuildCoreFx(coreDef, isHologram) {
+  while (coreFxGroup.children.length) coreFxGroup.remove(coreFxGroup.children[0]);
+  activeCoreAnim = null;
+  if (!coreDef) return;
+
+  const col = isHologram ? 0x56d4ff : coreDef.color;
+  const g = new THREE.Group();
+  g.position.set(0, 0.04, 0);
+
+  // Inner Glowing Crystal Core
+  const crystal = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.14, 1),
+    new THREE.MeshStandardMaterial({
+      color: col, emissive: col, emissiveIntensity: isHologram ? 0.9 : 2.2,
+      transparent: isHologram, opacity: isHologram ? 0.65 : 1.0, roughness: 0.15
+    })
+  );
+  g.add(crystal);
+
+  // Elemental Rings
+  const ring1 = new THREE.Mesh(
+    new THREE.TorusGeometry(0.26, 0.014, 12, 48),
+    new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: isHologram ? 0.45 : 0.9 })
+  );
+  const ring2 = new THREE.Mesh(
+    new THREE.TorusGeometry(0.36, 0.010, 12, 48),
+    new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: isHologram ? 0.32 : 0.65 })
+  );
+  ring2.rotation.x = Math.PI / 3;
+  g.add(ring1, ring2);
+
+  // Point Light illuminating the transparent X-Ray weapon shell from inside!
+  const light = new THREE.PointLight(col, isHologram ? 1.0 : 3.2, 4.5);
+  g.add(light);
+
+  // Elemental Orbiting Particles (Sparks / Embers / Arcs / Stars)
+  const pCount = 26;
+  const pGeo = new THREE.BufferGeometry();
+  const posArr = new Float32Array(pCount * 3);
+  for (let i = 0; i < pCount; i++) {
+    const a = (i / pCount) * Math.PI * 2;
+    const r = 0.22 + Math.random() * 0.32;
+    posArr[i * 3] = Math.cos(a) * r;
+    posArr[i * 3 + 1] = (Math.random() - 0.5) * 0.42;
+    posArr[i * 3 + 2] = Math.sin(a) * r;
+  }
+  pGeo.setAttribute("position", new THREE.BufferAttribute(posArr, 3));
+  const points = new THREE.Points(
+    pGeo,
+    new THREE.PointsMaterial({ color: col, size: 0.045, transparent: true, opacity: isHologram ? 0.5 : 0.95 })
+  );
+  g.add(points);
+
+  coreFxGroup.add(g);
+  activeCoreAnim = { elem: coreDef.elem, crystal, ring1, ring2, points, light };
+}
+
+function animateCoreElementFx(t, dt) {
+  if (!activeCoreAnim) return;
+  const { elem, crystal, ring1, ring2, points, light } = activeCoreAnim;
+  crystal.rotation.y += 1.6 * dt;
+  crystal.rotation.x += 0.9 * dt;
+  const pulse = 1 + Math.sin(t * (elem === "STORM" ? 9 : 4)) * 0.14;
+  crystal.scale.setScalar(pulse);
+  if (elem === "STORM") {
+    ring1.rotation.z += 5.5 * dt; ring2.rotation.y -= 4.8 * dt;
+    points.rotation.y += 3.2 * dt;
+  } else if (elem === "PYRO" || elem === "SOLAR") {
+    ring1.rotation.x += 2.2 * dt; ring2.rotation.z -= 1.8 * dt;
+    points.rotation.y += 1.4 * dt;
+    light.intensity = 2.6 + Math.sin(t * 7) * 0.8;
+  } else if (elem === "ASTRAL") {
+    ring1.rotation.y += 1.8 * dt; ring1.rotation.x = Math.sin(t) * 0.8;
+    ring2.rotation.z += 1.5 * dt;
+    points.rotation.x += 0.9 * dt;
+  } else {
+    // IMPACT shockwave pulse
+    const s = 0.7 + ((t * 1.1) % 1.0) * 0.9;
+    ring2.scale.setScalar(s);
+    ring1.rotation.y += 1.2 * dt;
+  }
+}
+
+function rebuildModularVisuals() {
+  while (modOverlayGroup.children.length) modOverlayGroup.remove(modOverlayGroup.children[0]);
+  while (coreFxGroup.children.length) coreFxGroup.remove(coreFxGroup.children[0]);
+  activeCoreAnim = null;
+
+  if (state.tab !== "upgrade") return;
+  const w = WEAPONS.find(x => x.id === state.weaponId);
+  if (!w) return;
+
+  // Toggle X-Ray Transparent Hologram when Core slot is open!
+  applyWeaponMaterialMode(state.openSlot === "core" ? "xray-core" : "solid");
+
+  // Render Muzzle & Optic (Solid if owned & installed; Cyan Hologram if previewing unowned!)
+  ["muzzle", "optic"].forEach(slot => {
+    const previewingThis = state.openSlot === slot && state.previewModId;
+    const modId = previewingThis ? state.previewModId : w[slot];
+    if (!modId) return;
+    const isHolo = previewingThis && !OWNED_MODS.has(modId);
+    const mesh = makeAttachmentMesh(w.kind, slot, modId, isHolo);
+    const a = w.anchors[slot];
+    mesh.position.set(a[0], a[1], a[2]);
+    modOverlayGroup.add(mesh);
+  });
+
+  // Render Center Core Elemental FX (if installed or previewed)
+  const previewCore = state.openSlot === "core" && state.previewModId;
+  const activeCoreId = previewCore ? state.previewModId : w.core;
+  if (activeCoreId) {
+    const cDef = findModDef(w, "core", activeCoreId);
+    const isHolo = previewCore && !OWNED_MODS.has(activeCoreId);
+    rebuildCoreFx(cDef, isHolo);
+  }
+}
+
+function loadStageModel(glbUrl, fallbackKind, blueprintMode = false) {
+  initThree();
+  currentGlbUrl = glbUrl;
+  while (modelRootGroup.children.length) modelRootGroup.remove(modelRootGroup.children[0]);
+  originalMaterials.clear();
+
+  const attach = (rootObj, label) => {
+    if (currentGlbUrl !== glbUrl) return;
+    const clone = rootObj.clone(true);
+    normalizeModel(clone);
+    modelRootGroup.add(clone);
+    if (blueprintMode) applyWeaponMaterialMode("blueprint");
+    else rebuildModularVisuals();
+    document.getElementById("glbBadge").textContent = label;
+    document.getElementById("loaderStatus").textContent = "3D ENGINE: " + label;
+  };
+
+  if (glbCache.has(glbUrl)) {
+    attach(glbCache.get(glbUrl), "REAL REPO GLB (CACHED)");
+    return;
+  }
+  document.getElementById("glbBadge").textContent = "LOADING GLB...";
+  loader.load(
+    glbUrl,
+    (gltf) => { glbCache.set(glbUrl, gltf.scene); attach(gltf.scene, "REAL REPO GLB"); },
+    undefined,
+    () => { attach(buildFallbackMesh(fallbackKind), "PROCEDURAL FALLBACK"); }
+  );
+}
+
+/* =========================================================
+   3D AR PINS + FLOATING 3D AR CARD + FLOATING STATS
+   ========================================================= */
+let arSlots = [];
+
+function buildArPins() {
+  const box = document.getElementById("arPins");
+  box.innerHTML = "";
+  arSlots = [];
+  if (state.tab !== "upgrade") return;
+  const w = WEAPONS.find(x => x.id === state.weaponId);
+  if (!w) return;
+
+  const defs = [
+    { key: "muzzle", label: w.kind === "firearm" ? "MUZZLE SLOT" : "EDGE SLOT", val: w.muzzle ? findModDef(w, "muzzle", w.muzzle).name : "[ EMPTY SLOT ]", empty: !w.muzzle, anchor: w.anchors.muzzle, offset: [56, -74], cls: "" },
+    { key: "optic", label: w.kind === "firearm" ? "RAIL / OPTIC" : "HILT GRIP", val: w.optic ? findModDef(w, "optic", w.optic).name : "[ EMPTY SLOT ]", empty: !w.optic, anchor: w.anchors.optic, offset: [-74, -84], cls: "" },
+    { key: "core", label: "CENTER SKILL CORE [V]", val: w.core ? findModDef(w, "core", w.core).name : "[ EMPTY CORE ]", empty: !w.core, anchor: w.anchors.core, offset: [0, 96], cls: "core" },
+    { key: "frame", label: "FRAME TIER", val: `TIER ${w.tier} / 3`, empty: false, anchor: w.anchors.frame, offset: [-84, 72], cls: "" },
+  ];
+
+  defs.forEach(d => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = ["ar-pin", d.cls, d.empty ? "empty-slot" : "", state.openSlot === d.key ? "active" : ""].join(" ");
+    b.innerHTML = `<small>${d.label}</small><strong>${d.val}</strong>`;
+    b.onclick = () => {
+      state.openSlot = d.key;
+      state.previewModId = null;
+      focusCameraForSlot(d.key);
+      rebuildModularVisuals();
+      buildArPins();
+      renderFloatingArCard();
+      renderFloatingStats();
+      const modeName = d.key === "core" ? "CENTER X-RAY CORE CHAMBER" : (d.key.toUpperCase() + " FOCUS");
+      document.getElementById("stageKicker").textContent = "3D AR MODULAR UPGRADE // " + modeName;
+    };
+    box.appendChild(b);
+    arSlots.push({ ...d, el: b });
+  });
+}
+
+function updateArProjections() {
+  const svg = document.getElementById("arLines");
+  if (state.tab !== "upgrade" || !arSlots.length || !renderer) { svg.innerHTML = ""; return; }
+  const rect = renderer.domElement.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+
+  let lines = "";
+  const v = new THREE.Vector3();
+  const rightSafe = state.openSlot ? 355 : 90;
+  arSlots.forEach(s => {
+    v.set(s.anchor[0], s.anchor[1], s.anchor[2]);
+    weaponGroup.localToWorld(v);
+    v.project(camera);
+    const sx = (v.x * 0.5 + 0.5) * rect.width;
+    const sy = (-v.y * 0.5 + 0.5) * rect.height;
+    const px = Math.max(90, Math.min(rect.width - rightSafe, sx + s.offset[0]));
+    const py = Math.max(76, Math.min(rect.height - 90, sy + s.offset[1]));
+    s.el.style.left = px + "px";
+    s.el.style.top = py + "px";
+    const col = state.openSlot === s.key ? "#f67420" : (s.key === "core" ? "#ffbc20" : "#56d4ff");
+    lines += `<line x1="${sx}" y1="${sy}" x2="${px}" y2="${py}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.88" />
+              <circle cx="${sx}" cy="${sy}" r="4.5" fill="${col}" stroke="#07090c" stroke-width="1.5" />`;
+  });
+  svg.innerHTML = lines;
+}
+
+function calcWeaponStats(w, overrideSlot = null, overrideModId = null) {
+  let dmg = Math.round(w.dmg * (1 + (w.tier - 1) * 0.14));
+  let tear = Math.round(w.tear * (1 + (w.tier - 1) * 0.16));
+  let noise = w.noise;
+  ["muzzle", "optic", "core"].forEach(s => {
+    const id = (overrideSlot === s) ? overrideModId : w[s];
+    const m = findModDef(w, s, id);
+    if (m) { dmg += m.dDmg; tear += m.dTear; noise = Math.max(8, noise + m.dNoise); }
+  });
+  return { dmg, tear, noise };
+}
+
+function renderFloatingStats() {
+  const box = document.getElementById("arFloatStats");
+  if (state.tab !== "upgrade") { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  const w = WEAPONS.find(x => x.id === state.weaponId);
+  const cur = calcWeaponStats(w);
+  const pre = (state.openSlot && state.previewModId) ? calcWeaponStats(w, state.openSlot, state.previewModId) : cur;
+  const dDmg = pre.dmg - cur.dmg;
+  const dTear = pre.tear - cur.tear;
+  const dNoise = pre.noise - cur.noise;
+  const fmtDelta = (val, invertGood = false) => {
+    if (!val) return "";
+    const good = invertGood ? val < 0 : val > 0;
+    return `<span class="${good ? "delta-pos" : "delta-neg"}">${val > 0 ? "+" + val : val}</span>`;
+  };
+  box.innerHTML = `
+    <h4><span>AR TELEMETRY</span><span>${state.previewModId ? "PREVIEW" : "LIVE"}</span></h4>
+    <div class="stat-row"><span>DMG</span><div class="stat-track"><div class="stat-fill" style="width:${Math.min(100, pre.dmg * 1.5)}%"></div></div><span class="num">${pre.dmg} ${fmtDelta(dDmg)}</span></div>
+    <div class="stat-row"><span>TEAR</span><div class="stat-track"><div class="stat-fill ok" style="width:${Math.min(100, pre.tear * 1.5)}%"></div></div><span class="num">${pre.tear} ${fmtDelta(dTear)}</span></div>
+    <div class="stat-row"><span>NOISE</span><div class="stat-track"><div class="stat-fill" style="width:${Math.min(100, pre.noise / 2.4)}%;background:var(--cyan);"></div></div><span class="num">${pre.noise}m ${fmtDelta(dNoise, true)}</span></div>
+  `;
+}
+
+function renderFloatingArCard() {
+  const card = document.getElementById("arFloatCard");
+  if (state.tab !== "upgrade" || !state.openSlot) { card.classList.add("hidden"); return; }
+  card.classList.remove("hidden");
+  const w = WEAPONS.find(x => x.id === state.weaponId);
+  const slot = state.openSlot;
+
+  if (slot === "frame") {
+    card.innerHTML = `
+      <div class="ar-card-head">
+        <div><span class="badge accent">FRAME TUNING</span><h3>Tier ${w.tier} / 3</h3></div>
+        <button id="closeArCard" class="btn-secondary" style="min-height:34px;padding:0 10px;" type="button">X</button>
+      </div>
+      <p class="sub" style="margin:0;color:var(--text-2);">Reinforce receiver tolerances for permanent +14% DMG and +16% Armor Tear.</p>
+      <div class="cost-row"><span>Refined Bio-Polymer</span><span class="num">${STASH.Ref_BioPolymer} / 1</span></div>
+      <button id="doTier" class="btn-primary" type="button" ${w.tier >= 3 || STASH.Ref_BioPolymer < 1 ? "disabled" : ""}>${w.tier >= 3 ? "Max Tier III" : `Upgrade to Tier ${w.tier + 1}`}</button>
+    `;
+    card.querySelector("#closeArCard").onclick = () => { state.openSlot = null; focusCameraForSlot(null); rebuildModularVisuals(); buildArPins(); renderFloatingArCard(); };
+    card.querySelector("#doTier").onclick = () => {
+      if (w.tier < 3 && STASH.Ref_BioPolymer >= 1) {
+        STASH.Ref_BioPolymer--; w.tier++;
+        setToast(`Upgraded ${w.name} to Frame Tier ${w.tier}.`, "ok");
+        renderAll();
+      }
+    };
+    return;
+  }
+
+  const pool = getPool(w, slot);
+  const ownedList = pool.filter(m => OWNED_MODS.has(m.id));
+  const lockedList = pool.filter(m => !OWNED_MODS.has(m.id));
+
+  const renderItem = (m, isOwned) => {
+    const installed = w[slot] === m.id;
+    const isPreview = state.previewModId === m.id;
+    const costText = Object.entries(m.cost).map(([k, q]) => `${q}x ${STASH_LABELS[k] || k} (Have ${STASH[k] || 0})`).join(" | ");
+    const canCraft = Object.entries(m.cost).every(([k, q]) => (STASH[k] || 0) >= q);
+    return `
+      <div class="ar-mod-item ${installed ? "installed" : isPreview ? "holo-preview" : ""}" data-mod-id="${m.id}" data-owned="${isOwned}">
+        <div class="ar-mod-top">
+          <strong>${m.name}</strong>
+          <span class="badge ${installed ? "ok" : isOwned ? "accent" : "cyan"}">${installed ? "INSTALLED" : isOwned ? "OWNED" : "HOLO PREVIEW"}</span>
+        </div>
+        <div class="sub" style="color:var(--text-2);">${m.fx}</div>
+        ${!isOwned ? `<div class="ar-mod-cost">Needs: ${costText}</div>` : ""}
+        ${!isOwned && isPreview ? `<button class="btn-primary" data-craft-mod="${m.id}" style="min-height:36px;margin-top:4px;" type="button" ${canCraft ? "" : "disabled"}>${canCraft ? "Craft & Install Now" : "Process Materials in Workbench"}</button>` : ""}
+      </div>
+    `;
+  };
+
+  card.innerHTML = `
+    <div class="ar-card-head">
+      <div>
+        <span class="badge ${slot === "core" ? "ks" : "cyan"}">${slot === "core" ? "CENTER X-RAY CORE [V]" : slot.toUpperCase() + " AR SLOT"}</span>
+        <h3>${w[slot] ? findModDef(w, slot, w[slot]).name : "Empty Slot"}</h3>
+      </div>
+      <button id="closeArCard" class="btn-secondary" style="min-height:34px;padding:0 10px;" type="button">X</button>
+    </div>
+    ${w[slot] ? `<button id="btnUnequipMod" class="btn-secondary" style="min-height:36px;" type="button">Remove Current (Leave Empty)</button>` : ""}
+    <div class="ar-section-lbl">OWNED MODULES (CLICK TO INSTALL SOLID)</div>
+    ${ownedList.length ? ownedList.map(m => renderItem(m, true)).join("") : `<div class="sub">No owned modules for this slot yet.</div>`}
+    <div class="ar-section-lbl">UNOWNED BLUEPRINTS (CLICK FOR HOLOGRAM PREVIEW)</div>
+    ${lockedList.map(m => renderItem(m, false)).join("")}
+  `;
+
+  card.querySelector("#closeArCard").onclick = () => {
+    state.openSlot = null; state.previewModId = null;
+    focusCameraForSlot(null); rebuildModularVisuals(); buildArPins(); renderFloatingArCard(); renderFloatingStats();
+  };
+  const unBtn = card.querySelector("#btnUnequipMod");
+  if (unBtn) {
+    unBtn.onclick = () => {
+      w[slot] = null; state.previewModId = null;
+      rebuildModularVisuals(); buildArPins(); renderFloatingArCard(); renderFloatingStats();
+      setToast(`Cleared ${slot} slot on ${w.name}.`);
+    };
+  }
+
+  card.querySelectorAll("[data-mod-id]").forEach(el => {
+    el.onclick = (e) => {
+      if (e.target.closest("[data-craft-mod]")) return;
+      const id = el.getAttribute("data-mod-id");
+      const isOwned = el.getAttribute("data-owned") === "true";
+      if (isOwned) {
+        w[slot] = id;
+        state.previewModId = null;
+        rebuildModularVisuals(); buildArPins(); renderFloatingArCard(); renderFloatingStats();
+        setToast(`Installed ${findModDef(w, slot, id).name} on ${w.name}.`, "ok");
+      } else {
+        state.previewModId = id;
+        rebuildModularVisuals(); renderFloatingArCard(); renderFloatingStats();
+        setToast(`Hologram Preview active for ${findModDef(w, slot, id).name}. Check floating stats & material cost.`, "");
+      }
+    };
+  });
+
+  card.querySelectorAll("[data-craft-mod]").forEach(btn => {
+    btn.onclick = () => {
+      const id = btn.getAttribute("data-craft-mod");
+      const m = findModDef(w, slot, id);
+      Object.entries(m.cost).forEach(([k, q]) => { STASH[k] -= q; });
+      OWNED_MODS.add(id);
+      w[slot] = id;
+      state.previewModId = null;
+      setToast(`Crafted and mounted ${m.name} solid onto ${w.name}!`, "ok");
+      renderAll();
+    };
+  });
+}
+
+/* =========================================================
+   RENDER: HEADER, 60-NODE MMORPG TREE, & WORKBENCH
+   ========================================================= */
+function renderHeader() {
+  document.getElementById("hdrMp").textContent = String(state.mp);
+  document.getElementById("hdrKs").textContent = `${state.keystones.length} / 2`;
+  document.getElementById("hdrPoly").textContent = String(STASH.Ref_BioPolymer);
+  document.getElementById("hdrCell").textContent = String(STASH.Ref_ReactorCell);
+}
+
+function renderMmoTree() {
+  const tList = document.getElementById("mmoTrackList");
+  tList.innerHTML = "";
+  Object.entries(TRACKS).forEach(([name, tr]) => {
+    const owned = tr.nodes.filter(n => state.unlocked.has(n.id)).length;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "track-btn" + (state.track === name ? " active" : "");
+    b.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><div class="icon-box">${ICONS[tr.icon]}</div><div><strong>${name}</strong><div class="sub num">${owned}/${tr.nodes.length}</div></div></div><span class="badge accent num">LV ${tr.lv}</span>`;
+    b.onclick = () => { state.track = name; state.nodeId = tr.nodes[0].id; renderMmoTree(); };
+    tList.appendChild(b);
+  });
+
+  const tr = TRACKS[state.track];
+  document.getElementById("mmoTitle").textContent = state.track + " Talent Web (14 Nodes)";
+  document.getElementById("mmoTrackLv").textContent = "LV " + tr.lv;
+  document.getElementById("bLbl1").textContent = tr.branches[0];
+  document.getElementById("bLbl2").textContent = tr.branches[1];
+  document.getElementById("bLbl3").textContent = tr.branches[2];
+
+  const ksStrip = document.getElementById("ksStrip");
+  ksStrip.innerHTML = "";
+  for (let i = 0; i < 2; i++) {
+    const kn = state.keystones[i] ? findNode(state.keystones[i]) : null;
+    const d = document.createElement("div");
+    d.className = "ks-slot" + (kn ? "" : " empty");
+    d.innerHTML = `<div class="icon-box" style="color:${kn ? "var(--amber)" : "var(--text-3)"}">${kn ? ICONS[kn.icon] : ICONS.star}</div><div><div class="sub">ACTIVE KEYSTONE ${i + 1}</div><strong>${kn ? kn.name : "Empty Slot (Equip Diamond)"}</strong></div>`;
+    ksStrip.appendChild(d);
+  }
+
+  // Draw SVG Constellation Web (including cross-branch synergy links!)
+  const svg = document.getElementById("graphSvg");
+  let paths = "";
+  tr.nodes.forEach(n => {
+    n.parents.forEach(pid => {
+      const p = tr.nodes.find(x => x.id === pid);
+      if (!p) return;
+      const both = state.unlocked.has(n.id) && state.unlocked.has(p.id);
+      const pOn = state.unlocked.has(p.id);
+      const col = both ? "#38e4a4" : pOn ? "#f67420" : "rgba(140,154,174,0.26)";
+      const dash = both ? "" : `stroke-dasharray="5 5"`;
+      paths += `<line x1="${p.pos[0]}" y1="${p.pos[1]}" x2="${n.pos[0]}" y2="${n.pos[1]}" stroke="${col}" stroke-width="${both ? 2.8 : 1.8}" ${dash} />`;
+    });
+  });
+  svg.innerHTML = paths;
+
+  const box = document.getElementById("graphNodes");
+  box.innerHTML = "";
+  tr.nodes.forEach(n => {
+    const unl = state.unlocked.has(n.id);
+    const eq = state.keystones.includes(n.id);
+    const parentOk = n.parents.length === 0 || n.parents.some(pid => state.unlocked.has(pid));
+    const lvOk = tr.lv >= n.req;
+    const avail = !unl && parentOk && lvOk && state.mp >= n.cost;
+
+    const lx = (n.pos[0] / 1000) * 100;
+    const ty = (n.pos[1] / 620) * 100;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = ["mmo-node", n.ks ? "keystone" : "", n.minor ? "minor" : "", eq ? "equipped" : unl ? "unlocked" : avail ? "available" : "", state.nodeId === n.id ? "selected" : ""].join(" ");
+    btn.style.left = lx + "%";
+    btn.style.top = ty + "%";
+    btn.innerHTML = n.ks ? `<div class="inner-rot">${ICONS[n.icon]}</div>` : ICONS[n.icon];
+    btn.onclick = () => { state.nodeId = n.id; renderMmoTree(); };
+    box.appendChild(btn);
+
+    const cap = document.createElement("div");
+    cap.className = "node-cap";
+    cap.style.left = lx + "%";
+    cap.style.top = (ty + (n.ks ? 6.8 : 5.6)) + "%";
+    cap.innerHTML = `<strong>${n.name}</strong><span>${eq ? "EQUIPPED" : unl ? "OWNED" : n.cost + " MP"}</span>`;
+    box.appendChild(cap);
+  });
+
+  const cur = tr.nodes.find(n => n.id === state.nodeId) || tr.nodes[0];
+  const unl = state.unlocked.has(cur.id);
+  const eq = state.keystones.includes(cur.id);
+  const parentOk = cur.parents.length === 0 || cur.parents.some(pid => state.unlocked.has(pid));
+  const lvOk = tr.lv >= cur.req;
+  const canBuy = !unl && parentOk && lvOk && state.mp >= cur.cost;
+
+  const insp = document.getElementById("mmoInspector");
+  insp.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="icon-box" style="width:44px;height:44px;">${ICONS[cur.icon]}</div>
+        <div><span class="badge ${cur.ks ? "ks" : "accent"}">${cur.code}</span><h3 style="margin:3px 0 0;font-size:17px;">${cur.name}</h3></div>
+      </div>
+      <p style="margin:0;color:var(--text-2);">${cur.desc}</p>
+      <div class="cost-row"><span>Track Level</span><span class="num" style="color:${lvOk ? "var(--emerald)" : "var(--red)"}">Lv ${tr.lv} / ${cur.req}</span></div>
+      <div class="cost-row"><span>Requires Any Parent</span><span class="num" style="color:${parentOk ? "var(--emerald)" : "var(--red)"}">${cur.parents.length ? cur.parents.map(id => findNode(id).name).join(" OR ") : "Root"}</span></div>
+      <button id="mmoAct" type="button" class="btn-primary" ${(!unl && !canBuy) || (unl && !cur.ks) ? "disabled" : ""}>
+        ${!unl ? (canBuy ? `Unlock (${cur.cost} MP)` : "Locked") : cur.ks ? (eq ? "Unequip Keystone" : "Equip Keystone") : "Permanent Passive Active"}
+      </button>
+    </div>
+  `;
+  insp.querySelector("#mmoAct").onclick = () => {
+    if (!unl && canBuy) { state.mp -= cur.cost; state.unlocked.add(cur.id); setToast(`Unlocked ${cur.name}.`, "ok"); }
+    else if (unl && cur.ks) {
+      if (eq) state.keystones = state.keystones.filter(x => x !== cur.id);
+      else { if (state.keystones.length >= 2) state.keystones.pop(); state.keystones.push(cur.id); }
+    }
+    renderAll();
+  };
+}
+
+function render3dView() {
+  const isUpgrade = state.tab === "upgrade";
+  document.getElementById("view3d").classList.toggle("with-right", !isUpgrade);
+  document.getElementById("benchRightPanel").classList.toggle("hidden", isUpgrade);
+  document.getElementById("benchSubTabs").classList.toggle("hidden", isUpgrade);
+  document.getElementById("subProcess").classList.toggle("active", state.benchSub === "process");
+  document.getElementById("subForge").classList.toggle("active", state.benchSub === "forge");
+
+  const list = document.getElementById("leftList");
+  list.innerHTML = "";
+
+  if (isUpgrade) {
+    document.getElementById("leftTitle").textContent = "Arsenal Loadout";
+    document.getElementById("leftSub").textContent = "Select a weapon for 3D AR tuning";
+    WEAPONS.forEach(w => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "select-row" + (state.weaponId === w.id ? " active" : "");
+      b.innerHTML = `<div><strong>${w.name}</strong><div class="sub">${w.role}</div></div><span class="badge accent num">T${w.tier}</span>`;
+      b.onclick = () => {
+        state.weaponId = w.id;
+        state.previewModId = null;
+        render3dView();
+      };
+      list.appendChild(b);
+    });
+    const w = WEAPONS.find(x => x.id === state.weaponId);
+    document.getElementById("stageName").textContent = w.name;
+    document.getElementById("stageKicker").textContent = "3D AR MODULAR UPGRADE // " + (state.openSlot === "core" ? "CENTER X-RAY CORE" : (state.openSlot || "OVERVIEW").toUpperCase());
+    loadStageModel(w.glb, w.kind, false);
+    focusCameraForSlot(state.openSlot);
+    buildArPins();
+    renderFloatingArCard();
+    renderFloatingStats();
+    return;
+  }
+
+  // WORKBENCH MODE
+  document.getElementById("arFloatCard").classList.add("hidden");
+  document.getElementById("arFloatStats").classList.add("hidden");
+  document.getElementById("arPins").innerHTML = "";
+
+  if (state.benchSub === "process") {
+    document.getElementById("leftTitle").textContent = "1. Raw Monster Process";
+    document.getElementById("leftSub").textContent = "Refine hunt organs into forge components";
+    PROCESS_RECIPES.forEach(p => {
+      const have = STASH[p.inKey] || 0;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "select-row" + (state.procId === p.id ? " active" : "");
+      b.innerHTML = `<div><strong>${p.name}</strong><div class="sub">${STASH_LABELS[p.inKey]} (${have})</div></div><span class="badge ${have >= p.inQty ? "ok" : "warn"} num">${have}/${p.inQty}</span>`;
+      b.onclick = () => { state.procId = p.id; render3dView(); };
+      list.appendChild(b);
+    });
+    const p = PROCESS_RECIPES.find(x => x.id === state.procId);
+    document.getElementById("stageKicker").textContent = "WORKBENCH REFINERY // RAW SPECIMEN";
+    document.getElementById("stageName").textContent = p.name;
+    loadStageModel(p.glb, "material", false);
+    camGoalTarget.set(0, 0, 0); camGoalPos.set(0.3, 0.7, 3.0); camLerping = true;
+
+    const body = document.getElementById("rightBody");
+    document.getElementById("rightTitle").textContent = "Raw Extraction Press";
+    document.getElementById("rightSub").textContent = "Simple 1-step monster material refinement";
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <p style="margin:0;color:var(--text-2);">${p.desc}</p>
+        <div class="pipe-steps">
+          <div class="pipe-box"><div class="sub">RAW INPUT</div><strong>${p.inQty}x ${STASH_LABELS[p.inKey]}</strong><div class="sub num">Have: ${STASH[p.inKey]}</div></div>
+          <div class="num" style="color:var(--orange);font-weight:700;">-></div>
+          <div class="pipe-box" style="border-color:var(--emerald);"><div class="sub">REFINED</div><strong>+${p.outQty} ${STASH_LABELS[p.outKey]}</strong><div class="sub num">Have: ${STASH[p.outKey]}</div></div>
+        </div>
+        <div class="progress-bar"><div id="procFill" class="progress-fill"></div></div>
+        <button id="btnProc" class="btn-primary" type="button" ${STASH[p.inKey] < p.inQty || state.processing ? "disabled" : ""}>Process Raw Specimen (0.7s)</button>
+      </div>
+    `;
+    body.querySelector("#btnProc").onclick = () => {
+      if (state.processing || STASH[p.inKey] < p.inQty) return;
+      state.processing = true;
+      body.querySelector("#procFill").style.width = "100%";
+      setTimeout(() => {
+        STASH[p.inKey] -= p.inQty; STASH[p.outKey] += p.outQty;
+        state.processing = false;
+        setToast(`Refined +${p.outQty} ${STASH_LABELS[p.outKey]}.`, "ok");
+        renderAll();
+      }, 650);
+    };
+  } else {
+    document.getElementById("leftTitle").textContent = "2. Forge Special Weapons";
+    document.getElementById("leftSub").textContent = "Use refined components + Artisan node";
+    FORGE_RECIPES.forEach(f => {
+      const gated = !state.unlocked.has(f.reqNode);
+      const owned = state.forgedSet.has(f.id);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "select-row" + (state.forgeId === f.id ? " active" : "");
+      b.innerHTML = `<div><strong>${f.name}</strong><div class="sub">${f.ring}</div></div><span class="badge ${owned ? "ok" : gated ? "warn" : "accent"}">${owned ? "FORGED" : gated ? "LOCKED" : "READY"}</span>`;
+      b.onclick = () => { state.forgeId = f.id; render3dView(); };
+      list.appendChild(b);
+    });
+    const f = FORGE_RECIPES.find(x => x.id === state.forgeId);
+    const owned = state.forgedSet.has(f.id);
+    const gated = !state.unlocked.has(f.reqNode);
+    document.getElementById("stageKicker").textContent = owned ? "FORGED WEAPON // SOLID" : "HOLO BLUEPRINT // UNFORGED";
+    document.getElementById("stageName").textContent = f.name;
+    loadStageModel(f.glb, "melee", !owned);
+    camGoalTarget.set(0, 0, 0); camGoalPos.set(0.4, 0.7, 3.2); camLerping = true;
+
+    let ok = true;
+    const rows = Object.entries(f.costs).map(([k, q]) => {
+      const h = STASH[k] || 0; if (h < q) ok = false;
+      return `<div class="cost-row"><span>${STASH_LABELS[k]}</span><span class="num" style="color:${h >= q ? "var(--emerald)" : "var(--red)"}">${h} / ${q}</span></div>`;
+    }).join("");
+    document.getElementById("rightTitle").textContent = "Blueprint Forge";
+    document.getElementById("rightSub").textContent = f.ring;
+    const body = document.getElementById("rightBody");
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <p style="margin:0;color:var(--text-2);">${f.desc}</p>
+        <div class="cost-row"><span>Artisan Gate</span><span class="num" style="color:${gated ? "var(--red)" : "var(--emerald)"}">${f.reqLabel}</span></div>
+        ${rows}
+        <button id="btnForge" class="btn-primary" type="button" ${gated || owned || !ok ? "disabled" : ""}>${owned ? "Already Forged" : gated ? "Unlock Artisan Node" : !ok ? "Process Raw Materials First" : `Forge ${f.name}`}</button>
+      </div>
+    `;
+    body.querySelector("#btnForge").onclick = () => {
+      Object.entries(f.costs).forEach(([k, q]) => { STASH[k] -= q; });
+      state.forgedSet.add(f.id);
+      setToast(`Forged ${f.name}! Hologram solidified.`, "ok");
+      renderAll();
+    };
+  }
+}
+
+function renderAll() {
+  renderHeader();
+  document.getElementById("viewMmo").classList.toggle("hidden", state.tab !== "mmo");
+  document.getElementById("view3d").classList.toggle("hidden", state.tab === "mmo");
+  document.getElementById("tabMmo").classList.toggle("active", state.tab === "mmo");
+  document.getElementById("tabUpgrade").classList.toggle("active", state.tab === "upgrade");
+  document.getElementById("tabBench").classList.toggle("active", state.tab === "bench");
+  if (state.tab === "mmo") renderMmoTree();
+  else render3dView();
+}
+
+document.getElementById("tabMmo").onclick = () => { state.tab = "mmo"; renderAll(); };
+document.getElementById("tabUpgrade").onclick = () => { state.tab = "upgrade"; renderAll(); };
+document.getElementById("tabBench").onclick = () => { state.tab = "bench"; renderAll(); };
+document.getElementById("subProcess").onclick = () => { state.benchSub = "process"; render3dView(); };
+document.getElementById("subForge").onclick = () => { state.benchSub = "forge"; render3dView(); };
+document.getElementById("btnFocusOverview").onclick = () => { state.openSlot = null; state.previewModId = null; focusCameraForSlot(null); rebuildModularVisuals(); buildArPins(); renderFloatingArCard(); renderFloatingStats(); };
+document.getElementById("btnFocusMuzzle").onclick = () => { state.openSlot = "muzzle"; state.previewModId = null; focusCameraForSlot("muzzle"); rebuildModularVisuals(); buildArPins(); renderFloatingArCard(); renderFloatingStats(); };
+document.getElementById("btnFocusCore").onclick = () => { state.openSlot = "core"; state.previewModId = null; focusCameraForSlot("core"); rebuildModularVisuals(); buildArPins(); renderFloatingArCard(); renderFloatingStats(); };
+document.getElementById("btnAutoSpin").onclick = (e) => { state.autoSpin = !state.autoSpin; e.target.textContent = "Spin: " + (state.autoSpin ? "ON" : "OFF"); };
+document.getElementById("btnRespec").onclick = () => {
+  let refund = 0; state.unlocked.forEach(id => { const n = findNode(id); if (n) refund += n.cost; });
+  state.unlocked.clear(); state.keystones = []; state.mp += refund;
+  setToast(`Respec complete. Refunded ${refund} Global MP.`, "ok"); renderAll();
+};
+
+renderAll();
+</script>
+</body>
+</html>

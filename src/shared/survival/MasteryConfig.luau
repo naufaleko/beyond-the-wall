@@ -16,6 +16,14 @@ export type PerkDefinition = {
 	DisplayName: string,
 	Description: string,
 	PrerequisitePerkId: string?,
+	Parents: { string }?,
+	PosX: number,
+	PosY: number,
+	IconKey: string,
+	CostMP: number,
+	IsKeystone: boolean?,
+	IsMinor: boolean?,
+	-- Combat & Survival modifiers
 	TearPowerAdd: number?,
 	ReviveSpeedAdd: number?,
 	SplintHealAdd: number?,
@@ -35,6 +43,25 @@ export type PerkDefinition = {
 	BanditDamageReductionAdd: number?,
 	MedCapacityBonusAdd: number?,
 	ArmorEfficiencyAdd: number?,
+	MeleeDamageAdd: number?,
+	WeakpointDamageAdd: number?,
+	MoveSpeedAdd: number?,
+	DodgeStaminaDelta: number?,
+	-- Crafting, Modular & Special Skill modifiers
+	ForgeCostMultDelta: number?,
+	UpgradeCostMultDelta: number?,
+	AmmoYieldAdd: number?,
+	RefineDoubleChanceAdd: number?,
+	FreeCraftRefundAdd: number?,
+	SkillCorePotencyAdd: number?,
+	SkillCooldownMultDelta: number?,
+	SkillBlastRadiusAdd: number?,
+	PostureBreakAdd: number?,
+	CanCraftRing2Special: boolean?,
+	CanCraftRing3Special: boolean?,
+	CanCraftWeaponMods: boolean?,
+	CanCraftSkillCores: boolean?,
+	CanProcessRaw: boolean?,
 }
 
 export type StatDefinition = {
@@ -49,13 +76,18 @@ local MasteryConfig = {}
 
 MasteryConfig.MaxLevel = 20
 MasteryConfig.MaxAgentLevel = 30
-MasteryConfig.MaxActivePerks = 2
+MasteryConfig.MaxActivePerks = 2 -- Max equipped Tier 3 Diamond Keystones
 
--- Stat point progression economy: 5 starter SP + 2 SP per Agent Level + 2 SP per Mastery Track Level
+-- Stat point progression economy (VIT/END/STR/PRC/AGI)
 MasteryConfig.StarterStatPoints = 5
 MasteryConfig.StatPointsPerAgentLevel = 2
 MasteryConfig.StatPointsPerMasteryLevel = 2
 MasteryConfig.MaxPointsPerStat = 15
+
+-- Global Mastery Point (MP) pool economy for unlocking 70-node talent web
+MasteryConfig.StarterMasteryPoints = 3
+MasteryConfig.MasteryPointsPerAgentLevel = 1
+MasteryConfig.MasteryPointsPerTrackLevel = 1
 
 MasteryConfig.TrackList = table.freeze({
 	"Breaker",
@@ -71,6 +103,14 @@ MasteryConfig.TrackSet = table.freeze({
 	Scout = true,
 	Warden = true,
 	Artisan = true,
+})
+
+MasteryConfig.TrackBranches = table.freeze({
+	Artisan = table.freeze({ "WEAPON FORGING", "CORE & MODDING", "REFINERY & AMMO" }),
+	Breaker = table.freeze({ "ARMOR SHATTER", "SPECIAL SKILLS", "POISE CRUSHER" }),
+	Scout = table.freeze({ "RECON & STEALTH", "OPTICS & CRIT", "BALLISTICS" }),
+	Medic = table.freeze({ "FIELD TRIAGE", "BIO-STIM", "TRAUMA SURGEON" }),
+	Warden = table.freeze({ "BOUNTY HUNTER", "DUEL PARRY", "BASTION GUARD" }),
 })
 
 MasteryConfig.StatOrder = table.freeze({
@@ -127,254 +167,569 @@ MasteryConfig.StatDefinitions = table.freeze({
 	}) :: StatDefinition,
 })
 
--- 15-node 3-Tier Connected Mastery Skill Tree across all 5 Frontier disciplines
+-- Normalized 0..1 coordinates for the 14-node 3-branch + cross-link web layout
+local P_ROOT = { 0.50, 0.09 }
+local P_L1, P_M1, P_R1 = { 0.19, 0.25 }, { 0.50, 0.25 }, { 0.81, 0.25 }
+local P_L2, P_LM, P_MR, P_R2 = { 0.11, 0.45 }, { 0.35, 0.45 }, { 0.65, 0.45 }, { 0.89, 0.45 }
+local P_L3, P_M3, P_R3 = { 0.19, 0.66 }, { 0.50, 0.66 }, { 0.81, 0.66 }
+local P_KL, P_KM, P_KR = { 0.19, 0.86 }, { 0.50, 0.86 }, { 0.81, 0.86 }
+
+local function node(def: PerkDefinition): PerkDefinition
+	if def.Parents == nil then
+		if def.PrerequisitePerkId then
+			def.Parents = table.freeze({ def.PrerequisitePerkId })
+		else
+			def.Parents = table.freeze({})
+		end
+	else
+		def.Parents = table.freeze(def.Parents)
+		if def.PrerequisitePerkId == nil and #def.Parents > 0 then
+			def.PrerequisitePerkId = def.Parents[1]
+		end
+	end
+	return table.freeze(def)
+end
+
+-- 70-Node Hybrid MMORPG Talent Web (14 nodes x 5 Frontier disciplines)
+-- Preserves all 20 legacy perk IDs for zero-regression compatibility across combat/medical/world services
 MasteryConfig.Perks = table.freeze({
-	-- BREAKER BRANCH (Tier I -> II -> III)
-	ArmorShatter = table.freeze({
-		Id = "ArmorShatter",
-		Track = "Breaker",
-		Tier = 1,
-		NodeCode = "BRK-I",
-		UnlockLevel = 1,
-		DisplayName = "Armor Shatter",
-		Description = "+25% TearPower against monster armor plates.",
-		TearPowerAdd = 0.25,
-	}) :: PerkDefinition,
-	ShockwaveSmash = table.freeze({
-		Id = "ShockwaveSmash",
-		Track = "Breaker",
-		Tier = 2,
-		NodeCode = "BRK-SHK",
-		UnlockLevel = 2,
-		PrerequisitePerkId = "ArmorShatter",
-		DisplayName = "Shockwave Smash",
-		Description = "Breaking any monster armor or tendon triggers a shockwave (+0.85s stagger & +18 blast DMG) and +20% TearPower.",
-		TearPowerAdd = 0.20,
-		ShockwaveSmash = true,
-	}) :: PerkDefinition,
-	ConcussiveImpact = table.freeze({
-		Id = "ConcussiveImpact",
-		Track = "Breaker",
-		Tier = 2,
-		NodeCode = "BRK-II",
-		UnlockLevel = 3,
-		PrerequisitePerkId = "ArmorShatter",
-		DisplayName = "Concussive Impact",
-		Description = "+20% Core stagger duration & +15% TearPower.",
-		TearPowerAdd = 0.15,
-		CoreStaggerAdd = 0.20,
-	}) :: PerkDefinition,
-	TitanBreaker = table.freeze({
-		Id = "TitanBreaker",
-		Track = "Breaker",
-		Tier = 3,
-		NodeCode = "BRK-III",
-		UnlockLevel = 5,
-		PrerequisitePerkId = "ConcussiveImpact",
-		DisplayName = "Titan Breaker",
-		Description = "Keystone: +40% TearPower & +25% Core stagger duration.",
-		TearPowerAdd = 0.40,
-		CoreStaggerAdd = 0.25,
-	}) :: PerkDefinition,
-
-	-- MEDIC BRANCH (Tier I -> II -> III)
-	CombatTriage = table.freeze({
-		Id = "CombatTriage",
-		Track = "Medic",
-		Tier = 1,
-		NodeCode = "MED-I",
-		UnlockLevel = 1,
-		DisplayName = "Combat Triage",
-		Description = "Revive downed allies 1.8x faster and stop bleeding immediately.",
-		ReviveSpeedAdd = 0.80,
-	}) :: PerkDefinition,
-	AdrenalineTriage = table.freeze({
-		Id = "AdrenalineTriage",
-		Track = "Medic",
-		Tier = 2,
-		NodeCode = "MED-AUR",
-		UnlockLevel = 2,
-		PrerequisitePerkId = "CombatTriage",
-		DisplayName = "Adrenaline Triage",
-		Description = "Reviving an ally restores +35 Stamina to both players and adds +30% Revive speed.",
-		ReviveSpeedAdd = 0.30,
-		AdrenalineTriage = true,
-	}) :: PerkDefinition,
-	BoneSetter = table.freeze({
-		Id = "BoneSetter",
-		Track = "Medic",
-		Tier = 2,
-		NodeCode = "MED-II",
-		UnlockLevel = 3,
-		PrerequisitePerkId = "CombatTriage",
-		DisplayName = "Bone Setter",
-		Description = "Splints restore +25 bonus limb health.",
-		SplintHealAdd = 25,
-	}) :: PerkDefinition,
-	FieldSurgeon = table.freeze({
-		Id = "FieldSurgeon",
-		Track = "Medic",
-		Tier = 3,
-		NodeCode = "MED-III",
-		UnlockLevel = 5,
-		PrerequisitePerkId = "BoneSetter",
-		DisplayName = "Field Surgeon",
-		Description = "Keystone: Field Medkits heal broken legs and +40% Revive speed.",
-		ReviveSpeedAdd = 0.40,
-		MedkitHealsBrokenLegs = true,
-	}) :: PerkDefinition,
-
-	-- SCOUT BRANCH (Tier I -> II -> III)
-	TrailSense = table.freeze({
-		Id = "TrailSense",
-		Track = "Scout",
-		Tier = 1,
-		NodeCode = "SCT-I",
-		UnlockLevel = 1,
-		DisplayName = "Trail Sense",
-		Description = "+30% Focus Scan range and +12% weapon reload speed.",
-		FocusRangeAdd = 0.30,
-		ReloadSpeedAdd = 0.12,
-	}) :: PerkDefinition,
-	TrackScanner = table.freeze({
-		Id = "TrackScanner",
-		Track = "Scout",
-		Tier = 2,
-		NodeCode = "SCT-TRK",
-		UnlockLevel = 2,
-		PrerequisitePerkId = "TrailSense",
-		DisplayName = "Track Scanner",
-		Description = "Shows blinking monster movement trails and target paths on Focus Scan, shares monster weakpoint glow to Party, and earns Scout Assist XP on party kills.",
-		FocusRangeAdd = 0.20,
-		TrackScanner = true,
-	}) :: PerkDefinition,
-	BallisticFocus = table.freeze({
-		Id = "BallisticFocus",
-		Track = "Scout",
-		Tier = 2,
-		NodeCode = "SCT-II",
-		UnlockLevel = 3,
-		PrerequisitePerkId = "TrailSense",
-		DisplayName = "Ballistic Focus",
-		Description = "-22% gun recoil and +15% weapon reload speed.",
-		GunRecoilMultDelta = -0.22,
-		ReloadSpeedAdd = 0.15,
-	}) :: PerkDefinition,
-	WeakpointHunter = table.freeze({
-		Id = "WeakpointHunter",
-		Track = "Scout",
-		Tier = 3,
-		NodeCode = "SCT-III",
-		UnlockLevel = 5,
-		PrerequisitePerkId = "BallisticFocus",
-		DisplayName = "Weakpoint Hunter",
-		Description = "Keystone: +25% Critical damage against exposed monster cores & headshots.",
-		CoreCritBonusAdd = 0.25,
-		FocusRangeAdd = 0.25,
-	}) :: PerkDefinition,
-
-	-- WARDEN BRANCH (Tier I -> II -> III)
-	BountyLicense = table.freeze({
-		Id = "BountyLicense",
-		Track = "Warden",
-		Tier = 1,
-		NodeCode = "WRD-I",
-		UnlockLevel = 1,
-		DisplayName = "Bounty License",
-		Description = "+25% Gold payout from Wanted Bandit bounties and Convoys.",
-		BountyGoldAdd = 0.25,
-	}) :: PerkDefinition,
-	WardenMomentum = table.freeze({
-		Id = "WardenMomentum",
-		Track = "Warden",
-		Tier = 2,
-		NodeCode = "WRD-SEN",
-		UnlockLevel = 2,
-		PrerequisitePerkId = "BountyLicense",
-		DisplayName = "Warden Momentum",
-		Description = "Grants +20% Bounty Gold, -10% Bandit damage taken, and restores +25 Stamina on Bandit/Rogue takedowns.",
-		BountyGoldAdd = 0.20,
-		BanditDamageReductionAdd = 0.10,
-		WardenMomentum = true,
-	}) :: PerkDefinition,
-	Peacekeeper = table.freeze({
-		Id = "Peacekeeper",
-		Track = "Warden",
-		Tier = 2,
-		NodeCode = "WRD-II",
-		UnlockLevel = 3,
-		PrerequisitePerkId = "BountyLicense",
-		DisplayName = "Peacekeeper",
-		Description = "-15% incoming damage from Wanted Rogue agents and Bandits.",
-		BanditDamageReductionAdd = 0.15,
-	}) :: PerkDefinition,
-	HighMarshal = table.freeze({
-		Id = "HighMarshal",
-		Track = "Warden",
-		Tier = 3,
-		NodeCode = "WRD-III",
-		UnlockLevel = 5,
-		PrerequisitePerkId = "Peacekeeper",
-		DisplayName = "High Marshal",
-		Description = "Keystone: +45% Gold payout and -20% Rogue/Bandit damage taken.",
-		BountyGoldAdd = 0.45,
-		BanditDamageReductionAdd = 0.20,
-	}) :: PerkDefinition,
-
-	-- ARTISAN BRANCH (Tier I -> II -> III)
-	PrecisionCarve = table.freeze({
-		Id = "PrecisionCarve",
-		Track = "Artisan",
-		Tier = 1,
-		NodeCode = "ART-I",
-		UnlockLevel = 1,
+	-- ======================== ARTISAN (14 NODES) ========================
+	PrecisionCarve = node({
+		Id = "PrecisionCarve", Track = "Artisan", Tier = 1, NodeCode = "ART-0", UnlockLevel = 1,
+		PosX = P_ROOT[1], PosY = P_ROOT[2], IconKey = "hammer", CostMP = 1,
 		DisplayName = "Precision Carve",
-		Description = "+25% chance for a bonus monster part when carving.",
+		Description = "+25% chance for bonus raw monster parts when carving.",
 		CarveBonusAdd = 0.25,
-	}) :: PerkDefinition,
-	SalvageRecycler = table.freeze({
-		Id = "SalvageRecycler",
-		Track = "Artisan",
-		Tier = 2,
-		NodeCode = "ART-SLV",
-		UnlockLevel = 2,
-		PrerequisitePerkId = "PrecisionCarve",
+	}),
+	AlloyBlueprints = node({
+		Id = "AlloyBlueprints", Track = "Artisan", Tier = 2, NodeCode = "ART-F1", UnlockLevel = 2,
+		Parents = { "PrecisionCarve" }, PosX = P_L1[1], PosY = P_L1[2], IconKey = "anvil", CostMP = 1,
+		DisplayName = "Alloy Blueprints",
+		Description = "Unlocks Ring 2 Special Weapons (Override Twins, Tempest Lance) and -15% forge material cost.",
+		ForgeCostMultDelta = -0.15, CanCraftRing2Special = true,
+	}),
+	ModularRailworks = node({
+		Id = "ModularRailworks", Track = "Artisan", Tier = 2, NodeCode = "ART-C1", UnlockLevel = 2,
+		Parents = { "PrecisionCarve" }, PosX = P_M1[1], PosY = P_M1[2], IconKey = "gear", CostMP = 1,
+		DisplayName = "Modular Railworks",
+		Description = "Unlocks Firearm Silencer, Tactical Scope, and Melee Edge attachment crafting.",
+		CanCraftWeaponMods = true,
+	}),
+	SalvageRecycler = node({
+		Id = "SalvageRecycler", Track = "Artisan", Tier = 2, NodeCode = "ART-R1", UnlockLevel = 2,
+		Parents = { "PrecisionCarve" }, PosX = P_R1[1], PosY = P_R1[2], IconKey = "recycle", CostMP = 1,
 		DisplayName = "Salvage Recycler",
-		Description = "+30% chance to extract bonus materials from Salvage Crates and +1 Med Pouch capacity.",
-		MedCapacityBonusAdd = 1,
-		SalvageRecycler = true,
-	}) :: PerkDefinition,
-	FieldPouches = table.freeze({
-		Id = "FieldPouches",
-		Track = "Artisan",
-		Tier = 2,
-		NodeCode = "ART-II",
-		UnlockLevel = 3,
-		PrerequisitePerkId = "PrecisionCarve",
+		Description = "Unlocks Raw Monster Processing press, +30% crate salvage bonus, and +1 Med Pouch cap.",
+		MedCapacityBonusAdd = 1, SalvageRecycler = true, CanProcessRaw = true,
+	}),
+	ApexSchematic = node({
+		Id = "ApexSchematic", Track = "Artisan", Tier = 2, NodeCode = "ART-F2", UnlockLevel = 4,
+		Parents = { "AlloyBlueprints" }, PosX = P_L2[1], PosY = P_L2[2], IconKey = "flame", CostMP = 1,
+		DisplayName = "Apex Schematic",
+		Description = "Unlocks Ring 3 Apex Special Weapons (Solaris Blade, Forgebreaker).",
+		CanCraftRing3Special = true,
+	}),
+	CoreChambering = node({
+		Id = "CoreChambering", Track = "Artisan", Tier = 2, NodeCode = "ART-FC", UnlockLevel = 4,
+		Parents = { "AlloyBlueprints", "ModularRailworks" }, PosX = P_LM[1], PosY = P_LM[2], IconKey = "gem", CostMP = 1, IsMinor = true,
+		DisplayName = "Core Chambering",
+		Description = "Synergy: Unlocks Solar, Pyro, Storm, Astral, and Impact Skill Core [V] crafting.",
+		CanCraftSkillCores = true,
+	}),
+	CatalystPress = node({
+		Id = "CatalystPress", Track = "Artisan", Tier = 2, NodeCode = "ART-CR", UnlockLevel = 4,
+		Parents = { "ModularRailworks", "SalvageRecycler" }, PosX = P_MR[1], PosY = P_MR[2], IconKey = "bolt", CostMP = 1, IsMinor = true,
+		DisplayName = "Catalyst Press",
+		Description = "Synergy: 25% chance to double refined output when processing raw monster parts.",
+		RefineDoubleChanceAdd = 0.25,
+	}),
+	MunitionsPress = node({
+		Id = "MunitionsPress", Track = "Artisan", Tier = 2, NodeCode = "ART-R2", UnlockLevel = 4,
+		Parents = { "SalvageRecycler" }, PosX = P_R2[1], PosY = P_R2[2], IconKey = "ammo", CostMP = 1,
+		DisplayName = "Munitions Press",
+		Description = "+25% bonus ammo output on Workbench batch crafting.",
+		AmmoYieldAdd = 0.25,
+	}),
+	MasterTempering = node({
+		Id = "MasterTempering", Track = "Artisan", Tier = 2, NodeCode = "ART-F3", UnlockLevel = 6,
+		Parents = { "ApexSchematic", "CoreChambering" }, PosX = P_L3[1], PosY = P_L3[2], IconKey = "sword", CostMP = 1,
+		DisplayName = "Master Tempering",
+		Description = "+8% melee damage and +10% armor Tear on forged weapons.",
+		MeleeDamageAdd = 0.08, TearPowerAdd = 0.10,
+	}),
+	HarmonicResonance = node({
+		Id = "HarmonicResonance", Track = "Artisan", Tier = 2, NodeCode = "ART-C3", UnlockLevel = 6,
+		Parents = { "CoreChambering", "CatalystPress" }, PosX = P_M3[1], PosY = P_M3[2], IconKey = "star", CostMP = 1,
+		DisplayName = "Harmonic Resonance",
+		Description = "Reduces Special Skill [V] cooldown by 12% across all weapons.",
+		SkillCooldownMultDelta = -0.12,
+	}),
+	FieldPouches = node({
+		Id = "FieldPouches", Track = "Artisan", Tier = 2, NodeCode = "ART-R3", UnlockLevel = 6,
+		Parents = { "CatalystPress", "MunitionsPress" }, PosX = P_R3[1], PosY = P_R3[2], IconKey = "shield", CostMP = 1,
 		DisplayName = "Field Pouches",
 		Description = "+2 max pouch capacity for Bandages and Splints.",
 		MedCapacityBonusAdd = 2,
-	}) :: PerkDefinition,
-	MasterArmorsmith = table.freeze({
-		Id = "MasterArmorsmith",
-		Track = "Artisan",
-		Tier = 3,
-		NodeCode = "ART-III",
-		UnlockLevel = 5,
-		PrerequisitePerkId = "FieldPouches",
+	}),
+	GrandForgemaster = node({
+		Id = "GrandForgemaster", Track = "Artisan", Tier = 3, NodeCode = "KEY-AF", UnlockLevel = 8,
+		Parents = { "MasterTempering" }, PosX = P_KL[1], PosY = P_KL[2], IconKey = "crown", CostMP = 2, IsKeystone = true,
+		DisplayName = "Grand Forgemaster",
+		Description = "Keystone: Frame Upgrades cost -25% and all weapons gain +15% TearPower.",
+		UpgradeCostMultDelta = -0.25, TearPowerAdd = 0.15,
+	}),
+	ArcaneResonator = node({
+		Id = "ArcaneResonator", Track = "Artisan", Tier = 3, NodeCode = "KEY-AC", UnlockLevel = 8,
+		Parents = { "HarmonicResonance" }, PosX = P_KM[1], PosY = P_KM[2], IconKey = "gem", CostMP = 2, IsKeystone = true,
+		DisplayName = "Arcane Resonator",
+		Description = "Keystone: Equipped Skill Cores [V] gain +30% elemental potency and +15% blast radius.",
+		SkillCorePotencyAdd = 0.30, SkillBlastRadiusAdd = 0.15,
+	}),
+	MasterArmorsmith = node({
+		Id = "MasterArmorsmith", Track = "Artisan", Tier = 3, NodeCode = "KEY-AR", UnlockLevel = 8,
+		Parents = { "FieldPouches" }, PosX = P_KR[1], PosY = P_KR[2], IconKey = "shield", CostMP = 2, IsKeystone = true,
 		DisplayName = "Master Armorsmith",
-		Description = "Keystone: +15% bonus effectiveness to all equipped Regional Armor.",
-		ArmorEfficiencyAdd = 0.15,
-		CarveBonusAdd = 0.20,
-	}) :: PerkDefinition,
+		Description = "Keystone: +15% Regional Armor effectiveness, +20% carve bonus, and 25% free craft refund.",
+		ArmorEfficiencyAdd = 0.15, CarveBonusAdd = 0.20, FreeCraftRefundAdd = 0.25,
+	}),
+
+	-- ======================== BREAKER (14 NODES) ========================
+	ArmorShatter = node({
+		Id = "ArmorShatter", Track = "Breaker", Tier = 1, NodeCode = "BRK-0", UnlockLevel = 1,
+		PosX = P_ROOT[1], PosY = P_ROOT[2], IconKey = "hammer", CostMP = 1,
+		DisplayName = "Armor Shatter",
+		Description = "+25% TearPower against monster armor plates.",
+		TearPowerAdd = 0.25,
+	}),
+	ShockwaveSmash = node({
+		Id = "ShockwaveSmash", Track = "Breaker", Tier = 2, NodeCode = "BRK-1L", UnlockLevel = 2,
+		Parents = { "ArmorShatter" }, PosX = P_L1[1], PosY = P_L1[2], IconKey = "bolt", CostMP = 1,
+		DisplayName = "Shockwave Smash",
+		Description = "Breaking armor triggers a shockwave (+0.85s stagger & +18 blast DMG) and +20% TearPower.",
+		TearPowerAdd = 0.20, ShockwaveSmash = true,
+	}),
+	CleavingMomentum = node({
+		Id = "CleavingMomentum", Track = "Breaker", Tier = 2, NodeCode = "BRK-1M", UnlockLevel = 2,
+		Parents = { "ArmorShatter" }, PosX = P_M1[1], PosY = P_M1[2], IconKey = "flame", CostMP = 1,
+		DisplayName = "Cleaving Momentum",
+		Description = "+10% melee damage and -12% dodge stamina drain.",
+		MeleeDamageAdd = 0.10, DodgeStaminaDelta = -0.12,
+	}),
+	ConcussiveImpact = node({
+		Id = "ConcussiveImpact", Track = "Breaker", Tier = 2, NodeCode = "BRK-1R", UnlockLevel = 2,
+		Parents = { "ArmorShatter" }, PosX = P_R1[1], PosY = P_R1[2], IconKey = "shield", CostMP = 1,
+		DisplayName = "Concussive Impact",
+		Description = "+20% Core stagger duration and +15% TearPower.",
+		TearPowerAdd = 0.15, CoreStaggerAdd = 0.20,
+	}),
+	CarapaceRend = node({
+		Id = "CarapaceRend", Track = "Breaker", Tier = 2, NodeCode = "BRK-2L", UnlockLevel = 4,
+		Parents = { "ShockwaveSmash" }, PosX = P_L2[1], PosY = P_L2[2], IconKey = "skull", CostMP = 1,
+		DisplayName = "Carapace Rend",
+		Description = "+20% TearPower against heavy Ring 2 and Ring 3 armor plates.",
+		TearPowerAdd = 0.20,
+	}),
+	SunderingArc = node({
+		Id = "SunderingArc", Track = "Breaker", Tier = 2, NodeCode = "BRK-LM", UnlockLevel = 4,
+		Parents = { "ShockwaveSmash", "CleavingMomentum" }, PosX = P_LM[1], PosY = P_LM[2], IconKey = "sword", CostMP = 1, IsMinor = true,
+		DisplayName = "Sundering Arc",
+		Description = "Synergy: Special Skill [V] gains +20% potency and +10% armor tear.",
+		SkillCorePotencyAdd = 0.20, TearPowerAdd = 0.10,
+	}),
+	UnstoppableSwing = node({
+		Id = "UnstoppableSwing", Track = "Breaker", Tier = 2, NodeCode = "BRK-MR", UnlockLevel = 4,
+		Parents = { "CleavingMomentum", "ConcussiveImpact" }, PosX = P_MR[1], PosY = P_MR[2], IconKey = "bolt", CostMP = 1, IsMinor = true,
+		DisplayName = "Unstoppable Swing",
+		Description = "Synergy: +12% melee damage and +15% posture break.",
+		MeleeDamageAdd = 0.12, PostureBreakAdd = 0.15,
+	}),
+	PoiseCrusher = node({
+		Id = "PoiseCrusher", Track = "Breaker", Tier = 2, NodeCode = "BRK-2R", UnlockLevel = 4,
+		Parents = { "ConcussiveImpact" }, PosX = P_R2[1], PosY = P_R2[2], IconKey = "shield", CostMP = 1,
+		DisplayName = "Poise Crusher",
+		Description = "+22% guard posture break in duels and boss fights.",
+		PostureBreakAdd = 0.22,
+	}),
+	ExposedPunish = node({
+		Id = "ExposedPunish", Track = "Breaker", Tier = 2, NodeCode = "BRK-3L", UnlockLevel = 6,
+		Parents = { "CarapaceRend", "SunderingArc" }, PosX = P_L3[1], PosY = P_L3[2], IconKey = "hammer", CostMP = 1,
+		DisplayName = "Exposed Punish",
+		Description = "+18% critical damage against exposed monster weakpoint cores.",
+		CoreCritBonusAdd = 0.18,
+	}),
+	OverchargedSlam = node({
+		Id = "OverchargedSlam", Track = "Breaker", Tier = 2, NodeCode = "BRK-3M", UnlockLevel = 6,
+		Parents = { "SunderingArc", "UnstoppableSwing" }, PosX = P_M3[1], PosY = P_M3[2], IconKey = "flame", CostMP = 1,
+		DisplayName = "Overcharged Slam",
+		Description = "Special Skill [V] blast radius +20% and cooldown -8%.",
+		SkillBlastRadiusAdd = 0.20, SkillCooldownMultDelta = -0.08,
+	}),
+	ExecutionerEdge = node({
+		Id = "ExecutionerEdge", Track = "Breaker", Tier = 2, NodeCode = "BRK-3R", UnlockLevel = 6,
+		Parents = { "UnstoppableSwing", "PoiseCrusher" }, PosX = P_R3[1], PosY = P_R3[2], IconKey = "skull", CostMP = 1,
+		DisplayName = "Executioner",
+		Description = "+15% melee damage and +15% core stagger duration.",
+		MeleeDamageAdd = 0.15, CoreStaggerAdd = 0.15,
+	}),
+	TitanBreaker = node({
+		Id = "TitanBreaker", Track = "Breaker", Tier = 3, NodeCode = "KEY-BL", UnlockLevel = 8,
+		Parents = { "ExposedPunish" }, PosX = P_KL[1], PosY = P_KL[2], IconKey = "crown", CostMP = 2, IsKeystone = true,
+		DisplayName = "Titan Breaker",
+		Description = "Keystone: +40% TearPower and +25% Core stagger duration.",
+		TearPowerAdd = 0.40, CoreStaggerAdd = 0.25,
+	}),
+	SeismicOverdrive = node({
+		Id = "SeismicOverdrive", Track = "Breaker", Tier = 3, NodeCode = "KEY-BM", UnlockLevel = 8,
+		Parents = { "OverchargedSlam" }, PosX = P_KM[1], PosY = P_KM[2], IconKey = "star", CostMP = 2, IsKeystone = true,
+		DisplayName = "Seismic Overdrive",
+		Description = "Keystone: Special Skill [V] gains +35% damage potency and +25% blast radius.",
+		SkillCorePotencyAdd = 0.35, SkillBlastRadiusAdd = 0.25,
+	}),
+	JuggernautKey = node({
+		Id = "JuggernautKey", Track = "Breaker", Tier = 3, NodeCode = "KEY-BR", UnlockLevel = 8,
+		Parents = { "ExecutionerEdge" }, PosX = P_KR[1], PosY = P_KR[2], IconKey = "shield", CostMP = 2, IsKeystone = true,
+		DisplayName = "Juggernaut",
+		Description = "Keystone: +30% posture break, +18% melee damage, and +10% armor efficiency.",
+		PostureBreakAdd = 0.30, MeleeDamageAdd = 0.18, ArmorEfficiencyAdd = 0.10,
+	}),
+
+	-- ======================== SCOUT (14 NODES) ========================
+	TrailSense = node({
+		Id = "TrailSense", Track = "Scout", Tier = 1, NodeCode = "SCT-0", UnlockLevel = 1,
+		PosX = P_ROOT[1], PosY = P_ROOT[2], IconKey = "eye", CostMP = 1,
+		DisplayName = "Trail Sense",
+		Description = "+30% Focus Scan range and +12% weapon reload speed.",
+		FocusRangeAdd = 0.30, ReloadSpeedAdd = 0.12,
+	}),
+	TrackScanner = node({
+		Id = "TrackScanner", Track = "Scout", Tier = 2, NodeCode = "SCT-1L", UnlockLevel = 2,
+		Parents = { "TrailSense" }, PosX = P_L1[1], PosY = P_L1[2], IconKey = "eye", CostMP = 1,
+		DisplayName = "Track Scanner",
+		Description = "Shows monster trails on Focus Scan, shares weakpoints to Party, and +20% scan range.",
+		FocusRangeAdd = 0.20, TrackScanner = true,
+	}),
+	OpticCalibration = node({
+		Id = "OpticCalibration", Track = "Scout", Tier = 2, NodeCode = "SCT-1M", UnlockLevel = 2,
+		Parents = { "TrailSense" }, PosX = P_M1[1], PosY = P_M1[2], IconKey = "target", CostMP = 1,
+		DisplayName = "Optic Calibration",
+		Description = "+15% weakpoint critical damage with scoped firearms.",
+		WeakpointDamageAdd = 0.15,
+	}),
+	BallisticFocus = node({
+		Id = "BallisticFocus", Track = "Scout", Tier = 2, NodeCode = "SCT-1R", UnlockLevel = 2,
+		Parents = { "TrailSense" }, PosX = P_R1[1], PosY = P_R1[2], IconKey = "ammo", CostMP = 1,
+		DisplayName = "Ballistic Focus",
+		Description = "-22% gun recoil and +15% weapon reload speed.",
+		GunRecoilMultDelta = -0.22, ReloadSpeedAdd = 0.15,
+	}),
+	SilentStalker = node({
+		Id = "SilentStalker", Track = "Scout", Tier = 2, NodeCode = "SCT-2L", UnlockLevel = 4,
+		Parents = { "TrackScanner" }, PosX = P_L2[1], PosY = P_L2[2], IconKey = "bolt", CostMP = 1,
+		DisplayName = "Silent Stalker",
+		Description = "+8% movement speed and -15% dodge stamina cost.",
+		MoveSpeedAdd = 0.08, DodgeStaminaDelta = -0.15,
+	}),
+	SuppressedLethality = node({
+		Id = "SuppressedLethality", Track = "Scout", Tier = 2, NodeCode = "SCT-LM", UnlockLevel = 4,
+		Parents = { "TrackScanner", "OpticCalibration" }, PosX = P_LM[1], PosY = P_LM[2], IconKey = "target", CostMP = 1, IsMinor = true,
+		DisplayName = "Suppressed Lethality",
+		Description = "Synergy: +15% weakpoint damage and +15% Focus Scan range.",
+		WeakpointDamageAdd = 0.15, FocusRangeAdd = 0.15,
+	}),
+	MatchBarrel = node({
+		Id = "MatchBarrel", Track = "Scout", Tier = 2, NodeCode = "SCT-MR", UnlockLevel = 4,
+		Parents = { "OpticCalibration", "BallisticFocus" }, PosX = P_MR[1], PosY = P_MR[2], IconKey = "gear", CostMP = 1, IsMinor = true,
+		DisplayName = "Match Barrel",
+		Description = "Synergy: -10% recoil and +12% armor TearPower.",
+		GunRecoilMultDelta = -0.10, TearPowerAdd = 0.12,
+	}),
+	QuickMag = node({
+		Id = "QuickMag", Track = "Scout", Tier = 2, NodeCode = "SCT-2R", UnlockLevel = 4,
+		Parents = { "BallisticFocus" }, PosX = P_R2[1], PosY = P_R2[2], IconKey = "ammo", CostMP = 1,
+		DisplayName = "Quick Mag",
+		Description = "+20% reload speed across all firearms.",
+		ReloadSpeedAdd = 0.20,
+	}),
+	HunterMark = node({
+		Id = "HunterMark", Track = "Scout", Tier = 2, NodeCode = "SCT-3L", UnlockLevel = 6,
+		Parents = { "SilentStalker", "SuppressedLethality" }, PosX = P_L3[1], PosY = P_L3[2], IconKey = "eye", CostMP = 1,
+		DisplayName = "Hunter Mark",
+		Description = "+25% Focus Scan range and +12% core crit bonus.",
+		FocusRangeAdd = 0.25, CoreCritBonusAdd = 0.12,
+	}),
+	Heartseeker = node({
+		Id = "Heartseeker", Track = "Scout", Tier = 2, NodeCode = "SCT-3M", UnlockLevel = 6,
+		Parents = { "SuppressedLethality", "MatchBarrel" }, PosX = P_M3[1], PosY = P_M3[2], IconKey = "target", CostMP = 1,
+		DisplayName = "Heartseeker",
+		Description = "+20% critical damage against exposed thermal cores.",
+		CoreCritBonusAdd = 0.20,
+	}),
+	DeadeyeRhythm = node({
+		Id = "DeadeyeRhythm", Track = "Scout", Tier = 2, NodeCode = "SCT-3R", UnlockLevel = 6,
+		Parents = { "MatchBarrel", "QuickMag" }, PosX = P_R3[1], PosY = P_R3[2], IconKey = "bolt", CostMP = 1,
+		DisplayName = "Deadeye Rhythm",
+		Description = "-15% recoil and +15% reload speed.",
+		GunRecoilMultDelta = -0.15, ReloadSpeedAdd = 0.15,
+	}),
+	ApexPathfinder = node({
+		Id = "ApexPathfinder", Track = "Scout", Tier = 3, NodeCode = "KEY-SL", UnlockLevel = 8,
+		Parents = { "HunterMark" }, PosX = P_KL[1], PosY = P_KL[2], IconKey = "star", CostMP = 2, IsKeystone = true,
+		DisplayName = "Apex Pathfinder",
+		Description = "Keystone: +40% Focus Scan range, +12% move speed, and +18% weakpoint damage.",
+		FocusRangeAdd = 0.40, MoveSpeedAdd = 0.12, WeakpointDamageAdd = 0.18,
+	}),
+	WeakpointHunter = node({
+		Id = "WeakpointHunter", Track = "Scout", Tier = 3, NodeCode = "KEY-SM", UnlockLevel = 8,
+		Parents = { "Heartseeker" }, PosX = P_KM[1], PosY = P_KM[2], IconKey = "crown", CostMP = 2, IsKeystone = true,
+		DisplayName = "Weakpoint Hunter",
+		Description = "Keystone: +25% Critical damage against exposed monster cores & headshots.",
+		CoreCritBonusAdd = 0.25, FocusRangeAdd = 0.25,
+	}),
+	LeadStorm = node({
+		Id = "LeadStorm", Track = "Scout", Tier = 3, NodeCode = "KEY-SR", UnlockLevel = 8,
+		Parents = { "DeadeyeRhythm" }, PosX = P_KR[1], PosY = P_KR[2], IconKey = "ammo", CostMP = 2, IsKeystone = true,
+		DisplayName = "Lead Storm",
+		Description = "Keystone: +30% reload speed and -20% recoil on all automatic and marksman guns.",
+		ReloadSpeedAdd = 0.30, GunRecoilMultDelta = -0.20,
+	}),
+
+	-- ======================== MEDIC (14 NODES) ========================
+	CombatTriage = node({
+		Id = "CombatTriage", Track = "Medic", Tier = 1, NodeCode = "MED-0", UnlockLevel = 1,
+		PosX = P_ROOT[1], PosY = P_ROOT[2], IconKey = "cross", CostMP = 1,
+		DisplayName = "Combat Triage",
+		Description = "Revive downed allies 1.8x faster and stop bleeding immediately.",
+		ReviveSpeedAdd = 0.80,
+	}),
+	AdrenalineTriage = node({
+		Id = "AdrenalineTriage", Track = "Medic", Tier = 2, NodeCode = "MED-1L", UnlockLevel = 2,
+		Parents = { "CombatTriage" }, PosX = P_L1[1], PosY = P_L1[2], IconKey = "bolt", CostMP = 1,
+		DisplayName = "Adrenaline Triage",
+		Description = "Reviving an ally restores +35 Stamina to both players and adds +30% Revive speed.",
+		ReviveSpeedAdd = 0.30, AdrenalineTriage = true,
+	}),
+	BioStabilizer = node({
+		Id = "BioStabilizer", Track = "Medic", Tier = 2, NodeCode = "MED-1M", UnlockLevel = 2,
+		Parents = { "CombatTriage" }, PosX = P_M1[1], PosY = P_M1[2], IconKey = "recycle", CostMP = 1,
+		DisplayName = "Bio-Stabilizer",
+		Description = "+15 bonus Splint limb heal and +1 Med Pouch capacity.",
+		SplintHealAdd = 15, MedCapacityBonusAdd = 1,
+	}),
+	BoneSetter = node({
+		Id = "BoneSetter", Track = "Medic", Tier = 2, NodeCode = "MED-1R", UnlockLevel = 2,
+		Parents = { "CombatTriage" }, PosX = P_R1[1], PosY = P_R1[2], IconKey = "shield", CostMP = 1,
+		DisplayName = "Bone Setter",
+		Description = "Splints restore +25 bonus limb health.",
+		SplintHealAdd = 25,
+	}),
+	RapidTourniquet = node({
+		Id = "RapidTourniquet", Track = "Medic", Tier = 2, NodeCode = "MED-2L", UnlockLevel = 4,
+		Parents = { "AdrenalineTriage" }, PosX = P_L2[1], PosY = P_L2[2], IconKey = "cross", CostMP = 1,
+		DisplayName = "Rapid Tourniquet",
+		Description = "+25% faster revive speed and +1 Med Pouch capacity.",
+		ReviveSpeedAdd = 0.25, MedCapacityBonusAdd = 1,
+	}),
+	CombatStim = node({
+		Id = "CombatStim", Track = "Medic", Tier = 2, NodeCode = "MED-LM", UnlockLevel = 4,
+		Parents = { "AdrenalineTriage", "BioStabilizer" }, PosX = P_LM[1], PosY = P_LM[2], IconKey = "bolt", CostMP = 1, IsMinor = true,
+		DisplayName = "Combat Stim",
+		Description = "Synergy: +6% movement speed and -10% dodge stamina drain.",
+		MoveSpeedAdd = 0.06, DodgeStaminaDelta = -0.10,
+	}),
+	CleanReattach = node({
+		Id = "CleanReattach", Track = "Medic", Tier = 2, NodeCode = "MED-MR", UnlockLevel = 4,
+		Parents = { "BioStabilizer", "BoneSetter" }, PosX = P_MR[1], PosY = P_MR[2], IconKey = "gem", CostMP = 1, IsMinor = true,
+		DisplayName = "Clean Reattach",
+		Description = "Synergy: +20 bonus splint limb heal and +20% revive speed.",
+		SplintHealAdd = 20, ReviveSpeedAdd = 0.20,
+	}),
+	TraumaPadding = node({
+		Id = "TraumaPadding", Track = "Medic", Tier = 2, NodeCode = "MED-2R", UnlockLevel = 4,
+		Parents = { "BoneSetter" }, PosX = P_R2[1], PosY = P_R2[2], IconKey = "shield", CostMP = 1,
+		DisplayName = "Trauma Padding",
+		Description = "+10% Regional Armor effectiveness against limb fractures.",
+		ArmorEfficiencyAdd = 0.10,
+	}),
+	RescueDash = node({
+		Id = "RescueDash", Track = "Medic", Tier = 2, NodeCode = "MED-3L", UnlockLevel = 6,
+		Parents = { "RapidTourniquet", "CombatStim" }, PosX = P_L3[1], PosY = P_L3[2], IconKey = "cross", CostMP = 1,
+		DisplayName = "Rescue Dash",
+		Description = "+8% movement speed and +25% revive speed.",
+		MoveSpeedAdd = 0.08, ReviveSpeedAdd = 0.25,
+	}),
+	VitalitySurge = node({
+		Id = "VitalitySurge", Track = "Medic", Tier = 2, NodeCode = "MED-3M", UnlockLevel = 6,
+		Parents = { "CombatStim", "CleanReattach" }, PosX = P_M3[1], PosY = P_M3[2], IconKey = "star", CostMP = 1,
+		DisplayName = "Vitality Surge",
+		Description = "+2 Med Pouch capacity and +20 Splint limb heal.",
+		MedCapacityBonusAdd = 2, SplintHealAdd = 20,
+	}),
+	SkeletalBrace = node({
+		Id = "SkeletalBrace", Track = "Medic", Tier = 2, NodeCode = "MED-3R", UnlockLevel = 6,
+		Parents = { "CleanReattach", "TraumaPadding" }, PosX = P_R3[1], PosY = P_R3[2], IconKey = "shield", CostMP = 1,
+		DisplayName = "Skeletal Brace",
+		Description = "+12% Regional Armor effectiveness and +25 Splint heal.",
+		ArmorEfficiencyAdd = 0.12, SplintHealAdd = 25,
+	}),
+	CombatLifesaver = node({
+		Id = "CombatLifesaver", Track = "Medic", Tier = 3, NodeCode = "KEY-ML", UnlockLevel = 8,
+		Parents = { "RescueDash" }, PosX = P_KL[1], PosY = P_KL[2], IconKey = "star", CostMP = 2, IsKeystone = true,
+		DisplayName = "Combat Lifesaver",
+		Description = "Keystone: +60% Revive speed and +10% movement speed.",
+		ReviveSpeedAdd = 0.60, MoveSpeedAdd = 0.10,
+	}),
+	NanoMedAura = node({
+		Id = "NanoMedAura", Track = "Medic", Tier = 3, NodeCode = "KEY-MM", UnlockLevel = 8,
+		Parents = { "VitalitySurge" }, PosX = P_KM[1], PosY = P_KM[2], IconKey = "gem", CostMP = 2, IsKeystone = true,
+		DisplayName = "Nano-Med Aura",
+		Description = "Keystone: +3 Med Pouch capacity, +35 Splint heal, and +10% Armor efficiency.",
+		MedCapacityBonusAdd = 3, SplintHealAdd = 35, ArmorEfficiencyAdd = 0.10,
+	}),
+	FieldSurgeon = node({
+		Id = "FieldSurgeon", Track = "Medic", Tier = 3, NodeCode = "KEY-MR", UnlockLevel = 8,
+		Parents = { "SkeletalBrace" }, PosX = P_KR[1], PosY = P_KR[2], IconKey = "crown", CostMP = 2, IsKeystone = true,
+		DisplayName = "Field Surgeon",
+		Description = "Keystone: Field Medkits heal broken legs and +40% Revive speed.",
+		ReviveSpeedAdd = 0.40, MedkitHealsBrokenLegs = true,
+	}),
+
+	-- ======================== WARDEN (14 NODES) ========================
+	BountyLicense = node({
+		Id = "BountyLicense", Track = "Warden", Tier = 1, NodeCode = "WRD-0", UnlockLevel = 1,
+		PosX = P_ROOT[1], PosY = P_ROOT[2], IconKey = "shield", CostMP = 1,
+		DisplayName = "Bounty License",
+		Description = "+25% Gold payout from Wanted Bandit bounties and Convoys.",
+		BountyGoldAdd = 0.25,
+	}),
+	WardenMomentum = node({
+		Id = "WardenMomentum", Track = "Warden", Tier = 2, NodeCode = "WRD-1L", UnlockLevel = 2,
+		Parents = { "BountyLicense" }, PosX = P_L1[1], PosY = P_L1[2], IconKey = "bolt", CostMP = 1,
+		DisplayName = "Warden Momentum",
+		Description = "+20% Bounty Gold, -10% Bandit damage taken, and +25 Stamina on takedowns.",
+		BountyGoldAdd = 0.20, BanditDamageReductionAdd = 0.10, WardenMomentum = true,
+	}),
+	IronBulwark = node({
+		Id = "IronBulwark", Track = "Warden", Tier = 2, NodeCode = "WRD-1M", UnlockLevel = 2,
+		Parents = { "BountyLicense" }, PosX = P_M1[1], PosY = P_M1[2], IconKey = "sword", CostMP = 1,
+		DisplayName = "Iron Bulwark",
+		Description = "+15% duel posture break and -10% dodge stamina cost.",
+		PostureBreakAdd = 0.15, DodgeStaminaDelta = -0.10,
+	}),
+	Peacekeeper = node({
+		Id = "Peacekeeper", Track = "Warden", Tier = 2, NodeCode = "WRD-1R", UnlockLevel = 2,
+		Parents = { "BountyLicense" }, PosX = P_R1[1], PosY = P_R1[2], IconKey = "shield", CostMP = 1,
+		DisplayName = "Peacekeeper",
+		Description = "-15% incoming damage from Wanted Rogue agents and Bandits.",
+		BanditDamageReductionAdd = 0.15,
+	}),
+	ConvoyIntercept = node({
+		Id = "ConvoyIntercept", Track = "Warden", Tier = 2, NodeCode = "WRD-2L", UnlockLevel = 4,
+		Parents = { "WardenMomentum" }, PosX = P_L2[1], PosY = P_L2[2], IconKey = "anvil", CostMP = 1,
+		DisplayName = "Convoy Intercept",
+		Description = "+25% Gold payout from Convoys and +15% salvage carve bonus.",
+		BountyGoldAdd = 0.25, CarveBonusAdd = 0.15,
+	}),
+	RiposteEdge = node({
+		Id = "RiposteEdge", Track = "Warden", Tier = 2, NodeCode = "WRD-LM", UnlockLevel = 4,
+		Parents = { "WardenMomentum", "IronBulwark" }, PosX = P_LM[1], PosY = P_LM[2], IconKey = "sword", CostMP = 1, IsMinor = true,
+		DisplayName = "Riposte Edge",
+		Description = "Synergy: +12% melee damage and +15% posture break.",
+		MeleeDamageAdd = 0.12, PostureBreakAdd = 0.15,
+	}),
+	StalwartStance = node({
+		Id = "StalwartStance", Track = "Warden", Tier = 2, NodeCode = "WRD-MR", UnlockLevel = 4,
+		Parents = { "IronBulwark", "Peacekeeper" }, PosX = P_MR[1], PosY = P_MR[2], IconKey = "shield", CostMP = 1, IsMinor = true,
+		DisplayName = "Stalwart Stance",
+		Description = "Synergy: -10% Rogue/Bandit damage and +8% Armor efficiency.",
+		BanditDamageReductionAdd = 0.10, ArmorEfficiencyAdd = 0.08,
+	}),
+	RiotPlating = node({
+		Id = "RiotPlating", Track = "Warden", Tier = 2, NodeCode = "WRD-2R", UnlockLevel = 4,
+		Parents = { "Peacekeeper" }, PosX = P_R2[1], PosY = P_R2[2], IconKey = "shield", CostMP = 1,
+		DisplayName = "Riot Plating",
+		Description = "+12% Regional Armor effectiveness.",
+		ArmorEfficiencyAdd = 0.12,
+	}),
+	WantedTracker = node({
+		Id = "WantedTracker", Track = "Warden", Tier = 2, NodeCode = "WRD-3L", UnlockLevel = 6,
+		Parents = { "ConvoyIntercept", "RiposteEdge" }, PosX = P_L3[1], PosY = P_L3[2], IconKey = "skull", CostMP = 1,
+		DisplayName = "Wanted Tracker",
+		Description = "+30% Gold payout and +15% Focus Scan range.",
+		BountyGoldAdd = 0.30, FocusRangeAdd = 0.15,
+	}),
+	DeflectFlow = node({
+		Id = "DeflectFlow", Track = "Warden", Tier = 2, NodeCode = "WRD-3M", UnlockLevel = 6,
+		Parents = { "RiposteEdge", "StalwartStance" }, PosX = P_M3[1], PosY = P_M3[2], IconKey = "bolt", CostMP = 1,
+		DisplayName = "Deflect Flow",
+		Description = "Reduces Special Skill [V] cooldown by 12% and -12% dodge stamina.",
+		SkillCooldownMultDelta = -0.12, DodgeStaminaDelta = -0.12,
+	}),
+	UnbreakableWill = node({
+		Id = "UnbreakableWill", Track = "Warden", Tier = 2, NodeCode = "WRD-3R", UnlockLevel = 6,
+		Parents = { "StalwartStance", "RiotPlating" }, PosX = P_R3[1], PosY = P_R3[2], IconKey = "shield", CostMP = 1,
+		DisplayName = "Unbreakable",
+		Description = "-12% Bandit damage taken and +12% Regional Armor effectiveness.",
+		BanditDamageReductionAdd = 0.12, ArmorEfficiencyAdd = 0.12,
+	}),
+	HighMarshal = node({
+		Id = "HighMarshal", Track = "Warden", Tier = 3, NodeCode = "KEY-WL", UnlockLevel = 8,
+		Parents = { "WantedTracker" }, PosX = P_KL[1], PosY = P_KL[2], IconKey = "crown", CostMP = 2, IsKeystone = true,
+		DisplayName = "High Marshal",
+		Description = "Keystone: +45% Gold payout and -20% Rogue/Bandit damage taken.",
+		BountyGoldAdd = 0.45, BanditDamageReductionAdd = 0.20,
+	}),
+	SentinelCounter = node({
+		Id = "SentinelCounter", Track = "Warden", Tier = 3, NodeCode = "KEY-WM", UnlockLevel = 8,
+		Parents = { "DeflectFlow" }, PosX = P_KM[1], PosY = P_KM[2], IconKey = "star", CostMP = 2, IsKeystone = true,
+		DisplayName = "Sentinel Counter",
+		Description = "Keystone: +25% melee damage, +25% posture break, and -15% Skill [V] cooldown.",
+		MeleeDamageAdd = 0.25, PostureBreakAdd = 0.25, SkillCooldownMultDelta = -0.15,
+	}),
+	AegisProtocol = node({
+		Id = "AegisProtocol", Track = "Warden", Tier = 3, NodeCode = "KEY-WR", UnlockLevel = 8,
+		Parents = { "UnbreakableWill" }, PosX = P_KR[1], PosY = P_KR[2], IconKey = "shield", CostMP = 2, IsKeystone = true,
+		DisplayName = "Aegis Protocol",
+		Description = "Keystone: +25% Regional Armor effectiveness and -20% Rogue/Bandit damage taken.",
+		ArmorEfficiencyAdd = 0.25, BanditDamageReductionAdd = 0.20,
+	}),
 })
 
 MasteryConfig.TreeByTrack = table.freeze({
-	Breaker = table.freeze({ "ArmorShatter", "ShockwaveSmash", "ConcussiveImpact", "TitanBreaker" }),
-	Medic = table.freeze({ "CombatTriage", "AdrenalineTriage", "BoneSetter", "FieldSurgeon" }),
-	Scout = table.freeze({ "TrailSense", "TrackScanner", "BallisticFocus", "WeakpointHunter" }),
-	Warden = table.freeze({ "BountyLicense", "WardenMomentum", "Peacekeeper", "HighMarshal" }),
-	Artisan = table.freeze({ "PrecisionCarve", "SalvageRecycler", "FieldPouches", "MasterArmorsmith" }),
+	Artisan = table.freeze({
+		"PrecisionCarve",
+		"AlloyBlueprints", "ModularRailworks", "SalvageRecycler",
+		"ApexSchematic", "CoreChambering", "CatalystPress", "MunitionsPress",
+		"MasterTempering", "HarmonicResonance", "FieldPouches",
+		"GrandForgemaster", "ArcaneResonator", "MasterArmorsmith",
+	}),
+	Breaker = table.freeze({
+		"ArmorShatter",
+		"ShockwaveSmash", "CleavingMomentum", "ConcussiveImpact",
+		"CarapaceRend", "SunderingArc", "UnstoppableSwing", "PoiseCrusher",
+		"ExposedPunish", "OverchargedSlam", "ExecutionerEdge",
+		"TitanBreaker", "SeismicOverdrive", "JuggernautKey",
+	}),
+	Scout = table.freeze({
+		"TrailSense",
+		"TrackScanner", "OpticCalibration", "BallisticFocus",
+		"SilentStalker", "SuppressedLethality", "MatchBarrel", "QuickMag",
+		"HunterMark", "Heartseeker", "DeadeyeRhythm",
+		"ApexPathfinder", "WeakpointHunter", "LeadStorm",
+	}),
+	Medic = table.freeze({
+		"CombatTriage",
+		"AdrenalineTriage", "BioStabilizer", "BoneSetter",
+		"RapidTourniquet", "CombatStim", "CleanReattach", "TraumaPadding",
+		"RescueDash", "VitalitySurge", "SkeletalBrace",
+		"CombatLifesaver", "NanoMedAura", "FieldSurgeon",
+	}),
+	Warden = table.freeze({
+		"BountyLicense",
+		"WardenMomentum", "IronBulwark", "Peacekeeper",
+		"ConvoyIntercept", "RiposteEdge", "StalwartStance", "RiotPlating",
+		"WantedTracker", "DeflectFlow", "UnbreakableWill",
+		"HighMarshal", "SentinelCounter", "AegisProtocol",
+	}),
 })
 
 function MasteryConfig.IsValidTrack(value: unknown): boolean
@@ -434,6 +789,20 @@ function MasteryConfig.CreateDefaultBonuses(): MasteryBonuses
 		WeakpointDamageMult = 1.0,
 		MoveSpeedMult = 1.0,
 		DodgeStaminaMult = 1.0,
+		ForgeCostMult = 1.0,
+		UpgradeCostMult = 1.0,
+		AmmoYieldMult = 1.0,
+		RefineDoubleChance = 0.0,
+		FreeCraftRefundChance = 0.0,
+		SkillCorePotencyMult = 1.0,
+		SkillCooldownMult = 1.0,
+		SkillBlastRadiusMult = 1.0,
+		PostureBreakMult = 1.0,
+		CanCraftRing2Special = false,
+		CanCraftRing3Special = false,
+		CanCraftWeaponMods = false,
+		CanCraftSkillCores = false,
+		CanProcessRaw = false,
 	}
 end
 

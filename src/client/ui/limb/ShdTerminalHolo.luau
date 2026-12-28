@@ -9,8 +9,8 @@ local ShdHoloPlane3D = require(script.Parent.Parent:WaitForChild("ShdHoloPlane3D
 local BIND = "ShdTerminalHoloFollow"
 local DISTANCE = 6
 local CANVAS_HEIGHT = 900
--- Screen area the panel covers; the avatar owns the left third
-local LEFT, RIGHT, TOP, BOTTOM = 0.38, 0.94, 0.12, 0.94
+-- Screen area the panel covers; the avatar owns the left third (TOP=0.145 keeps tilted top-right unclipped)
+local LEFT, RIGHT, TOP, BOTTOM = 0.38, 0.94, 0.145, 0.94
 
 local ShdTerminalHolo = {}
 
@@ -29,8 +29,8 @@ function ShdTerminalHolo.Attach(vigRoot: Frame, rail: Frame?, workspaceFrame: Fr
 
 	workspaceFrame.Parent = holo.Root
 	if rail then
-		rail.Position = UDim2.fromOffset(0, 0)
-		rail.Size = UDim2.new(1, 0, 0, 44)
+		rail.Position = UDim2.fromOffset(8, 8)
+		rail.Size = UDim2.new(1, -16, 0, 44)
 		rail.Parent = holo.Root
 	end
 

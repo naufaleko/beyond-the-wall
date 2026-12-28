@@ -193,7 +193,7 @@ local function handleThrowableAction(player: Player, rawAction: unknown, rawTarg
 		st.ActiveKind = if st.ActiveKind == "DecoyCan" then "AcidVial" else "DecoyCan"
 		player:SetAttribute(ATTR.ActiveThrowableKind, st.ActiveKind)
 		local label = if st.ActiveKind == "AcidVial" then "Acid Vial Bomb" else "Acoustic Decoy Can"
-		toast(player, "Info", "Selected throwable [4]: " .. label)
+		toast(player, "Info", "Selected throwable [G]: " .. label)
 		return
 	end
 

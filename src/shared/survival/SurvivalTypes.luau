@@ -35,6 +35,14 @@ export type AgentStatAllocation = {
 
 export type ArmorSlotId = "Head" | "Chest" | "Arms" | "Legs"
 
+export type WeaponModSlot = "Muzzle" | "Optic" | "Core"
+
+export type WeaponModLoadout = {
+	Muzzle: string?,
+	Optic: string?,
+	Core: string?,
+}
+
 export type BackpackSnapshot = {
 	HotbarWeapons: { string },
 	ReserveWeapons: { string },
@@ -45,6 +53,8 @@ export type BackpackSnapshot = {
 	EquippedArmor: { [ArmorSlotId]: string },
 	OwnedArmor: { [string]: boolean },
 	WeaponUpgrades: { [string]: number }?,
+	OwnedWeaponMods: { [string]: boolean }?,
+	WeaponMods: { [string]: WeaponModLoadout }?,
 }
 
 export type MasteryTrackProgress = {
@@ -56,6 +66,9 @@ export type MasteryTrackProgress = {
 export type MasterySnapshot = {
 	Tracks: { [MasteryTrack]: MasteryTrackProgress },
 	ActivePerks: { string },
+	UnlockedNodes: { string }?,
+	MasteryPointsAvailable: number?,
+	MasteryPointsTotal: number?,
 	AgentLevel: number,
 	AgentXp: number,
 	AgentNextXp: number,
@@ -92,6 +105,21 @@ export type MasteryBonuses = {
 	WeakpointDamageMult: number,
 	MoveSpeedMult: number,
 	DodgeStaminaMult: number,
+	-- Overhaul Mastery Crafting, Modular & Special Skill bonuses
+	ForgeCostMult: number,
+	UpgradeCostMult: number,
+	AmmoYieldMult: number,
+	RefineDoubleChance: number,
+	FreeCraftRefundChance: number,
+	SkillCorePotencyMult: number,
+	SkillCooldownMult: number,
+	SkillBlastRadiusMult: number,
+	PostureBreakMult: number,
+	CanCraftRing2Special: boolean,
+	CanCraftRing3Special: boolean,
+	CanCraftWeaponMods: boolean,
+	CanCraftSkillCores: boolean,
+	CanProcessRaw: boolean,
 }
 
 export type MedicalItemId = "Bandage" | "Splint" | "FieldMedkit"

@@ -227,6 +227,10 @@ function ClipMixer.updateAndApply(self, stepDt, airborne, steering, speed, flatV
 			local moveYaw = math.atan2(-localVel.X, -localVel.Z)
 			warpT = math.clamp(moveYaw * 0.14, -math.rad(12), math.rad(12))
 		end
+	elseif not airborne and self.braking and speed > 1.2 then
+		-- Counter-lean backward while braking from a sprint so the torso braces behind the lead foot
+		local brakePitch = math.clamp((speed / Config.speeds.sprint) * 0.16, 0, 0.16)
+		pitchT = math.clamp(brakePitch + self.slopePitch * 0.35, -lc.maxPitch, lc.maxPitch)
 	elseif not airborne then
 		-- Subtle counter-lean while standing idle on steep slopes.
 		pitchT = math.clamp(self.slopePitch * 0.35, -lc.maxPitch, lc.maxPitch)

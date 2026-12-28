@@ -426,6 +426,61 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 		end
 	end)
 
+	-- PUBG-style Mobile THROW override button (replaces Primary FIRE/ATK button while throwable is armed)
+	local mobileThrowBtn, mobileThrowStroke = makeRoundButton(gui, "MobileThrowPrimary", "THROW", "Primary", true)
+	mobileThrowBtn.ZIndex = 14
+	mobileThrowBtn.Visible = false
+
+	local mobileThrowCancelBtn = makeRoundButton(gui, "MobileThrowCancel", "CANCEL", "Secondary", false)
+	mobileThrowCancelBtn.ZIndex = 14
+	mobileThrowCancelBtn.Visible = false
+
+	local throwTouch: InputObject? = nil
+	local throwLastPos: Vector3? = nil
+	mobileThrowBtn.InputBegan:Connect(function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			throwTouch = input
+			throwLastPos = input.Position
+			setMobileSprintActive(false)
+			localPlayer:SetAttribute("ShdThrowableMobileHold", true)
+		end
+	end)
+	mobileThrowBtn.InputChanged:Connect(function(input: InputObject)
+		if input == throwTouch and throwLastPos then
+			local delta = input.Position - throwLastPos
+			throwLastPos = input.Position
+			if delta.Magnitude > 0.5 then
+				callbacks.OnTouchLookDelta(delta.X * 1.35, delta.Y * 1.35)
+			end
+		end
+	end)
+	mobileThrowBtn.InputEnded:Connect(function(input: InputObject)
+		if input == throwTouch then
+			throwTouch = nil
+			throwLastPos = nil
+			localPlayer:SetAttribute("ShdThrowableMobileHold", false)
+		end
+	end)
+	mobileThrowCancelBtn.Activated:Connect(function()
+		throwTouch = nil
+		throwLastPos = nil
+		localPlayer:SetAttribute("ShdThrowableMobileHold", false)
+		localPlayer:SetAttribute("ShdThrowableArmed", false)
+	end)
+
+	local function syncMobileThrowOverlay()
+		local armed = localPlayer:GetAttribute("ShdThrowableArmed") == true
+		mobileThrowBtn.Visible = armed
+		mobileThrowCancelBtn.Visible = armed
+		if armed then
+			local isAcid = localPlayer:GetAttribute("ActiveThrowableKind") == "AcidVial"
+			mobileThrowStroke.Color = if isAcid then ShdUiTheme.Colors.AcidLime else COLOR_ACCENT
+		end
+	end
+	localPlayer:GetAttributeChangedSignal("ShdThrowableArmed"):Connect(syncMobileThrowOverlay)
+	localPlayer:GetAttributeChangedSignal("ActiveThrowableKind"):Connect(syncMobileThrowOverlay)
+	syncMobileThrowOverlay()
+
 	gunAdsBtn.Activated:Connect(function()
 		setMobileSprintActive(false)
 		local active = callbacks.OnGunToggleAds()

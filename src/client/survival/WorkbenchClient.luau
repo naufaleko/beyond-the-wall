@@ -1,6 +1,7 @@
 --!strict
 
 local CollectionService = game:GetService("CollectionService")
+local ContextActionService = game:GetService("ContextActionService")
 local Debris = game:GetService("Debris")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -24,6 +25,7 @@ local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
 local SurvivalUiFolder = script.Parent:WaitForChild("ui")
 local WorkbenchPcLayout = require(SurvivalUiFolder:WaitForChild("WorkbenchPcLayout"))
 local WorkbenchMobileLayout = require(SurvivalUiFolder:WaitForChild("WorkbenchMobileLayout"))
+local ShdWeapon3dStage = require(SurvivalUiFolder:WaitForChild("ShdWeapon3dStage"))
 
 type BackpackSnapshot = SurvivalTypes.BackpackSnapshot
 type RecipeCategory = WorkbenchConfig.RecipeCategory
@@ -232,12 +234,14 @@ function WorkbenchClient.Start()
 		BlockPistol = true,
 	}
 	local latestUpgrades: { [string]: number } = {}
+	local latestOwnedMods: { [string]: boolean } = {}
+	local latestWeaponMods: { [string]: SurvivalTypes.WeaponModLoadout } = {}
 
 	local workbenchOpen = false
 	local openedAtClock = -10.0
 	local activeBenchPart: BasePart? = nil
-	local activeCategory: string = "weapons"
-	local selectedRecipeId = "Craft_TacticalHatchet"
+	local activeCategory: string = "special"
+	local selectedRecipeId = "Craft_TwinKatanas"
 	local expandedHintMatId: string? = nil
 	local lastEchoScanAt = -20.0
 	local activeEchoCleanups: { () -> () } = {}
@@ -439,13 +443,156 @@ function WorkbenchClient.Start()
 		throwQtyLbl.TextXAlignment = Enum.TextXAlignment.Center
 	end
 
-	local function triggerThrowFromClient()
+	-- PUBG-style Throwable Arm + Hold-to-Aim + Live 1:1 3D Trajectory Arc & Landing Ring
+	local throwableArmed = false
+	local throwableHolding = false
+	local THROW_AIM_ACTION = "ShdPubgThrowableAimAction"
+	local THROW_GRAVITY_Y = -46.0
+	local TRAJ_SEGMENTS = 26
+	local TRAJ_DT = 0.065
+
+	local trajFolder: Folder? = nil
+	local trajDashes: { Part } = {}
+	local trajRing: Part? = nil
+	local trajPip: Part? = nil
+
+	local function ensureTrajectoryVisuals()
+		if trajFolder and trajFolder.Parent then
+			return
+		end
+		local folder = Instance.new("Folder")
+		folder.Name = "ShdThrowableTrajectoryPreview"
+		folder.Parent = Workspace
+		trajFolder = folder
+		table.clear(trajDashes)
+
+		for i = 1, TRAJ_SEGMENTS do
+			local dash = Instance.new("Part")
+			dash.Name = "ArcDash_" .. tostring(i)
+			dash.Anchored = true
+			dash.CanCollide = false
+			dash.CanQuery = false
+			dash.CanTouch = false
+			dash.CastShadow = false
+			dash.Material = Enum.Material.Neon
+			dash.Color = COLORS.SignalOrange
+			dash.Transparency = 1
+			dash.Size = Vector3.new(0.14, 0.14, 0.9)
+			dash.Parent = folder
+			table.insert(trajDashes, dash)
+		end
+
+		local ring = Instance.new("Part")
+		ring.Name = "LandingRing"
+		ring.Shape = Enum.PartType.Cylinder
+		ring.Anchored = true
+		ring.CanCollide = false
+		ring.CanQuery = false
+		ring.CanTouch = false
+		ring.CastShadow = false
+		ring.Material = Enum.Material.Neon
+		ring.Color = COLORS.SignalOrange
+		ring.Transparency = 1
+		ring.Size = Vector3.new(0.08, 6.0, 6.0)
+		ring.Parent = folder
+		trajRing = ring
+
+		local pip = Instance.new("Part")
+		pip.Name = "LandingPip"
+		pip.Shape = Enum.PartType.Ball
+		pip.Anchored = true
+		pip.CanCollide = false
+		pip.CanQuery = false
+		pip.CanTouch = false
+		pip.CastShadow = false
+		pip.Material = Enum.Material.Neon
+		pip.Color = COLORS.TextPrimary
+		pip.Transparency = 1
+		pip.Size = Vector3.new(0.55, 0.55, 0.55)
+		pip.Parent = folder
+		trajPip = pip
+	end
+
+	local function hideTrajectoryVisuals()
+		for _, dash in trajDashes do
+			if dash.Parent then
+				dash.Transparency = 1
+			end
+		end
+		if trajRing and trajRing.Parent then
+			trajRing.Transparency = 1
+		end
+		if trajPip and trajPip.Parent then
+			trajPip.Transparency = 1
+		end
+	end
+
+	local refreshGadgetHud: () -> ()
+
+	local function setThrowableArmed(armed: boolean)
+		if armed then
+			local decoyCnt = getIntAttr(localPlayer, ATTR.ThrowableDecoyCount, 1)
+			local acidCnt = getIntAttr(localPlayer, ATTR.ThrowableAcidCount, 0)
+			if (decoyCnt + acidCnt) <= 0 then
+				playUiClickSfx(0.75, 0.18)
+				return
+			end
+		end
+		throwableArmed = armed
+		if not armed then
+			throwableHolding = false
+			hideTrajectoryVisuals()
+			localPlayer:SetAttribute("ShdThrowableMobileHold", false)
+			ContextActionService:UnbindAction(THROW_AIM_ACTION)
+		else
+			ensureTrajectoryVisuals()
+			ContextActionService:BindActionAtPriority(
+				THROW_AIM_ACTION,
+				function(_actionName: string, inputState: Enum.UserInputState, inputObj: InputObject)
+					if not throwableArmed or workbenchOpen then
+						return Enum.ContextActionResult.Pass
+					end
+					if inputObj.UserInputType == Enum.UserInputType.MouseButton2 then
+						if inputState == Enum.UserInputState.Begin then
+							playUiClickSfx(0.85, 0.18)
+							setThrowableArmed(false)
+						end
+						return Enum.ContextActionResult.Sink
+					end
+					if inputObj.UserInputType == Enum.UserInputType.MouseButton1 then
+						if inputState == Enum.UserInputState.Begin then
+							throwableHolding = true
+							playUiClickSfx(1.25, 0.16)
+							return Enum.ContextActionResult.Sink
+						elseif inputState == Enum.UserInputState.End and throwableHolding then
+							throwableHolding = false
+							local targetPoint = computeCrosshairAimPoint(localPlayer)
+							playUiClickSfx(1.12, 0.24)
+							throwableAction:FireServer("Throw", targetPoint)
+							setThrowableArmed(false)
+							return Enum.ContextActionResult.Sink
+						end
+					end
+					return Enum.ContextActionResult.Pass
+				end,
+				false,
+				Enum.ContextActionPriority.High.Value + 120,
+				Enum.UserInputType.MouseButton1,
+				Enum.UserInputType.MouseButton2
+			)
+		end
+		localPlayer:SetAttribute("ShdThrowableArmed", armed)
+		if refreshGadgetHud then
+			refreshGadgetHud()
+		end
+	end
+
+	local function toggleThrowableArmed()
 		if workbenchOpen then
 			return
 		end
-		local targetPoint = computeCrosshairAimPoint(localPlayer)
-		playUiClickSfx(1.15, 0.22)
-		throwableAction:FireServer("Throw", targetPoint)
+		playUiClickSfx(if throwableArmed then 0.9 else 1.25, 0.20)
+		setThrowableArmed(not throwableArmed)
 	end
 
 	local function triggerCycleThrowable()
@@ -456,10 +603,128 @@ function WorkbenchClient.Start()
 		throwableAction:FireServer("CycleKind")
 	end
 
-	throwBtn.Activated:Connect(triggerThrowFromClient)
+	-- Mobile CANCEL button sync (clears throwableArmed cleanly without throwing)
+	localPlayer:GetAttributeChangedSignal("ShdThrowableArmed"):Connect(function()
+		if localPlayer:GetAttribute("ShdThrowableArmed") ~= true and throwableArmed then
+			setThrowableArmed(false)
+		end
+	end)
+
+	-- Mobile THROW button hold/release bridge
+	localPlayer:GetAttributeChangedSignal("ShdThrowableMobileHold"):Connect(function()
+		local held = localPlayer:GetAttribute("ShdThrowableMobileHold") == true
+		if not throwableArmed then
+			throwableHolding = false
+			hideTrajectoryVisuals()
+			return
+		end
+		if held then
+			throwableHolding = true
+		elseif throwableHolding then
+			throwableHolding = false
+			local targetPoint = computeCrosshairAimPoint(localPlayer)
+			playUiClickSfx(1.12, 0.24)
+			throwableAction:FireServer("Throw", targetPoint)
+			setThrowableArmed(false)
+		end
+	end)
+
+	-- Live 1:1 parabolic trajectory arc renderer (matches ThrowableService.luau launchVel & GRAVITY_Y = -46)
+	RunService.RenderStepped:Connect(function()
+		if not throwableArmed or not throwableHolding or workbenchOpen then
+			hideTrajectoryVisuals()
+			return
+		end
+		local char = localPlayer.Character
+		local root = if char then char:FindFirstChild("HumanoidRootPart") else nil
+		if not char or not root or not root:IsA("BasePart") then
+			hideTrajectoryVisuals()
+			return
+		end
+
+		ensureTrajectoryVisuals()
+		local rawKind = localPlayer:GetAttribute(ATTR.ActiveThrowableKind)
+		local kind: ThrowableKind = if rawKind == "AcidVial" then "AcidVial" else "DecoyCan"
+		local col = if kind == "AcidVial" then COLORS.AcidLime else COLORS.SignalOrange
+		local speed = if kind == "AcidVial" then WorkbenchConfig.AcidThrowSpeed else WorkbenchConfig.DecoyThrowSpeed
+		local ringDiam = if kind == "AcidVial" then (WorkbenchConfig.AcidSplashRadiusStuds * 0.65) else 5.5
+
+		local startPos = root.Position + Vector3.new(0, 1.35, 0) + root.CFrame.LookVector * 1.2
+		local targetPoint = computeCrosshairAimPoint(localPlayer)
+		local delta = targetPoint - startPos
+		local aimDir = if delta.Magnitude > 0.5 then delta.Unit else root.CFrame.LookVector
+		local vel = aimDir * speed + Vector3.new(0, 9.5, 0)
+
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		local ignores: { Instance } = { char }
+		if trajFolder then
+			table.insert(ignores, trajFolder)
+		end
+		local zf = Workspace:FindFirstChild("ZoneFallbackVisuals")
+		if zf then
+			table.insert(ignores, zf)
+		end
+		params.FilterDescendantsInstances = ignores
+
+		local curPos = startPos
+		local hitPoint: Vector3? = nil
+		local hitNormal = Vector3.yAxis
+		local usedCount = 0
+
+		for i = 1, TRAJ_SEGMENTS do
+			local nextVel = vel + Vector3.new(0, THROW_GRAVITY_Y * TRAJ_DT, 0)
+			local nextPos = curPos + (vel + nextVel) * (0.5 * TRAJ_DT)
+			local segVec = nextPos - curPos
+			local hit = Workspace:Raycast(curPos, segVec, params)
+			local endPos = if hit then hit.Position else nextPos
+			local actualVec = endPos - curPos
+			local segLen = actualVec.Magnitude
+
+			local dash = trajDashes[i]
+			if dash and segLen > 0.05 then
+				dash.Color = col
+				dash.Size = Vector3.new(0.13, 0.13, math.max(0.25, segLen * 0.68))
+				dash.CFrame = CFrame.lookAt(curPos + actualVec * 0.5, endPos)
+				dash.Transparency = math.clamp(0.12 + (i / TRAJ_SEGMENTS) * 0.42, 0.12, 0.58)
+				usedCount = i
+			end
+
+			if hit then
+				hitPoint = hit.Position
+				hitNormal = hit.Normal
+				break
+			end
+			curPos = nextPos
+			vel = nextVel
+		end
+
+		for i = usedCount + 1, #trajDashes do
+			trajDashes[i].Transparency = 1
+		end
+
+		local landPos = hitPoint or curPos
+		if trajRing then
+			trajRing.Color = col
+			trajRing.Size = Vector3.new(0.08, ringDiam, ringDiam)
+			-- Align cylinder flat against landing surface normal (cylinder X-axis = normal)
+			local upRef = if math.abs(hitNormal:Dot(Vector3.yAxis)) > 0.95 then Vector3.xAxis else Vector3.yAxis
+			local rightVec = upRef:Cross(hitNormal).Unit
+			local fwdVec = hitNormal:Cross(rightVec).Unit
+			trajRing.CFrame = CFrame.fromMatrix(landPos + hitNormal * 0.06, hitNormal, rightVec, fwdVec)
+			trajRing.Transparency = 0.48
+		end
+		if trajPip then
+			trajPip.Color = col
+			trajPip.Position = landPos + hitNormal * 0.35
+			trajPip.Transparency = 0.12
+		end
+	end)
+
+	throwBtn.Activated:Connect(toggleThrowableArmed)
 	swapBtn.Activated:Connect(triggerCycleThrowable)
 
-	local function refreshGadgetHud()
+	refreshGadgetHud = function()
 		stripFrame.Position = stripSpec.GetPosition(UiPlatform.GetSafeTopInsetY())
 
 		local unsec = getIntAttr(localPlayer, ATTR.UnsecuredSalvageCount, 0)
@@ -508,14 +773,20 @@ function WorkbenchClient.Start()
 
 		swapBtn.Text = stripSpec.SwapText
 		if kind == "AcidVial" then
-			throwNameLbl.Text = stripSpec.ThrowAcidLabel
-			throwSubLbl.Text = string.format("Armor Softener (Decoy: %d)", decoyCnt)
-			throwBtnStroke.Color = if curCnt > 0 then COLORS.AcidLime else COLORS.Hairline
+			throwNameLbl.Text = if throwableArmed then "[ARMED] Acid Vial" else stripSpec.ThrowAcidLabel
+			throwSubLbl.Text = if throwableArmed
+				then (if stripSpec.Compact then "HOLD THROW" else "HOLD LMB TO AIM  |  RMB CANCEL")
+				else string.format("Armor Softener (Decoy: %d)", decoyCnt)
+			throwBtnStroke.Color = if throwableArmed then COLORS.AcidLime elseif curCnt > 0 then COLORS.AcidLime else COLORS.Hairline
+			throwBtnStroke.Thickness = if throwableArmed then 2.4 else 1.4
 			throwQtyLbl.TextColor3 = if curCnt > 0 then COLORS.AcidLime else COLORS.TextMuted
 		else
-			throwNameLbl.Text = stripSpec.ThrowDecoyLabel
-			throwSubLbl.Text = string.format("Sound Lure (Acid: %d)", acidCnt)
-			throwBtnStroke.Color = if curCnt > 0 then COLORS.SignalOrange else COLORS.Hairline
+			throwNameLbl.Text = if throwableArmed then "[ARMED] Decoy Can" else stripSpec.ThrowDecoyLabel
+			throwSubLbl.Text = if throwableArmed
+				then (if stripSpec.Compact then "HOLD THROW" else "HOLD LMB TO AIM  |  RMB CANCEL")
+				else string.format("Sound Lure (Acid: %d)", acidCnt)
+			throwBtnStroke.Color = if throwableArmed then COLORS.OrangeGlow elseif curCnt > 0 then COLORS.SignalOrange else COLORS.Hairline
+			throwBtnStroke.Thickness = if throwableArmed then 2.4 else 1.4
 			throwQtyLbl.TextColor3 = if curCnt > 0 then COLORS.SignalOrange else COLORS.TextMuted
 		end
 		throwQtyLbl.Text = string.format("%d/%d", curCnt, capCnt)
@@ -667,12 +938,11 @@ function WorkbenchClient.Start()
 	benchGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	benchGui.Parent = playerGui
 
-	-- Modal backdrop button unlocks the mouse cursor cleanly even while holding a firearm or Shift-Lock
+	-- 1x1 transparent modal button unlocks mouse cursor without blocking 3D drag-orbit in center
 	local backdropBtn = Instance.new("TextButton")
 	backdropBtn.Name = "ModalCursorUnlockBackdrop"
-	backdropBtn.Size = UDim2.fromScale(1, 1)
-	backdropBtn.BackgroundColor3 = Color3.fromRGB(4, 7, 12)
-	backdropBtn.BackgroundTransparency = 0.36
+	backdropBtn.Size = UDim2.fromOffset(1, 1)
+	backdropBtn.BackgroundTransparency = 1
 	backdropBtn.BorderSizePixel = 0
 	backdropBtn.AutoButtonColor = false
 	backdropBtn.Modal = true
@@ -681,15 +951,13 @@ function WorkbenchClient.Start()
 
 	local mainCard = Instance.new("Frame")
 	mainCard.Name = "ForgeSchematicPanel"
-	mainCard.AnchorPoint = Vector2.new(0.5, 0.5)
-	mainCard.Position = UDim2.fromScale(0.5, 0.52)
-	mainCard.Size = UDim2.fromOffset(960, 560)
+	mainCard.AnchorPoint = Vector2.new(0, 0)
+	mainCard.Position = UDim2.fromScale(0, 0)
+	mainCard.Size = UDim2.fromScale(1, 1)
 	mainCard.BackgroundColor3 = COLORS.Obsidian
-	mainCard.BackgroundTransparency = 0.04
+	mainCard.BackgroundTransparency = 1
 	mainCard.BorderSizePixel = 0
 	mainCard.Parent = benchGui
-	ShdUiTheme.AddCorner(mainCard, 6)
-	ShdUiTheme.AddStroke(mainCard, COLORS.Hairline, 1.5, 0.15)
 
 	local topAccentBar = Instance.new("Frame")
 	topAccentBar.Size = UDim2.new(1, 0, 0, 3)
@@ -798,11 +1066,74 @@ function WorkbenchClient.Start()
 		end
 	end
 
+	local hiddenDockGuis: { [ScreenGui]: boolean } = {}
+	local function setBottomDockHidden(hidden: boolean)
+		if hidden then
+			table.clear(hiddenDockGuis)
+			for _, child in playerGui:GetChildren() do
+				if child:IsA("ScreenGui") and child ~= benchGui then
+					local n = string.lower(child.Name)
+					if string.find(n, "weaponstrip", 1, true) or string.find(n, "weaponhud", 1, true) or string.find(n, "extractiongadget", 1, true) then
+						if child.Enabled then
+							hiddenDockGuis[child] = true
+							child.Enabled = false
+						end
+					end
+				end
+			end
+		else
+			for guiInst in hiddenDockGuis do
+				if guiInst.Parent then
+					guiInst.Enabled = true
+				end
+			end
+			table.clear(hiddenDockGuis)
+		end
+	end
+
+	local WORKBENCH_BLOCK_ACTION = "ShdWorkbenchSinkControls"
+	local function setWorkbenchInputLock(locked: boolean)
+		localPlayer:SetAttribute("ShdTerminalOpen", locked)
+		if locked then
+			ContextActionService:BindActionAtPriority(
+				WORKBENCH_BLOCK_ACTION,
+				function()
+					return Enum.ContextActionResult.Sink
+				end,
+				false,
+				Enum.ContextActionPriority.High.Value + 500,
+				Enum.KeyCode.W,
+				Enum.KeyCode.A,
+				Enum.KeyCode.S,
+				Enum.KeyCode.D,
+				Enum.KeyCode.Space,
+				Enum.KeyCode.Tab,
+				Enum.KeyCode.M,
+				Enum.KeyCode.C,
+				Enum.KeyCode.Q,
+				Enum.KeyCode.F,
+				Enum.KeyCode.R,
+				Enum.KeyCode.V,
+				Enum.KeyCode.LeftShift,
+				Enum.KeyCode.LeftControl,
+				Enum.KeyCode.Up,
+				Enum.KeyCode.Down,
+				Enum.KeyCode.Left,
+				Enum.KeyCode.Right
+			)
+		else
+			ContextActionService:UnbindAction(WORKBENCH_BLOCK_ACTION)
+		end
+	end
+
 	local function closeWorkbench()
 		if not workbenchOpen then
 			return
 		end
 		cancelHoldForge()
+		ShdWeapon3dStage.ExitRoom()
+		setBottomDockHidden(false)
+		setWorkbenchInputLock(false)
 		workbenchOpen = false
 		activeBenchPart = nil
 		benchGui.Enabled = false
@@ -990,83 +1321,102 @@ function WorkbenchClient.Start()
 		end
 	end
 
+	local batchCraftQty = 1
+	local isCraftingNow = false
+	local stationMode: string = "workbench" -- "workbench" | "smelt" | "mold"
+
 	renderWorkbench = function()
 		if not workbenchOpen then
 			return
 		end
 		cancelHoldForge()
+		ShdWeapon3dStage.EnterRoom()
 
 		local cam = Workspace.CurrentCamera
 		local vp = if cam then cam.ViewportSize else Vector2.new(1280, 720)
-		local isCompact = vp.X < 780 or vp.Y < 560
+		local isCompact = vp.X < 840 or vp.Y < 560
 
-		local targetW = math.clamp(vp.X - 28, 340, 980)
-		local targetH = math.clamp(vp.Y - 40, 320, 590)
-		mainCard.Size = UDim2.fromOffset(targetW, targetH)
-		subBlock.Visible = not isCompact
+		mainCard.Size = UDim2.fromScale(1, 1)
+		mainCard.Position = UDim2.fromScale(0, 0)
+		mainCard.BackgroundTransparency = 1
+		subBlock.Visible = false
 
-		-- Rebuild Category Tabs
+		-- Clean full-width top bar (zero tab overlap!)
+		headerBar.Position = UDim2.fromOffset(14, 10)
+		headerBar.Size = UDim2.new(1, -28, 0, 50)
+		headerBar.BackgroundColor3 = COLORS.SmokeGlass
+		headerBar.BackgroundTransparency = 0.14
+		titleBlock.Position = UDim2.fromOffset(12, 10)
+		titleBlock.Size = UDim2.fromOffset(if isCompact then 148 else 224, 30)
+		titleBlock.Text = if stationMode == "smelt"
+			then "SMELTER & DISTILLERY"
+			elseif stationMode == "mold" then "MOLDING PRESS"
+			else "ARTISAN WORKBENCH"
+
 		for _, child in tabStrip:GetChildren() do
 			if child:IsA("GuiObject") then
 				child:Destroy()
 			end
 		end
+		tabStrip.AnchorPoint = Vector2.new(0, 0.5)
+		tabStrip.Position = UDim2.new(0, if isCompact then 160 else 240, 0.5, 0)
+		tabStrip.Size = UDim2.new(1, -(if isCompact then 264 else 360), 0, 38)
+		tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+		tabLayout.Padding = UDim.new(0, 6)
 
-		if isCompact then
-			headerBar.Size = UDim2.new(1, -24, 0, 96)
-			titleBlock.Size = UDim2.new(1, -112, 0, 44)
-			tabStrip.AnchorPoint = Vector2.new(0, 0)
-			tabStrip.Position = UDim2.fromOffset(0, 48)
-			tabStrip.Size = UDim2.new(1, 0, 0, 44)
-			tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
-			bodyScroll.Position = UDim2.fromOffset(12, 110)
-			bodyScroll.Size = UDim2.new(1, -24, 1, -120)
+		local tabMeta: { { Id: string, Label: string } }
+		if stationMode == "smelt" then
+			tabMeta = {
+				{ Id = "smelt", Label = "SMELT & DISTILL" },
+			}
+			activeCategory = "smelt"
+		elseif stationMode == "mold" then
+			tabMeta = {
+				{ Id = "mold", Label = "MOLD CASTING" },
+			}
+			activeCategory = "mold"
 		else
-			headerBar.Size = UDim2.new(1, -28, 0, 58)
-			titleBlock.Size = UDim2.new(0.40, 0, 0, 30)
-			tabStrip.AnchorPoint = Vector2.new(1, 0)
-			tabStrip.Position = UDim2.new(1, -112, 0, 4)
-			tabStrip.Size = UDim2.fromOffset(490, 44)
-			tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
-			bodyScroll.Position = UDim2.fromOffset(14, 74)
-			bodyScroll.Size = UDim2.new(1, -28, 1, -86)
+			tabMeta = {
+				{ Id = "special", Label = "[1] SPECIAL" },
+				{ Id = "weapons", Label = "[2] WEAPONS" },
+				{ Id = "ammo", Label = "[3] AMMO" },
+				{ Id = "gadgets", Label = "[4] TOOLS" },
+				{ Id = "upgrades", Label = "[5] UPGRADE 3D" },
+			}
+			if activeCategory == "smelt" or activeCategory == "mold" then
+				activeCategory = "special"
+			end
 		end
 
-		local tabIds: { string } = {}
-		for _, catId in WorkbenchConfig.CategoriesOrder do
-			table.insert(tabIds, catId)
-		end
-		table.insert(tabIds, "upgrades")
-
-		for idx, catId in tabIds do
-			local isAct = catId == activeCategory
+		for idx, meta in tabMeta do
+			local isAct = meta.Id == activeCategory
 			local tBtn = Instance.new("TextButton")
 			tBtn.LayoutOrder = idx
-			tBtn.Size = if isCompact then UDim2.new(0.24, 0, 0, 44) else UDim2.fromOffset(118, 44)
+			tBtn.Size = UDim2.fromOffset(if isCompact then 84 else 112, 36)
 			tBtn.BackgroundColor3 = if isAct then COLORS.SignalOrange else COLORS.Surface
 			tBtn.BorderSizePixel = 0
 			tBtn.Font = FONTS.Bold
-			tBtn.TextSize = if isCompact then 12 else 13
+			tBtn.TextSize = if isCompact then 11 else 12
 			tBtn.TextColor3 = if isAct then COLORS.OrangeInk else COLORS.TextPrimary
-			tBtn.Text = if catId == "upgrades"
-				then "[4] UPGRADES"
-				else ((WorkbenchConfig.CategoryLabels :: { [string]: string })[catId] or catId)
+			tBtn.Text = meta.Label
+			tBtn.AutoButtonColor = false
 			tBtn.Parent = tabStrip
-			ShdUiTheme.AddCorner(tBtn, 5)
+			ShdUiTheme.AddCorner(tBtn, 4)
 			if not isAct then
-				ShdUiTheme.AddStroke(tBtn, COLORS.Hairline, 1, 0.3)
+				ShdUiTheme.AddStroke(tBtn, COLORS.Hairline, 1, 0.35)
 			end
 			tBtn.Activated:Connect(function()
-				if activeCategory == catId then
+				if activeCategory == meta.Id then
 					return
 				end
 				playUiClickSfx(1.3, 0.18)
-				activeCategory = catId
+				activeCategory = meta.Id
+				batchCraftQty = 1
 				expandedHintMatId = nil
-				if catId ~= "upgrades" then
+				if meta.Id ~= "upgrades" then
 					for _, rId in WorkbenchConfig.RecipesOrder do
 						local r = WorkbenchConfig.GetRecipe(rId)
-						if r and r.Category == catId then
+						if r and r.Category == meta.Id then
 							selectedRecipeId = r.Id
 							break
 						end
@@ -1076,108 +1426,422 @@ function WorkbenchClient.Start()
 			end)
 		end
 
-		-- Clear body
-		for _, child in bodyScroll:GetChildren() do
-			if child:IsA("GuiObject") then
-				child:Destroy()
+		-- Hide legacy center scroll container and render transparent Left + Right Floating Rails (Center = 100% open 3D Armory Room!)
+		bodyScroll.Visible = false
+		for _, oldName in { "WbLeftRail", "WbRightCard", "ArSlotPin", "ArFloatStats", "WbCenterHint" } do
+			for _, ch in mainCard:GetChildren() do
+				if ch.Name == oldName then
+					ch:Destroy()
+				end
 			end
 		end
 
+		local railW = if isCompact then 206 else 258
+		local rightW = if isCompact then 252 else 318
+
+		local leftRail = Instance.new("ScrollingFrame")
+		leftRail.Name = "WbLeftRail"
+		leftRail.Position = UDim2.fromOffset(14, 72)
+		leftRail.Size = UDim2.new(0, railW, 1, -88)
+		leftRail.BackgroundColor3 = COLORS.SmokeGlass
+		leftRail.BackgroundTransparency = 0.16
+		leftRail.BorderSizePixel = 0
+		leftRail.ScrollBarThickness = 3
+		leftRail.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		leftRail.CanvasSize = UDim2.fromOffset(0, 0)
+		leftRail.Parent = mainCard
+		ShdUiTheme.AddCorner(leftRail, 5)
+		ShdUiTheme.AddStroke(leftRail, COLORS.Hairline, 1, 0.35)
+		local lPad = Instance.new("UIPadding")
+		lPad.PaddingTop = UDim.new(0, 10)
+		lPad.PaddingBottom = UDim.new(0, 10)
+		lPad.PaddingLeft = UDim.new(0, 10)
+		lPad.PaddingRight = UDim.new(0, 10)
+		lPad.Parent = leftRail
+		local lLayout = Instance.new("UIListLayout")
+		lLayout.Padding = UDim.new(0, 7)
+		lLayout.SortOrder = Enum.SortOrder.LayoutOrder
+		lLayout.Parent = leftRail
+
+		local rightCard = Instance.new("ScrollingFrame")
+		rightCard.Name = "WbRightCard"
+		rightCard.AnchorPoint = Vector2.new(1, 0)
+		rightCard.Position = UDim2.new(1, -14, 0, 72)
+		rightCard.Size = UDim2.new(0, rightW, 1, -88)
+		rightCard.BackgroundColor3 = COLORS.SmokeGlass
+		rightCard.BackgroundTransparency = 0.14
+		rightCard.BorderSizePixel = 0
+		rightCard.ScrollBarThickness = 3
+		rightCard.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		rightCard.CanvasSize = UDim2.fromOffset(0, 0)
+		rightCard.Parent = mainCard
+		ShdUiTheme.AddCorner(rightCard, 5)
+		ShdUiTheme.AddStroke(rightCard, COLORS.SignalOrange, 1.2, 0.25)
+		local rPad = Instance.new("UIPadding")
+		rPad.PaddingTop = UDim.new(0, 12)
+		rPad.PaddingBottom = UDim.new(0, 12)
+		rPad.PaddingLeft = UDim.new(0, 12)
+		rPad.PaddingRight = UDim.new(0, 12)
+		rPad.Parent = rightCard
+		local rLayout = Instance.new("UIListLayout")
+		rLayout.Padding = UDim.new(0, 8)
+		rLayout.SortOrder = Enum.SortOrder.LayoutOrder
+		rLayout.Parent = rightCard
+
+		-- MODE A: 3D AR MODULAR UPGRADE IN ARMORY ROOM
 		if activeCategory == "upgrades" then
-			local orderedWeapons = { "ScrapCleaverBlade", "BlockPistol", "BlockShotgun", "BlockSMG", "FrontierRifle", "HeavySniper" }
-			local cardIdx = 0
+			local orderedWeapons = {
+				"BlockPistol", "BlockSMG", "BlockShotgun", "FrontierRifle", "HeavySniper",
+				"ScrapCleaverBlade", "TacticalHatchet", "TwinKatanas", "Halberd", "Greatsword", "Warhammer",
+			}
+			local curSel = ShdWeapon3dStage.GetSelectedWeaponId()
+			local rowOrder = 0
 			for _, wId in orderedWeapons do
 				if not latestOwnedWeapons[wId] then
 					continue
 				end
-				cardIdx += 1
+				rowOrder += 1
 				local wEntry = BackpackConfig.GetWeaponEntry(wId)
-				local curTier = math.clamp(math.floor(latestUpgrades[wId] or 0), 0, WorkbenchConfig.MaxWeaponUpgradeTier)
-				local nextTier = curTier + 1
-				local nextDef = if nextTier <= WorkbenchConfig.MaxWeaponUpgradeTier then WorkbenchConfig.GetWeaponUpgradeTier(nextTier) else nil
+				local tier = math.clamp(math.floor(latestUpgrades[wId] or 0), 0, WorkbenchConfig.MaxWeaponUpgradeTier)
+				local isSel = (wId == curSel)
+				local wBtn = Instance.new("TextButton")
+				wBtn.LayoutOrder = rowOrder
+				wBtn.Size = UDim2.new(1, 0, 0, 48)
+				wBtn.BackgroundColor3 = if isSel then COLORS.SurfaceAlt else COLORS.Surface
+				wBtn.BorderSizePixel = 0
+				wBtn.Text = ""
+				wBtn.AutoButtonColor = false
+				wBtn.Parent = leftRail
+				ShdUiTheme.AddCorner(wBtn, 4)
+				ShdUiTheme.AddStroke(wBtn, if isSel then COLORS.SignalOrange else COLORS.Hairline, if isSel then 1.5 else 1, 0.25)
 
-				local canAfford = nextDef ~= nil
-				local costParts: { string } = {}
-				if nextDef then
-					for _, matId in BackpackConfig.MaterialsOrder do
-						local need = nextDef.Costs[matId]
-						if need and need > 0 then
-							local have = latestLocker[matId] or 0
-							if have < need then
-								canAfford = false
-							end
-							local mDef = BackpackConfig.GetMaterialDef(matId)
-							local mName = if mDef then mDef.DisplayName else matId
-							table.insert(costParts, string.format("%s %d/%d", mName, have, need))
-						end
-					end
+				local lbl = Instance.new("TextLabel")
+				lbl.Position = UDim2.fromOffset(10, 6)
+				lbl.Size = UDim2.new(1, -56, 0, 18)
+				lbl.BackgroundTransparency = 1
+				lbl.Font = FONTS.Bold
+				lbl.TextSize = 13
+				lbl.TextXAlignment = Enum.TextXAlignment.Left
+				lbl.TextColor3 = COLORS.TextPrimary
+				lbl.Text = if wEntry then wEntry.DisplayName else wId
+				lbl.Parent = wBtn
+
+				local sub = Instance.new("TextLabel")
+				sub.Position = UDim2.fromOffset(10, 26)
+				sub.Size = UDim2.new(1, -56, 0, 16)
+				sub.BackgroundTransparency = 1
+				sub.Font = FONTS.Mono
+				sub.TextSize = 11
+				sub.TextXAlignment = Enum.TextXAlignment.Left
+				sub.TextColor3 = COLORS.TextMuted
+				sub.Text = if wEntry then wEntry.RoleTag else ""
+				sub.Parent = wBtn
+
+				local tTag = Instance.new("TextLabel")
+				tTag.AnchorPoint = Vector2.new(1, 0.5)
+				tTag.Position = UDim2.new(1, -8, 0.5, 0)
+				tTag.Size = UDim2.fromOffset(36, 22)
+				tTag.BackgroundColor3 = COLORS.Obsidian
+				tTag.BorderSizePixel = 0
+				tTag.Font = FONTS.Mono
+				tTag.TextSize = 11
+				tTag.TextColor3 = COLORS.SignalOrange
+				tTag.Text = "T" .. tostring(tier)
+				tTag.Parent = wBtn
+
+				wBtn.Activated:Connect(function()
+					playUiClickSfx(1.3, 0.16)
+					ShdWeapon3dStage.SetSelectedWeaponId(wId)
+					renderWorkbench()
+				end)
+			end
+
+			ShdWeapon3dStage.RenderUpgradeOverlay(
+				mainCard,
+				rightCard,
+				latestOwnedWeapons,
+				latestUpgrades,
+				latestOwnedMods,
+				latestWeaponMods,
+				latestLocker,
+				workbenchAction,
+				function()
+					renderWorkbench()
 				end
+			)
+			return
+		end
 
-				local card = Instance.new("Frame")
-				card.LayoutOrder = cardIdx
-				card.Size = UDim2.new(1, 0, 0, if isCompact then 138 else 104)
-				card.BackgroundColor3 = COLORS.SmokeGlass
-				card.BorderSizePixel = 0
-				card.Parent = bodyScroll
-				ShdUiTheme.AddCorner(card, 6)
-				ShdUiTheme.AddStroke(card, if canAfford then COLORS.SignalOrange else COLORS.Hairline, 1.2, 0.25)
+		-- MODE B: CRAFTING & RAW PROCESSING IN 3D ARMORY ROOM
+		local catRecipes: { WorkbenchRecipeDef } = {}
+		local activeRecipe: WorkbenchRecipeDef? = nil
+		for _, rId in WorkbenchConfig.RecipesOrder do
+			local r = WorkbenchConfig.GetRecipe(rId)
+			if r and r.Category == activeCategory then
+				table.insert(catRecipes, r)
+				if r.Id == selectedRecipeId then
+					activeRecipe = r
+				end
+			end
+		end
+		if not activeRecipe and #catRecipes > 0 then
+			activeRecipe = catRecipes[1]
+			selectedRecipeId = catRecipes[1].Id
+		end
 
-				local titleLbl = Instance.new("TextLabel")
-				titleLbl.Position = UDim2.fromOffset(14, 10)
-				titleLbl.Size = UDim2.new(1, -210, 0, 24)
-				titleLbl.BackgroundTransparency = 1
-				titleLbl.Font = FONTS.Bold
-				titleLbl.TextSize = 16
-				titleLbl.TextXAlignment = Enum.TextXAlignment.Left
-				titleLbl.TextColor3 = COLORS.TextPrimary
-				titleLbl.Text = string.format("%s  [Tier %d / %d]", if wEntry then wEntry.DisplayName else wId, curTier, WorkbenchConfig.MaxWeaponUpgradeTier)
-				titleLbl.Parent = card
+		for idx, r in catRecipes do
+			local isSel = activeRecipe ~= nil and r.Id == activeRecipe.Id
+			local _, statusBadge, canAct, badgeColor = getRecipeStockAndStatus(r)
+			local row = Instance.new("TextButton")
+			row.LayoutOrder = idx
+			row.Size = UDim2.new(1, 0, 0, 52)
+			row.BackgroundColor3 = if isSel then COLORS.SurfaceAlt else COLORS.Surface
+			row.BorderSizePixel = 0
+			row.Text = ""
+			row.AutoButtonColor = false
+			row.Parent = leftRail
+			ShdUiTheme.AddCorner(row, 4)
+			ShdUiTheme.AddStroke(row, if isSel then COLORS.SignalOrange else COLORS.Hairline, if isSel then 1.5 else 1, 0.25)
 
-				local infoLbl = Instance.new("TextLabel")
-				infoLbl.Position = UDim2.fromOffset(14, 36)
-				infoLbl.Size = UDim2.new(1, -210, 0, 22)
-				infoLbl.BackgroundTransparency = 1
-				infoLbl.Font = FONTS.Body
-				infoLbl.TextSize = 14
-				infoLbl.TextXAlignment = Enum.TextXAlignment.Left
-				infoLbl.TextColor3 = if nextDef then COLORS.PostureCyan else COLORS.SafeEmerald
-				infoLbl.Text = if nextDef then nextDef.Summary else "Maximum Upgrade Reached (+38% Dmg, +55% Tear, +36 Pierce)"
-				infoLbl.Parent = card
+			local nLbl = Instance.new("TextLabel")
+			nLbl.Position = UDim2.fromOffset(10, 6)
+			nLbl.Size = UDim2.new(1, -20, 0, 18)
+			nLbl.BackgroundTransparency = 1
+			nLbl.Font = FONTS.Bold
+			nLbl.TextSize = 13
+			nLbl.TextXAlignment = Enum.TextXAlignment.Left
+			nLbl.TextColor3 = COLORS.TextPrimary
+			nLbl.Text = r.DisplayName
+			nLbl.TextTruncate = Enum.TextTruncate.AtEnd
+			nLbl.Parent = row
 
-				local costLbl = Instance.new("TextLabel")
-				costLbl.Position = UDim2.fromOffset(14, 60)
-				costLbl.Size = UDim2.new(1, -210, 0, 34)
-				costLbl.BackgroundTransparency = 1
-				costLbl.Font = FONTS.Body
-				costLbl.TextSize = 13
-				costLbl.TextWrapped = true
-				costLbl.TextXAlignment = Enum.TextXAlignment.Left
-				costLbl.TextColor3 = if canAfford then COLORS.TextPrimary else COLORS.TextMuted
-				costLbl.Text = if #costParts > 0 then ("Cost: " .. table.concat(costParts, " | ")) else "No further upgrades available."
-				costLbl.Parent = card
+			local sLbl = Instance.new("TextLabel")
+			sLbl.Position = UDim2.fromOffset(10, 27)
+			sLbl.Size = UDim2.new(1, -20, 0, 16)
+			sLbl.BackgroundTransparency = 1
+			sLbl.Font = FONTS.Mono
+			sLbl.TextSize = 11
+			sLbl.TextXAlignment = Enum.TextXAlignment.Left
+			sLbl.TextColor3 = if canAct then COLORS.SafeEmerald else badgeColor
+			sLbl.Text = statusBadge
+			sLbl.Parent = row
 
-				local upgBtn = Instance.new("TextButton")
-				upgBtn.AnchorPoint = Vector2.new(1, 0.5)
-				upgBtn.Position = if isCompact then UDim2.new(1, -12, 1, -28) else UDim2.new(1, -14, 0.5, 0)
-				upgBtn.Size = UDim2.fromOffset(180, 44)
-				upgBtn.BackgroundColor3 = if canAfford then COLORS.SignalOrange else COLORS.Surface
-				upgBtn.BorderSizePixel = 0
-				upgBtn.Font = FONTS.Bold
-				upgBtn.TextSize = 14
-				upgBtn.TextColor3 = if canAfford then COLORS.OrangeInk else COLORS.TextMuted
-				upgBtn.Text = if not nextDef then "Max Tier" elseif canAfford then ("Upgrade to Tier " .. tostring(nextTier)) else "Missing Materials"
-				upgBtn.Active = canAfford
-				upgBtn.Parent = card
-				ShdUiTheme.AddCorner(upgBtn, 5)
-				if canAfford then
-					upgBtn.Activated:Connect(function()
-						playUiClickSfx(1.38, 0.25)
-						workbenchAction:FireServer("UpgradeWeapon", wId)
+			row.Activated:Connect(function()
+				playUiClickSfx(1.28, 0.16)
+				selectedRecipeId = r.Id
+				batchCraftQty = 1
+				renderWorkbench()
+			end)
+		end
+
+		if activeRecipe then
+			local r = activeRecipe
+			local previewKey = r.TargetWeaponId or r.OutputMaterialId or r.Id
+			local isMat = r.OutputKind ~= "UnlockWeapon"
+			local wEntry = if r.TargetWeaponId then BackpackConfig.GetWeaponEntry(r.TargetWeaponId) else nil
+			local isMelee = if wEntry then wEntry.IsMelee else false
+			local isOwned = r.TargetWeaponId ~= nil and latestOwnedWeapons[r.TargetWeaponId] == true
+			ShdWeapon3dStage.ShowCraftPreview(previewKey, isMelee, isMat, not isMat and not isOwned)
+
+			local hintLbl = Instance.new("TextLabel")
+			hintLbl.Name = "WbCenterHint"
+			hintLbl.AnchorPoint = Vector2.new(0.5, 1)
+			hintLbl.Position = UDim2.new(0.5, 0, 1, -22)
+			hintLbl.Size = UDim2.fromOffset(310, 32)
+			hintLbl.BackgroundColor3 = COLORS.SmokeGlass
+			hintLbl.BackgroundTransparency = 0.16
+			hintLbl.BorderSizePixel = 0
+			hintLbl.Font = FONTS.Mono
+			hintLbl.TextSize = 12
+			hintLbl.TextColor3 = COLORS.TextSecondary
+			hintLbl.Text = if not isMat and not isOwned then "HOLOGRAM BLUEPRINT  |  DRAG TO ROTATE 360" else "3D ARMORY PREVIEW  |  DRAG TO ROTATE 360"
+			hintLbl.Parent = mainCard
+			ShdUiTheme.AddCorner(hintLbl, 4)
+
+			local title = Instance.new("TextLabel")
+			title.LayoutOrder = 1
+			title.Size = UDim2.new(1, 0, 0, 24)
+			title.BackgroundTransparency = 1
+			title.Font = FONTS.Bold
+			title.TextSize = 17
+			title.TextXAlignment = Enum.TextXAlignment.Left
+			title.TextColor3 = COLORS.TextPrimary
+			title.Text = r.DisplayName
+			title.Parent = rightCard
+
+			local role = Instance.new("TextLabel")
+			role.LayoutOrder = 2
+			role.Size = UDim2.new(1, 0, 0, 18)
+			role.BackgroundTransparency = 1
+			role.Font = FONTS.Mono
+			role.TextSize = 11
+			role.TextXAlignment = Enum.TextXAlignment.Left
+			role.TextColor3 = COLORS.SignalOrange
+			role.Text = r.RoleTag
+			role.Parent = rightCard
+
+			local desc = Instance.new("TextLabel")
+			desc.LayoutOrder = 3
+			desc.Size = UDim2.new(1, 0, 0, 54)
+			desc.BackgroundTransparency = 1
+			desc.Font = FONTS.Body
+			desc.TextSize = 13
+			desc.TextWrapped = true
+			desc.TextXAlignment = Enum.TextXAlignment.Left
+			desc.TextYAlignment = Enum.TextYAlignment.Top
+			desc.TextColor3 = COLORS.TextSecondary
+			desc.Text = r.Summary
+			desc.Parent = rightCard
+
+			if r.RequiredPerkId then
+				local gateLbl = Instance.new("TextLabel")
+				gateLbl.LayoutOrder = 4
+				gateLbl.Size = UDim2.new(1, 0, 0, 22)
+				gateLbl.BackgroundColor3 = COLORS.Surface
+				gateLbl.BorderSizePixel = 0
+				gateLbl.Font = FONTS.Mono
+				gateLbl.TextSize = 11
+				gateLbl.TextColor3 = COLORS.AmberWarning
+				gateLbl.Text = "ARTISAN GATE: " .. r.RequiredPerkId
+				gateLbl.Parent = rightCard
+			end
+
+			if r.SupportsBatch or r.OutputKind == "GrantAmmo" or r.OutputKind == "GrantMaterial" then
+				local bRow = Instance.new("Frame")
+				bRow.LayoutOrder = 5
+				bRow.Size = UDim2.new(1, 0, 0, 36)
+				bRow.BackgroundTransparency = 1
+				bRow.Parent = rightCard
+				local bl = Instance.new("UIListLayout")
+				bl.FillDirection = Enum.FillDirection.Horizontal
+				bl.Padding = UDim.new(0, 6)
+				bl.Parent = bRow
+				for _, qtyOpt in { 1, 3, 5 } do
+					local qb = Instance.new("TextButton")
+					qb.Size = UDim2.fromOffset(58, 34)
+					qb.BackgroundColor3 = if batchCraftQty == qtyOpt then COLORS.SignalOrange else COLORS.Surface
+					qb.BorderSizePixel = 0
+					qb.Font = FONTS.Bold
+					qb.TextSize = 13
+					qb.TextColor3 = if batchCraftQty == qtyOpt then COLORS.OrangeInk else COLORS.TextPrimary
+					qb.Text = "x" .. tostring(qtyOpt)
+					qb.AutoButtonColor = false
+					qb.Parent = bRow
+					ShdUiTheme.AddCorner(qb, 4)
+					qb.Activated:Connect(function()
+						batchCraftQty = qtyOpt
+						renderWorkbench()
 					end)
 				end
 			end
-			return
+
+			local allMatsOk = true
+			local matOrder = 10
+			for matId, baseNeed in r.Costs do
+				matOrder += 1
+				local need = baseNeed * batchCraftQty
+				local have = latestLocker[matId] or 0
+				if have < need then
+					allMatsOk = false
+				end
+				local mDef = BackpackConfig.GetMaterialDef(matId)
+				local mRow = Instance.new("Frame")
+				mRow.LayoutOrder = matOrder
+				mRow.Size = UDim2.new(1, 0, 0, 32)
+				mRow.BackgroundColor3 = COLORS.Surface
+				mRow.BorderSizePixel = 0
+				mRow.Parent = rightCard
+				ShdUiTheme.AddCorner(mRow, 4)
+				local ml = Instance.new("TextLabel")
+				ml.Position = UDim2.fromOffset(10, 0)
+				ml.Size = UDim2.new(1, -86, 1, 0)
+				ml.BackgroundTransparency = 1
+				ml.Font = FONTS.Body
+				ml.TextSize = 13
+				ml.TextXAlignment = Enum.TextXAlignment.Left
+				ml.TextColor3 = COLORS.TextPrimary
+				ml.Text = if mDef then mDef.DisplayName else matId
+				ml.TextTruncate = Enum.TextTruncate.AtEnd
+				ml.Parent = mRow
+				local mq = Instance.new("TextLabel")
+				mq.AnchorPoint = Vector2.new(1, 0)
+				mq.Position = UDim2.new(1, -10, 0, 0)
+				mq.Size = UDim2.fromOffset(72, 32)
+				mq.BackgroundTransparency = 1
+				mq.Font = FONTS.Mono
+				mq.TextSize = 12
+				mq.TextXAlignment = Enum.TextXAlignment.Right
+				mq.TextColor3 = if have >= need then COLORS.SafeEmerald else COLORS.CriticalRed
+				mq.Text = string.format("%d / %d", have, need)
+				mq.Parent = mRow
+			end
+
+			local progTrack = Instance.new("Frame")
+			progTrack.LayoutOrder = 98
+			progTrack.Size = UDim2.new(1, 0, 0, 8)
+			progTrack.BackgroundColor3 = COLORS.Obsidian
+			progTrack.BorderSizePixel = 0
+			progTrack.Parent = rightCard
+			ShdUiTheme.AddCorner(progTrack, 4)
+			ShdUiTheme.AddStroke(progTrack, COLORS.Hairline, 1, 0.35)
+
+			local progFill = Instance.new("Frame")
+			progFill.Size = UDim2.fromScale(0, 1)
+			progFill.BackgroundColor3 = if r.Category == "mold" then COLORS.PostureCyan elseif r.Category == "smelt" then COLORS.AcidLime else COLORS.SignalOrange
+			progFill.BorderSizePixel = 0
+			progFill.Parent = progTrack
+			ShdUiTheme.AddCorner(progFill, 4)
+
+			local _, statusBadge, canAct = getRecipeStockAndStatus(r)
+			local canForge = allMatsOk and canAct and not isCraftingNow
+			local forgeBtn = Instance.new("TextButton")
+			forgeBtn.LayoutOrder = 99
+			forgeBtn.Size = UDim2.new(1, 0, 0, 46)
+			forgeBtn.BackgroundColor3 = if canForge then COLORS.SignalOrange else COLORS.SurfaceAlt
+			forgeBtn.BorderSizePixel = 0
+			forgeBtn.Font = FONTS.Bold
+			forgeBtn.TextSize = 14
+			forgeBtn.TextColor3 = if canForge then COLORS.OrangeInk else COLORS.TextMuted
+			forgeBtn.Text = if isOwned
+				then "ALREADY OWNED"
+				elseif isCraftingNow then "PROCESSING..."
+				elseif canForge then (if r.Category == "smelt" then string.format("SMELT / DISTILL x%d", batchCraftQty) elseif r.Category == "mold" then string.format("CAST MOLD x%d", batchCraftQty) elseif batchCraftQty > 1 then string.format("CRAFT x%d", batchCraftQty) else "FORGE BLUEPRINT")
+				else statusBadge
+			forgeBtn.AutoButtonColor = false
+			forgeBtn.Parent = rightCard
+			ShdUiTheme.AddCorner(forgeBtn, 4)
+			forgeBtn.Activated:Connect(function()
+				if not canForge or isCraftingNow then
+					return
+				end
+				isCraftingNow = true
+				local durSec = if r.Category == "special" then 1.45 elseif r.Category == "mold" then 1.20 elseif r.Category == "smelt" then 1.10 elseif r.Category == "weapons" then 1.25 else 0.75
+				local actionWord = if r.Category == "smelt" then "DISTILLING / SMELTING..." elseif r.Category == "mold" then "CASTING MOLD..." elseif r.Category == "special" or r.Category == "weapons" then "FORGING BLUEPRINT..." else "CRAFTING BATCH..."
+				forgeBtn.Text = actionWord
+				forgeBtn.BackgroundColor3 = COLORS.SurfaceAlt
+				forgeBtn.TextColor3 = COLORS.SignalOrange
+				playUiClickSfx(0.95, 0.22)
+
+				local tw = TweenService:Create(
+					progFill,
+					TweenInfo.new(durSec, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+					{ Size = UDim2.fromScale(1, 1) }
+				)
+				tw:Play()
+				tw.Completed:Connect(function()
+					isCraftingNow = false
+					if not workbenchOpen then
+						return
+					end
+					playUiClickSfx(1.55, 0.26)
+					workbenchAction:FireServer("Craft", r.Id, batchCraftQty)
+				end)
+			end)
 		end
+	end
+
+	local function _legacyUnusedRenderBody()
+		local isCompact = false
 
 		local catRecipes: { WorkbenchRecipeDef } = {}
 		local activeRecipe: WorkbenchRecipeDef? = nil
@@ -1597,16 +2261,43 @@ function WorkbenchClient.Start()
 		if typeof(snap.WeaponUpgrades) == "table" then
 			latestUpgrades = table.clone(snap.WeaponUpgrades)
 		end
+		if typeof(snap.OwnedWeaponMods) == "table" then
+			latestOwnedMods = table.clone(snap.OwnedWeaponMods)
+		end
+		if typeof(snap.WeaponMods) == "table" then
+			latestWeaponMods = table.clone(snap.WeaponMods)
+		end
 		if workbenchOpen then
 			renderWorkbench()
 		end
 	end)
 
-	workbenchSync.OnClientEvent:Connect(function(kind: unknown, arg1: unknown)
+	workbenchSync.OnClientEvent:Connect(function(kind: unknown, arg1: unknown, arg2: unknown)
 		if kind == "OpenWorkbench" then
 			activeBenchPart = if typeof(arg1) == "Instance" and arg1:IsA("BasePart") then arg1 else nil
+			if arg2 == "smelt" then
+				stationMode = "smelt"
+				activeCategory = "smelt"
+			elseif arg2 == "mold" then
+				stationMode = "mold"
+				activeCategory = "mold"
+			else
+				stationMode = "workbench"
+				if activeCategory == "smelt" or activeCategory == "mold" then
+					activeCategory = "special"
+				end
+			end
+			for _, rId in WorkbenchConfig.RecipesOrder do
+				local r = WorkbenchConfig.GetRecipe(rId)
+				if r and r.Category == activeCategory then
+					selectedRecipeId = r.Id
+					break
+				end
+			end
 			workbenchOpen = true
 			openedAtClock = os.clock()
+			setBottomDockHidden(true)
+			setWorkbenchInputLock(true)
 			benchGui.Enabled = true
 			backpackAction:FireServer("RequestSync")
 			renderWorkbench()
@@ -1639,22 +2330,27 @@ function WorkbenchClient.Start()
 			elseif input.KeyCode == Enum.KeyCode.E and (os.clock() - openedAtClock) > 0.40 then
 				closeWorkbench()
 				return
-			elseif input.KeyCode == Enum.KeyCode.One then
+			elseif stationMode == "workbench" and input.KeyCode == Enum.KeyCode.One then
+				activeCategory = "special"
+				expandedHintMatId = nil
+				renderWorkbench()
+				return
+			elseif stationMode == "workbench" and input.KeyCode == Enum.KeyCode.Two then
 				activeCategory = "weapons"
 				expandedHintMatId = nil
 				renderWorkbench()
 				return
-			elseif input.KeyCode == Enum.KeyCode.Two then
+			elseif stationMode == "workbench" and input.KeyCode == Enum.KeyCode.Three then
 				activeCategory = "ammo"
 				expandedHintMatId = nil
 				renderWorkbench()
 				return
-			elseif input.KeyCode == Enum.KeyCode.Three then
+			elseif stationMode == "workbench" and input.KeyCode == Enum.KeyCode.Four then
 				activeCategory = "gadgets"
 				expandedHintMatId = nil
 				renderWorkbench()
 				return
-			elseif input.KeyCode == Enum.KeyCode.Four then
+			elseif stationMode == "workbench" and input.KeyCode == Enum.KeyCode.Five then
 				activeCategory = "upgrades"
 				expandedHintMatId = nil
 				renderWorkbench()
@@ -1672,10 +2368,12 @@ function WorkbenchClient.Start()
 
 		if input.KeyCode == Enum.KeyCode.C then
 			triggerSalvageFocusEcho()
-		elseif input.KeyCode == Enum.KeyCode.Four then
-			triggerThrowFromClient()
-		elseif input.KeyCode == Enum.KeyCode.Five then
+		elseif input.KeyCode == Enum.KeyCode.G then
+			toggleThrowableArmed()
+		elseif input.KeyCode == Enum.KeyCode.Y then
 			triggerCycleThrowable()
+		elseif throwableArmed and (input.KeyCode == Enum.KeyCode.One or input.KeyCode == Enum.KeyCode.Two or input.KeyCode == Enum.KeyCode.Three or input.KeyCode == Enum.KeyCode.Four or input.KeyCode == Enum.KeyCode.Five or input.KeyCode == Enum.KeyCode.Escape) then
+			setThrowableArmed(false)
 		end
 	end)
 

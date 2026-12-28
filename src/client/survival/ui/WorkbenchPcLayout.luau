@@ -38,11 +38,11 @@ WorkbenchPcLayout.StripSpec = {
 	ThrowRowSize = UDim2.fromOffset(264, 46),
 	SwapSize = UDim2.fromOffset(74, 46),
 	SwapTextSize = 13,
-	SwapText = "[5] Swap",
+	SwapText = "[Y] Swap",
 	ThrowBtnSize = UDim2.fromOffset(184, 46),
 	ThrowBtnPos = UDim2.fromOffset(80, 0),
-	ThrowAcidLabel = "[4] Acid Vial",
-	ThrowDecoyLabel = "[4] Decoy Can",
+	ThrowAcidLabel = "[G] Acid Vial",
+	ThrowDecoyLabel = "[G] Decoy Can",
 	Compact = false,
 } :: WorkbenchStripSpec
 

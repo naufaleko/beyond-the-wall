@@ -109,8 +109,8 @@ LimbHudPcLayout.Spec = {
 	end,
 	ApplyWorkspaceBounds = function(workspaceFrame: Frame, tab: TerminalTabId, _safeTopY: number): string
 		workspaceFrame.AnchorPoint = Vector2.zero
-		workspaceFrame.Position = UDim2.fromOffset(0, 54)
-		workspaceFrame.Size = UDim2.new(1, 0, 1, -54)
+		workspaceFrame.Position = UDim2.fromOffset(8, 60)
+		workspaceFrame.Size = UDim2.new(1, -16, 1, -68)
 		return if tab == "Arsenal" then "Backpack" else "AR"
 	end,
 } :: LimbLayoutSpec
@@ -135,7 +135,7 @@ function LimbHudPcLayout.CreateShellNavigation(
 	closeBtn.Font = ShdUiTheme.Fonts.Heavy
 	closeBtn.TextSize = 14
 	closeBtn.TextColor3 = ShdUiTheme.Colors.SignalOrange
-	closeBtn.Text = "[X] CLOSE [M]"
+	closeBtn.Text = "[X] CLOSE [TAB]"
 	closeBtn.ZIndex = 16
 	closeBtn.Parent = vigRoot
 	ShdUiTheme.AddStroke(closeBtn, ShdUiTheme.Colors.SignalOrange, 1.4, 0.15)

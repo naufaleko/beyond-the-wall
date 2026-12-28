@@ -1,5 +1,28 @@
 # Project Plan
 
+## [gemini] 2026-12-28 - Overhaul Mastery Web (70 Nodes), Workbench Processing/Special Recipes & 3D AR Modular Upgrade [DONE]
+### Goal
+1. Overhaul Mastery Tree (`MasteryConfig.luau`, `MasteryService.luau`, `SurvivalTypes.luau`) into a 70-node (14 nodes x 5 tracks) Hybrid MMORPG Talent Web: Tier 1-2 nodes unlock permanently via Global Mastery Points following parent->child/cross-branch paths; Tier 3 Diamond Keystones equip to 2 active slots; Artisan branch directly drives Workbench crafting discounts, batch ammo yield, raw processing, Ring 2-3 Special Weapon gates, and Skill Core potency.
+2. Overhaul Crafting & Workbench (`BackpackConfig.luau`, `WorkbenchConfig.luau`, `BackpackService.luau`, `WorkbenchService.luau`): add 1-step Raw Monster Material Processing (`RefinedBioPolymer_R2`, `StabilizedReactorCell_R2`, `VolcanicAlloyIngot_R3`), add recipes for all 4 Special Weapons (`TwinKatanas` / `Halberd` Ring 2; `Greatsword` / `Warhammer` Ring 3), add Batch Craft for ammo/consumables, and add Modular Weapon Upgrade slots (`Muzzle/Edge`, `Optic/Grip`, `Skill Core [V]`) alongside Frame Tier I-III.
+3. Wire all Mastery bonuses, Attachments, and Skill Cores into live combat (`PistolService/init.luau`, `WeaponService/CombatHandlers.luau`, `WeaponService/SkillHandlers.luau`).
+4. Upgrade Client UI with MMORPG Talent Web (`src/client/ui/limb/ShdMasteryWeb.luau` wired into `LimbHUD.luau`) and 3D AR Weapon Stage (`src/client/survival/ui/ShdWeapon3dStage.luau` wired into `WorkbenchClient.luau`) featuring focused muzzle camera, floating 3D AR slot cards (owned solid vs unowned cyan hologram preview + floating stats), and Center X-Ray Hologram mode for Skill Cores [V].
+
+### Target Files
+- `src/shared/survival/SurvivalTypes.luau`
+- `src/shared/survival/BackpackConfig.luau`
+- `src/shared/survival/MasteryConfig.luau`
+- `src/shared/survival/WorkbenchConfig.luau`
+- `src/server/survival/MasteryService.luau`
+- `src/server/survival/BackpackService.luau`
+- `src/server/survival/WorkbenchService.luau`
+- `src/server/PistolService/init.luau`
+- `src/server/WeaponService/CombatHandlers.luau`
+- `src/server/WeaponService/SkillHandlers.luau`
+- `src/client/ui/limb/ShdMasteryWeb.luau` (new)
+- `src/client/survival/ui/ShdWeapon3dStage.luau` (new)
+- `src/client/LimbHUD.luau`
+- `src/client/survival/WorkbenchClient.luau`
+
 ## [claude] 2026-12-28 - Mobile HUD Declutter, Duel Widget, Downed Row [DONE, needs F5]
 - New `src/client/ui/MobileHudLayout.luau` owns all touch positions; removed the text-matching harmonizer in `ShdWaistHudMobileLayout.luau`.
 - Removed the dead top-right SCAN button (no listener); `MonsterFocusScanBtn` now sits there.

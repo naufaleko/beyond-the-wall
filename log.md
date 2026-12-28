@@ -29,6 +29,13 @@
 
 ## Riwayat Perubahan
 
+- **[gemini] 2026-12-28 - Overhaul Mastery Web (70 Nodes), Workbench Processing/Special Weapons & 3D AR Modular Upgrade [DONE]**:
+  - Overhauled `SurvivalTypes.luau`, `MasteryConfig.luau`, and `MasteryService.luau` into a 70-node (14 nodes x 5 tracks) Hybrid MMORPG Talent Web with Global MP unlock (`UnlockNode`/`RespecNodes`), permanent Tier 1-2 passives + 2 active Tier 3 Diamond Keystones, preserved all 20 legacy perk IDs, and wired Artisan crafting/mod/core bonuses (`ForgeCostMult`, `UpgradeCostMult`, `AmmoYieldMult`, `RefineDoubleChance`, `FreeCraftRefundChance`, `SkillCorePotencyMult`, `SkillCooldownMult`).
+  - Overhauled `BackpackConfig.luau`, `WorkbenchConfig.luau`, `BackpackService.luau`, and `WorkbenchService.luau` with 3 refined monster materials (`RefinedBioPolymer_R2`, `StabilizedReactorCell_R2`, `VolcanicAlloyIngot_R3`), Raw Monster Processing recipes, 4 Special Weapon recipes (`Craft_TwinKatanas`, `Craft_Halberd`, `Craft_Greatsword`, `Craft_Warhammer` with Ring 2/3 Artisan gating), Batch Craft, and 15 Modular Attachments + Elemental Skill Cores (`Muzzle`, `Optic`, `Core`) with persistence & live `Tool` attribute sync.
+  - Wired permanent Silencer noise reduction, Firearm/Melee attachment bonuses, and Elemental Skill Core `[V]` damage/tear/cooldown/stamina refund into `WorkbenchService.luau`, `PistolService/init.luau`, `WeaponService/CombatHandlers.luau`, and `WeaponService/SkillHandlers.luau`.
+  - Created `src/client/ui/limb/ShdMasteryWeb.luau` (70-node MMORPG constellation graph + inspector inside `[M]` Mastery tab) and `src/client/survival/ui/ShdWeapon3dStage.luau` (3D `ViewportFrame` Weapon Stage with Muzzle Focus camera, Center X-Ray Hologram Core `[V]` mode, floating AR pins, Owned Solid vs Unowned Hologram Preview card, and live/preview AR stats) wired into `LimbHUD.luau` and `WorkbenchClient.luau`.
+  - **Verifikasi**: `rojo sourcemap default.project.json -o sourcemap.json` (exit `0`), `rojo build default.project.json -o Test-map.rbxl` (exit `0`), static guardrails (`--!strict`, `0 Motor6D`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass on all 14 touched files (existing `.C0/.C1` in `BackpackService.luau` untouched). Live Roblox Studio `F5` playtest remains unverified.
+
 ## [claude] 2026-12-28 - Mobile HUD Declutter, Duel Widget, Downed Row [DONE, needs F5]
 - New `src/client/ui/MobileHudLayout.luau` owns all touch positions; removed the text-matching harmonizer in `ShdWaistHudMobileLayout.luau`.
 - Removed the dead top-right SCAN button (no listener); `MonsterFocusScanBtn` now sits there.

@@ -64,7 +64,22 @@ function RetargetSolver.stepRetarget(self, dt, state)
 	end
 
 	-- Compute raw animated LowerTorso transform (undropped) so pelvis drop never corrupts FK probing.
-	local ltAnimCF = rootCF * self.origRootAttCF * rootAC.Transform * rootAC.Attachment1.CFrame:Inverse()
+	local rawRootT = rootAC.Transform
+	-- During Idle plant, stabilize LowerTorso pelvis sway so IK-locked feet never cause knees to swing left-right,
+	-- while keeping upper-body Idle breathing intact via Waist.
+	local idlePelvisBlend = if (not airborne and not crouching and not prone and wepW < 0.08
+		and (state.idle == true or (speed < 0.35 and not state.turning and state.activeClip ~= 'Turn_L90' and state.activeClip ~= 'Turn_R90' and state.activeClip ~= 'StopPlant')))
+		then 1.0
+		else 0.0
+	self.idlePelvisStab = lerp(self.idlePelvisStab or 0, idlePelvisBlend, 1 - math.exp(-10 * dt))
+	if self.idlePelvisStab > 0.01 then
+		local st = self.idlePelvisStab
+		-- Keep LowerTorso rock-steady over IK-planted feet while Waist/UpperTorso/Arms keep full Idle breathing
+		local stabRootT = rawRootT:Lerp(CFrame.identity, st)
+		rootAC.Transform = stabRootT
+		rawRootT = stabRootT
+	end
+	local ltAnimCF = rootCF * self.origRootAttCF * rawRootT * rootAC.Attachment1.CFrame:Inverse()
 	local travelDir = if speed > 0.6 then flatVel.Unit else (if moveDir.Magnitude > 0.1 then moveDir.Unit else rootCF.LookVector)
 	travelDir = Vector3.new(travelDir.X, 0, travelDir.Z)
 	travelDir = if travelDir.Magnitude > 1e-3 then travelDir.Unit else Vector3.new(0, 0, -1)
@@ -73,6 +88,9 @@ function RetargetSolver.stepRetarget(self, dt, state)
 	local solved = {}
 	local reqDrop = 0
 	local avgNormal = Vector3.zero
+	local allIdlePlant = true
+	local minGroundY = math.huge
+	local maxGroundY = -math.huge
 
 	-- Pre-compute animated foot FK transforms so crouching can remove any shared floating lift across both legs.
 	local fkByLeg: { [any]: { animFootCF: CFrame, animLift: number } } = {}
@@ -143,6 +161,9 @@ function RetargetSolver.stepRetarget(self, dt, state)
 		local isIdlePlant = (not airborne)
 			and wepW < 0.08
 			and (state.idle == true or (speed < 0.35 and not state.turning and state.activeClip ~= 'Turn_L90' and state.activeClip ~= 'Turn_R90' and state.activeClip ~= 'StopPlant'))
+		if not isIdlePlant then
+			allIdlePlant = false
+		end
 		local rootYawNow = GaitCalibrator.getRootYaw(self)
 
 		if isIdlePlant then
@@ -176,12 +197,23 @@ function RetargetSolver.stepRetarget(self, dt, state)
 			leg.idleFootFwd = nil
 			leg.idlePlantAlpha = lerp(leg.idlePlantAlpha, 0, 1 - math.exp(-22 * dt))
 			local isStopBrake = (state.activeClip == 'StopPlant') or (state.braking == true and speed > 1.2)
+			-- Never glue feet behind the pelvis during sprint-stop braking (avoids Michael Jackson forward-lean drag)
 			local useStanceLock = (not airborne)
-				and (isStopBrake or state.activeClip == 'Strafe_L' or state.activeClip == 'Strafe_R' or state.activeClip == 'Walk_Bwd')
-			if useStanceLock then
-				local lockLift = if isStopBrake then 0.16 else 0.09
-				local unlockLift = if isStopBrake then 0.19 else 0.11
-				local maxDrift = if isStopBrake then 1.9 else 1.35
+				and (not isStopBrake)
+				and (state.activeClip == 'Strafe_L' or state.activeClip == 'Strafe_R' or state.activeClip == 'Walk_Bwd')
+			if isStopBrake then
+				leg.stanceLocked = false
+				-- Bias the lead braking foot slightly ahead of the torso along travelDir so it plants in front to absorb momentum
+				local toFoot = Vector3.new(hitPos.X - ltAnimCF.Position.X, 0, hitPos.Z - ltAnimCF.Position.Z)
+				if toFoot:Dot(travelDir) >= -0.05 then
+					local braceFwd = math.clamp(speed * 0.035, 0, 0.55)
+					lockX = hitPos.X + travelDir.X * braceFwd
+					lockZ = hitPos.Z + travelDir.Z * braceFwd
+				end
+			elseif useStanceLock then
+				local lockLift = 0.09
+				local unlockLift = 0.11
+				local maxDrift = 1.35
 				if animLift <= lockLift then
 					if not leg.stanceLocked then
 						leg.stanceLocked = true
@@ -240,7 +272,7 @@ function RetargetSolver.stepRetarget(self, dt, state)
 			local dx = anklePos.X - undroppedHip.X
 			local dz = anklePos.Z - undroppedHip.Z
 			local horizSq = math.min(dx * dx + dz * dz, (self.avgLegLen * 0.44) ^ 2)
-			local safeReach = self.maxLegReach * 0.985
+			local safeReach = self.maxLegReach * 0.978
 			local targetReachY = math.sqrt(math.max(0.05, safeReach * safeReach - horizSq))
 			local verticalDist = undroppedHip.Y - anklePos.Y
 			if verticalDist > targetReachY then
@@ -253,6 +285,8 @@ function RetargetSolver.stepRetarget(self, dt, state)
 		end
 
 		avgNormal += gN
+		minGroundY = math.min(minGroundY, leg.retargetGroundY)
+		maxGroundY = math.max(maxGroundY, leg.retargetGroundY)
 		table.insert(solved, { leg = leg, targetCF = targetCF, ankleLocal = ankleLocal })
 	end
 
@@ -281,13 +315,19 @@ function RetargetSolver.stepRetarget(self, dt, state)
 			local toAnkle = anklePos - hipPos
 			local dist = toAnkle.Magnitude
 			local maxLen = leg.l1 + leg.l2
-			local softStart = maxLen * 0.97
+			-- Keep legs slightly below full extension (~97%) so IKControl stays natural without hitting straight-leg singularity
+			local softStart = maxLen * 0.968
 			if dist > softStart then
-				local softRange = maxLen * 0.995 - softStart
+				local softRange = maxLen * 0.988 - softStart
 				local reach = softStart + softRange * (1 - math.exp(-(dist - softStart) / softRange))
 				targetCF += toAnkle.Unit * (reach - dist)
 			end
 			leg.targetAtt.WorldCFrame = targetCF
+			if leg.poleAtt then
+				-- Align knee pole cleanly over the planted foot's lateral X so knees point naturally over toes
+				local footLocal = rootCF:PointToObjectSpace(targetCF.Position)
+				leg.poleAtt.Position = Vector3.new(footLocal.X, -1.5, -20.0)
+			end
 			leg.ik.Weight = self.ikWeight
 			leg.ik.Enabled = (self.ikWeight > 0.01)
 		end

@@ -1,5 +1,6 @@
 --!strict
 
+local InsertService = game:GetService("InsertService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -475,6 +476,40 @@ function SurvivalBootstrap.Start(charRemotes: CharacterRemoteBundle): SurvivalRe
 	Players.PlayerRemoving:Connect(function(player: Player)
 		devRateLimit[player] = nil
 	end)
+
+	-- Resolve 4x4 (16x 1024px = native 4096x4096) semi-3D geologic map Decals in parallel for clients
+	local mapDecals4K: { [string]: number } = {
+		r0c0 = 126466368336640,
+		r0c1 = 128633633373167,
+		r0c2 = 123746334977884,
+		r0c3 = 119015436220079,
+		r1c0 = 95298869372839,
+		r1c1 = 86419861804396,
+		r1c2 = 105347966843015,
+		r1c3 = 113023627019539,
+		r2c0 = 140263892372831,
+		r2c1 = 88495677455448,
+		r2c2 = 70747544955846,
+		r2c3 = 133656064008089,
+		r3c0 = 75734882423312,
+		r3c1 = 84828288028457,
+		r3c2 = 86957394841247,
+		r3c3 = 108116880972692,
+	}
+	for tileKey, decalId in mapDecals4K do
+		task.spawn(function()
+			local ok, model = pcall(function()
+				return InsertService:LoadAsset(decalId)
+			end)
+			if ok and model then
+				local decal = model:FindFirstChildWhichIsA("Decal", true)
+				if decal and decal.Texture ~= "" then
+					ReplicatedStorage:SetAttribute("JakselMap4K_" .. tileKey, decal.Texture)
+				end
+				model:Destroy()
+			end
+		end)
+	end
 
 	print("[Survival] Server services, For Honor Duel core, Monster HZD system, and combat hooks wired.")
 	return survivalRemotes

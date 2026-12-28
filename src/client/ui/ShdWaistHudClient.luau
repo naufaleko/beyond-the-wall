@@ -126,15 +126,17 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 
 	-- ==================== 1. TOP-RIGHT LANE A: READ-ONLY TELEMETRY COLUMN (right: -24 on iPhone 17 Pro) ====================
 	local safeTopY = ShdUiTheme.GetSafeTopInsetY()
-	local rightEdgeInset = if isMobileLayout then 24 else 12
+	local rightEdgeInset = if isMobileLayout then 24 else 14
 	local clockRowHeight = if isMobileLayout then 24 else 28
 	local alertRowHeight = if isMobileLayout then 22 else 28
 	local barFontSize = if isMobileLayout then 10 else 12
+	-- On PC, stack the World Clock & Toast Notifications cleanly beneath the 290px-tall Minimap HUD
+	local minimapReserveY = if isMobileLayout then 0 else 298
 
 	local topRightRoot = Instance.new("Frame")
 	topRightRoot.Name = "TopRightTelemetryRoot"
 	topRightRoot.AnchorPoint = Vector2.new(1, 0)
-	topRightRoot.Position = UDim2.new(1, -rightEdgeInset, 0, safeTopY)
+	topRightRoot.Position = UDim2.new(1, -rightEdgeInset, 0, safeTopY + minimapReserveY)
 
 	-- Bottom-left semi-transparent Keybinds HUD (desktop only; hidden on mobile & Studio phone emulator)
 	local keybindsExpanded = true
@@ -142,7 +144,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	keybindsPanel.Name = "KeybindsHudPanel"
 	keybindsPanel.AnchorPoint = Vector2.new(0, 1)
 	keybindsPanel.Position = UDim2.new(0, 16, 1, -16)
-	keybindsPanel.Size = UDim2.fromOffset(204, 246)
+	keybindsPanel.Size = UDim2.fromOffset(204, 286)
 	keybindsPanel.ClipsDescendants = true
 	keybindsPanel.BackgroundColor3 = Color3.fromRGB(10, 13, 18)
 	keybindsPanel.BackgroundTransparency = 0.58
@@ -207,7 +209,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	local kbListFrame = Instance.new("Frame")
 	kbListFrame.Name = "Rows"
 	kbListFrame.Position = UDim2.fromOffset(10, 30)
-	kbListFrame.Size = UDim2.new(1, -18, 0, 210)
+	kbListFrame.Size = UDim2.new(1, -18, 0, 250)
 	kbListFrame.BackgroundTransparency = 1
 	kbListFrame.Parent = keybindsPanel
 
@@ -227,8 +229,11 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 		{ Key = "C", Desc = "Focus Scan" },
 		{ Key = "E", Desc = "Interact / Carve" },
 		{ Key = "R", Desc = "Reload" },
+		{ Key = "G", Desc = "Throwable (Aim)" },
 		{ Key = "Q", Desc = "Lock-On (Melee)" },
-		{ Key = "M", Desc = "SHD Terminal" },
+		{ Key = "TAB", Desc = "SHD Terminal" },
+		{ Key = "B", Desc = "Backpack" },
+		{ Key = "M", Desc = "Tactical Map" },
 	}
 
 	for idx, item in KEYBIND_ITEMS do
@@ -269,7 +274,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	local function toggleKeybindsPanel()
 		keybindsExpanded = not keybindsExpanded
 		kbListFrame.Visible = keybindsExpanded
-		keybindsPanel.Size = if keybindsExpanded then UDim2.fromOffset(204, 246) else UDim2.fromOffset(204, 32)
+		keybindsPanel.Size = if keybindsExpanded then UDim2.fromOffset(204, 286) else UDim2.fromOffset(204, 32)
 		kbToggleBtn.Text = if keybindsExpanded then "[\\] HIDE" else "[\\] SHOW"
 	end
 
@@ -876,7 +881,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	table.insert(
 		connections,
 		UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
-			if input.KeyCode == Enum.KeyCode.M then
+			if input.KeyCode == Enum.KeyCode.Tab then
 				lastMKeyPressedAt = os.clock()
 				return
 			end
@@ -893,7 +898,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 				submitWitnessReportNow()
 			elseif input.KeyCode == Enum.KeyCode.H then
 				remotes.MedicalUse:FireServer("Bandage")
-			elseif input.KeyCode == Enum.KeyCode.G then
+			elseif input.KeyCode == Enum.KeyCode.T then
 				remotes.MedicalUse:FireServer("Splint")
 			elseif input.KeyCode == Enum.KeyCode.J then
 				remotes.MedicalUse:FireServer("FieldMedkit")

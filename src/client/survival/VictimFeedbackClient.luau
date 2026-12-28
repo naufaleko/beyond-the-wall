@@ -192,13 +192,11 @@ function VictimFeedbackClient.new(charRemotes: CharacterRemoteBundle, options: V
 				local vitRatio = if typeof(vitAttr) == "number" then math.clamp(vitAttr, 0.0, 1.0) else 1.0
 
 				if isAliveNow and not (isDying or isDeadNow) then
-					if vitRatio <= 0.45 or (isBleeding and vitRatio <= 0.65) then
-						local hpFactor = math.clamp((0.45 - vitRatio) / 0.35, 0.0, 1.0)
-						local bleedFactor = if isBleeding
-							then math.clamp(0.28 + (0.65 - vitRatio) * 0.60, 0.25, 0.65)
-							else 0.0
-						healthLowIntensity = math.clamp(math.max(hpFactor, bleedFactor), 0.0, 1.0)
-						healthCritical = vitRatio <= 0.20
+					-- Only trigger heartbeat / EKG / low-HP critical pulse when vitality is truly red (<= 25%)
+					if vitRatio <= 0.25 then
+						local hpFactor = math.clamp((0.25 - vitRatio) / 0.22, 0.0, 1.0)
+						healthLowIntensity = math.clamp(0.25 + hpFactor * 0.75, 0.0, 1.0)
+						healthCritical = vitRatio <= 0.15
 					end
 				end
 
@@ -211,12 +209,11 @@ function VictimFeedbackClient.new(charRemotes: CharacterRemoteBundle, options: V
 					baseAlpha = 0.72
 				elseif isAgony then
 					baseAlpha = 0.42 + heartThrob * 0.24
-				elseif vitRatio < 0.75 or isBleeding then
-					local injuryFactor = math.clamp((0.75 - vitRatio) / 0.50, 0.0, 1.0)
-					local bleedPulse = if isBleeding
-						then (0.10 + heartThrob * 0.14)
-						else (injuryFactor * heartThrob * 0.08)
-					baseAlpha = math.clamp(injuryFactor * 0.38 + bleedPulse, 0.0, 0.58)
+				elseif vitRatio <= 0.25 then
+					local injuryFactor = math.clamp((0.25 - vitRatio) / 0.22, 0.0, 1.0)
+					baseAlpha = math.clamp(0.18 + injuryFactor * 0.28 + heartThrob * 0.14, 0.0, 0.58)
+				elseif isBleeding then
+					baseAlpha = 0.08
 				end
 			else
 				SwordAudioClient.SetLowHealthState(safeDt, 0.0, false, false)

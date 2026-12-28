@@ -36,6 +36,8 @@ local LimbHudMobileLayout = require(LimbUiFolder:WaitForChild("LimbHudMobileLayo
 local ShdInventoryView = require(LimbUiFolder:WaitForChild("ShdInventoryView"))
 local ShdWeaponBoard = require(LimbUiFolder:WaitForChild("ShdWeaponBoard"))
 local ShdTerminalHolo = require(LimbUiFolder:WaitForChild("ShdTerminalHolo"))
+local ShdMasteryWeb = require(LimbUiFolder:WaitForChild("ShdMasteryWeb"))
+local ShdTacticalMapClient = require(UiFolder:WaitForChild("ShdTacticalMapClient"))
 
 type LimbName = LimbTypes.LimbName
 type LimbStatus = LimbTypes.LimbStatus
@@ -559,6 +561,11 @@ function LimbHUD.new(callbacks: LimbHUDCallbacks): LimbHUD
 		end
 	end)
 
+	-- Disable default Roblox PlayerList so [Tab] cleanly opens/closes the SHD Terminal on PC
+	pcall(function()
+		game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
+	end)
+
 	table.insert(
 		self.Connections,
 		UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
@@ -566,8 +573,31 @@ function LimbHUD.new(callbacks: LimbHUDCallbacks): LimbHUD
 				return
 			end
 
-			if input.KeyCode == Enum.KeyCode.M and not gameProcessed then
-				self:Toggle()
+			if input.KeyCode == Enum.KeyCode.Tab then
+				if self.IsTerminalOpen then
+					self:Toggle()
+				elseif not gameProcessed and localPlayer:GetAttribute("ShdMapOpen") ~= true then
+					self:Toggle()
+				end
+				return
+			elseif input.KeyCode == Enum.KeyCode.B then
+				if self.IsTerminalOpen then
+					if self.ActiveTab == "Arsenal" then
+						self:Close()
+					else
+						self:_setTab("Arsenal")
+					end
+				elseif not gameProcessed and localPlayer:GetAttribute("ShdMapOpen") ~= true then
+					local char = localPlayer.Character
+					if not (char and char:GetAttribute(SurvivalTypes.Attributes.IsCarrying) == true) then
+						self:Open("Arsenal", false)
+					end
+				end
+				return
+			elseif input.KeyCode == Enum.KeyCode.M and self.IsTerminalOpen then
+				-- Allow jumping directly from Terminal menu into Tactical Big Map [M]
+				self:Close()
+				ShdTacticalMapClient.OpenBigMap()
 				return
 			end
 		end)
@@ -2412,7 +2442,7 @@ function LimbHUD:Open(tab: TerminalTabId?, fromStation: boolean?)
 		function(_actionName: string, inputState: Enum.UserInputState, inputObj: InputObject)
 			if inputState == Enum.UserInputState.Begin then
 				local kc = inputObj.KeyCode
-				if kc == Enum.KeyCode.Backspace then
+				if kc == Enum.KeyCode.Backspace or kc == Enum.KeyCode.Tab then
 					self:Close()
 				elseif kc == Enum.KeyCode.Q then
 					self.OpenedFromStation = false
@@ -3290,6 +3320,21 @@ function LimbHUD:_refreshStatsPane()
 end
 
 function LimbHUD:_refreshMasteryPane()
+	local snap = self.MasteryData
+	local activePerks = snap.ActivePerks or {}
+	local inShelter = isInSafeShelter()
+
+	if self.TabNavs.Mastery then
+		self.TabNavs.Mastery.TagLbl.Text = string.format("%d MP", snap.MasteryPointsAvailable or 0)
+	end
+
+	ShdMasteryWeb.Render(self.MasteryPane, snap, inShelter, self.IsTouch, self.Remotes, function()
+		self:_refreshMasteryPane()
+	end)
+	return
+end
+
+function LimbHUD:_legacyUnusedMasteryPaneRefresh()
 	local snap = self.MasteryData
 	local activePerks = snap.ActivePerks or {}
 	local inShelter = isInSafeShelter()

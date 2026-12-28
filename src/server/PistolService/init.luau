@@ -736,17 +736,19 @@ function PistolService.Start(remotes: RemoteBundle)
 				local upgRaw = gunTool:GetAttribute("WeaponUpgradeTier")
 				local upgTier = if typeof(upgRaw) == "number" then math.floor(upgRaw) else 0
 				local upgDef = if upgTier > 0 then WorkbenchConfig.GetWeaponUpgradeTier(upgTier) else nil
+				local modBon = WorkbenchConfig.EvaluateToolModBonuses(gunTool)
 				local dmgMult = if upgDef then upgDef.DamageMult else 1.0
 				local tearMult = if upgDef then upgDef.TearMult else 1.0
 				local pierceBonus = if upgDef then upgDef.ArmorPierceBonus else 0
 				local evaluated = WeaponConfig.EvaluateShot(stats, "Torso", shotDistance)
-				local perPelletTear = (stats.TearPower * tearMult) / math.max(1, pelletCount)
+				local perPelletTear = ((stats.TearPower + modBon.TearAdd) * tearMult) / math.max(1, pelletCount)
+				local perPelletDmg = (evaluated.LimbDamage + modBon.DamageAdd / math.max(1, pelletCount)) * dmgMult
 				LimbHealthService.MarkPlayerCombatTagged(shooter)
 				MonsterComponentService.ApplyHit(
 					shooter,
 					hitModel,
 					hitPartInst,
-					evaluated.LimbDamage * dmgMult,
+					perPelletDmg,
 					perPelletTear,
 					stats.ArmorPierce + pierceBonus,
 					stats.WeakpointMult,
@@ -820,6 +822,7 @@ function PistolService.Start(remotes: RemoteBundle)
 				local upgRawH = gunTool:GetAttribute("WeaponUpgradeTier")
 				local upgTierH = if typeof(upgRawH) == "number" then math.floor(upgRawH) else 0
 				local upgDefH = if upgTierH > 0 then WorkbenchConfig.GetWeaponUpgradeTier(upgTierH) else nil
+				local modBonH = WorkbenchConfig.EvaluateToolModBonuses(gunTool)
 				local dmgMultH = if upgDefH then upgDefH.DamageMult else 1.0
 
 				LimbHealthService.ApplyBulletWound(
@@ -827,7 +830,7 @@ function PistolService.Start(remotes: RemoteBundle)
 					hitLimb,
 					localOffset,
 					localNormal,
-					evaluated.VitalityDamage * weakMult * dmgMultH,
+					(evaluated.VitalityDamage + modBonH.DamageAdd / math.max(1, pelletCount)) * weakMult * dmgMultH,
 					evaluated.BleedRate * grazeInfo.Mult
 				)
 

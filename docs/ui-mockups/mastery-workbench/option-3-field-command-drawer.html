@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Option 3: Field Command Matrix (PC + Mobile Unified)</title>
+<style>
+  :root {
+    --bg: #080a0d;
+    --panel: #11151b;
+    --card: #181d25;
+    --card-hi: #222934;
+    --border: rgba(146, 155, 168, 0.24);
+    --orange: #f67420;
+    --orange-hover: #ff9044;
+    --orange-soft: rgba(246, 116, 32, 0.14);
+    --ink: #070a0e;
+    --text-1: #eef0f2;
+    --text-2: #c9d1dc;
+    --text-3: #929ba8;
+    --ok: #38e4a4;
+    --ok-bg: rgba(12, 44, 34, 0.72);
+    --amber: #ffbc20;
+    --red: #f84452;
+    --red-bg: rgba(68, 14, 20, 0.72);
+    --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text-1);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  button { font-family: inherit; font-size: 14px; color: inherit; }
+  button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .num { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+
+  .container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 16px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header + Filterable KPI Summary */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+  }
+  .header h1 { margin: 0; font-size: 19px; font-weight: 600; }
+  .header small { font-family: var(--font-mono); font-size: 12px; color: var(--orange); display: block; }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg-btn {
+    min-height: 44px;
+    padding: 0 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+  .seg-btn.active {
+    background: var(--orange);
+    color: var(--ink);
+    border-color: var(--orange);
+    font-weight: 600;
+  }
+
+  /* Clickable Summary Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .kpi-card {
+    min-height: 76px;
+    padding: 12px 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .kpi-card.active { border-left-color: var(--orange); background: var(--card); }
+  .kpi-card span { font-size: 12px; color: var(--text-3); }
+  .kpi-card strong { font-size: 20px; font-weight: 600; }
+
+  /* Card Matrix Layout */
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+  }
+  .recipe-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--border);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .recipe-card.special { border-top-color: var(--orange); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-title { margin: 0; font-size: 16px; font-weight: 600; }
+  .card-sub { font-size: 12px; color: var(--text-3); }
+  .pill {
+    display: inline-flex;
+    padding: 2px 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    border: 1px solid var(--border);
+  }
+  .pill.ok { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }
+  .pill.warn { border-color: var(--amber); color: var(--amber); }
+  .pill.bad { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+  .pill.accent { border-color: var(--orange); color: var(--orange); background: var(--orange-soft); }
+
+  .mat-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mat-chip {
+    padding: 4px 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-2);
+  }
+
+  .btn-cta {
+    min-height: 44px;
+    padding: 0 14px;
+    background: var(--orange);
+    color: var(--ink);
+    border: 0;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: auto;
+  }
+  .btn-cta:hover:not(:disabled) { background: var(--orange-hover); }
+  .btn-cta:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Vertical Mobile-Friendly Mastery Tree + Slide Inspector */
+  .mastery-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+    align-items: start;
+  }
+  .vtree-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .vtree-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .vnode {
+    min-height: 68px;
+    padding: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .vnode.selected { border-color: var(--orange); background: var(--card-hi); }
+  .vnode.unlocked { border-left-color: var(--ok); }
+  .vnode.ks { border-left-color: var(--amber); }
+
+  /* 3-Column Modular Upgrade Cards */
+  .mod3-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .mod-col {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .opt-tile {
+    min-height: 52px;
+    padding: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .opt-tile.active { border-color: var(--orange); background: var(--orange-soft); }
+
+  .toast {
+    padding: 10px 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--ok);
+    color: var(--text-1);
+  }
+  .hidden { display: none !important; }
+
+  @media (max-width: 1024px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mastery-wrap, .mod3-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .container { padding: 12px; }
+    .vtree-cols { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="header">
+    <div>
+      <small>OPTION 3 / FIELD COMMAND MATRIX (UNIFIED PC + MOBILE)</small>
+      <h1>Mastery & Workbench Command</h1>
+    </div>
+    <div class="seg">
+      <button id="mTab" class="seg-btn active" type="button">Mastery Tree</button>
+      <button id="cTab" class="seg-btn" type="button">Workbench Cards</button>
+      <button id="uTab" class="seg-btn" type="button">Modular Upgrade</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast">Tap KPI summary cards to filter crafting recipes, or inspect any Mastery branch node directly.</div>
+
+  <!-- MASTERY -->
+  <section id="paneMastery">
+    <div id="trackPills" class="seg" style="margin-bottom:12px;"></div>
+    <div class="mastery-wrap">
+      <div id="vTree" class="vtree-box"></div>
+      <aside id="vInsp" class="vtree-box"></aside>
+    </div>
+  </section>
+
+  <!-- CRAFT MATRIX -->
+  <section id="paneCraft" class="hidden">
+    <div id="kpiFilterRow" class="kpi-grid" style="margin-bottom:14px;"></div>
+    <div id="cardMatrix" class="matrix-grid"></div>
+  </section>
+
+  <!-- MODULAR UPGRADE -->
+  <section id="paneUpgrade" class="hidden">
+    <div id="wepSelectRow" class="seg" style="margin-bottom:14px;"></div>
+    <div id="mod3Grid" class="mod3-grid"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const TRACKS = {
+    Artisan: [
+      { id: "ART_1", code: "ART-1", name: "Precision Carve", req: 1, cost: 1, parent: null, desc: "+25% bonus monster parts on carve." },
+      { id: "ART_2A", code: "ART-2A", name: "Alloy Blueprints", req: 2, cost: 1, parent: "ART_1", desc: "Unlocks Ring 2 Special Weapons + -15% forge cost." },
+      { id: "ART_2B", code: "ART-2B", name: "Salvage Recycler", req: 2, cost: 1, parent: "ART_1", desc: "+30% crate salvage + unlocks T1->T2 Refining." },
+      { id: "ART_3A", code: "ART-3A", name: "Apex Schematic", req: 4, cost: 1, parent: "ART_2A", desc: "Unlocks Ring 3 Special Weapons + Skill Core crafting." },
+      { id: "ART_3B", code: "ART-3B", name: "Munitions Press", req: 4, cost: 1, parent: "ART_2B", desc: "+25% bonus ammo output on batch crafts." },
+      { id: "ART_K1", code: "KEY-A1", name: "Grand Forgemaster", req: 6, cost: 2, parent: "ART_3A", ks: true, desc: "Keystone: Skill Cores +25% potency, Upgrade costs -20%." },
+      { id: "ART_K2", code: "KEY-A2", name: "Master Armorsmith", req: 6, cost: 2, parent: "ART_3B", ks: true, desc: "Keystone: Armor +15% mitigation, 25% free craft refund." },
+    ],
+    Breaker: [
+      { id: "BRK_1", code: "BRK-1", name: "Armor Shatter", req: 1, cost: 1, parent: null, desc: "+25% TearPower vs armor plates." },
+      { id: "BRK_2A", code: "BRK-2A", name: "Shockwave Smash", req: 2, cost: 1, parent: "BRK_1", desc: "Armor break triggers 0.85s blast stagger." },
+      { id: "BRK_2B", code: "BRK-2B", name: "Concussive Impact", req: 2, cost: 1, parent: "BRK_1", desc: "+20% Core stagger duration." },
+      { id: "BRK_3A", code: "BRK-3A", name: "Cleaving Momentum", req: 4, cost: 1, parent: "BRK_2A", desc: "-18% stamina cost on heavy swings." },
+      { id: "BRK_3B", code: "BRK-3B", name: "Poise Crusher", req: 4, cost: 1, parent: "BRK_2B", desc: "+22% guard posture break." },
+      { id: "BRK_K1", code: "KEY-B1", name: "Titan Breaker", req: 6, cost: 2, parent: "BRK_3A", ks: true, desc: "Keystone: +40% TearPower & +15% exposed core DMG." },
+      { id: "BRK_K2", code: "KEY-B2", name: "Seismic Overdrive", req: 6, cost: 2, parent: "BRK_3B", ks: true, desc: "Keystone: Special skills [V] +25% stagger & +20% radius." },
+    ],
+    Scout: [
+      { id: "SCT_1", code: "SCT-1", name: "Trail Sense", req: 1, cost: 1, parent: null, desc: "+30% Focus Scan range and +12% reload." },
+      { id: "SCT_2A", code: "SCT-2A", name: "Track Scanner", req: 2, cost: 1, parent: "SCT_1", desc: "Share monster weakpoints with party." },
+      { id: "SCT_2B", code: "SCT-2B", name: "Ballistic Focus", req: 2, cost: 1, parent: "SCT_1", desc: "-22% recoil and +15% reload speed." },
+      { id: "SCT_3A", code: "SCT-3A", name: "Silent Stalker", req: 4, cost: 1, parent: "SCT_2A", desc: "-30% gear noise and +12% crouch speed." },
+      { id: "SCT_3B", code: "SCT-3B", name: "Optic Calibration", req: 4, cost: 1, parent: "SCT_2B", desc: "Scope attachments grant +15% weakpoint crit." },
+      { id: "SCT_K1", code: "KEY-S1", name: "Apex Pathfinder", req: 6, cost: 2, parent: "SCT_3A", ks: true, desc: "Keystone: Marked targets take +18% team damage." },
+      { id: "SCT_K2", code: "KEY-S2", name: "Weakpoint Hunter", req: 6, cost: 2, parent: "SCT_3B", ks: true, desc: "Keystone: +25% Crit DMG on exposed cores." },
+    ],
+    Medic: [
+      { id: "MED_1", code: "MED-1", name: "Combat Triage", req: 1, cost: 1, parent: null, desc: "Revive allies 1.8x faster." },
+      { id: "MED_2A", code: "MED-2A", name: "Adrenaline Triage", req: 2, cost: 1, parent: "MED_1", desc: "Revive restores +35 Stamina to both." },
+      { id: "MED_2B", code: "MED-2B", name: "Bone Setter", req: 2, cost: 1, parent: "MED_1", desc: "Splints restore +25 bonus limb HP." },
+      { id: "MED_3A", code: "MED-3A", name: "Rapid Tourniquet", req: 4, cost: 1, parent: "MED_2A", desc: "+25% bandage and medkit apply speed." },
+      { id: "MED_3B", code: "MED-3B", name: "Bio-Stabilizer", req: 4, cost: 1, parent: "MED_2B", desc: "-20% bleed tick rate after treatment." },
+      { id: "MED_K1", code: "KEY-M1", name: "Combat Lifesaver", req: 6, cost: 2, parent: "MED_3A", ks: true, desc: "Keystone: Revived allies gain 4s shield & +30 HP." },
+      { id: "MED_K2", code: "KEY-M2", name: "Field Surgeon", req: 6, cost: 2, parent: "MED_3B", ks: true, desc: "Keystone: Medkits heal broken legs." },
+    ],
+    Warden: [
+      { id: "WRD_1", code: "WRD-1", name: "Bounty License", req: 1, cost: 1, parent: null, desc: "+25% Gold payout from Bandits/Convoys." },
+      { id: "WRD_2A", code: "WRD-2A", name: "Warden Momentum", req: 2, cost: 1, parent: "WRD_1", desc: "+20% Gold and +25 Stamina on takedown." },
+      { id: "WRD_2B", code: "WRD-2B", name: "Peacekeeper", req: 2, cost: 1, parent: "WRD_1", desc: "-15% Rogue/Bandit damage taken." },
+      { id: "WRD_3A", code: "WRD-3A", name: "Convoy Intercept", req: 4, cost: 1, parent: "WRD_2A", desc: "Guaranteed bonus T2 salvage on convoy." },
+      { id: "WRD_3B", code: "WRD-3B", name: "Iron Bulwark", req: 4, cost: 1, parent: "WRD_2B", desc: "+12% parry window & reduced chip." },
+      { id: "WRD_K1", code: "KEY-W1", name: "High Marshal", req: 6, cost: 2, parent: "WRD_3A", ks: true, desc: "Keystone: +45% Gold & -20% Rogue damage." },
+      { id: "WRD_K2", code: "KEY-W2", name: "Sentinel Counter", req: 6, cost: 2, parent: "WRD_3B", ks: true, desc: "Keystone: Perfect deflect restores 30 Stamina." },
+    ]
+  };
+
+  const CARDS = [
+    { id: "C1", cat: "special", name: "OVERRIDE TWINS", sub: "Dual Blade / Astral (Ring 2)", req: "ART_2A", mats: ["2x Heavy Barrel", "2x Behemoth Tendon", "2x Crawler Bile", "1x Core Shard"], craftable: true },
+    { id: "C2", cat: "special", name: "TEMPEST LANCE", sub: "Halberd / Storm (Ring 2)", req: "ART_2A", mats: ["2x Heavy Barrel", "2x Horn Plate", "2x Behemoth Tendon", "1x Reactor"], craftable: true },
+    { id: "C3", cat: "special", name: "SOLARIS BLADE", sub: "Greatsword / Solar (Ring 3)", req: "ART_3A", mats: ["2x Heavy Barrel", "2x Carapace", "1x Volcanic Slag", "1x Apex Furnace"], craftable: true },
+    { id: "C4", cat: "special", name: "FORGEBREAKER", sub: "Warhammer / Pyro (Ring 3)", req: "ART_3A", mats: ["2x Heavy Barrel", "2x Horn Plate", "2x Volcanic Slag", "1x Apex Furnace"], craftable: true },
+    { id: "C5", cat: "ammo", name: "Light Ammo Batch (+36)", sub: "x3 Batch Press (+25% Artisan)", req: null, mats: ["3x Scrap Receiver", "3x Propellant"], craftable: true },
+    { id: "C6", cat: "refine", name: "Refine Heavy Barrel (T2)", sub: "T1 -> T2 Material Conversion", req: "ART_2B", mats: ["3x Scrap Receiver", "2x Tempered Spring"], craftable: true },
+  ];
+
+  const WEAPONS = [
+    { id: "Solaris", name: "SOLARIS BLADE", kind: "melee", tier: 1, att: "Serrated Edge", core: "Solar Core" },
+    { id: "Forgebreaker", name: "FORGEBREAKER", kind: "melee", tier: 2, att: "Weighted Pommel", core: "Pyro Core" },
+    { id: "Rifle", name: "FRONTIER RIFLE .308", kind: "firearm", tier: 1, att: "2.5x Tactical Scope", core: "Impact Core" },
+  ];
+
+  const state = {
+    pane: "mastery",
+    track: "Artisan",
+    nodeId: "ART_2A",
+    mp: 10,
+    unlocked: new Set(["ART_1", "ART_2A", "ART_2B"]),
+    ks: [],
+    filter: "all",
+    wepId: "Solaris",
+  };
+
+  function say(t) { document.getElementById("toast").textContent = t; }
+
+  function renderMastery() {
+    const tp = document.getElementById("trackPills");
+    tp.innerHTML = "";
+    Object.keys(TRACKS).forEach(k => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "seg-btn" + (state.track === k ? " active" : "");
+      b.textContent = `${k} (${TRACKS[k].filter(n => state.unlocked.has(n.id)).length}/7)`;
+      b.onclick = () => { state.track = k; state.nodeId = TRACKS[k][0].id; renderMastery(); };
+      tp.appendChild(b);
+    });
+
+    const nodes = TRACKS[state.track];
+    const vt = document.getElementById("vTree");
+    vt.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;"><strong>${state.track} Tree (Global MP: <span class="num" style="color:var(--orange)">${state.mp}</span>)</strong><span class="pill warn">Keystones ${state.ks.length}/2</span></div>`;
+
+    const mk = n => {
+      const unl = state.unlocked.has(n.id);
+      const eq = state.ks.includes(n.id);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = ["vnode", state.nodeId === n.id ? "selected" : "", unl ? "unlocked" : "", n.ks ? "ks" : ""].join(" ");
+      b.innerHTML = `<div style="display:flex;justify-content:space-between;"><span class="num" style="font-size:12px;color:var(--text-3)">${n.code}</span><span class="pill ${eq ? "warn" : unl ? "ok" : "accent"}">${eq ? "EQUIPPED" : unl ? "OWNED" : n.cost + " MP"}</span></div><strong>${n.name}</strong>`;
+      b.onclick = () => { state.nodeId = n.id; renderMastery(); };
+      return b;
+    };
+
+    vt.appendChild(mk(nodes[0]));
+    [[nodes[1], nodes[2]], [nodes[3], nodes[4]], [nodes[5], nodes[6]]].forEach(pair => {
+      const row = document.createElement("div");
+      row.className = "vtree-cols";
+      row.appendChild(mk(pair[0]));
+      row.appendChild(mk(pair[1]));
+      vt.appendChild(row);
+    });
+
+    const cur = nodes.find(x => x.id === state.nodeId) || nodes[0];
+    const unl = state.unlocked.has(cur.id);
+    const parentOk = !cur.parent || state.unlocked.has(cur.parent);
+    const canBuy = !unl && parentOk && state.mp >= cur.cost;
+    const eq = state.ks.includes(cur.id);
+
+    const insp = document.getElementById("vInsp");
+    insp.innerHTML = `
+      <span class="pill accent">${cur.code}</span>
+      <h2 style="margin:0;font-size:18px;">${cur.name}</h2>
+      <p style="margin:0;color:var(--text-2);">${cur.desc}</p>
+      <div style="font-size:13px;color:var(--text-3)">Prerequisite: ${cur.parent ? cur.parent : "None (Root)"}</div>
+      <button id="vBtn" class="btn-cta" type="button" ${!unl && !canBuy ? "disabled" : ""}>
+        ${!unl ? (canBuy ? `Unlock Node (${cur.cost} MP)` : "Unlock Parent First") : cur.ks ? (eq ? "Unequip Keystone" : "Equip Keystone") : "Permanent Passive Active"}
+      </button>
+    `;
+    if (unl && !cur.ks) insp.querySelector("#vBtn").disabled = true;
+    insp.querySelector("#vBtn").onclick = () => {
+      if (!unl && canBuy) { state.mp -= cur.cost; state.unlocked.add(cur.id); say(`Unlocked ${cur.name}.`); }
+      else if (unl && cur.ks) {
+        if (eq) state.ks = state.ks.filter(x => x !== cur.id);
+        else { if (state.ks.length >= 2) state.ks.pop(); state.ks.push(cur.id); }
+        say(`Keystone loadout updated (${state.ks.length}/2).`);
+      }
+      renderMastery();
+    };
+  }
+
+  function renderCraft() {
+    const kpis = [
+      { id: "all", label: "All Recipes", val: CARDS.length },
+      { id: "special", label: "Special Weapons", val: CARDS.filter(c => c.cat === "special").length },
+      { id: "ready", label: "Ready to Forge", val: CARDS.filter(c => !c.req || state.unlocked.has(c.req)).length },
+      { id: "locked", label: "Artisan Gated", val: CARDS.filter(c => c.req && !state.unlocked.has(c.req)).length },
+    ];
+    const row = document.getElementById("kpiFilterRow");
+    row.innerHTML = "";
+    kpis.forEach(k => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "kpi-card" + (state.filter === k.id ? " active" : "");
+      b.innerHTML = `<span>${k.label}</span><strong class="num">${k.val}</strong>`;
+      b.onclick = () => { state.filter = k.id; renderCraft(); };
+      row.appendChild(b);
+    });
+
+    const filtered = CARDS.filter(c => {
+      const locked = c.req && !state.unlocked.has(c.req);
+      if (state.filter === "special") return c.cat === "special";
+      if (state.filter === "ready") return !locked;
+      if (state.filter === "locked") return locked;
+      return true;
+    });
+
+    const grid = document.getElementById("cardMatrix");
+    grid.innerHTML = "";
+    filtered.forEach(c => {
+      const locked = c.req && !state.unlocked.has(c.req);
+      const card = document.createElement("article");
+      card.className = "recipe-card" + (c.cat === "special" ? " special" : "");
+      card.innerHTML = `
+        <div class="card-top">
+          <div><h3 class="card-title">${c.name}</h3><div class="card-sub">${c.sub}</div></div>
+          <span class="pill ${locked ? "bad" : "ok"}">${locked ? "LOCKED" : "READY"}</span>
+        </div>
+        <div class="mat-chips">${c.mats.map(m => `<span class="mat-chip num">${m}</span>`).join("")}</div>
+        <button class="btn-cta" type="button" ${locked ? "disabled" : ""}>${locked ? "Unlock " + c.req + " in Mastery" : "Forge Now"}</button>
+      `;
+      card.querySelector(".btn-cta").onclick = () => say(`Forged ${c.name} successfully.`);
+      grid.appendChild(card);
+    });
+  }
+
+  function renderUpgrade() {
+    const row = document.getElementById("wepSelectRow");
+    row.innerHTML = "";
+    WEAPONS.forEach(w => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "seg-btn" + (state.wepId === w.id ? " active" : "");
+      b.textContent = `${w.name} (T${w.tier})`;
+      b.onclick = () => { state.wepId = w.id; renderUpgrade(); };
+      row.appendChild(b);
+    });
+
+    const w = WEAPONS.find(x => x.id === state.wepId) || WEAPONS[0];
+    const atts = w.kind === "firearm" ? ["Tactical Silencer", "2.5x Tactical Scope", "Extended Mag"] : ["Serrated Edge", "Weighted Pommel", "Kinetic Grip"];
+    const cores = ["Solar Core", "Pyro Core", "Storm Core", "Astral Core", "Impact Core"];
+
+    const g = document.getElementById("mod3Grid");
+    g.innerHTML = `
+      <div class="mod-col">
+        <span class="pill accent">SLOT 1 / FRAME</span>
+        <h3 style="margin:0;">Frame Tier ${w.tier} / 3</h3>
+        <p style="margin:0;color:var(--text-2);">Permanent base damage, tear, and handling boost.</p>
+        <button id="uTier" class="btn-cta" type="button" ${w.tier >= 3 ? "disabled" : ""}>${w.tier >= 3 ? "Max Tier III" : `Upgrade to Tier ${w.tier + 1}`}</button>
+      </div>
+      <div class="mod-col">
+        <span class="pill ok">SLOT 2 / ATTACHMENT</span>
+        <h3 style="margin:0;">${w.att}</h3>
+        <div id="uAtts" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="mod-col">
+        <span class="pill warn">SLOT 3 / SKILL CORE</span>
+        <h3 style="margin:0;">${w.core}</h3>
+        <div id="uCores" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    `;
+    g.querySelector("#uTier").onclick = () => { if (w.tier < 3) { w.tier++; say(`Upgraded ${w.name} to Tier ${w.tier}.`); renderUpgrade(); } };
+    atts.forEach(a => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt-tile" + (w.att === a ? " active" : "");
+      b.textContent = a;
+      b.onclick = () => { w.att = a; say(`Mounted ${a} on ${w.name}.`); renderUpgrade(); };
+      g.querySelector("#uAtts").appendChild(b);
+    });
+    cores.forEach(c => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt-tile" + (w.core === c ? " active" : "");
+      b.textContent = c;
+      b.onclick = () => { w.core = c; say(`Slotted ${c} on ${w.name}.`); renderUpgrade(); };
+      g.querySelector("#uCores").appendChild(b);
+    });
+  }
+
+  function render() {
+    document.getElementById("paneMastery").classList.toggle("hidden", state.pane !== "mastery");
+    document.getElementById("paneCraft").classList.toggle("hidden", state.pane !== "craft");
+    document.getElementById("paneUpgrade").classList.toggle("hidden", state.pane !== "upgrade");
+    document.getElementById("mTab").classList.toggle("active", state.pane === "mastery");
+    document.getElementById("cTab").classList.toggle("active", state.pane === "craft");
+    document.getElementById("uTab").classList.toggle("active", state.pane === "upgrade");
+    if (state.pane === "mastery") renderMastery();
+    else if (state.pane === "craft") renderCraft();
+    else renderUpgrade();
+  }
+
+  document.getElementById("mTab").onclick = () => { state.pane = "mastery"; render(); };
+  document.getElementById("cTab").onclick = () => { state.pane = "craft"; render(); };
+  document.getElementById("uTab").onclick = () => { state.pane = "upgrade"; render(); };
+  render();
+})();
+</script>
+</body>
+</html>

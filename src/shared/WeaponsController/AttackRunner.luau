@@ -29,6 +29,9 @@ function AttackRunner.finishAttack(self, softBlendOut)
 		self.lastAttackLowerBlend = 0
 		self.character:SetAttribute('WeaponOverrideWeight', 0)
 	end
+	if self.attackKind == 'combo' and self.attackSpec and self.attackSpec.finisherCooldown and self.attackSpec.finisherCooldown > 0 then
+		self.comboCooldownUntil = os.clock() + self.attackSpec.finisherCooldown
+	end
 	self.attacking = false
 	self.bufferedCombo = false
 	self.attackKind = nil
@@ -212,6 +215,7 @@ function AttackRunner.tryPrimaryAttack(self)
 	if self.character:GetAttribute('DuelLockedOn') == true or self.character:GetAttribute('SurvivalDuelLockedOn') == true then return end
 	if self.character:GetAttribute('SurvivalProneToggled') == true then return end
 	if os.clock() < self.equipGraceUntil then return end
+	if self.comboCooldownUntil and os.clock() < self.comboCooldownUntil then return end
 	if not self.equippedTool or self.equippedTool.Parent ~= self.character then return end
 	if isRagdollBlocked(self.character) then return end
 
@@ -219,9 +223,13 @@ function AttackRunner.tryPrimaryAttack(self)
 		if self.attackKind == 'combo' then
 			local p = self.animTime / math.max(0.05, self.animDur)
 			local cancelAt = (self.attackSpec and self.attackSpec.comboCancelAt) or Config.comboCancelAt or 0.68
+			if self.attackSpec and self.attackSpec.finisherCooldown and self.attackSpec.finisherCooldown > 0 then
+				-- Do not allow cancelling out of a finisher into a fresh combo loop
+				return
+			end
 			if p >= cancelAt then
 				AttackRunner.startComboStep(self)
-			elseif p >= 0.35 then
+			elseif p >= 0.45 then
 				self.bufferedCombo = true
 			end
 		end

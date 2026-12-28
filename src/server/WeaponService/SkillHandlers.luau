@@ -15,6 +15,8 @@ local MonsterComponentService = require(ServerRoot:WaitForChild('survival'):Wait
 
 local Wounds = require(script.Parent:WaitForChild('Wounds'))
 local MeleeService = require(ServerRoot:WaitForChild('survival'):WaitForChild('MeleeService'))
+local MasteryService = require(ServerRoot:WaitForChild('survival'):WaitForChild('MasteryService'))
+local WorkbenchConfig = require(ReplicatedStorage:WaitForChild('Shared'):WaitForChild('survival'):WaitForChild('WorkbenchConfig'))
 
 local SkillHandlers = {}
 
@@ -223,11 +225,26 @@ function SkillHandlers.bind(skillRemote, vfxBroadcast)
 		if MeleeService.IsAttackerIncapacitated(ch) then return end
 		local key = tostring(player.UserId) .. weaponId
 		if readyAt[key] and now < readyAt[key] then return end
-		readyAt[key] = now + wCfg.slamCooldown * 0.85 -- small allowance for network jitter
+		local modBon = WorkbenchConfig.EvaluateToolModBonuses(tool)
+		local mBon = MasteryService.GetBonuses(player)
+		local cdMult = math.clamp(mBon.SkillCooldownMult + modBon.CooldownMultDelta, 0.45, 1.0)
+		readyAt[key] = now + wCfg.slamCooldown * 0.85 * cdMult -- small allowance for network jitter
 
 		-- Dikunci pas cast, biar damage yang telat nggak berubah kalau tool diganti
 		local damageMult, tearMult, pierce = MeleeService.GetDamageBonuses(player, tool)
-		local bonus = { damage = damageMult, tear = tearMult, pierce = pierce }
+		local corePotency = if modBon.CoreElementTag then mBon.SkillCorePotencyMult else 1.0
+		local bonus = {
+			damage = damageMult * (1 + (modBon.DamageAdd * corePotency) / 40),
+			tear = tearMult * (1 + (modBon.TearAdd * corePotency) / 40),
+			pierce = pierce,
+		}
+		if modBon.StaminaRefundOnHit > 0 and ch then
+			local curStam = ch:GetAttribute('SurvivalStamina')
+			local maxStam = ch:GetAttribute('SurvivalMaxStamina')
+			if typeof(curStam) == 'number' and typeof(maxStam) == 'number' then
+				ch:SetAttribute('SurvivalStamina', math.min(maxStam, curStam + modBon.StaminaRefundOnHit))
+			end
+		end
 
 		if sk.kind == 'solarWave' then
 			local held = if chargeStart[player] then (now - chargeStart[player]) / sk.chargeTime + 0.15 else 0

@@ -91,9 +91,10 @@ function GaitCalibrator.calibrate(self)
 		targetAtt.Name = self.character.Name .. '_' .. side .. 'GaitTarget'
 		targetAtt.Parent = workspace.Terrain
 
+		-- Far-forward knee pole on HRP at knee height locks the IK bend plane so Idle hip sway never swings the knees laterally
 		local poleAtt = Instance.new('Attachment')
 		poleAtt.Name = side .. 'GaitKneePole'
-		poleAtt.Position = Vector3.new(sideSign * math.max(0.55, halfHipX * 1.4), -0.35, -3.8)
+		poleAtt.Position = Vector3.new(sideSign * math.max(0.55, halfHipX * 1.35), -1.5, -20.0)
 		poleAtt.Parent = self.hrp
 
 		local ik = Instance.new('IKControl')

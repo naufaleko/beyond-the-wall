@@ -327,7 +327,8 @@ function LocomotionStep.updateFacingAndTurn(self, stepDt, cam, airborne, steerin
 				if math.abs(rem) < math.rad(3) then
 					self.turnTargetYaw = nil
 				else
-					local stepYaw = rYaw + rem * (1 - math.exp(-Config.turnInPlace.turnRate * stepDt))
+					local turnRate = Config.turnInPlace.turnRate or 10.0
+					local stepYaw = rYaw + rem * (1 - math.exp(-turnRate * stepDt))
 					self.root.CFrame = CFrame.new(self.root.Position) * CFrame.Angles(0, stepYaw, 0)
 				end
 			end

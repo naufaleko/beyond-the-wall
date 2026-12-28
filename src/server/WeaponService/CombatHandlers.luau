@@ -12,7 +12,9 @@ local MonsterComponentService = require(ServerRoot:WaitForChild('survival'):Wait
 local SkillHandlers = require(script.Parent:WaitForChild('SkillHandlers'))
 local Wounds = require(script.Parent:WaitForChild('Wounds'))
 local MeleeService = require(ServerRoot:WaitForChild('survival'):WaitForChild('MeleeService'))
+local MasteryService = require(ServerRoot:WaitForChild('survival'):WaitForChild('MasteryService'))
 local DuelConfig = require(ReplicatedStorage.Shared:WaitForChild('survival'):WaitForChild('DuelConfig'))
+local WorkbenchConfig = require(ReplicatedStorage.Shared:WaitForChild('survival'):WaitForChild('WorkbenchConfig'))
 
 -- TODO: samain angka fallback ini sama balance lo, atau isi hitDamage/finisherDamage di Config
 local LIGHT_DAMAGE, HEAVY_DAMAGE, FINISHER_MULT = 24, 34, 1.5
@@ -89,13 +91,23 @@ end
 -- Return true kalau ditangkis.
 local function applyDamageToTarget(player, tool, targetModel, dir, damage, weaponId, info)
 	local damageMult, tearMult, pierce = MeleeService.GetDamageBonuses(player, tool)
-	local dealt = damage * damageMult
+	local modBon = WorkbenchConfig.EvaluateToolModBonuses(tool)
+	local mBon = MasteryService.GetBonuses(player)
+	local coreScale = if modBon.CoreElementTag then mBon.SkillCorePotencyMult else 1.0
+	local dealt = (damage + modBon.DamageAdd * coreScale) * damageMult
 	targetModel:SetAttribute('LastServerDmg', dealt)
 	targetModel:SetAttribute('LastServerDmgWeapon', weaponId)
+	if modBon.StaminaRefundOnHit > 0 and player.Character then
+		local curStam = player.Character:GetAttribute('SurvivalStamina')
+		local maxStam = player.Character:GetAttribute('SurvivalMaxStamina')
+		if typeof(curStam) == 'number' and typeof(maxStam) == 'number' then
+			player.Character:SetAttribute('SurvivalStamina', math.min(maxStam, curStam + modBon.StaminaRefundOnHit * 0.35))
+		end
+	end
 	if targetModel:GetAttribute('IsMonster') == true then
 		local hitPos = info.HitPos or targetModel:GetPivot().Position
 		local hitPart = findBestMonsterHitPart(targetModel, hitPos)
-		local tearPower = math.floor(damage * 1.35 * tearMult)
+		local tearPower = math.floor((damage * 1.35 + modBon.TearAdd * coreScale) * tearMult)
 		MonsterComponentService.ApplyHit(player, targetModel, hitPart, dealt, tearPower, 0.35 + pierce, 1.0, hitPos, -dir, weaponId)
 	elseif targetModel:GetAttribute('LimbHealthTracked') == true then
 		return Wounds.apply(player, targetModel, dir, dealt, info)

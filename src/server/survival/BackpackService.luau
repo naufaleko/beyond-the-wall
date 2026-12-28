@@ -22,6 +22,9 @@ type ArmorSlotId = SurvivalTypes.ArmorSlotId
 type BackpackSnapshot = SurvivalTypes.BackpackSnapshot
 type SurvivalRemoteBundle = SurvivalTypes.SurvivalRemoteBundle
 
+type WeaponModSlot = SurvivalTypes.WeaponModSlot
+type WeaponModLoadout = SurvivalTypes.WeaponModLoadout
+
 type PlayerBackpackState = {
 	HotbarWeapons: { string },
 	ReserveWeapons: { string },
@@ -33,6 +36,8 @@ type PlayerBackpackState = {
 	EquippedArmor: { [ArmorSlotId]: string },
 	OwnedArmor: { [string]: boolean },
 	WeaponUpgrades: { [string]: number },
+	OwnedWeaponMods: { [string]: boolean },
+	WeaponMods: { [string]: WeaponModLoadout },
 }
 
 local BackpackService = {}
@@ -108,6 +113,8 @@ local function createDefaultState(): PlayerBackpackState
 		EquippedArmor = eqArmor,
 		OwnedArmor = owned,
 		WeaponUpgrades = {},
+		OwnedWeaponMods = {},
+		WeaponMods = {},
 	}
 end
 
@@ -407,19 +414,93 @@ local function ensureHotbarToolsOnPlayer(player: Player)
 
 	for slotIdx, wId in state.HotbarWeapons do
 		local tier = math.clamp(math.floor(state.WeaponUpgrades[wId] or 0), 0, WorkbenchConfig.MaxWeaponUpgradeTier)
+		local mods = state.WeaponMods[wId]
 		local existing = findLiveTool(player, wId)
 		if existing then
 			existing:SetAttribute(SLOT_ATTR, slotIdx)
 			existing:SetAttribute("WeaponUpgradeTier", tier)
+			existing:SetAttribute("WeaponMod_Muzzle", if mods and mods.Muzzle then mods.Muzzle else "")
+			existing:SetAttribute("WeaponMod_Optic", if mods and mods.Optic then mods.Optic else "")
+			existing:SetAttribute("WeaponMod_Core", if mods and mods.Core then mods.Core else "")
 			bindToolAmmoPersistence(state, existing)
 		else
 			local created = buildToolForWeapon(wId, state.SavedAmmoByWeapon[wId])
 			created:SetAttribute(SLOT_ATTR, slotIdx)
 			created:SetAttribute("WeaponUpgradeTier", tier)
+			created:SetAttribute("WeaponMod_Muzzle", if mods and mods.Muzzle then mods.Muzzle else "")
+			created:SetAttribute("WeaponMod_Optic", if mods and mods.Optic then mods.Optic else "")
+			created:SetAttribute("WeaponMod_Core", if mods and mods.Core then mods.Core else "")
 			bindToolAmmoPersistence(state, created)
 			created.Parent = bp
 		end
 	end
+end
+
+function BackpackService.HasWeaponMod(player: Player, modId: string): boolean
+	if not player.Parent or modId == "" then
+		return false
+	end
+	return getState(player).OwnedWeaponMods[modId] == true
+end
+
+function BackpackService.UnlockWeaponMod(player: Player, modId: string): boolean
+	if not player.Parent or WorkbenchConfig.GetWeaponMod(modId) == nil then
+		return false
+	end
+	local state = getState(player)
+	state.OwnedWeaponMods[modId] = true
+	syncPlayer(player)
+	return true
+end
+
+function BackpackService.GetWeaponMods(player: Player, weaponId: string): WeaponModLoadout
+	if not player.Parent or weaponId == "" then
+		return {}
+	end
+	local mods = getState(player).WeaponMods[weaponId]
+	if not mods then
+		return {}
+	end
+	return {
+		Muzzle = mods.Muzzle,
+		Optic = mods.Optic,
+		Core = mods.Core,
+	}
+end
+
+function BackpackService.SetWeaponMod(player: Player, weaponId: string, slot: WeaponModSlot, modId: string?): boolean
+	if not player.Parent or BackpackConfig.GetWeaponEntry(weaponId) == nil then
+		return false
+	end
+	if slot ~= "Muzzle" and slot ~= "Optic" and slot ~= "Core" then
+		return false
+	end
+	local state = getState(player)
+	if modId ~= nil and modId ~= "" then
+		local modDef = WorkbenchConfig.GetWeaponMod(modId)
+		if not modDef or modDef.Slot ~= slot or not state.OwnedWeaponMods[modId] then
+			return false
+		end
+	end
+	local entry = state.WeaponMods[weaponId]
+	if not entry then
+		entry = {}
+		state.WeaponMods[weaponId] = entry
+	end
+	local cleanId: string? = if modId and modId ~= "" then modId else nil
+	if slot == "Muzzle" then
+		entry.Muzzle = cleanId
+	elseif slot == "Optic" then
+		entry.Optic = cleanId
+	else
+		entry.Core = cleanId
+	end
+	local live = findLiveTool(player, weaponId)
+	if live then
+		live:SetAttribute("WeaponMod_" .. slot, cleanId or "")
+	end
+	syncPlayer(player)
+	return true
 end
 
 function BackpackService.GetWeaponUpgradeTier(player: Player, weaponId: string): number
@@ -447,6 +528,10 @@ end
 
 function BackpackService.GetSnapshot(player: Player): BackpackSnapshot
 	local state = getState(player)
+	local modsCopy: { [string]: WeaponModLoadout } = {}
+	for wId, m in state.WeaponMods do
+		modsCopy[wId] = { Muzzle = m.Muzzle, Optic = m.Optic, Core = m.Core }
+	end
 	return {
 		HotbarWeapons = table.clone(state.HotbarWeapons),
 		ReserveWeapons = table.clone(state.ReserveWeapons),
@@ -457,6 +542,8 @@ function BackpackService.GetSnapshot(player: Player): BackpackSnapshot
 		EquippedArmor = table.clone(state.EquippedArmor),
 		OwnedArmor = table.clone(state.OwnedArmor),
 		WeaponUpgrades = table.clone(state.WeaponUpgrades),
+		OwnedWeaponMods = table.clone(state.OwnedWeaponMods),
+		WeaponMods = modsCopy,
 	}
 end
 
@@ -1140,6 +1227,10 @@ function BackpackService.ExportProfileData(player: Player): { [string]: any }
 			end
 		end
 	end
+	local modsExport: { [string]: WeaponModLoadout } = {}
+	for wId, m in state.WeaponMods do
+		modsExport[wId] = { Muzzle = m.Muzzle, Optic = m.Optic, Core = m.Core }
+	end
 	return {
 		HotbarWeapons = table.clone(state.HotbarWeapons),
 		ReserveWeapons = table.clone(state.ReserveWeapons),
@@ -1151,6 +1242,8 @@ function BackpackService.ExportProfileData(player: Player): { [string]: any }
 		EquippedArmor = table.clone(state.EquippedArmor),
 		OwnedArmor = table.clone(state.OwnedArmor),
 		WeaponUpgrades = table.clone(state.WeaponUpgrades),
+		OwnedWeaponMods = table.clone(state.OwnedWeaponMods),
+		WeaponMods = modsExport,
 	}
 end
 
@@ -1290,6 +1383,40 @@ function BackpackService.ApplyProfileData(player: Player, rawData: unknown)
 					local clamped = math.clamp(math.floor(rawTier), 0, WorkbenchConfig.MaxWeaponUpgradeTier)
 					if clamped > 0 then
 						state.WeaponUpgrades[wId] = clamped
+					end
+				end
+			end
+		end
+
+		if type(data.OwnedWeaponMods) == "table" then
+			for modId, flag in data.OwnedWeaponMods :: { [string]: any } do
+				if flag == true and WorkbenchConfig.GetWeaponMod(modId) ~= nil then
+					state.OwnedWeaponMods[modId] = true
+				end
+			end
+		end
+
+		if type(data.WeaponMods) == "table" then
+			for wId, rawEntry in data.WeaponMods :: { [string]: any } do
+				if BackpackConfig.GetWeaponEntry(wId) ~= nil and type(rawEntry) == "table" then
+					local clean: WeaponModLoadout = {}
+					for _, slotKey: WeaponModSlot in { "Muzzle", "Optic", "Core" } do
+						local mId = (rawEntry :: any)[slotKey]
+						if type(mId) == "string" and state.OwnedWeaponMods[mId] then
+							local mDef = WorkbenchConfig.GetWeaponMod(mId)
+							if mDef and mDef.Slot == slotKey then
+								if slotKey == "Muzzle" then
+									clean.Muzzle = mId
+								elseif slotKey == "Optic" then
+									clean.Optic = mId
+								else
+									clean.Core = mId
+								end
+							end
+						end
+					end
+					if clean.Muzzle or clean.Optic or clean.Core then
+						state.WeaponMods[wId] = clean
 					end
 				end
 			end
