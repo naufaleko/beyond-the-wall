@@ -205,11 +205,12 @@ function GaitCalibrator.probeGround(self, worldXZ, baseFloorY, travelDir)
 					local p2 = Vector3.new(worldXZ.X + travelDir.X * nudge, startY, worldXZ.Z + travelDir.Z * nudge)
 					local h2 = groundCast(p2, castDist, self.sensorSize, self.rayParams)
 					if h2 and h2.Normal.Y >= 0.72 and h2.Position.Y <= maxStepY then
-						return h2.Position, h2.Normal.Unit, h2.Material
+						return Vector3.new(p2.X, h2.Position.Y, p2.Z), h2.Normal.Unit, h2.Material
 					end
 				end
 			end
-			return hit.Position, hit.Normal.Unit, hit.Material
+			-- Keep the queried XZ: a blockcast contact point wanders across the box face every frame
+			return Vector3.new(worldXZ.X, hit.Position.Y, worldXZ.Z), hit.Normal.Unit, hit.Material
 		end
 
 		-- Fallback raycast directly beneath if Blockcast clipped an overhead ledge.

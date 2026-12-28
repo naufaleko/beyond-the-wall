@@ -240,9 +240,12 @@ function TerrainFootIK.stepHealthyTerrainIK(
 	local footGroundSpread = if lHitOk and rHitOk then math.abs(lHitPos.Y - rHitPos.Y) else 0.0
 	local minNormalY = math.min(if lHitOk then lNormal.Y else 1.0, if rHitOk then rNormal.Y else 1.0)
 	local maxFloorRise = math.max(if lHitOk then lDeltaY else 0.0, if rHitOk then rDeltaY else 0.0)
-	local isUnevenTerrain = footGroundSpread > (0.032 * legScale)
-		or minNormalY < 0.992
-		or maxFloorRise > (0.24 * legScale)
+	-- Hysteresis stops the terrain layer toggling every frame near the thresholds
+	local keep = if self.WasUnevenTerrain then 0.65 else 1.0
+	local isUnevenTerrain = footGroundSpread > (0.032 * legScale * keep)
+		or minNormalY < (if self.WasUnevenTerrain then 0.995 else 0.992)
+		or maxFloorRise > (0.24 * legScale * keep)
+	self.WasUnevenTerrain = isUnevenTerrain
 
 	local minDeltaY = 0.0
 	if isUnevenTerrain then

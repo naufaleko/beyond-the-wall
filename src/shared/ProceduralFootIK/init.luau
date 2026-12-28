@@ -24,6 +24,9 @@ local STEP_TRIGGER_MOVING = 0.80
 local STEP_LEAD_TIME = 0.19
 local MAX_STEP_LEAD = 1.15
 local OVERSTRETCH_EMERGENCY_DIST = 2.05
+local VELOCITY_SMOOTH_RATE = 10.0
+-- Ground checks flicker for a frame or two, especially on replicated NPCs
+local AIRBORNE_GRACE = 0.15
 
 function ProceduralFootIK.new(character: Model, rootPart: BasePart, lowerTorso: BasePart): ProceduralFootIK?
 	local rootJoint = lowerTorso:FindFirstChild("Root")
@@ -62,6 +65,9 @@ function ProceduralFootIK.new(character: Model, rootPart: BasePart, lowerTorso: 
 		WasIdlePlanting = false,
 		SmoothedFkStanceReachY = -(leftLeg.ThighLength + leftLeg.ShinLength + leftLeg.SoleOffset),
 		FkStanceCalibrated = false,
+		SmoothedVelXZ = Vector3.zero,
+		AirTime = 0.0,
+		WasUnevenTerrain = false,
 		LiveLegScale = initScale,
 		LastMetricsRefreshClock = os.clock(),
 	}, ProceduralFootIK)
@@ -111,6 +117,8 @@ function ProceduralFootIK:Reset()
 	self.RightLeg.StepProgress = 0.0
 	self:ResetTerrainState()
 	self.FkStanceCalibrated = false
+	self.SmoothedVelXZ = Vector3.zero
+	self.AirTime = 0.0
 end
 
 function ProceduralFootIK:_sampleFoothold(xzPos: Vector3, refY: number): (Vector3, Vector3, boolean)
@@ -156,6 +164,12 @@ function ProceduralFootIK:_updateLegFoothold(
 		then downhillDir * (math.clamp((slopeAngleDeg - 10.0) * 0.015, 0.0, 0.35) * scale)
 		else Vector3.zero
 
+	local function keepOnOwnSide(xz: Vector3): Vector3
+		local minSide = 0.35 * scale
+		local side = (xz - rootPos):Dot(rightFlat) * leg.SideSign
+		return if side < minSide then xz + rightFlat * (leg.SideSign * (minSide - side)) else xz
+	end
+
 	local restXZ = rootPos + (rightFlat * (leg.SideSign * stanceHalfWidth)) + idleUnloadBias
 	local idealXZ = restXZ + leadVec + slopeBias
 	local groundPos, groundNormal, hitFloor = self:_sampleFoothold(idealXZ, rootPos.Y)
@@ -170,7 +184,20 @@ function ProceduralFootIK:_updateLegFoothold(
 		return leg.PlantedPos + Vector3.new(0.0, leg.SoleOffset, 0.0), Vector3.yAxis, false
 	end
 
-	if not leg.Initialized or (leg.PlantedPos - groundPos).Magnitude > (LegSolver.TELEPORT_RESET_DIST * math.max(scale, 0.75)) then
+	local teleportDist = LegSolver.TELEPORT_RESET_DIST * math.max(scale, 0.75)
+	if not leg.Initialized then
+		-- Start from where the foot really is so entering stumble does not pop it
+		local footPos, footNormal, footHit = self:_sampleFoothold(leg.FootPart.Position, rootPos.Y)
+		if footHit and (footPos - groundPos).Magnitude <= teleportDist then
+			leg.PlantedPos = footPos
+			leg.PlantedNormal = footNormal
+			leg.IsStepping = false
+			leg.StepProgress = 0.0
+			leg.Initialized = true
+		end
+	end
+
+	if not leg.Initialized or (leg.PlantedPos - groundPos).Magnitude > teleportDist then
 		leg.PlantedPos = groundPos
 		leg.PlantedNormal = groundNormal
 		leg.IsStepping = false
@@ -183,8 +210,13 @@ function ProceduralFootIK:_updateLegFoothold(
 
 	if leg.IsStepping then
 		if leg.StepProgress < 0.55 then
-			leg.StepTargetPos = leg.StepTargetPos:Lerp(groundPos, 1.0 - math.exp(-14.0 * dt))
-			leg.StepTargetNormal = groundNormal
+			-- Retargeting must respect the midline too, or the landed foot steps again at once
+			local newPos, newNormal, newHit = self:_sampleFoothold(keepOnOwnSide(idealXZ), rootPos.Y)
+			if newHit then
+				local alpha = 1.0 - math.exp(-14.0 * dt)
+				leg.StepTargetPos = leg.StepTargetPos:Lerp(newPos, alpha)
+				leg.StepTargetNormal = leg.StepTargetNormal:Lerp(newNormal, alpha)
+			end
 		end
 
 		leg.StepProgress = math.min(1.0, leg.StepProgress + dt / math.max(leg.StepDuration, 0.08))
@@ -192,7 +224,7 @@ function ProceduralFootIK:_updateLegFoothold(
 		local eased = s * s * (3.0 - 2.0 * s)
 
 		local lerpedPos = leg.StepStartPos:Lerp(leg.StepTargetPos, eased)
-		local arcLift = math.sin(s * math.pi) * leg.StepArcHeight
+		local arcLift = math.sin(s * math.pi) ^ 2 * leg.StepArcHeight
 		local lerpedNormal = leg.StepStartNormal:Lerp(leg.StepTargetNormal, eased)
 		local footPos = lerpedPos + Vector3.new(0.0, arcLift, 0.0)
 
@@ -224,13 +256,7 @@ function ProceduralFootIK:_updateLegFoothold(
 	if (horizErr >= triggerDist or crossedMidline) and (not otherLeg.IsStepping or canOverlapEmergency) then
 		local jitterSide = (math.random() * 2.0 - 1.0) * 0.14 * scale * jitterScale
 		local jitterFwd = (math.random() * 2.0 - 1.0) * 0.12 * scale * jitterScale
-		local targetCandidateXZ = idealXZ + rightFlat * jitterSide + lookFlat * jitterFwd
-
-		local minCandSide = 0.35 * scale
-		local candSide = (targetCandidateXZ - rootPos):Dot(rightFlat) * leg.SideSign
-		if candSide < minCandSide then
-			targetCandidateXZ += rightFlat * (leg.SideSign * (minCandSide - candSide))
-		end
+		local targetCandidateXZ = keepOnOwnSide(idealXZ + rightFlat * jitterSide + lookFlat * jitterFwd)
 
 		local targetPos, targetNormal = self:_sampleFoothold(targetCandidateXZ, rootPos.Y)
 		local heightDiff = math.max(0.0, targetPos.Y - leg.PlantedPos.Y)
@@ -290,7 +316,11 @@ function ProceduralFootIK:Step(
 	local rootCF = self.RootPart.CFrame
 	local rootPos = rootCF.Position
 	local vel = self.RootPart.AssemblyLinearVelocity
-	local velXZ = Vector3.new(vel.X, 0.0, vel.Z)
+	local rawVelXZ = Vector3.new(vel.X, 0.0, vel.Z)
+	self.SmoothedVelXZ = self.SmoothedVelXZ:Lerp(rawVelXZ, 1.0 - math.exp(-VELOCITY_SMOOTH_RATE * dt))
+	local velXZ = self.SmoothedVelXZ
+	self.AirTime = if isGrounded then 0.0 else self.AirTime + dt
+	isGrounded = self.AirTime < AIRBORNE_GRACE
 	local rightFlat, lookFlat = LegSolver.buildFlatBasis(rootCF)
 
 	local leftAnkleTarget, leftNormal, leftPlanted = self:_updateLegFoothold(

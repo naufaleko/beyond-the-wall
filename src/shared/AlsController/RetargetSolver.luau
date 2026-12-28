@@ -230,17 +230,22 @@ function RetargetSolver.stepRetarget(self, dt, state)
 		end
 		local targetCF = CFrame.new(targetPos) * footRot
 
+		local ankleLocal = leg.ankleAC.Attachment1.CFrame.Position
+
 		-- Drop pelvis only when a near-planted foot must reach lower ground (zero ducking on flat ground).
 		if animLift < 0.45 then
 			local undroppedHip = (ltAnimCF * leg.hipAtt.CFrame).Position
-			local dx = targetPos.X - undroppedHip.X
-			local dz = targetPos.Z - undroppedHip.Z
+			-- Leg reach ends at the ankle, not at the foot center
+			local anklePos = targetCF:PointToWorldSpace(ankleLocal)
+			local dx = anklePos.X - undroppedHip.X
+			local dz = anklePos.Z - undroppedHip.Z
 			local horizSq = math.min(dx * dx + dz * dz, (self.avgLegLen * 0.44) ^ 2)
 			local safeReach = self.maxLegReach * 0.985
 			local targetReachY = math.sqrt(math.max(0.05, safeReach * safeReach - horizSq))
-			local verticalDist = undroppedHip.Y - targetPos.Y
+			local verticalDist = undroppedHip.Y - anklePos.Y
 			if verticalDist > targetReachY then
-				local needed = verticalDist - targetReachY
+				-- Fade with foot lift so the pelvis does not pop as a foot leaves the ground
+				local needed = (verticalDist - targetReachY) * math.clamp((0.45 - animLift) / 0.2, 0, 1)
 				if needed > reqDrop then
 					reqDrop = needed
 				end
@@ -248,7 +253,7 @@ function RetargetSolver.stepRetarget(self, dt, state)
 		end
 
 		avgNormal += gN
-		table.insert(solved, { leg = leg, targetCF = targetCF })
+		table.insert(solved, { leg = leg, targetCF = targetCF, ankleLocal = ankleLocal })
 	end
 
 	-- Update overdamped landing spring and pelvis drop (never adds crouch on flat standing).
@@ -269,7 +274,20 @@ function RetargetSolver.stepRetarget(self, dt, state)
 	for _, entry in solved do
 		local leg = entry.leg
 		if leg.ik and leg.targetAtt then
-			leg.targetAtt.WorldCFrame = entry.targetCF
+			-- Soft-limit the reach: IKControl snaps the knee when the leg is almost straight
+			local targetCF = entry.targetCF
+			local hipPos = (ltAnimCF * leg.hipAtt.CFrame).Position + Vector3.new(0, self.pelvisDropY, 0)
+			local anklePos = targetCF:PointToWorldSpace(entry.ankleLocal)
+			local toAnkle = anklePos - hipPos
+			local dist = toAnkle.Magnitude
+			local maxLen = leg.l1 + leg.l2
+			local softStart = maxLen * 0.97
+			if dist > softStart then
+				local softRange = maxLen * 0.995 - softStart
+				local reach = softStart + softRange * (1 - math.exp(-(dist - softStart) / softRange))
+				targetCF += toAnkle.Unit * (reach - dist)
+			end
+			leg.targetAtt.WorldCFrame = targetCF
 			leg.ik.Weight = self.ikWeight
 			leg.ik.Enabled = (self.ikWeight > 0.01)
 		end

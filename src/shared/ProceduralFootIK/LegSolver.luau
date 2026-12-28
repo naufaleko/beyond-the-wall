@@ -216,7 +216,14 @@ function LegSolver.solveTwoBoneLegExact(
 
 	local minSq = math.max(0.02, baseSq - amp * 0.985)
 	local maxSq = math.max(minSq + 0.01, baseSq + amp * 0.998)
-	local clampedSq = math.clamp(rawDist * rawDist, minSq, maxSq)
+	-- Ease into full extension: the knee angle changes infinitely fast at the hard limit
+	local maxDist = math.sqrt(maxSq)
+	local softStart = maxDist * 0.98
+	local softRange = maxDist - softStart
+	local reach = if rawDist > softStart
+		then softStart + softRange * (1.0 - math.exp(-(rawDist - softStart) / softRange))
+		else rawDist
+	local clampedSq = math.clamp(reach * reach, minSq, maxSq)
 	local cosVal = math.clamp((clampedSq - baseSq) / math.max(amp, 1e-4), -0.995, 0.9995)
 	local kneeAngle = math.clamp(phi - math.acos(cosVal), -2.55, -0.02)
 	local kneeTransform = CFrame.Angles(kneeAngle, 0.0, 0.0)
