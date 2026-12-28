@@ -81,7 +81,14 @@ Implemented across `src/shared/survival/DuelConfig.luau`, `src/server/survival/D
     - **Ring 1 (`Wall Perimeter`)**: `StalkerHound` (pack hunter, 6 components, drops `HoundChitinPlate_T1` / `AcidGland_T1` / `StalkerTendon_T1`, carves `StalkerSinew_T1`), `RukoLurker` (`BlindAcousticOnly` + `AlertHoundsOnLoudShot`, 4 components, drops `VocalSac_T1`), `NocturnalAlphaHound` (`IsNightOnly` alpha variant).
     - **Ring 2 (`Villages` & `Outlaw Smuggler Camp`)**: `ArmoredBehemoth` (heavy charger, 8 components, drops `BehemothHornPlate_T2` / `BehemothCarapace_T2` / `AcidGland_T2`, carves `BehemothCoreShard_T2`), `CiliwungCrawler` (amphibious river/gorge hunter, 5 components, carves/drops `CrawlerBileGland_T2`), `WendigoWalker` (6 components, drops `BehemothCarapace_T2` / `AcidGland_T2`, carves `BehemothCoreShard_T2`).
     - **Ring 3 (`Ground Zero`)**: `CinderGoliath` (Apex Boss, 6 high-HP components including `520` HP Volcanic Slag Pauldrons & `680` HP Apex Furnace Spine Core, drops `VolcanicSlagBarrel_T3`, carves `ApexFurnaceCore_T3`).
-  - **Smart Navigation & Combat AI**: `AStarPathfinder` + `SmartNav` + `SlotStep` + ranged acid/bile projectiles (`VfxAndProjectiles.luau`) + `MonsterAlsAnimator` procedural rig locomotion.
+  - **Smart Navigation & Combat AI State Machine** (`MonsterAiService/`):
+    - **14 AI Phases (`AiPhase`)**: `Patrol`, `Chase`, `TelegraphMelee`, `Lunging`, `SlashCombo2`, `TelegraphPounce`, `Pouncing`, `TelegraphShriek`, `TelegraphTailLash`, `TelegraphCharge`, `Charging`, `TelegraphSpit`, `Return`, and `Dead`.
+    - **Pathfinding & Scent Trails**: `AStarPathfinder`, `SmartNav`, `SlotStep`, and `TrailPoints` (recorded movement history tracked by the Scout `Track Scanner` perk).
+    - **Projectiles & Special Moves**: Ranged acid/bile spit (`VfxAndProjectiles.luau`, `LockedSpitPos`, `SpitSplashRadius`), gap-closing Pounce (`PounceStartPos -> PounceGoalPos`), Behemoth/Goliath Charge, Wendigo Tail Lash, and RukoLurker Acoustic Shriek.
+  - **Monster 3D Models, Textures & Animations** (`assets/blender/Monsters/`, `MonsterAnimations.luau`, `MonsterRigBuilder/`):
+    - **3D Models & PBR Maps**: Custom `.glb` meshes for `StalkerHound`, `RukoLurker`, `ArmoredBehemoth`, `CiliwungCrawler`, `WendigoWalker`, `CinderGoliath`, plus 6 carve-drop `.glb` props (`StalkerSinew_T1`, `VocalSac_T1`, `BehemothCoreShard_T2`, `CrawlerBileGland_T2`, `VolcanicSlagBarrel_T3`, `ApexFurnaceCore_T3`), backed by `textures_v4_1/` (`Albedo`, `Normal`, `Roughness`, `Metalness`, `Emissive`) and `textures_v4_1_2k/`.
+    - **7 Species x 9 Clips (63 Uploaded Animations)**: Built in Blender (`build_monster_als_anims.py` -> `.rbxmx`) and registered in `MonsterAnimations.luau` (`Idle`, `Walk`, `Run`, `TurnL`, `TurnR`, `Attack1`, `Attack2`, `Attack3`, `Stagger` / `Spit` / `TailLash`).
+    - **Hybrid Runtime Animation**: `MonsterRigBuilder` (`JointSpecs.luau`, `MonsterAlsAnimator.luau`), `MonsterAnimClient.luau`, and `ProceduralMonsterAnim/` (`AnatomyAndCurves.luau`).
 
 ---
 
