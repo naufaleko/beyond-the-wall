@@ -159,6 +159,50 @@ Configured in `src/shared/survival/MasteryConfig.luau` and `src/server/survival/
 
 ---
 
+### 7. World, Survival, Crime & Multiplayer Systems
+
+- **Day/Night Cycle & Night Stealth** (`DayNightConfig.luau`, `DayNightService.luau`, `ShoulderLightClient.luau`):
+  - **20-Minute Cycle**: `660s` Day (11m) -> `120s` Dusk Siren (2m) -> `420s` Pitch-Dark Night (7m), anchored at Jakarta latitude (`-6.3`).
+  - **Shoulder Flashlight (`[F]`)**: `66` studs range, `54 deg` cone. Turning the flashlight off at night reduces enemy detection (`FlashlightOffNightStealthMult = 0.42x`), while leaving it on increases aggro (`1.15x`).
+  - **Night High-Risk / High-Reward**: `+55%` bonus drop chance (`NightBonusDropChance = 0.55`) and `1.35x` Gold multiplier (`NightBonusGoldMult = 1.35`), plus `NocturnalAlphaHound` spawns.
+- **Dynamic Proximity Encounter Spawner** (`EncounterSpawnerService.luau`):
+  - Streams encounters across the `8,192 x 8,192` map (`SpawnMinDistStuds = 96`, `SpawnMaxDistStuds = 240`, `DespawnDistStuds = 420`), capped at `18` dynamic encounters (`8` Lurkers, `5` Alpha Hounds) alongside `NpcDuelistService` human duelists and `SalvageScoutService` loot caches.
+- **Jakarta Post-Apocalyptic World Generation**:
+  - `JakartaTerrainGrid.luau` + `JakartaTerrainData.luau`, `JakartaCityLayout.luau`, `JakartaCityPopulator.luau`, `JakartaRoadSurfaceBuilder.luau`, `HighwayBuilderService.luau` + `HighwaySplineData.luau`, and `SandboxWorldBuilder.luau`.
+- **Crime, Bounty & Witness System** (`CrimeConfig.luau`, `BountyCrimeService.luau`):
+  - `StartingGold = 150`, `SelfDefenseWindowSec = 30s`, `MaxWantedLevel = 3` (`WantedDecayIntervalSec = 420s`).
+  - **Line-of-Sight Witnesses**: Watchtower (`45` studs, `2.5x` gunshot expansion), Players (`75` studs), NPCs (`65` studs, `12s` flee-to-report).
+  - **Penalties & Warden Bounties**: Assault (`+1 Wanted`, `+40G`), Satchel Robbery (`+1 Wanted`, `+85G`, steals `25%` gold min `20G`), Murder (`+2 Wanted`, `+200G`). Reporting (`TipsterGoldReward = 25G`, `+30` Warden XP) and Bounty Kills (`+75` Warden XP) feed the `Warden` mastery track.
+- **Squad / Party, Downed Actions & Convoy Extraction**:
+  - **Party System** (`PartyConfig.luau`, `PartyService.luau`, `PartyHudClient.luau`): Up to `4` members, `30s` invite expiry, world `ShdSquadChevron` chevrons.
+  - **Downed Interaction** (`DownedInteractionService/`, `DownedActionWheelClient.luau`): Spatial radial/dock actions for Revive, Carry, Satchel Robbery, and Lethal Finishers.
+  - **Convoy Drop-Off Dispatch** (`SurvivalHudClient.luau`): Extraction and loot dispatch modal (`SurvivalStatusHUD`).
+
+---
+
+### 8. UI/UX Architecture (PC + Mobile) & Persistence
+- **Design System & Diegetic 3D HUD**:
+  - `ShdUiTheme.luau` (SHD obsidian/smoke glass palette with `SignalOrange` primary accent, `GetSafeTopInsetY()` Unibar clearance) + `UiPlatform.luau` (`IsTouch`, `IsMobileLayout`).
+  - `ShdHoloPlane3D.luau` renders 3D `SurfaceGui` waist holograms (`Workspace.ShdClientHoloStage`), paired with `SpatialProjector.luau` (`Spring2D` critically damped world-to-screen projection with mobile thumb-zone exclusion).
+- **Paired PC & Mobile Layouts**:
+  - `ShdWaistHudClient.luau` + `ShdWaistHudPcLayout.luau` / `ShdWaistHudMobileLayout.luau` (includes the mobile in-place button harmonizer for `ATK`/`DODGE`/`ADS`/`RLD`/`STANCE`/`FL`/`DEV`/`SWP`/`SCAN`).
+  - `LimbHUD.luau` (`ShdCharacterTerminalHUD`, `[M]`) + `LimbHudPcLayout.luau` / `LimbHudMobileLayout.luau` + `ShdStageAtmosphere.luau` (3D Armory stage at `Y = 320.0`).
+  - `MobileControlsClient.luau` (`BeyondTheWall_MobileControls`, `MiniGuardWheel_VariasiB`, PUBG drag-up sprint guide) & `MobileLandscapeLock.client.luau`.
+  - `PerformanceTierClient.luau` (`Balanced` / `High` presets, audio bus sliders, sensitivity), `DevToolsConsoleClient.luau` (`[F8]`), and `LoadingScreen.client.luau`.
+- **Persistence** (`PlayerProfileService.luau`):
+  - Saves player Gold, Mastery Tracks, Active Perks, Agent Level/Stats, Owned Weapons/Armor, Hotbar, Weapon Upgrades, and Settings.
+
+---
+
+### 9. Asset, Terrain & Web Tooling (`tools/` & `web-apps/`)
+- `tools/roblox-asset-uploader/`: Open Cloud uploader (`upload_asset.py`, `batch_upload_anims.py`, `batch_upload_monster_anims.py`) syncing `manifest_animations.json` -> `src/shared/WeaponAnimations.luau`.
+- `tools/pbr-pipeline/`: 1K PBR texture map generator (`Albedo`, `Normal`, `Roughness`, `Metalness`, `Emissive`) and Open Cloud uploader (`upload_pbr_maps.py`).
+- `tools/terrain-pipeline/`: Jakarta DEM/OSM terrain, road network, tollway splines, and voxel chunk packer (`pack_voxel_chunks.py`, `studio_write_voxels.luau`).
+- `tools/slash-synth/`: Web-based procedural combat slash/SFX synthesizer.
+- `web-apps/asset-workbench/`: Local 3D asset & export workbench web app (`app.py`, `app.js`, Three.js).
+
+---
+
 ## Project Structure & Getting Started
 
 - `src/shared/` -> `ReplicatedStorage.Shared` (Configs, Types, ALS, Active Ragdoll, Procedural Anims)
