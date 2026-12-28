@@ -56,7 +56,7 @@ function ShdStageAtmosphere.new(): ShdStageAtmosphere
 	local armoryAvatar: Model? = nil
 	local armoryAvatarRoot: BasePart? = nil
 	local armorySource: Model? = nil
-	local avatarPartPairs: { { Source: BasePart, View: BasePart } } = {}
+	local avatarPartPairs: { { Source: BasePart, View: BasePart, Idle: CFrame } } = {}
 	local scanHud: BillboardGui? = nil
 	local holdsPromptLock = false
 	local disconnectPerfListener: (() -> ())? = nil
@@ -157,6 +157,39 @@ function ShdStageAtmosphere.new(): ShdStageAtmosphere
 		return cloneInst
 	end
 
+	-- Neutral standing pose from the rig attachments, ignoring whatever animation is playing
+	local function computeIdlePose(subject: Model, root: BasePart): { [BasePart]: CFrame }
+		local pose: { [BasePart]: CFrame } = { [root] = CFrame.identity }
+		local changed = true
+		while changed do
+			changed = false
+			for _, joint in subject:GetDescendants() do
+				if not (joint:IsA("Motor6D") or joint:IsA("Weld") or joint:IsA("WeldConstraint")) then
+					continue
+				end
+				local j = joint :: any
+				local a: BasePart?, b: BasePart? = j.Part0, j.Part1
+				if not a or not b then
+					continue
+				end
+				if pose[a] and not pose[b] then
+					local pa = a:FindFirstChild(joint.Name .. "RigAttachment")
+					local ca = b:FindFirstChild(joint.Name .. "RigAttachment")
+					if joint:IsA("Motor6D") and pa and ca and pa:IsA("Attachment") and ca:IsA("Attachment") then
+						pose[b] = pose[a] * pa.CFrame * ca.CFrame:Inverse()
+					else
+						pose[b] = pose[a] * a.CFrame:ToObjectSpace(b.CFrame)
+					end
+					changed = true
+				elseif pose[b] and not pose[a] then
+					pose[a] = pose[b] * b.CFrame:ToObjectSpace(a.CFrame)
+					changed = true
+				end
+			end
+		end
+		return pose
+	end
+
 	local function buildArmoryAvatar(parentFolder: Folder, subject: Model)
 		armorySource = subject
 		local srcRoot = subject:FindFirstChild("HumanoidRootPart")
@@ -191,11 +224,17 @@ function ShdStageAtmosphere.new(): ShdStageAtmosphere
 
 		local clone = cloneResult
 		clone.Name = "ShdArmoryAvatar"
+		local idlePose: { [BasePart]: CFrame } = {}
+		if srcRoot and srcRoot:IsA("BasePart") then
+			idlePose = computeIdlePose(subject, srcRoot)
+		end
 		for _, sourcePart in subject:GetDescendants() do
 			if sourcePart:IsA("BasePart") then
 				local viewPart = findCloneDescendant(subject, clone, sourcePart)
 				if viewPart and viewPart:IsA("BasePart") then
-					table.insert(avatarPartPairs, { Source = sourcePart, View = viewPart })
+					local idle = idlePose[sourcePart]
+						or (if srcRoot and srcRoot:IsA("BasePart") then srcRoot.CFrame:ToObjectSpace(sourcePart.CFrame) else CFrame.identity)
+					table.insert(avatarPartPairs, { Source = sourcePart, View = viewPart, Idle = idle })
 				end
 			end
 		end
@@ -579,7 +618,7 @@ function ShdStageAtmosphere.new(): ShdStageAtmosphere
 
 			for _, pair in avatarPartPairs do
 				if pair.Source.Parent and pair.View.Parent then
-					pair.View.CFrame = stageRootCFrame * sourceRoot.CFrame:ToObjectSpace(pair.Source.CFrame)
+					pair.View.CFrame = stageRootCFrame * pair.Idle
 					pair.View.Transparency = pair.Source.Transparency
 					pair.View.LocalTransparencyModifier = pair.Source.LocalTransparencyModifier
 				end
