@@ -39,7 +39,7 @@ type SimProjectile = {
 }
 
 local ATTR = SurvivalTypes.Attributes
-local GRAVITY_Y = -46.0
+local GRAVITY_Y = -64.0
 
 local ThrowableService = {}
 
@@ -246,7 +246,7 @@ local function handleThrowableAction(player: Player, rawAction: unknown, rawTarg
 	end
 
 	local speed = if kind == "AcidVial" then WorkbenchConfig.AcidThrowSpeed else WorkbenchConfig.DecoyThrowSpeed
-	local launchVel = aimDir * speed + Vector3.new(0, 9.5, 0)
+	local launchVel = aimDir * speed + Vector3.new(0, 20.0, 0)
 
 	local ignores: { Instance } = { player.Character }
 	local zf = Workspace:FindFirstChild(ZoneConfig.FallbackLayout.FolderName)

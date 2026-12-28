@@ -38,7 +38,7 @@ local FONTS = ShdUiTheme.Fonts
 
 local ECHO_AMBER = Color3.fromRGB(255, 178, 44)
 local ECHO_AMBER_BRIGHT = Color3.fromRGB(255, 224, 138)
-local GRAVITY_Y = -46.0
+local GRAVITY_Y = -64.0
 
 local WorkbenchClient = {}
 
@@ -118,11 +118,15 @@ local function spawnVisualProjectileArc(startPos: Vector3, startVel: Vector3, ki
 	local prop = Instance.new("Part")
 	prop.Name = "VisualThrowable_" .. kind
 	if kind == "AcidVial" then
-		prop.Size = Vector3.new(0.42, 0.72, 0.42)
+		-- Simple round glass orb for Acid Vial
+		prop.Shape = Enum.PartType.Ball
+		prop.Size = Vector3.new(0.54, 0.54, 0.54)
 		prop.Color = COLORS.AcidLime
 		prop.Material = Enum.Material.Neon
 	else
-		prop.Size = Vector3.new(0.38, 0.58, 0.38)
+		-- Simple cylinder canister (tabung) for Decoy Can
+		prop.Shape = Enum.PartType.Cylinder
+		prop.Size = Vector3.new(0.68, 0.36, 0.36)
 		prop.Color = Color3.fromRGB(168, 176, 188)
 		prop.Material = Enum.Material.Metal
 	end
@@ -443,18 +447,178 @@ function WorkbenchClient.Start()
 		throwQtyLbl.TextXAlignment = Enum.TextXAlignment.Center
 	end
 
-	-- PUBG-style Throwable Arm + Hold-to-Aim + Live 1:1 3D Trajectory Arc & Landing Ring
+	-- PUBG-style Throwable Arm + Camera Lock + Crosshair + Held 3D Prop + Upper-Body Procedural Throw + Parabolic Arc
 	local throwableArmed = false
 	local throwableHolding = false
+	local throwReleaseUntil = 0.0
+	local throwAnimWeight = 0.0
+	local throwWindupBlend = 0.0
+	local prevMouseBehavior: Enum.MouseBehavior? = nil
+	local prevAutoRotate: boolean? = nil
+
 	local THROW_AIM_ACTION = "ShdPubgThrowableAimAction"
-	local THROW_GRAVITY_Y = -46.0
-	local TRAJ_SEGMENTS = 26
-	local TRAJ_DT = 0.065
+	local THROW_GRAVITY_Y = -64.0
+	local THROW_LOB_UP_Y = 20.0
+	local TRAJ_SEGMENTS = 32
+	local TRAJ_DT = 0.055
 
 	local trajFolder: Folder? = nil
 	local trajDashes: { Part } = {}
 	local trajRing: Part? = nil
 	local trajPip: Part? = nil
+	local heldPropModel: Model? = nil
+	local heldPropKind: ThrowableKind? = nil
+
+	-- Clean centered SHD Throwable Aim Crosshair
+	local throwCrosshairGui = Instance.new("ScreenGui")
+	throwCrosshairGui.Name = "ShdThrowableCrosshairHUD"
+	throwCrosshairGui.IgnoreGuiInset = true
+	throwCrosshairGui.ResetOnSpawn = false
+	throwCrosshairGui.DisplayOrder = 22
+	throwCrosshairGui.Enabled = false
+	throwCrosshairGui.Parent = playerGui
+
+	local chCenter = Instance.new("Frame")
+	chCenter.AnchorPoint = Vector2.new(0.5, 0.5)
+	chCenter.Position = UDim2.fromScale(0.5, 0.5)
+	chCenter.Size = UDim2.fromOffset(40, 40)
+	chCenter.BackgroundTransparency = 1
+	chCenter.Parent = throwCrosshairGui
+
+	local chTicks: { Frame } = {}
+	local tickSpecs = {
+		{ Pos = UDim2.new(0.5, 0, 0.5, -11), Size = UDim2.fromOffset(2, 8) },
+		{ Pos = UDim2.new(0.5, 0, 0.5, 11), Size = UDim2.fromOffset(2, 8) },
+		{ Pos = UDim2.new(0.5, -11, 0.5, 0), Size = UDim2.fromOffset(8, 2) },
+		{ Pos = UDim2.new(0.5, 11, 0.5, 0), Size = UDim2.fromOffset(8, 2) },
+		{ Pos = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.fromOffset(3, 3) },
+	}
+	for _, spec in tickSpecs do
+		local t = Instance.new("Frame")
+		t.AnchorPoint = Vector2.new(0.5, 0.5)
+		t.Position = spec.Pos
+		t.Size = spec.Size
+		t.BackgroundColor3 = COLORS.SignalOrange
+		t.BorderSizePixel = 0
+		t.Parent = chCenter
+		ShdUiTheme.AddStroke(t, COLORS.Obsidian, 1, 0.15)
+		table.insert(chTicks, t)
+	end
+
+	local chHint = Instance.new("TextLabel")
+	chHint.AnchorPoint = Vector2.new(0.5, 0)
+	chHint.Position = UDim2.new(0.5, 0, 0.5, 28)
+	chHint.Size = UDim2.fromOffset(260, 18)
+	chHint.BackgroundTransparency = 1
+	chHint.Font = FONTS.Mono
+	chHint.TextSize = 11
+	chHint.TextColor3 = COLORS.TextPrimary
+	chHint.Text = "HOLD LMB: AIM ARC  |  RMB / [G]: CANCEL"
+	ShdUiTheme.StyleWorldText(chHint, 0.15)
+	chHint.Parent = throwCrosshairGui
+
+	local function destroyHeldProp()
+		if heldPropModel then
+			heldPropModel:Destroy()
+			heldPropModel = nil
+		end
+		heldPropKind = nil
+	end
+
+	-- Simple geometric held throwable prop: round Ball (Acid Vial) or Cylinder tabung (Decoy Can)
+	local function ensureHeldProp(kind: ThrowableKind)
+		local char = localPlayer.Character
+		local rightHand = if char then (char:FindFirstChild("RightHand") or char:FindFirstChild("RightLowerArm")) else nil
+		if not char or not rightHand or not rightHand:IsA("BasePart") then
+			destroyHeldProp()
+			return
+		end
+		if heldPropModel and heldPropModel.Parent and heldPropKind == kind then
+			return
+		end
+		destroyHeldProp()
+		local m = Instance.new("Model")
+		m.Name = "ShdHeldThrowableProp"
+
+		local body = Instance.new("Part")
+		body.Name = "Body"
+		body.CanCollide = false
+		body.CanQuery = false
+		body.CanTouch = false
+		body.CastShadow = false
+		body.Massless = true
+		body.Anchored = false
+
+		if kind == "AcidVial" then
+			body.Shape = Enum.PartType.Ball
+			body.Size = Vector3.new(0.54, 0.54, 0.54)
+			body.Color = COLORS.AcidLime
+			body.Material = Enum.Material.Neon
+			body.CFrame = rightHand.CFrame * CFrame.new(0, -0.22, -0.14)
+			body.Parent = m
+
+			local cap = Instance.new("Part")
+			cap.Name = "Cork"
+			cap.Shape = Enum.PartType.Cylinder
+			cap.Size = Vector3.new(0.16, 0.22, 0.22)
+			cap.Color = Color3.fromRGB(48, 42, 36)
+			cap.Material = Enum.Material.SmoothPlastic
+			cap.CanCollide = false
+			cap.CanQuery = false
+			cap.CanTouch = false
+			cap.CastShadow = false
+			cap.Massless = true
+			cap.CFrame = body.CFrame * CFrame.new(0, 0.28, 0) * CFrame.Angles(0, 0, math.rad(90))
+			cap.Parent = m
+			local cw = Instance.new("WeldConstraint")
+			cw.Part0 = body
+			cw.Part1 = cap
+			cw.Parent = cap
+		else
+			body.Shape = Enum.PartType.Cylinder
+			body.Size = Vector3.new(0.68, 0.36, 0.36)
+			body.Color = Color3.fromRGB(76, 84, 96)
+			body.Material = Enum.Material.Metal
+			body.CFrame = rightHand.CFrame * CFrame.new(0, -0.22, -0.14) * CFrame.Angles(0, 0, math.rad(90))
+			body.Parent = m
+
+			local band = Instance.new("Part")
+			band.Name = "AccentBand"
+			band.Shape = Enum.PartType.Cylinder
+			band.Size = Vector3.new(0.14, 0.38, 0.38)
+			band.Color = COLORS.SignalOrange
+			band.Material = Enum.Material.Neon
+			band.CanCollide = false
+			band.CanQuery = false
+			band.CanTouch = false
+			band.CastShadow = false
+			band.Massless = true
+			band.CFrame = body.CFrame
+			band.Parent = m
+			local bw = Instance.new("WeldConstraint")
+			bw.Part0 = body
+			bw.Part1 = band
+			bw.Parent = band
+		end
+
+		local handWeld = Instance.new("WeldConstraint")
+		handWeld.Part0 = rightHand
+		handWeld.Part1 = body
+		handWeld.Parent = body
+
+		m.Parent = char
+		heldPropModel = m
+		heldPropKind = kind
+	end
+
+	local function computeParabolicAimTarget(root: BasePart): (Vector3, Vector3)
+		local startPos = root.Position + Vector3.new(0, 1.35, 0) + root.CFrame.LookVector * 1.2
+		local cam = Workspace.CurrentCamera
+		local aimDir = if cam then cam.CFrame.LookVector else root.CFrame.LookVector
+		-- Clamp downward pitch slightly so throwing straight at your own feet still produces a clean lob
+		aimDir = Vector3.new(aimDir.X, math.clamp(aimDir.Y, -0.55, 0.78), aimDir.Z).Unit
+		return startPos, aimDir
+	end
 
 	local function ensureTrajectoryVisuals()
 		if trajFolder and trajFolder.Parent then
@@ -528,8 +692,25 @@ function WorkbenchClient.Start()
 	end
 
 	local refreshGadgetHud: () -> ()
+	local setThrowableArmed: (boolean) -> ()
 
-	local function setThrowableArmed(armed: boolean)
+	local function executeActualThrow()
+		local char = localPlayer.Character
+		local root = if char then char:FindFirstChild("HumanoidRootPart") else nil
+		local targetPoint = computeCrosshairAimPoint(localPlayer)
+		if root and root:IsA("BasePart") then
+			local startPos, aimDir = computeParabolicAimTarget(root)
+			-- Send far point along camera LookVector so server computes exact identical parabolic aimDir
+			targetPoint = startPos + aimDir * 100.0
+		end
+		throwReleaseUntil = os.clock() + 0.28
+		destroyHeldProp()
+		playUiClickSfx(1.12, 0.24)
+		throwableAction:FireServer("Throw", targetPoint)
+		setThrowableArmed(false)
+	end
+
+	setThrowableArmed = function(armed: boolean)
 		if armed then
 			local decoyCnt = getIntAttr(localPlayer, ATTR.ThrowableDecoyCount, 1)
 			local acidCnt = getIntAttr(localPlayer, ATTR.ThrowableAcidCount, 0)
@@ -539,13 +720,43 @@ function WorkbenchClient.Start()
 			end
 		end
 		throwableArmed = armed
+		local char = localPlayer.Character
+		local hum = if char then char:FindFirstChildOfClass("Humanoid") else nil
+
 		if not armed then
 			throwableHolding = false
 			hideTrajectoryVisuals()
+			destroyHeldProp()
+			throwCrosshairGui.Enabled = false
 			localPlayer:SetAttribute("ShdThrowableMobileHold", false)
 			ContextActionService:UnbindAction(THROW_AIM_ACTION)
+			if not stripSpec.Compact and prevMouseBehavior ~= nil then
+				UserInputService.MouseBehavior = prevMouseBehavior
+				UserInputService.MouseIconEnabled = (prevMouseBehavior ~= Enum.MouseBehavior.LockCenter)
+				prevMouseBehavior = nil
+			end
+			if hum and prevAutoRotate ~= nil then
+				hum.AutoRotate = prevAutoRotate
+				prevAutoRotate = nil
+			end
 		else
 			ensureTrajectoryVisuals()
+			local rawKind = localPlayer:GetAttribute(ATTR.ActiveThrowableKind)
+			ensureHeldProp(if rawKind == "AcidVial" then "AcidVial" else "DecoyCan")
+			throwCrosshairGui.Enabled = true
+			chHint.Visible = not stripSpec.Compact
+			if not stripSpec.Compact then
+				if prevMouseBehavior == nil then
+					prevMouseBehavior = UserInputService.MouseBehavior
+				end
+				UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+				UserInputService.MouseIconEnabled = false
+			end
+			if hum and prevAutoRotate == nil then
+				prevAutoRotate = hum.AutoRotate
+				hum.AutoRotate = false
+			end
+
 			ContextActionService:BindActionAtPriority(
 				THROW_AIM_ACTION,
 				function(_actionName: string, inputState: Enum.UserInputState, inputObj: InputObject)
@@ -566,10 +777,7 @@ function WorkbenchClient.Start()
 							return Enum.ContextActionResult.Sink
 						elseif inputState == Enum.UserInputState.End and throwableHolding then
 							throwableHolding = false
-							local targetPoint = computeCrosshairAimPoint(localPlayer)
-							playUiClickSfx(1.12, 0.24)
-							throwableAction:FireServer("Throw", targetPoint)
-							setThrowableArmed(false)
+							executeActualThrow()
 							return Enum.ContextActionResult.Sink
 						end
 					end
@@ -622,38 +830,120 @@ function WorkbenchClient.Start()
 			throwableHolding = true
 		elseif throwableHolding then
 			throwableHolding = false
-			local targetPoint = computeCrosshairAimPoint(localPlayer)
-			playUiClickSfx(1.12, 0.24)
-			throwableAction:FireServer("Throw", targetPoint)
-			setThrowableArmed(false)
+			executeActualThrow()
 		end
 	end)
 
-	-- Live 1:1 parabolic trajectory arc renderer (matches ThrowableService.luau launchVel & GRAVITY_Y = -46)
-	RunService.RenderStepped:Connect(function()
-		if not throwableArmed or not throwableHolding or workbenchOpen then
-			hideTrajectoryVisuals()
+	-- Upper-Body-Only Procedural Throw Animation (AJU AnimationConstraint.Transform on PreSimulation)
+	RunService.PreSimulation:Connect(function(dt: number)
+		local now = os.clock()
+		local inRelease = now < throwReleaseUntil
+		local wantActive = (throwableArmed or inRelease) and not workbenchOpen
+		local targetW = if wantActive then 1.0 else 0.0
+		local rate = if targetW > throwAnimWeight then 16.0 else 11.0
+		throwAnimWeight += (targetW - throwAnimWeight) * (1.0 - math.exp(-rate * math.min(dt, 0.1)))
+		if throwAnimWeight < 0.005 then
+			throwAnimWeight = 0.0
 			return
 		end
+
+		local targetWindup = if throwableHolding then 1.0 else 0.0
+		throwWindupBlend += (targetWindup - throwWindupBlend) * (1.0 - math.exp(-14.0 * math.min(dt, 0.1)))
+
+		local char = localPlayer.Character
+		if not char then
+			return
+		end
+		local waist = char:FindFirstChild("Waist", true)
+		local rSh = char:FindFirstChild("RightShoulder", true)
+		local rEl = char:FindFirstChild("RightElbow", true)
+		local lSh = char:FindFirstChild("LeftShoulder", true)
+		local lEl = char:FindFirstChild("LeftElbow", true)
+
+		local w = throwAnimWeight
+		local wind = throwWindupBlend
+		local waistCF, rShCF, rElCF, lShCF, lElCF: CFrame
+
+		if inRelease then
+			-- Crisp overhand follow-through whip
+			local rem = math.clamp((throwReleaseUntil - now) / 0.28, 0, 1)
+			local whip = 1.0 - rem
+			waistCF = CFrame.Angles(math.rad(-8 * whip), math.rad(18 * rem - 18 * whip), 0)
+			rShCF = CFrame.Angles(math.rad(115 * rem + 22 * whip), math.rad(-20 * rem + 14 * whip), math.rad(-14 * rem))
+			rElCF = CFrame.Angles(math.rad(65 * rem + 10 * whip), 0, 0)
+			lShCF = CFrame.Angles(math.rad(55 * rem - 15 * whip), math.rad(15 * rem), 0)
+			lElCF = CFrame.Angles(math.rad(25 * rem + 35 * whip), 0, 0)
+		else
+			-- Blend cleanly between Armed Ready (wind=0) and PUBG Cocked-Back Aim (wind=1)
+			waistCF = CFrame.Angles(math.rad(-4 * wind), math.rad(6 + 20 * wind), 0)
+			rShCF = CFrame.Angles(math.rad(54 + 64 * wind), math.rad(-8 - 16 * wind), math.rad(-6 - 14 * wind))
+			rElCF = CFrame.Angles(math.rad(62 + 10 * wind), 0, 0)
+			lShCF = CFrame.Angles(math.rad(28 + 44 * wind), math.rad(10 + 12 * wind), math.rad(8 * wind))
+			lElCF = CFrame.Angles(math.rad(36 - 16 * wind), 0, 0)
+		end
+
+		if waist and waist:IsA("AnimationConstraint") then
+			waist.Transform = waist.Transform:Lerp(waistCF, w * 0.85)
+		end
+		if rSh and rSh:IsA("AnimationConstraint") then
+			rSh.Transform = rSh.Transform:Lerp(rShCF, w)
+		end
+		if rEl and rEl:IsA("AnimationConstraint") then
+			rEl.Transform = rEl.Transform:Lerp(rElCF, w)
+		end
+		if lSh and lSh:IsA("AnimationConstraint") then
+			lSh.Transform = lSh.Transform:Lerp(lShCF, w * 0.90)
+		end
+		if lEl and lEl:IsA("AnimationConstraint") then
+			lEl.Transform = lEl.Transform:Lerp(lElCF, w * 0.90)
+		end
+	end)
+
+	-- Live Camera Lock + Parabolic 1:1 Trajectory Arc & Landing Ring Renderer
+	RunService.RenderStepped:Connect(function(dt: number)
+		if not throwableArmed or workbenchOpen then
+			hideTrajectoryVisuals()
+			throwCrosshairGui.Enabled = false
+			return
+		end
+
+		-- Keep PC camera locked & character facing aim yaw smoothly while armed
 		local char = localPlayer.Character
 		local root = if char then char:FindFirstChild("HumanoidRootPart") else nil
-		if not char or not root or not root:IsA("BasePart") then
+		local cam = Workspace.CurrentCamera
+		if not stripSpec.Compact and localPlayer:GetAttribute("ShdTerminalOpen") ~= true and localPlayer:GetAttribute("ShdMapOpen") ~= true then
+			UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+			UserInputService.MouseIconEnabled = false
+		end
+		if root and root:IsA("BasePart") and cam then
+			local flatLook = Vector3.new(cam.CFrame.LookVector.X, 0, cam.CFrame.LookVector.Z)
+			if flatLook.Magnitude > 0.05 then
+				local targetYaw = CFrame.lookAt(root.Position, root.Position + flatLook.Unit)
+				root.CFrame = root.CFrame:Lerp(targetYaw, 1.0 - math.exp(-16.0 * math.min(dt, 0.1)))
+			end
+		end
+
+		local rawKind = localPlayer:GetAttribute(ATTR.ActiveThrowableKind)
+		local kind: ThrowableKind = if rawKind == "AcidVial" then "AcidVial" else "DecoyCan"
+		local col = if kind == "AcidVial" then COLORS.AcidLime else COLORS.SignalOrange
+		ensureHeldProp(kind)
+
+		throwCrosshairGui.Enabled = true
+		for _, t in chTicks do
+			t.BackgroundColor3 = col
+		end
+
+		if not throwableHolding or not char or not root or not root:IsA("BasePart") then
 			hideTrajectoryVisuals()
 			return
 		end
 
 		ensureTrajectoryVisuals()
-		local rawKind = localPlayer:GetAttribute(ATTR.ActiveThrowableKind)
-		local kind: ThrowableKind = if rawKind == "AcidVial" then "AcidVial" else "DecoyCan"
-		local col = if kind == "AcidVial" then COLORS.AcidLime else COLORS.SignalOrange
 		local speed = if kind == "AcidVial" then WorkbenchConfig.AcidThrowSpeed else WorkbenchConfig.DecoyThrowSpeed
 		local ringDiam = if kind == "AcidVial" then (WorkbenchConfig.AcidSplashRadiusStuds * 0.65) else 5.5
 
-		local startPos = root.Position + Vector3.new(0, 1.35, 0) + root.CFrame.LookVector * 1.2
-		local targetPoint = computeCrosshairAimPoint(localPlayer)
-		local delta = targetPoint - startPos
-		local aimDir = if delta.Magnitude > 0.5 then delta.Unit else root.CFrame.LookVector
-		local vel = aimDir * speed + Vector3.new(0, 9.5, 0)
+		local startPos, aimDir = computeParabolicAimTarget(root)
+		local vel = aimDir * speed + Vector3.new(0, THROW_LOB_UP_Y, 0)
 
 		local params = RaycastParams.new()
 		params.FilterType = Enum.RaycastFilterType.Exclude
@@ -684,9 +974,9 @@ function WorkbenchClient.Start()
 			local dash = trajDashes[i]
 			if dash and segLen > 0.05 then
 				dash.Color = col
-				dash.Size = Vector3.new(0.13, 0.13, math.max(0.25, segLen * 0.68))
+				dash.Size = Vector3.new(0.14, 0.14, math.max(0.25, segLen * 0.72))
 				dash.CFrame = CFrame.lookAt(curPos + actualVec * 0.5, endPos)
-				dash.Transparency = math.clamp(0.12 + (i / TRAJ_SEGMENTS) * 0.42, 0.12, 0.58)
+				dash.Transparency = math.clamp(0.10 + (i / TRAJ_SEGMENTS) * 0.40, 0.10, 0.55)
 				usedCount = i
 			end
 
@@ -707,17 +997,16 @@ function WorkbenchClient.Start()
 		if trajRing then
 			trajRing.Color = col
 			trajRing.Size = Vector3.new(0.08, ringDiam, ringDiam)
-			-- Align cylinder flat against landing surface normal (cylinder X-axis = normal)
 			local upRef = if math.abs(hitNormal:Dot(Vector3.yAxis)) > 0.95 then Vector3.xAxis else Vector3.yAxis
 			local rightVec = upRef:Cross(hitNormal).Unit
 			local fwdVec = hitNormal:Cross(rightVec).Unit
 			trajRing.CFrame = CFrame.fromMatrix(landPos + hitNormal * 0.06, hitNormal, rightVec, fwdVec)
-			trajRing.Transparency = 0.48
+			trajRing.Transparency = 0.44
 		end
 		if trajPip then
 			trajPip.Color = col
 			trajPip.Position = landPos + hitNormal * 0.35
-			trajPip.Transparency = 0.12
+			trajPip.Transparency = 0.10
 		end
 	end)
 

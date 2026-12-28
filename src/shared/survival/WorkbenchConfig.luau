@@ -119,9 +119,9 @@ WorkbenchConfig.ThrowableCaps = table.freeze({
 })
 
 WorkbenchConfig.ThrowCooldownSec = 0.85
-WorkbenchConfig.DecoyThrowSpeed = 68.0
+WorkbenchConfig.DecoyThrowSpeed = 50.0
 WorkbenchConfig.DecoyLureRadiusStuds = 78.0
-WorkbenchConfig.AcidThrowSpeed = 62.0
+WorkbenchConfig.AcidThrowSpeed = 46.0
 WorkbenchConfig.AcidSplashRadiusStuds = 11.5
 WorkbenchConfig.AcidArmorTearDamage = 58.0
 WorkbenchConfig.AcidBodyDamage = 24.0
