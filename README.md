@@ -45,39 +45,55 @@ Built in `src/shared/AlsController/` and `src/shared/ActiveRagdollController/` u
   - **Turn-in-Place**: Waist and neck lead first (`maxAimYawDeg = 82`, `maxAimPitchDeg = 42`) before triggering a `90 deg` step turn at `65 deg` threshold (`0.50s` step duration).
 - **Terrain & Leaning**:
   - Slope scaling up to `50 deg` (`uphillMinScale = 0.56`, `downhillMaxScale = 1.14`) and dynamic torso pitch/bank leaning.
-- **Active Ragdoll Layering**:
+- **Active Ragdoll Layering & Stumble Physics** (`RagdollConfig.luau`, `ActiveRagdollController/`):
+  - **3 Core Modes**: `ActiveWalk` (kinematic tracking), `Stumble` (physics-simulated lurch with lateral drift, pelvis dip/roll, head lag, arm flail, and knee crouch), and `FullRagdoll` (full collapse + `Recovering` blend).
+  - **Stumble Triggers**: Low Vitality (`<= 32%` triggers Low-HP Limp/Stumble), Shield Break Stumble (`2.02s` exhaustion), heavy weapon/bullet impact (`StaggerStepSpeed`, `StaggerStepDuration`), and wounded leg limping (`LimpSide`: `Left`, `Right`, `Both`).
   - Healthy `ActiveWalk` runs uniformly kinematic across `Root -> Core -> UpperLimbs -> LowerLimbs` (`RagdollConfig.CombatActivePhysics.Enabled = false`), while `Stumble`, `FullRagdoll`, wounded-arm limp, and knockback run full physics simulation.
   - Improved `AnimationConstraint` Beta uses normalized soft-constraint scale (`AngularStrength / LinearStrength = f / 60`, `AngularDamping / LinearDamping = 1.0` critical damping).
 
 ---
 
-### 2. Combat System (For Honor Core Duel, Free-Flow & Monster Hunting)
+### 2. Combat System (For Honor Core Duel, Combo Duel, Free-Flow & Monster Hunting)
 Implemented across `src/shared/survival/DuelConfig.luau`, `src/server/survival/DuelCombatService/`, `src/client/survival/DuelClient/`, `src/server/survival/MonsterAiService/`, and `src/server/survival/MonsterComponentService/`.
 
 - **5-Pillar Casual Duel (`Guard`, `Attack`, `Parry`, `Dodge`, `Shield Break`)**:
-  - **3-Direction Guard**: `Left`, `Top`, `Right` (`GuardSwitchCooldownSec = 0.025s`).
-  - **Attacks**: `Light` (`0.64s`, visual impact `0.78`, server impact `0.90`) and `Heavy` (`0.94s`, visual impact `0.80`, server impact `0.92`). Supports 3-hit combo chains (`ComboWindowSec = 2.4s`).
-  - **Parry**: Casual-friendly server lag compensation (`0.14s`), early input buffer (`0.28s`), and `0.38s` auto-parry grace. Successful parry triggers stagger (`0.65s - 0.92s`) and opens a `1.15s` counter window.
-  - **2-Stage Dodge**: Press Dodge for a quick sidestep (`0.34s`, `0.28s` i-frames, `38` studs/s). Press again within `0.20s - 0.78s` to chain into a Long Evasive Roll (`0.44s`, `0.38s` i-frames, `50` studs/s).
-  - **2-State Stamina**: `100` max stamina (`24/s` regen). Depleting stamina triggers Shield Break Stumble (`2.02s` total, smoothly refilling `0% -> 100%` back to neutral).
+  - **3-Direction Guard & Mirroring**: `Left`, `Top`, `Right` (`GuardSwitchCooldownSec = 0.025s`). Head-on strikes mirror (`Left <-> Right`, `Top -> Top`) and map directly to the 15-limb anatomy (`Top` -> `Head`/`UpperTorso`, `Left`/`Right` -> `UpperArm`/`LowerArm`).
+  - **Attacks & Combo Duel Chains**:
+    - `Light` (`0.64s`, `14` Stamina, `18` Limb / `8` Vitality DMG) and `Heavy` (`0.94s`, `22` Stamina, `28` Limb / `13` Vitality DMG).
+    - **3-Hit Combo Chain**: Chaining attacks within `ComboWindowSec = 2.4s` speeds up follow-ups (`ComboChainSpeedMult = 0.92`, `PostAttackChainDelaySec = 0.08s`). Hit 2 deals `1.00x`, Hit 3+ deals `1.10x` (`Combo3PlusBonusMult`), followed by `ComboFinisherResetDelaySec = 0.22s` breather.
+    - **Anti-Spam Rule**: Repeating the exact same direction within `2.4s` costs `1.35x` stamina (`SameDirSpamStaminaMult`) and deals `0.80x` damage (`SameDirSpamDamageMult`).
+    - **Directional & Limb Multipliers**: `TopHeadWeakpointMult = 1.15x`, `DuelArmTraumaMult = 1.15x`, `ParryCounterBonusMult = 1.15x`.
+  - **Block, Recoil & Stamina Economy**:
+    - Blocking drains chip stamina (`8` Light / `15` Heavy) and burns attacker stamina on solid blocks (`6` Light / `10` Heavy) with `BlockRecoilDurationSec = 0.22s` and recovery windows (`0.30s` Light / `0.24s` Heavy).
+    - **2-State Stamina**: `100` max (`24/s` regen after `1.25s` delay). Exhausting stamina triggers Shield Break Stumble (`2.02s` total, `55/s` recharge `0% -> 100%` back to neutral). Sprint drains `11/s` down to a `2.0` floor without self-stunning.
+  - **Parry & 2-Stage Dodge**:
+    - **Parry**: Server lag compensation (`0.14s`), early input buffer (`0.28s`), and `0.38s` auto-parry grace. Successful parry drains `26` attacker stamina, refunds `20` defender stamina, staggers (`0.65s - 0.92s` scaled by fatigue), and opens a `1.15s` counter window.
+    - **2-Stage Dodge**: Quick sidestep (`0.34s`, `0.28s` i-frames, `14` Stamina, `38` studs/s). Press Dodge again within `0.20s - 0.78s` to chain into a Long Evasive Roll (`0.44s`, `0.38s` i-frames, `22` Stamina, `50` studs/s).
+  - **Bullet Graze (CQB Blade Defense)**:
+    - Alert blade-armed defenders facing a shooter (`FacingDotThreshold >= 0.25`) graze incoming bullets at `0.32x` damage (`15` Stamina cost); CQB stuff range is `5.5` studs.
 - **Lock-On & Free-Flow Melee**:
   - Lock-on acquires targets within `26` studs and maintains up to `34` studs (`EngageReachStuds = 8.4`, automatic `StepIn` from `6.6 -> 5.6` studs).
+  - Unlocked Free-Flow swings against an alert blade-armed human front/side deflect into `30%` glancing damage (`FreeFlowDeflectFacingDot = 0.15`, `0.38s` recoil cooldown).
 - **HZD-Style Destructible Monster Hunting**:
   - Monsters feature detachable armor plates and clean-tear organs (`MonsterComponentService`, `MonsterFocusClient` visor scan `[C]`, `MonsterTelegraphClient` danger pulse & floor telegraphs).
 
 ---
 
-### 3. Limb Health, Trauma, Dismemberment & Medical
-Configured in `src/shared/LimbConfig.luau` and managed by `src/server/LimbHealthService/` and `src/server/survival/LimbReattachService.luau`.
+### 3. Limb Services, Trauma, Dismemberment & Medical
+Configured in `src/shared/LimbConfig.luau` and `src/shared/survival/MedicalConfig.luau`; managed by `src/server/LimbHealthService/`, `src/server/survival/LimbReattachService.luau`, and `src/server/survival/MedicalService.luau`.
 
-- **Vitality Thresholds**:
+- **15-Limb Anatomy & Vitality Thresholds**:
   - `60%` Injured, `32%` Low-HP Limp/Stumble, `25%` Agony Curl, `0%` Mortal Collapse (`2.6s` duration).
-- **Regional Bleeding & Floors**:
+- **Regional Bleeding & Dismemberment (`SeverVisuals.luau`)**:
   - Intact arm/leg bullet hits clot at regional floors (`75%` Arms, `45%` Legs), while Head and Torso bleed fatally (`0%`).
-  - Point-blank dismemberment (`CanDismember`) detaches physical limbs into debris; severed arms stop bleeding at `65%`, while severed head, torso, and legs remain fatal (`0%`).
-  - Severed limbs can be physically recovered and reattached (`LimbReattachClient`, `LimbReattachHud`).
-- **Triage Controls**:
-  - `[B]` Bandage (stops bleeding), `[S]` Splint (treats limb fracture), `[J]` / `[M]` Field Medkit (full trauma restore, cap `4`).
+  - Point-blank dismemberment (`CanDismember`) detaches physical limbs + downstream chain into flying debris; severed arms stop bleeding at `65%`, while severed head, torso, and legs remain fatal (`0%`).
+- **Limb Reattachment (`LimbReattachService.luau`, `LimbReattachClient.luau`)**:
+  - Severed limbs spawn spatial pulse pins (`LimbReattachHud`) with freshness decay and hold-to-reattach recovery.
+- **Medical Triage & Downed Finishers (`MedicalConfig.luau`, `DownedActionWheelClient.luau`)**:
+  - **Bandage (`H` / `B`)**: Start `2`, Max `10`, `2.0s` cooldown, `+10` Vitality, `+8` Limb heal, stops bleeding (`+18` Medic XP).
+  - **Splint (`G` / `S`)**: Start `1`, Max `6`, `2.6s` cooldown, treats broken legs.
+  - **Field Medkit (`J` / `M`)**: Cap `4`, craftable at Workbench (`Craft_FieldMedkit`), full Vitality & intact limb restore.
+  - **Downed Executions / Finishers**: Context-aware finishers (`Blade`, `BladeDecap`, `BladeImpale`, `BladeTripleSlash`, `BladeGuillotine`, `BladePommelCleave`, `GunExec`, `Unarmed`, `UnarmedDoubleStomp`, `UnarmedPuntKick`).
 
 ---
 
@@ -105,6 +121,10 @@ Defined in `src/shared/WeaponConfig.luau`, `src/shared/survival/BackpackConfig.l
 
 ### 5. Inventory, Crafting (`Shelter Field Forge`) & Dual-Pool Loot
 - **Hotbar & Reserve** (`BackpackService.luau`): `MaxHotbarSlots = 3` (`[1-3]`, `Q` last weapon, `Alt+Wheel` cycle). Swap reserve weapons and manage Regional Armor (`Head`, `Chest`, `Arms`, `Legs`) in the Character Terminal (`[M]`).
+- **Regional Armor Crafting (`BackpackAction` -> `CraftArmor` / `EquipArmor`)**:
+  - **Headgear**: `Recon Patrol Hood` (Starter) -> `Hound Chitin Helm` (`HoundChitinPlate_T1`) -> `Volcanic Slag Helm` (`VolcanicSlagBarrel_T3`).
+  - **Chest Rig**: `SHD Tactical Vest` (Starter) -> `Behemoth Bastion Rig` (`BehemothCoreShard_T2`) -> `Goliath Furnace Rig` (`ApexFurnaceCore_T3`).
+  - **Gauntlets & Greaves**: `Frontier Field Bracers` -> `Stalker Sinew Gauntlets` (`StalkerSinew_T1`); `Reinforced Greaves` -> `Chitin Shin Guards` (`HoundChitinPlate_T1`).
 - **Dual-Pool Salvage**:
   - **Unsecured Loot**: Carried in field satchel (`MaxUnsecuredItems = 8`). Carrying `>= 4` items emits `GearClank` noise (`42` studs every `1.35s`). Dropped on death as `DroppedSalvageSatchels` (`150s` lifetime).
   - **Secured Loot**: Banked at Safe Shelter (`BankSalvage`) for crafting, weapon upgrades, or selling for Gold Credits (`SellLoot`).
