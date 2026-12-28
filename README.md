@@ -106,7 +106,9 @@ Configured in `src/shared/LimbConfig.luau` and `src/shared/survival/MedicalConfi
   - **Bandage (`H` / `B`)**: Start `2`, Max `10`, `2.0s` cooldown, `+10` Vitality, `+8` Limb heal, stops bleeding (`+18` Medic XP).
   - **Splint (`G` / `S`)**: Start `1`, Max `6`, `2.6s` cooldown, treats broken legs.
   - **Field Medkit (`J` / `M`)**: Cap `4`, craftable at Workbench (`Craft_FieldMedkit`), full Vitality & intact limb restore.
-  - **Downed Executions / Finishers**: Context-aware finishers (`Blade`, `BladeDecap`, `BladeImpale`, `BladeTripleSlash`, `BladeGuillotine`, `BladePommelCleave`, `GunExec`, `Unarmed`, `UnarmedDoubleStomp`, `UnarmedPuntKick`).
+  - **Downed Interaction Service & Finishers** (`DownedInteractionService/init.luau`, `CarryAndTriage.luau`, `FinisherExecutor.luau`, `DownedActionWheelClient.luau`):
+    - **4 Downed Actions**: Revive (`Downed_ReviveKneel`), Carry (`Carry_PickUp`, `Carry_WalkLoop`), Satchel Robbery (`Downed_RobSearch`, steals `25%` gold min `20G` + unsecured loot), and Lethal Finishers (`FinisherExecutor.luau`).
+    - **10 Finisher Styles & 8 R15 Animation Clips (`WeaponAnimations.luau`)**: `Blade`, `BladeDecap` (`Finisher_BladeDecap`), `BladeImpale` (`Finisher_BladeImpale`), `BladeTripleSlash` (`Finisher_BladeTripleSlash`), `BladeGuillotine` (`Finisher_BladeGuillotine`), `BladePommelCleave` (`Finisher_BladePommelCleave`), `GunExec` (`Finisher_GunExec`), `Unarmed`, `UnarmedDoubleStomp` (`Finisher_UnarmedDoubleStomp`), and `UnarmedPuntKick` (`Finisher_UnarmedPuntKick`), complete with multi-hit `HitStopSec`, `CameraIntensity`, `FovPunchDeg`, and `SG_MeleeDuel` / `SG_Weapons` SFX milestones.
 
 ---
 
