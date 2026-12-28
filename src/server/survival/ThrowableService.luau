@@ -184,7 +184,7 @@ local function resolveImpact(proj: SimProjectile, hitPos: Vector3)
 	end
 end
 
-local function handleThrowableAction(player: Player, rawAction: unknown, rawTargetPos: unknown)
+local function handleThrowableAction(player: Player, rawAction: unknown, rawTargetPos: unknown, rawCharge: unknown)
 	if typeof(rawAction) ~= "string" then
 		return
 	end
@@ -246,7 +246,10 @@ local function handleThrowableAction(player: Player, rawAction: unknown, rawTarg
 	end
 
 	local speed = if kind == "AcidVial" then WorkbenchConfig.AcidThrowSpeed else WorkbenchConfig.DecoyThrowSpeed
-	local launchVel = aimDir * speed + Vector3.new(0, 20.0, 0)
+	local charge = if typeof(rawCharge) == "number" and rawCharge == rawCharge then math.clamp(rawCharge, 0.0, 1.0) else 0.75
+	local chargeMult = 0.42 + 0.78 * charge
+	local lobUpY = 12.0 + 12.0 * charge
+	local launchVel = aimDir * (speed * chargeMult) + Vector3.new(0, lobUpY, 0)
 
 	local ignores: { Instance } = { player.Character }
 	local zf = Workspace:FindFirstChild(ZoneConfig.FallbackLayout.FolderName)

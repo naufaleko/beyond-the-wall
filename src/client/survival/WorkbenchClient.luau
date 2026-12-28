@@ -447,18 +447,17 @@ function WorkbenchClient.Start()
 		throwQtyLbl.TextXAlignment = Enum.TextXAlignment.Center
 	end
 
-	-- PUBG-style Throwable Arm + Camera Lock + Crosshair + Held 3D Prop + Upper-Body Procedural Throw + Parabolic Arc
+	-- PUBG-style Throwable Arm + Over-The-Shoulder POV + Hold-to-Charge Distance + Parabolic Arc
 	local throwableArmed = false
 	local throwableHolding = false
+	local throwCharge = 0.0
 	local throwReleaseUntil = 0.0
 	local throwAnimWeight = 0.0
 	local throwWindupBlend = 0.0
-	local prevMouseBehavior: Enum.MouseBehavior? = nil
-	local prevAutoRotate: boolean? = nil
 
 	local THROW_AIM_ACTION = "ShdPubgThrowableAimAction"
 	local THROW_GRAVITY_Y = -64.0
-	local THROW_LOB_UP_Y = 20.0
+	local THROW_CHARGE_DURATION = 1.15
 	local TRAJ_SEGMENTS = 32
 	local TRAJ_DT = 0.055
 
@@ -507,15 +506,35 @@ function WorkbenchClient.Start()
 
 	local chHint = Instance.new("TextLabel")
 	chHint.AnchorPoint = Vector2.new(0.5, 0)
-	chHint.Position = UDim2.new(0.5, 0, 0.5, 28)
-	chHint.Size = UDim2.fromOffset(260, 18)
+	chHint.Position = UDim2.new(0.5, 0, 0.5, 36)
+	chHint.Size = UDim2.fromOffset(280, 18)
 	chHint.BackgroundTransparency = 1
 	chHint.Font = FONTS.Mono
 	chHint.TextSize = 11
 	chHint.TextColor3 = COLORS.TextPrimary
-	chHint.Text = "HOLD LMB: AIM ARC  |  RMB / [G]: CANCEL"
+	chHint.Text = "HOLD LMB: CHARGE DISTANCE  |  RMB / [G]: CANCEL"
 	ShdUiTheme.StyleWorldText(chHint, 0.15)
 	chHint.Parent = throwCrosshairGui
+
+	-- Sleek power charge bar directly under crosshair while holding LMB / THROW
+	local chBarBg = Instance.new("Frame")
+	chBarBg.AnchorPoint = Vector2.new(0.5, 0)
+	chBarBg.Position = UDim2.new(0.5, 0, 0.5, 25)
+	chBarBg.Size = UDim2.fromOffset(92, 6)
+	chBarBg.BackgroundColor3 = COLORS.Obsidian
+	chBarBg.BackgroundTransparency = 0.25
+	chBarBg.BorderSizePixel = 0
+	chBarBg.Visible = false
+	chBarBg.Parent = throwCrosshairGui
+	ShdUiTheme.AddCorner(chBarBg, 3)
+	ShdUiTheme.AddStroke(chBarBg, COLORS.Hairline, 1, 0.35)
+
+	local chBarFill = Instance.new("Frame")
+	chBarFill.Size = UDim2.fromScale(0, 1)
+	chBarFill.BackgroundColor3 = COLORS.SignalOrange
+	chBarFill.BorderSizePixel = 0
+	chBarFill.Parent = chBarBg
+	ShdUiTheme.AddCorner(chBarFill, 3)
 
 	local function destroyHeldProp()
 		if heldPropModel then
@@ -703,10 +722,12 @@ function WorkbenchClient.Start()
 			-- Send far point along camera LookVector so server computes exact identical parabolic aimDir
 			targetPoint = startPos + aimDir * 100.0
 		end
+		local finalCharge = math.clamp(throwCharge, 0.0, 1.0)
+		throwCharge = 0.0
 		throwReleaseUntil = os.clock() + 0.28
 		destroyHeldProp()
 		playUiClickSfx(1.12, 0.24)
-		throwableAction:FireServer("Throw", targetPoint)
+		throwableAction:FireServer("Throw", targetPoint, finalCharge)
 		setThrowableArmed(false)
 	end
 
@@ -720,42 +741,22 @@ function WorkbenchClient.Start()
 			end
 		end
 		throwableArmed = armed
-		local char = localPlayer.Character
-		local hum = if char then char:FindFirstChildOfClass("Humanoid") else nil
+		throwCharge = 0.0
 
 		if not armed then
 			throwableHolding = false
 			hideTrajectoryVisuals()
 			destroyHeldProp()
 			throwCrosshairGui.Enabled = false
+			chBarBg.Visible = false
 			localPlayer:SetAttribute("ShdThrowableMobileHold", false)
 			ContextActionService:UnbindAction(THROW_AIM_ACTION)
-			if not stripSpec.Compact and prevMouseBehavior ~= nil then
-				UserInputService.MouseBehavior = prevMouseBehavior
-				UserInputService.MouseIconEnabled = (prevMouseBehavior ~= Enum.MouseBehavior.LockCenter)
-				prevMouseBehavior = nil
-			end
-			if hum and prevAutoRotate ~= nil then
-				hum.AutoRotate = prevAutoRotate
-				prevAutoRotate = nil
-			end
 		else
 			ensureTrajectoryVisuals()
 			local rawKind = localPlayer:GetAttribute(ATTR.ActiveThrowableKind)
 			ensureHeldProp(if rawKind == "AcidVial" then "AcidVial" else "DecoyCan")
 			throwCrosshairGui.Enabled = true
 			chHint.Visible = not stripSpec.Compact
-			if not stripSpec.Compact then
-				if prevMouseBehavior == nil then
-					prevMouseBehavior = UserInputService.MouseBehavior
-				end
-				UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
-				UserInputService.MouseIconEnabled = false
-			end
-			if hum and prevAutoRotate == nil then
-				prevAutoRotate = hum.AutoRotate
-				hum.AutoRotate = false
-			end
 
 			ContextActionService:BindActionAtPriority(
 				THROW_AIM_ACTION,
@@ -773,6 +774,7 @@ function WorkbenchClient.Start()
 					if inputObj.UserInputType == Enum.UserInputType.MouseButton1 then
 						if inputState == Enum.UserInputState.Begin then
 							throwableHolding = true
+							throwCharge = 0.0
 							playUiClickSfx(1.25, 0.16)
 							return Enum.ContextActionResult.Sink
 						elseif inputState == Enum.UserInputState.End and throwableHolding then
@@ -828,6 +830,7 @@ function WorkbenchClient.Start()
 		end
 		if held then
 			throwableHolding = true
+			throwCharge = 0.0
 		elseif throwableHolding then
 			throwableHolding = false
 			executeActualThrow()
@@ -899,30 +902,17 @@ function WorkbenchClient.Start()
 		end
 	end)
 
-	-- Live Camera Lock + Parabolic 1:1 Trajectory Arc & Landing Ring Renderer
+	-- Live Hold-to-Charge Distance + Parabolic 1:1 Trajectory Arc & Landing Ring Renderer
 	RunService.RenderStepped:Connect(function(dt: number)
 		if not throwableArmed or workbenchOpen then
 			hideTrajectoryVisuals()
 			throwCrosshairGui.Enabled = false
+			chBarBg.Visible = false
 			return
 		end
 
-		-- Keep PC camera locked & character facing aim yaw smoothly while armed
 		local char = localPlayer.Character
 		local root = if char then char:FindFirstChild("HumanoidRootPart") else nil
-		local cam = Workspace.CurrentCamera
-		if not stripSpec.Compact and localPlayer:GetAttribute("ShdTerminalOpen") ~= true and localPlayer:GetAttribute("ShdMapOpen") ~= true then
-			UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
-			UserInputService.MouseIconEnabled = false
-		end
-		if root and root:IsA("BasePart") and cam then
-			local flatLook = Vector3.new(cam.CFrame.LookVector.X, 0, cam.CFrame.LookVector.Z)
-			if flatLook.Magnitude > 0.05 then
-				local targetYaw = CFrame.lookAt(root.Position, root.Position + flatLook.Unit)
-				root.CFrame = root.CFrame:Lerp(targetYaw, 1.0 - math.exp(-16.0 * math.min(dt, 0.1)))
-			end
-		end
-
 		local rawKind = localPlayer:GetAttribute(ATTR.ActiveThrowableKind)
 		local kind: ThrowableKind = if rawKind == "AcidVial" then "AcidVial" else "DecoyCan"
 		local col = if kind == "AcidVial" then COLORS.AcidLime else COLORS.SignalOrange
@@ -934,16 +924,26 @@ function WorkbenchClient.Start()
 		end
 
 		if not throwableHolding or not char or not root or not root:IsA("BasePart") then
+			throwCharge = 0.0
+			chBarBg.Visible = false
 			hideTrajectoryVisuals()
 			return
 		end
 
+		-- Ramp throw power from short lob (0.0) to full-power throw (1.0) while holding LMB / THROW
+		throwCharge = math.clamp(throwCharge + math.min(dt, 0.1) / THROW_CHARGE_DURATION, 0.0, 1.0)
+		chBarBg.Visible = true
+		chBarFill.BackgroundColor3 = col
+		chBarFill.Size = UDim2.fromScale(math.max(0.05, throwCharge), 1)
+
 		ensureTrajectoryVisuals()
 		local speed = if kind == "AcidVial" then WorkbenchConfig.AcidThrowSpeed else WorkbenchConfig.DecoyThrowSpeed
 		local ringDiam = if kind == "AcidVial" then (WorkbenchConfig.AcidSplashRadiusStuds * 0.65) else 5.5
+		local chargeMult = 0.42 + 0.78 * throwCharge
+		local lobUpY = 12.0 + 12.0 * throwCharge
 
 		local startPos, aimDir = computeParabolicAimTarget(root)
-		local vel = aimDir * speed + Vector3.new(0, THROW_LOB_UP_Y, 0)
+		local vel = aimDir * (speed * chargeMult) + Vector3.new(0, lobUpY, 0)
 
 		local params = RaycastParams.new()
 		params.FilterType = Enum.RaycastFilterType.Exclude

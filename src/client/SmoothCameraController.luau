@@ -903,7 +903,9 @@ function SmoothCameraController:_stepCamera(dt: number)
 		end
 	end
 
-	local wantsShoulderCam = self.AimLockActive and (not isRagdolled)
+	local lp = Players.LocalPlayer
+	local throwableArmed = if lp then lp:GetAttribute("ShdThrowableArmed") == true else false
+	local wantsShoulderCam = (self.AimLockActive or throwableArmed) and (not isRagdolled)
 	if wantsShoulderCam then
 		self.InDuelCamMode = false
 		if not self.InShoulderMode then
