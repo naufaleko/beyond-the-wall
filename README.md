@@ -74,8 +74,14 @@ Implemented across `src/shared/survival/DuelConfig.luau`, `src/server/survival/D
 - **Lock-On & Free-Flow Melee**:
   - Lock-on acquires targets within `26` studs and maintains up to `34` studs (`EngageReachStuds = 8.4`, automatic `StepIn` from `6.6 -> 5.6` studs).
   - Unlocked Free-Flow swings against an alert blade-armed human front/side deflect into `30%` glancing damage (`FreeFlowDeflectFacingDot = 0.15`, `0.38s` recoil cooldown).
-- **HZD-Style Destructible Monster Hunting**:
-  - Monsters feature detachable armor plates and clean-tear organs (`MonsterComponentService`, `MonsterFocusClient` visor scan `[C]`, `MonsterTelegraphClient` danger pulse & floor telegraphs).
+- **HZD-Style Destructible Monster Hunting & Ecology** (`MonsterConfig.luau`, `MonsterAiService/`, `MonsterComponentService/`):
+  - **Destructible Anatomy**: Every monster has targetable sub-components (`ArmorPlate`, `ThermalCore`, `AcidSac` / `VocalSac`, `LegTendon`). Breaking `CoreGuardingPlates` (`MinPlatesBrokenToExpose`) exposes the Thermal Core for `CoreCritMult` + `CoreStaggerSec` stagger; breaking leg tendons triggers `LegCollapseSec` + `CrippledSpeedMult`; rupturing an `AcidSac` / `BileSac` deals `AcidDetonateSelfDamage`.
+  - **Visor Focus, Telegraphs & Carving**: Focus Scan (`[C]`, `MonsterFocusClient`) highlights weakpoints and tracks; `MonsterTelegraphClient` renders edge danger pulses + floor attack corridors; defeated corpses can be carved (`CarveHoldSec`, `MaxCarves`) before `CorpseLifetimeSec` expires for `CarveArtisanXp`, `CarveGold`, and Clean-Tear materials.
+  - **7 Monster Species across 3 Danger Rings** (`ZoneConfig.luau`):
+    - **Ring 1 (`Wall Perimeter`)**: `StalkerHound` (pack hunter, 6 components, drops `HoundChitinPlate_T1` / `AcidGland_T1` / `StalkerTendon_T1`, carves `StalkerSinew_T1`), `RukoLurker` (`BlindAcousticOnly` + `AlertHoundsOnLoudShot`, 4 components, drops `VocalSac_T1`), `NocturnalAlphaHound` (`IsNightOnly` alpha variant).
+    - **Ring 2 (`Villages` & `Outlaw Smuggler Camp`)**: `ArmoredBehemoth` (heavy charger, 8 components, drops `BehemothHornPlate_T2` / `BehemothCarapace_T2` / `AcidGland_T2`, carves `BehemothCoreShard_T2`), `CiliwungCrawler` (amphibious river/gorge hunter, 5 components, carves/drops `CrawlerBileGland_T2`), `WendigoWalker` (6 components, drops `BehemothCarapace_T2` / `AcidGland_T2`, carves `BehemothCoreShard_T2`).
+    - **Ring 3 (`Ground Zero`)**: `CinderGoliath` (Apex Boss, 6 high-HP components including `520` HP Volcanic Slag Pauldrons & `680` HP Apex Furnace Spine Core, drops `VolcanicSlagBarrel_T3`, carves `ApexFurnaceCore_T3`).
+  - **Smart Navigation & Combat AI**: `AStarPathfinder` + `SmartNav` + `SlotStep` + ranged acid/bile projectiles (`VfxAndProjectiles.luau`) + `MonsterAlsAnimator` procedural rig locomotion.
 
 ---
 
