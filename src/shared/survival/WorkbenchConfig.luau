@@ -4,7 +4,7 @@ export type RecipeCategory = "special" | "weapons" | "smelt" | "mold" | "ammo" |
 
 export type RecipeOutputKind = "UnlockWeapon" | "GrantAmmo" | "GrantSuppressor" | "GrantThrowable" | "GrantMedkit" | "GrantMaterial"
 
-export type ThrowableKind = "DecoyCan" | "AcidVial"
+export type ThrowableKind = "DecoyCan" | "AcidVial" | "ShockBomb"
 
 export type WeaponModSlot = "Muzzle" | "Optic" | "Core"
 
@@ -116,6 +116,7 @@ WorkbenchConfig.SuppressorCompatibleWeapons = table.freeze({
 WorkbenchConfig.ThrowableCaps = table.freeze({
 	DecoyCan = 3,
 	AcidVial = 2,
+	ShockBomb = 2,
 })
 
 WorkbenchConfig.ThrowCooldownSec = 0.85
@@ -127,6 +128,24 @@ WorkbenchConfig.AcidArmorTearDamage = 58.0
 WorkbenchConfig.AcidBodyDamage = 24.0
 WorkbenchConfig.AcidSoftenDurationSec = 10.0
 WorkbenchConfig.AcidSoftenTearMult = 1.45
+
+-- Lingering acid pool
+WorkbenchConfig.AcidPoolDurationSec = 8.0
+WorkbenchConfig.AcidPoolTickSec = 0.75
+WorkbenchConfig.AcidTickVitalityDamage = 3.0
+WorkbenchConfig.AcidTickLimbDamage = 4.0
+
+-- Stormburst Bomb (electromagnetic blast)
+WorkbenchConfig.ShockThrowSpeed = 46.0
+WorkbenchConfig.ShockRadiusStuds = 16.0
+WorkbenchConfig.ShockDamage = 18.0
+WorkbenchConfig.ShockLaunchSpeed = 48.0
+WorkbenchConfig.ShockRagdollSec = 3.5
+WorkbenchConfig.ShockMonsterStunSec = 3.5
+WorkbenchConfig.ShockCountAttribute = "ThrowableShockCount"
+
+-- false = the thrower is immune to their own acid and shock
+WorkbenchConfig.ThrowableSelfDamage = true
 
 WorkbenchConfig.CategoriesOrder = table.freeze({
 	"special",
@@ -168,6 +187,7 @@ WorkbenchConfig.RecipesOrder = table.freeze({
 	"Craft_AmmoBmg3",
 	"Craft_Suppressor",
 	"Craft_AcidVial",
+	"Craft_ShockBomb",
 	"Craft_DecoyCan",
 	"Craft_FieldMedkit",
 })
@@ -548,7 +568,7 @@ WorkbenchConfig.Recipes = table.freeze({
 		DisplayName = "Acid Vial Bomb (+1)",
 		Category = "gadgets",
 		RoleTag = "Throwable [4] Armor Softener (Cap 2)",
-		Summary = "Shatters on impact to strip 58 ArmorPlate HP and boost melee Tear by +45% for 10 seconds.",
+		Summary = "Leaves a toxic pool for 8 seconds that burns anyone inside, strips armor and boosts melee Tear.",
 		OutputLabel = "+1 Acid Vial [4]",
 		OutputKind = "GrantThrowable",
 		PermanentHoldForge = false,
@@ -558,6 +578,24 @@ WorkbenchConfig.Recipes = table.freeze({
 		Costs = table.freeze({
 			AcidGland_T1 = 1,
 			SalvagedPowder_T1 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_ShockBomb = table.freeze({
+		Id = "Craft_ShockBomb",
+		DisplayName = "Stormburst Bomb (+1)",
+		Category = "gadgets",
+		RoleTag = "Throwable [G] EMP Blast (Cap 2)",
+		Summary = "Electromagnetic burst that hurls and ragdolls people and staggers monsters.",
+		OutputLabel = "+1 Stormburst Bomb",
+		OutputKind = "GrantThrowable",
+		PermanentHoldForge = false,
+		ThrowableKind = "ShockBomb",
+		GrantCount = 1,
+		ArtisanXp = 32,
+		Costs = table.freeze({
+			VocalSac_T1 = 1,
+			SalvagedPowder_T1 = 2,
 		}),
 	}) :: WorkbenchRecipeDef,
 

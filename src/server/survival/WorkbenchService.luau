@@ -523,7 +523,7 @@ function WorkbenchService.CraftRecipe(player: Player, recipeId: string, rawBatch
 		end
 	elseif recipe.OutputKind == "GrantThrowable" then
 		local tKind = recipe.ThrowableKind or "DecoyCan"
-		local cap = if tKind == "AcidVial" then WorkbenchConfig.ThrowableCaps.AcidVial else WorkbenchConfig.ThrowableCaps.DecoyCan
+		local cap = (WorkbenchConfig.ThrowableCaps :: { [string]: number })[tKind]
 		if ThrowableService.GetCount(player, tKind) >= cap then
 			toast(player, "Info", recipe.DisplayName .. " pouch is already full.")
 			return false, "ThrowableFull"

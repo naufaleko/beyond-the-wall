@@ -824,9 +824,11 @@ local function spawnAcidSplashPool(
 	surfaceNormal: Vector3,
 	impactVelocity: Vector3,
 	radius: number,
-	baseColor: Color3
+	baseColor: Color3,
+	holdSec: number?
 )
 	local rng = Random.new()
+	local extra = math.max(0.0, (holdSec or 1.75) - 1.75)
 	local poolModel = Instance.new("Model")
 	poolModel.Name = "AcidSplashPool"
 
@@ -1216,7 +1218,7 @@ local function spawnAcidSplashPool(
 		end)
 	end
 
-	task.delay(1.75, function()
+	task.delay(1.75 + extra, function()
 		boilingActive = false
 		if not poolModel.Parent then
 			return
@@ -1245,7 +1247,7 @@ local function spawnAcidSplashPool(
 		end
 	end)
 
-	task.delay(2.35, function()
+	task.delay(2.35 + extra, function()
 		if not poolModel.Parent then
 			return
 		end
@@ -1258,7 +1260,7 @@ local function spawnAcidSplashPool(
 		end
 	end)
 
-	Debris:AddItem(poolModel, 3.05)
+	Debris:AddItem(poolModel, 3.05 + extra)
 end
 
 local function detonateAcidGlob(
@@ -1378,5 +1380,8 @@ end
 		spawnWireLashShockVfx = spawnWireLashShockVfx,
 		spawnAcidGlob = spawnAcidGlob,
 		stepAcidProjectiles = stepAcidProjectiles,
+		updateAcidGlobTransform = updateAcidGlobTransform,
+		retireAcidProjectile = retireAcidProjectile,
+		spawnAcidSplashPool = spawnAcidSplashPool,
 	}
 end

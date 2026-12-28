@@ -546,7 +546,8 @@ function MonsterComponentService.ApplyAcidSplash(
 	radiusStuds: number,
 	armorTear: number,
 	bodyDamage: number,
-	softenDurationSec: number
+	softenDurationSec: number,
+	silent: boolean?
 ): number
 	local affected = 0
 	local now = Workspace:GetServerTimeNow()
@@ -554,7 +555,8 @@ function MonsterComponentService.ApplyAcidSplash(
 		if not state.Alive or not model:IsDescendantOf(Workspace) then
 			continue
 		end
-		local dist = (state.Rig.UpperTorso.Position - splashOrigin).Magnitude
+		local torso = state.Rig.UpperTorso
+		local dist = math.max(0.0, (torso.Position - splashOrigin).Magnitude - torso.Size.Magnitude * 0.5)
 		if dist > radiusStuds then
 			continue
 		end
@@ -592,8 +594,40 @@ function MonsterComponentService.ApplyAcidSplash(
 			dropsAndCarve.triggerDeath(state, attacker)
 		end
 	end
-	if affected > 0 and attacker and attacker.Parent then
+	if not silent and affected > 0 and attacker and attacker.Parent then
 		toast(attacker, "Hunt", string.format("Acid Vial corroded %d target%s (+45%% Tear for %ds)!", affected, if affected == 1 then "" else "s", math.floor(softenDurationSec)))
+	end
+	return affected
+end
+
+function MonsterComponentService.ApplyShock(attacker: Player?, origin: Vector3, radius: number, damage: number, stunSec: number): number
+	local affected = 0
+	local now = Workspace:GetServerTimeNow()
+	for model, state in monsters do
+		if not state.Alive or not model:IsDescendantOf(Workspace) then
+			continue
+		end
+		local torso = state.Rig.UpperTorso
+		local offset = torso.Position - origin
+		if offset.Magnitude - torso.Size.Magnitude * 0.5 > radius then
+			continue
+		end
+		affected += 1
+		state.LastAttacker = attacker or state.LastAttacker
+		state.StaggeredUntil = math.max(state.StaggeredUntil, now + stunSec)
+		state.CollapseUntil = math.max(state.CollapseUntil, now + stunSec)
+		state.Health = math.max(0.0, state.Health - damage)
+		recomputeSummary(state)
+		syncModelAttributes(state)
+		local away = Vector3.new(offset.X, 0, offset.Z)
+		local dir = if away.Magnitude > 0.1 then away.Unit else Vector3.zAxis
+		MonsterRigBuilder.ApplyImpactImpulse(state.Rig, state.Rig.LowerTorso, (dir + Vector3.new(0, 0.6, 0)).Unit, 40.0)
+		if state.OnDamaged then
+			state.OnDamaged(model, attacker)
+		end
+		if state.Health <= 0.0 then
+			dropsAndCarve.triggerDeath(state, attacker)
+		end
 	end
 	return affected
 end

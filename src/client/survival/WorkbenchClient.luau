@@ -39,6 +39,11 @@ local FONTS = ShdUiTheme.Fonts
 local ECHO_AMBER = Color3.fromRGB(255, 178, 44)
 local ECHO_AMBER_BRIGHT = Color3.fromRGB(255, 224, 138)
 local GRAVITY_Y = -64.0
+local SHOCK_COLOR = Color3.fromRGB(80, 190, 255)
+
+local function toKind(raw: unknown): ThrowableKind
+	return if raw == "AcidVial" then "AcidVial" elseif raw == "ShockBomb" then "ShockBomb" else "DecoyCan"
+end
 
 local WorkbenchClient = {}
 
@@ -115,13 +120,16 @@ local function spawnImpactRing(pos: Vector3, color: Color3, endRadius: number, d
 end
 
 local function spawnVisualProjectileArc(startPos: Vector3, startVel: Vector3, kind: ThrowableKind)
+	if kind == "AcidVial" then
+		return
+	end
 	local prop = Instance.new("Part")
 	prop.Name = "VisualThrowable_" .. kind
-	if kind == "AcidVial" then
-		-- Simple round glass orb for Acid Vial
+	if kind == "ShockBomb" then
+		-- Charged orb for Stormburst Bomb
 		prop.Shape = Enum.PartType.Ball
 		prop.Size = Vector3.new(0.54, 0.54, 0.54)
-		prop.Color = COLORS.AcidLime
+		prop.Color = SHOCK_COLOR
 		prop.Material = Enum.Material.Neon
 	else
 		-- Simple cylinder canister (tabung) for Decoy Can
@@ -169,6 +177,59 @@ local function spawnVisualProjectileArc(startPos: Vector3, startVel: Vector3, ki
 		spin += dt * 14.0
 		prop.CFrame = CFrame.new(pos) * CFrame.Angles(spin, spin * 0.6, 0)
 	end)
+end
+
+local function spawnShockBlast(pos: Vector3)
+	local function fx(shape: Enum.PartType, size: Vector3, cf: CFrame, transparency: number): Part
+		local p = Instance.new("Part")
+		p.Shape = shape
+		p.Size = size
+		p.CFrame = cf
+		p.Color = SHOCK_COLOR
+		p.Material = Enum.Material.Neon
+		p.Transparency = transparency
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Parent = Workspace
+		return p
+	end
+
+	local radius = WorkbenchConfig.ShockRadiusStuds
+	local dome = fx(Enum.PartType.Ball, Vector3.one * 2, CFrame.new(pos), 0.2)
+	local light = Instance.new("PointLight")
+	light.Color = SHOCK_COLOR
+	light.Brightness = 8
+	light.Range = radius * 2
+	light.Parent = dome
+	local info = TweenInfo.new(0.45, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+	TweenService:Create(dome, info, { Size = Vector3.one * radius * 2, Transparency = 1 }):Play()
+	TweenService:Create(light, info, { Brightness = 0 }):Play()
+	Debris:AddItem(dome, 0.5)
+	spawnImpactRing(pos, SHOCK_COLOR, radius, 0.6)
+
+	-- Jagged lightning arcs, re-rolled a few times so they crackle
+	task.spawn(function()
+		local rng = Random.new()
+		for _ = 1, 5 do
+			for _ = 1, 9 do
+				local from = pos + Vector3.new(0, 1, 0)
+				local dir = Vector3.new(rng:NextNumber(-1, 1), rng:NextNumber(-0.1, 0.8), rng:NextNumber(-1, 1)).Unit
+				for _ = 1, 4 do
+					local to = from + dir * radius * 0.22 + rng:NextUnitVector() * 1.4
+					local seg = fx(Enum.PartType.Block, Vector3.new(0.14, 0.14, (to - from).Magnitude), CFrame.lookAt((from + to) * 0.5, to), 0.05)
+					Debris:AddItem(seg, 0.09)
+					from = to
+				end
+			end
+			task.wait(0.09)
+		end
+	end)
+
+	playWorldImpactSfx(pos, "rbxasset://sounds/impact_explosion_03.mp3", 1.5, 0.8)
+	playWorldImpactSfx(pos, "rbxasset://sounds/electronicpingshort.wav", 0.4, 0.9)
 end
 
 local function computeCrosshairAimPoint(localPlayer: Player): Vector3
@@ -568,10 +629,10 @@ function WorkbenchClient.Start()
 		body.Massless = true
 		body.Anchored = false
 
-		if kind == "AcidVial" then
+		if kind ~= "DecoyCan" then
 			body.Shape = Enum.PartType.Ball
 			body.Size = Vector3.new(0.54, 0.54, 0.54)
-			body.Color = COLORS.AcidLime
+			body.Color = if kind == "ShockBomb" then SHOCK_COLOR else COLORS.AcidLime
 			body.Material = Enum.Material.Neon
 			body.CFrame = rightHand.CFrame * CFrame.new(0, -0.22, -0.14)
 			body.Parent = m
@@ -735,7 +796,7 @@ function WorkbenchClient.Start()
 		if armed then
 			local decoyCnt = getIntAttr(localPlayer, ATTR.ThrowableDecoyCount, 1)
 			local acidCnt = getIntAttr(localPlayer, ATTR.ThrowableAcidCount, 0)
-			if (decoyCnt + acidCnt) <= 0 then
+			if (decoyCnt + acidCnt + getIntAttr(localPlayer, WorkbenchConfig.ShockCountAttribute, 0)) <= 0 then
 				playUiClickSfx(0.75, 0.18)
 				return
 			end
@@ -754,7 +815,7 @@ function WorkbenchClient.Start()
 		else
 			ensureTrajectoryVisuals()
 			local rawKind = localPlayer:GetAttribute(ATTR.ActiveThrowableKind)
-			ensureHeldProp(if rawKind == "AcidVial" then "AcidVial" else "DecoyCan")
+			ensureHeldProp(toKind(rawKind))
 			throwCrosshairGui.Enabled = true
 			chHint.Visible = not stripSpec.Compact
 
@@ -914,8 +975,8 @@ function WorkbenchClient.Start()
 		local char = localPlayer.Character
 		local root = if char then char:FindFirstChild("HumanoidRootPart") else nil
 		local rawKind = localPlayer:GetAttribute(ATTR.ActiveThrowableKind)
-		local kind: ThrowableKind = if rawKind == "AcidVial" then "AcidVial" else "DecoyCan"
-		local col = if kind == "AcidVial" then COLORS.AcidLime else COLORS.SignalOrange
+		local kind: ThrowableKind = toKind(rawKind)
+		local col = if kind == "AcidVial" then COLORS.AcidLime elseif kind == "ShockBomb" then SHOCK_COLOR else COLORS.SignalOrange
 		ensureHeldProp(kind)
 
 		throwCrosshairGui.Enabled = true
@@ -937,8 +998,8 @@ function WorkbenchClient.Start()
 		chBarFill.Size = UDim2.fromScale(math.max(0.05, throwCharge), 1)
 
 		ensureTrajectoryVisuals()
-		local speed = if kind == "AcidVial" then WorkbenchConfig.AcidThrowSpeed else WorkbenchConfig.DecoyThrowSpeed
-		local ringDiam = if kind == "AcidVial" then (WorkbenchConfig.AcidSplashRadiusStuds * 0.65) else 5.5
+		local speed = if kind == "AcidVial" then WorkbenchConfig.AcidThrowSpeed elseif kind == "ShockBomb" then WorkbenchConfig.ShockThrowSpeed else WorkbenchConfig.DecoyThrowSpeed
+		local ringDiam = if kind == "AcidVial" then (WorkbenchConfig.AcidSplashRadiusStuds * 0.65) elseif kind == "ShockBomb" then WorkbenchConfig.ShockRadiusStuds else 5.5
 		local chargeMult = 0.42 + 0.78 * throwCharge
 		local lobUpY = 12.0 + 12.0 * throwCharge
 
@@ -1056,9 +1117,10 @@ function WorkbenchClient.Start()
 		local decoyCnt = getIntAttr(localPlayer, ATTR.ThrowableDecoyCount, 1)
 		local acidCnt = getIntAttr(localPlayer, ATTR.ThrowableAcidCount, 0)
 		local rawKind = localPlayer:GetAttribute(ATTR.ActiveThrowableKind)
-		local kind: ThrowableKind = if rawKind == "AcidVial" then "AcidVial" else "DecoyCan"
-		local curCnt = if kind == "AcidVial" then acidCnt else decoyCnt
-		local capCnt = if kind == "AcidVial" then WorkbenchConfig.ThrowableCaps.AcidVial else WorkbenchConfig.ThrowableCaps.DecoyCan
+		local kind: ThrowableKind = toKind(rawKind)
+		local shockCnt = getIntAttr(localPlayer, WorkbenchConfig.ShockCountAttribute, 0)
+		local curCnt = if kind == "AcidVial" then acidCnt elseif kind == "ShockBomb" then shockCnt else decoyCnt
+		local capCnt = (WorkbenchConfig.ThrowableCaps :: { [string]: number })[kind]
 
 		swapBtn.Text = stripSpec.SwapText
 		if kind == "AcidVial" then
@@ -1077,6 +1139,12 @@ function WorkbenchClient.Start()
 			throwBtnStroke.Color = if throwableArmed then COLORS.OrangeGlow elseif curCnt > 0 then COLORS.SignalOrange else COLORS.Hairline
 			throwBtnStroke.Thickness = if throwableArmed then 2.4 else 1.4
 			throwQtyLbl.TextColor3 = if curCnt > 0 then COLORS.SignalOrange else COLORS.TextMuted
+		end
+		if kind == "ShockBomb" then
+			throwNameLbl.Text = if throwableArmed then "[ARMED] Stormburst" else "[G] Stormburst"
+			throwSubLbl.Text = if throwableArmed then "HOLD TO AIM" else "EMP Blast"
+			throwBtnStroke.Color = SHOCK_COLOR
+			throwQtyLbl.TextColor3 = SHOCK_COLOR
 		end
 		throwQtyLbl.Text = string.format("%d/%d", curCnt, capCnt)
 	end
@@ -1464,8 +1532,8 @@ function WorkbenchClient.Start()
 			return stockTxt, if haveMats then "Ready" else "Missing Parts", haveMats, if haveMats then COLORS.SignalOrange else COLORS.TextMuted
 		elseif recipe.OutputKind == "GrantThrowable" then
 			local tKind = recipe.ThrowableKind or "DecoyCan"
-			local attr = if tKind == "AcidVial" then ATTR.ThrowableAcidCount else ATTR.ThrowableDecoyCount
-			local cap = if tKind == "AcidVial" then WorkbenchConfig.ThrowableCaps.AcidVial else WorkbenchConfig.ThrowableCaps.DecoyCan
+			local attr = if tKind == "AcidVial" then ATTR.ThrowableAcidCount elseif tKind == "ShockBomb" then WorkbenchConfig.ShockCountAttribute else ATTR.ThrowableDecoyCount
+			local cap = (WorkbenchConfig.ThrowableCaps :: { [string]: number })[tKind]
 			local cur = getIntAttr(localPlayer, attr, 0)
 			local stockTxt = string.format("%d / %d", cur, cap)
 			if cur >= cap then
@@ -2599,13 +2667,14 @@ function WorkbenchClient.Start()
 
 	throwableEvent.OnClientEvent:Connect(function(kind: unknown, arg1: unknown, arg2: unknown, arg3: unknown)
 		if kind == "ThrowArc" and typeof(arg1) == "Vector3" and typeof(arg2) == "Vector3" and typeof(arg3) == "string" then
-			local tKind: ThrowableKind = if arg3 == "AcidVial" then "AcidVial" else "DecoyCan"
+			local tKind: ThrowableKind = toKind(arg3)
 			spawnVisualProjectileArc(arg1, arg2, tKind)
 		elseif kind == "DecoyImpact" and typeof(arg1) == "Vector3" then
 			spawnImpactRing(arg1, ECHO_AMBER, 16.0, 0.75)
 			playWorldImpactSfx(arg1, "rbxasset://sounds/impact_explosion_03.mp3", 2.1, 0.45)
+		elseif kind == "ShockImpact" and typeof(arg1) == "Vector3" then
+			spawnShockBlast(arg1)
 		elseif kind == "AcidImpact" and typeof(arg1) == "Vector3" then
-			spawnImpactRing(arg1, COLORS.AcidLime, WorkbenchConfig.AcidSplashRadiusStuds, 0.85)
 			playWorldImpactSfx(arg1, "rbxasset://sounds/glassbreak.wav", 1.1, 0.55)
 		end
 	end)
@@ -2672,6 +2741,7 @@ function WorkbenchClient.Start()
 		ATTR.ThrowableDecoyCount,
 		ATTR.ThrowableAcidCount,
 		ATTR.ActiveThrowableKind,
+		WorkbenchConfig.ShockCountAttribute,
 		ATTR.ReserveAmmoLight,
 		ATTR.ReserveAmmoShell,
 		ATTR.ReserveAmmoHeavy,
