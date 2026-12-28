@@ -3,22 +3,17 @@
 ## File yang sedang di-claim
 | File | Agent | Task |
 |---|---|---|
-|---|---|---|
 | `src/server/survival/MonsterRigBuilder/init.luau` | copilot | Add monster smooth joint limit ramp |
 | `src/client/survival/SwordAudioClient/init.luau` | copilot | Preserve local death flatline |
-| `src/server/survival/PlayerProfileService.luau` | copilot | Direct resume spawn and respawn location |
-| `src/server/survival/SurvivalBootstrap.luau` | copilot | Disable automatic base character loading |
 | `src/replicatedFirst/LoadingScreen.client.luau` | copilot | Cover full screen and rely on server stream |
 | `src/client/survival/SwordAudioClient/init.luau` | copilot | Fix EKG timer nil comparison |
 | `src/client/survival/MonsterAnimClient.luau` | copilot | Fix Studio parse error in Foot IK parameter list |
 | `src/client/survival/VictimFeedbackClient.luau` | lead | Set bleeding vignette to full-display canvas |
 | `src/client/PistolClient.luau` | lead | Fix scope coverage and undefined viewport reference |
 | `src/client/survival/SurvivalClientBootstrap.luau` | lead | Create dev console only for allowlisted users |
-| `src/server/survival/SurvivalBootstrap.luau` | lead | Enforce dev allowlist on server actions |
 | `src/shared/survival/DevAccessConfig.luau` | lead | Add editable numeric Roblox UserId allowlist |
 | `src/client/ui/ShdStageAtmosphere.luau` | lead | Replace world suppression with a local Armory scene |
 | `src/client/ui/TerminalScanObserverClient.luau` | lead | Render terminal scan HUDs for nearby observers |
-| `src/client/SmoothCameraController.luau` | lead | Frame the local Armory avatar clone |
 | `src/client/init.client.luau` | lead | Start observer hologram client |
 | `src/shared/ActiveRagdollController.luau` | lead | Preserve server scan pose during terminal view |
 | `src/server/survival/MonsterRigBuilder/BipedAnimLoop.luau` | lead | Match Wendigo animations to pasted simulator |
@@ -28,6 +23,11 @@
 | `assets/blender/Monsters/wendigo_v7_orbit_walk_lookdev.py` | copilot | Build V7 orbit/walk LookDev blend |
 
 ## Riwayat Perubahan
+
+- **[copilot] 2026-12-28 - Release Claims and Publish Runtime Fixes [DONE]**:
+  - Released the claims for `SmoothCameraController.luau`, `PlayerProfileService.luau`, and `SurvivalBootstrap.luau` at the owner's request.
+  - Included the shoulder-camera cursor restore, profile-load lock retry failure handling, and ShockBomb dev grant routing.
+  - Verified with `rojo sourcemap`, `rojo build`, and touched-file strict/AJU/text guardrails. Live Studio playtest remains unverified.
 
 - **[gemini] 2026-12-28 - Overhaul Mastery Web (70 Nodes), Workbench Processing/Special Weapons & 3D AR Modular Upgrade [DONE]**:
   - Overhauled `SurvivalTypes.luau`, `MasteryConfig.luau`, and `MasteryService.luau` into a 70-node (14 nodes x 5 tracks) Hybrid MMORPG Talent Web with Global MP unlock (`UnlockNode`/`RespecNodes`), permanent Tier 1-2 passives + 2 active Tier 3 Diamond Keystones, preserved all 20 legacy perk IDs, and wired Artisan crafting/mod/core bonuses (`ForgeCostMult`, `UpgradeCostMult`, `AmmoYieldMult`, `RefineDoubleChance`, `FreeCraftRefundChance`, `SkillCorePotencyMult`, `SkillCooldownMult`).

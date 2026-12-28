@@ -768,7 +768,7 @@ local function loadProfileForPlayer(player: Player)
 			break
 		end
 
-		if blockedByOtherServer and attempt < LOAD_LOCK_RETRIES then
+		if attempt < LOAD_LOCK_RETRIES then
 			task.wait(LOAD_RETRY_WAIT_SEC)
 		end
 	end
@@ -784,6 +784,12 @@ local function loadProfileForPlayer(player: Player)
 				return nil
 			end)
 		end
+		return
+	end
+
+	if not lockAcquired then
+		-- Session stays Loaded = false, so nothing is ever saved; PlayerRemoving cleans it up
+		player:Kick("Gagal load data, coba join lagi.")
 		return
 	end
 

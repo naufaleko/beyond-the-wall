@@ -62,6 +62,8 @@ export type SmoothCameraController = typeof(setmetatable(
 		AnchorPart: Part,
 		CurrentPosition: Vector3,
 		AimLockActive: boolean,
+		ShoulderUsedAimLock: boolean,
+		PreShoulderMouseBehavior: Enum.MouseBehavior,
 		AdsActive: boolean,
 		AdsBlend: number,
 		ScopeBlend: number,
@@ -228,6 +230,8 @@ function SmoothCameraController.new(
 		AnchorPart = anchor,
 		CurrentPosition = startPos,
 		AimLockActive = false,
+		ShoulderUsedAimLock = false,
+		PreShoulderMouseBehavior = Enum.MouseBehavior.Default,
 		AdsActive = false,
 		AdsBlend = 0.0,
 		ScopeBlend = 0.0,
@@ -461,6 +465,9 @@ end
 
 function SmoothCameraController:_enterShoulderCam(camera: Camera)
 	self.InShoulderMode = true
+	-- Remember the cursor state so a throwable-only aim can hand it back on exit
+	self.PreShoulderMouseBehavior = UserInputService.MouseBehavior
+	self.ShoulderUsedAimLock = self.AimLockActive
 	-- Seed yaw/pitch from current camera look vector for a smooth zero-snap transition
 	local look = camera.CFrame.LookVector
 	self.ShoulderYaw = math.atan2(-look.X, -look.Z)
@@ -481,6 +488,12 @@ function SmoothCameraController:_exitShoulderCam(camera: Camera)
 		return
 	end
 	self.InShoulderMode = false
+	-- Gun aim manages its own cursor lock; grenade aim has to release the one it took
+	if not self.ShoulderUsedAimLock then
+		UserInputService.MouseBehavior = if self.PreShoulderMouseBehavior == Enum.MouseBehavior.LockCenter
+			then Enum.MouseBehavior.LockCenter
+			else Enum.MouseBehavior.Default
+	end
 	self.AdsBlend = 0.0
 	self.ScopeBlend = 0.0
 	self.BreathSteadyBlend = 0.0
@@ -911,6 +924,7 @@ function SmoothCameraController:_stepCamera(dt: number)
 		if not self.InShoulderMode then
 			self:_enterShoulderCam(camera)
 		end
+		self.ShoulderUsedAimLock = self.ShoulderUsedAimLock or self.AimLockActive
 		self:_stepShoulderCamera(camera, safeDt, current)
 		return
 	end

@@ -385,7 +385,7 @@ function SurvivalBootstrap.Start(charRemotes: CharacterRemoteBundle): SurvivalRe
 					MedicalService.AddItem(player, itemId :: any, amount)
 					survivalRemotes.SurvivalToast:FireClient(player, "Info", string.format("[DEV] +%d %s", amount, itemId))
 				elseif kind == "Gadget" then
-					if itemId == "DecoyCan" or itemId == "AcidVial" then
+					if itemId == "DecoyCan" or itemId == "AcidVial" or itemId == "ShockBomb" then
 						ThrowableService.AddThrowable(player, itemId :: any, amount)
 						survivalRemotes.SurvivalToast:FireClient(player, "Info", string.format("[DEV] +%d %s", amount, itemId))
 					elseif itemId == "ImprovisedSuppressor" then
