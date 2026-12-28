@@ -162,7 +162,21 @@ function ShdStageAtmosphere.new(): ShdStageAtmosphere
 		local srcRoot = subject:FindFirstChild("HumanoidRootPart")
 		if srcRoot and srcRoot:IsA("BasePart") then
 			stageOrigin = Vector3.new(srcRoot.Position.X, srcRoot.Position.Y + STAGE_ELEVATION_Y, srcRoot.Position.Z)
-			stageRootCFrame = CFrame.new(stageOrigin + Vector3.new(0, 3.0, 0))
+			-- A fixed height sinks tall avatars, so measure root-to-sole per character
+			local standHeight = 3.0
+			local humanoid = subject:FindFirstChildOfClass("Humanoid")
+			if humanoid then
+				standHeight = humanoid.HipHeight + srcRoot.Size.Y * 0.5
+			end
+			for _, footName in { "LeftFoot", "RightFoot" } do
+				local foot = subject:FindFirstChild(footName)
+				if foot and foot:IsA("BasePart") then
+					local cf, size = foot.CFrame, foot.Size
+					local halfY = (math.abs(cf.RightVector.Y) * size.X + math.abs(cf.UpVector.Y) * size.Y + math.abs(cf.LookVector.Y) * size.Z) * 0.5
+					standHeight = math.max(standHeight, srcRoot.Position.Y - (cf.Position.Y - halfY))
+				end
+			end
+			stageRootCFrame = CFrame.new(stageOrigin + Vector3.new(0, standHeight, 0))
 		end
 		local wasArchivable = subject.Archivable
 		subject.Archivable = true

@@ -270,8 +270,8 @@ function WorkbenchClient.Start()
 	stripFrame.BackgroundTransparency = 1
 	stripFrame.Parent = hudGui
 	local function syncStripVisible()
-		local covered = stripSpec.Compact
-			and (localPlayer:GetAttribute("ShdTerminalOpen") == true or localPlayer:GetAttribute("ShdDownedMenuOpen") == true)
+		local covered = localPlayer:GetAttribute("ShdTerminalOpen") == true
+			or (stripSpec.Compact and localPlayer:GetAttribute("ShdDownedMenuOpen") == true)
 		stripFrame.Visible = not GuiService.MenuIsOpen and not covered
 	end
 	syncStripVisible()

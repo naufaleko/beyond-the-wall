@@ -83,11 +83,29 @@ type WaistSlotTile = {
 local ShdWaistHudPcLayout = {}
 
 local MED_ORDER: { MedicalItemId } = { "Bandage", "Splint", "FieldMedkit" }
-local MED_INITIAL: { [MedicalItemId]: string } = {
-	Bandage = "B",
-	Splint = "S",
-	FieldMedkit = "M",
+local MED_SHORT: { [MedicalItemId]: string } = {
+	Bandage = "BND",
+	Splint = "SPL",
+	FieldMedkit = "KIT",
 }
+-- Must match the hotkeys in ShdWaistHudClient
+local MED_KEY: { [MedicalItemId]: string } = {
+	Bandage = "H",
+	Splint = "G",
+	FieldMedkit = "J",
+}
+
+local function addKeyHint(parent: Instance, text: string)
+	local hint = Instance.new("TextLabel")
+	hint.Position = UDim2.fromOffset(0, 27)
+	hint.Size = UDim2.new(1, 0, 0, 12)
+	hint.BackgroundTransparency = 1
+	hint.Font = ShdUiTheme.Fonts.Body
+	hint.TextSize = 10
+	hint.TextColor3 = ShdUiTheme.Colors.TextSecondary
+	hint.Text = text
+	hint.Parent = parent
+end
 
 ShdWaistHudPcLayout.Spec = {
 	TopRightSize = Vector2.new(264, 190),
@@ -285,20 +303,21 @@ function ShdWaistHudPcLayout.CreateHoloExtras(
 		local st = ShdUiTheme.AddStroke(mb, ShdUiTheme.Colors.HairlineBright, 1, 0.35)
 
 		local kLbl = Instance.new("TextLabel")
-		kLbl.Position = UDim2.fromOffset(6, 0)
-		kLbl.Size = UDim2.fromOffset(20, 36)
+		kLbl.Position = UDim2.fromOffset(6, 5)
+		kLbl.Size = UDim2.fromOffset(34, 20)
 		kLbl.BackgroundTransparency = 1
 		kLbl.Font = ShdUiTheme.Fonts.Heavy
 		kLbl.TextSize = 14
 		kLbl.TextXAlignment = Enum.TextXAlignment.Left
 		kLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
-		kLbl.Text = MED_INITIAL[itemId]
+		kLbl.Text = MED_SHORT[itemId]
 		kLbl.Parent = mb
+		addKeyHint(mb, "PRESS " .. MED_KEY[itemId])
 
 		local cLbl = Instance.new("TextLabel")
 		cLbl.AnchorPoint = Vector2.new(1, 0)
-		cLbl.Position = UDim2.new(1, -6, 0, 0)
-		cLbl.Size = UDim2.fromOffset(34, 36)
+		cLbl.Position = UDim2.new(1, -6, 0, 5)
+		cLbl.Size = UDim2.fromOffset(20, 20)
 		cLbl.BackgroundTransparency = 1
 		cLbl.Font = ShdUiTheme.Fonts.Heavy
 		cLbl.TextSize = 14
@@ -327,10 +346,20 @@ function ShdWaistHudPcLayout.CreateHoloExtras(
 	waistMBtn.Font = ShdUiTheme.Fonts.Heavy
 	waistMBtn.TextSize = 14
 	waistMBtn.TextColor3 = ShdUiTheme.Colors.SignalOrange
-	waistMBtn.Text = "[M]"
+	waistMBtn.Text = ""
 	waistMBtn.AutoButtonColor = false
 	ShdUiTheme.AddStroke(waistMBtn, ShdUiTheme.Colors.SignalOrange, 1.5, 0.12)
 	waistMBtn.Parent = pcMedsRow
+	local menuLbl = Instance.new("TextLabel")
+	menuLbl.Position = UDim2.fromOffset(0, 5)
+	menuLbl.Size = UDim2.new(1, 0, 0, 20)
+	menuLbl.BackgroundTransparency = 1
+	menuLbl.Font = ShdUiTheme.Fonts.Heavy
+	menuLbl.TextSize = 14
+	menuLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
+	menuLbl.Text = "MENU"
+	menuLbl.Parent = waistMBtn
+	addKeyHint(waistMBtn, "PRESS M")
 	waistMBtn.Activated:Connect(callbacks.OnOpenTerminal)
 
 	local carryBtn = Instance.new("TextButton")

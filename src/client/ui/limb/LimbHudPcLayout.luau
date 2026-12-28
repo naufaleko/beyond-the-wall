@@ -104,14 +104,14 @@ LimbHudPcLayout.Spec = {
 	BleedPrompt = "ACTIVE BLEEDING // CLICK OR [H] BANDAGE",
 	FracturePrompt = "FRACTURE DETECTED // CLICK OR [G] SPLINT",
 	DamagePrompt = "TISSUE DAMAGE // CLICK OR [J] MEDKIT",
-	ResolveStageViewMode = function(_tab: TerminalTabId): string
-		return "AR"
+	ResolveStageViewMode = function(tab: TerminalTabId): string
+		return if tab == "Arsenal" then "Backpack" else "AR"
 	end,
-	ApplyWorkspaceBounds = function(workspaceFrame: Frame, _tab: TerminalTabId, _safeTopY: number): string
+	ApplyWorkspaceBounds = function(workspaceFrame: Frame, tab: TerminalTabId, _safeTopY: number): string
 		workspaceFrame.AnchorPoint = Vector2.zero
 		workspaceFrame.Position = UDim2.fromOffset(0, 54)
 		workspaceFrame.Size = UDim2.new(1, 0, 1, -54)
-		return "AR"
+		return if tab == "Arsenal" then "Backpack" else "AR"
 	end,
 } :: LimbLayoutSpec
 
@@ -126,8 +126,8 @@ function LimbHudPcLayout.CreateShellNavigation(
 
 	local closeBtn = Instance.new("TextButton")
 	closeBtn.Name = "CloseTerminalButton"
-	closeBtn.AnchorPoint = Vector2.new(1, 0)
-	closeBtn.Position = UDim2.new(1, -20, 0, math.max(14, safeTopY))
+	-- Top-left, under the Roblox buttons: the holo panel owns the right side
+	closeBtn.Position = UDim2.fromOffset(22, math.max(14, safeTopY) + 56)
 	closeBtn.Size = UDim2.fromOffset(132, 44)
 	closeBtn.BackgroundColor3 = Color3.fromRGB(12, 16, 24)
 	closeBtn.BackgroundTransparency = 0.06
