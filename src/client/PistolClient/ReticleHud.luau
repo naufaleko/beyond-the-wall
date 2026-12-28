@@ -302,7 +302,7 @@ local function buildCenterAimDot(): ShdReticleWidgets
 	ammoLbl.Position = UDim2.fromOffset(8, 1)
 	ammoLbl.Size = UDim2.fromOffset(56, 18)
 	ammoLbl.BackgroundTransparency = 1
-	ammoLbl.Font = Enum.Font.GothamBlack
+	ammoLbl.Font = Enum.Font.BuilderSansBold
 	ammoLbl.TextSize = 15
 	ammoLbl.TextXAlignment = Enum.TextXAlignment.Left
 	ammoLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -315,7 +315,7 @@ local function buildCenterAimDot(): ShdReticleWidgets
 	stateLbl.Position = UDim2.fromOffset(8, 19)
 	stateLbl.Size = UDim2.fromOffset(56, 15)
 	stateLbl.BackgroundTransparency = 1
-	stateLbl.Font = Enum.Font.GothamBold
+	stateLbl.Font = Enum.Font.BuilderSansBold
 	stateLbl.TextSize = 12
 	stateLbl.TextXAlignment = Enum.TextXAlignment.Left
 	stateLbl.TextColor3 = Color3.fromRGB(255, 112, 12)
@@ -372,7 +372,7 @@ local function buildCenterAimDot(): ShdReticleWidgets
 	curvedHpLbl.Position = UDim2.new(0.5, -36, 0.5, 1)
 	curvedHpLbl.Size = UDim2.fromOffset(64, 18)
 	curvedHpLbl.BackgroundTransparency = 1
-	curvedHpLbl.Font = Enum.Font.GothamBlack
+	curvedHpLbl.Font = Enum.Font.BuilderSansBold
 	curvedHpLbl.TextSize = 14
 	curvedHpLbl.TextXAlignment = Enum.TextXAlignment.Right
 	curvedHpLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -388,7 +388,7 @@ local function buildCenterAimDot(): ShdReticleWidgets
 	curvedTagLbl.Position = UDim2.new(0.5, -36, 0.5, 1)
 	curvedTagLbl.Size = UDim2.fromOffset(64, 18)
 	curvedTagLbl.BackgroundTransparency = 1
-	curvedTagLbl.Font = Enum.Font.GothamBold
+	curvedTagLbl.Font = Enum.Font.BuilderSansBold
 	curvedTagLbl.TextSize = 14
 	curvedTagLbl.TextXAlignment = Enum.TextXAlignment.Right
 	curvedTagLbl.TextColor3 = Color3.fromRGB(255, 112, 12)

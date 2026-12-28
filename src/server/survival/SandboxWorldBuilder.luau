@@ -127,7 +127,7 @@ local function createSign(parentPart: BasePart, titleText: string, subtitleText:
 	tag.Size = UDim2.fromScale(0.90, 0.20)
 	tag.Position = UDim2.fromScale(0.06, 0.10)
 	tag.BackgroundTransparency = 1
-	tag.Font = Enum.Font.Code
+	tag.Font = Enum.Font.RobotoMono
 	tag.TextScaled = true
 	tag.TextXAlignment = Enum.TextXAlignment.Left
 	tag.TextColor3 = accentColor
@@ -138,7 +138,7 @@ local function createSign(parentPart: BasePart, titleText: string, subtitleText:
 	title.Size = UDim2.fromScale(0.90, 0.34)
 	title.Position = UDim2.fromScale(0.06, 0.32)
 	title.BackgroundTransparency = 1
-	title.Font = Enum.Font.GothamBlack
+	title.Font = Enum.Font.BuilderSansBold
 	title.TextScaled = true
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	title.TextColor3 = Color3.fromRGB(242, 245, 248)
@@ -149,7 +149,7 @@ local function createSign(parentPart: BasePart, titleText: string, subtitleText:
 	sub.Size = UDim2.fromScale(0.90, 0.24)
 	sub.Position = UDim2.fromScale(0.06, 0.68)
 	sub.BackgroundTransparency = 1
-	sub.Font = Enum.Font.GothamMedium
+	sub.Font = Enum.Font.BuilderSansMedium
 	sub.TextScaled = true
 	sub.TextXAlignment = Enum.TextXAlignment.Left
 	sub.TextColor3 = Color3.fromRGB(178, 188, 200)
@@ -223,7 +223,7 @@ local function attachConvoySurfaceMap(boardAnchor: BasePart, currentStopId: stri
 	header.Size = UDim2.new(1, -24, 0, 36)
 	header.Position = UDim2.fromOffset(12, 8)
 	header.BackgroundTransparency = 1
-	header.Font = Enum.Font.GothamBold
+	header.Font = Enum.Font.BuilderSansBold
 	header.TextSize = 20
 	header.TextXAlignment = Enum.TextXAlignment.Left
 	header.TextColor3 = Color3.fromRGB(230, 155, 46)
@@ -234,7 +234,7 @@ local function attachConvoySurfaceMap(boardAnchor: BasePart, currentStopId: stri
 	sub.Size = UDim2.new(1, -24, 0, 20)
 	sub.Position = UDim2.fromOffset(12, 42)
 	sub.BackgroundTransparency = 1
-	sub.Font = Enum.Font.GothamMedium
+	sub.Font = Enum.Font.BuilderSansMedium
 	sub.TextSize = 14
 	sub.TextXAlignment = Enum.TextXAlignment.Left
 	sub.TextColor3 = Color3.fromRGB(178, 190, 203)
@@ -258,7 +258,7 @@ local function attachConvoySurfaceMap(boardAnchor: BasePart, currentStopId: stri
 		lbl.Size = UDim2.new(1, -130, 1, 0)
 		lbl.Position = UDim2.fromOffset(10, 0)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.GothamBold
+		lbl.Font = Enum.Font.BuilderSansBold
 		lbl.TextSize = 15
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.TextColor3 = Color3.fromRGB(240, 243, 246)
@@ -269,7 +269,7 @@ local function attachConvoySurfaceMap(boardAnchor: BasePart, currentStopId: stri
 		tag.Size = UDim2.fromOffset(112, 40)
 		tag.Position = UDim2.new(1, -120, 0, 0)
 		tag.BackgroundTransparency = 1
-		tag.Font = Enum.Font.Code
+		tag.Font = Enum.Font.RobotoMono
 		tag.TextSize = 14
 		tag.TextXAlignment = Enum.TextXAlignment.Right
 		tag.TextColor3 = if isHere then Color3.fromRGB(82, 199, 142) else Color3.fromRGB(230, 155, 46)

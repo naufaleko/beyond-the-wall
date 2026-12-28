@@ -168,7 +168,7 @@ local function createBenchSign(parent: BasePart, title: string, subtitle: string
 	tag.Size = UDim2.fromScale(0.90, 0.20)
 	tag.Position = UDim2.fromScale(0.06, 0.10)
 	tag.BackgroundTransparency = 1
-	tag.Font = Enum.Font.Code
+	tag.Font = Enum.Font.RobotoMono
 	tag.TextScaled = true
 	tag.TextXAlignment = Enum.TextXAlignment.Left
 	tag.TextColor3 = shdOrange
@@ -179,7 +179,7 @@ local function createBenchSign(parent: BasePart, title: string, subtitle: string
 	h.Size = UDim2.fromScale(0.90, 0.34)
 	h.Position = UDim2.fromScale(0.06, 0.32)
 	h.BackgroundTransparency = 1
-	h.Font = Enum.Font.GothamBlack
+	h.Font = Enum.Font.BuilderSansBold
 	h.TextScaled = true
 	h.TextXAlignment = Enum.TextXAlignment.Left
 	h.TextColor3 = Color3.fromRGB(242, 245, 248)
@@ -190,7 +190,7 @@ local function createBenchSign(parent: BasePart, title: string, subtitle: string
 	sub.Size = UDim2.fromScale(0.90, 0.24)
 	sub.Position = UDim2.fromScale(0.06, 0.68)
 	sub.BackgroundTransparency = 1
-	sub.Font = Enum.Font.GothamMedium
+	sub.Font = Enum.Font.BuilderSansMedium
 	sub.TextScaled = true
 	sub.TextXAlignment = Enum.TextXAlignment.Left
 	sub.TextColor3 = Color3.fromRGB(178, 188, 200)

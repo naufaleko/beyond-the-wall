@@ -728,7 +728,7 @@ function DownedActionWheelClient.new(
 	healBanner.AutomaticSize = Enum.AutomaticSize.X
 	healBanner.BackgroundColor3 = ShdUiTheme.Colors.SmokeGlass
 	healBanner.BackgroundTransparency = 0.36
-	healBanner.Font = Enum.Font.GothamBold
+	healBanner.Font = Enum.Font.BuilderSansBold
 	healBanner.TextSize = 14
 	healBanner.TextColor3 = COLOR_EMERALD
 	healBanner.Text = "FINISHER +35 HP"

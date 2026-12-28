@@ -478,7 +478,7 @@ local function buildMinimalAlertsAndMobileToggle()
 	banner.Size = UDim2.fromOffset(480, 44)
 	banner.BackgroundColor3 = Color3.fromRGB(142, 62, 28)
 	banner.BackgroundTransparency = 0.08
-	banner.Font = Enum.Font.GothamBold
+	banner.Font = Enum.Font.BuilderSansBold
 	banner.TextSize = 16
 	banner.TextColor3 = Color3.fromRGB(255, 244, 224)
 	banner.Visible = false
@@ -504,7 +504,7 @@ local function buildMinimalAlertsAndMobileToggle()
 		player:GetAttributeChangedSignal("ShdTerminalOpen"):Connect(syncHidden)
 		syncHidden()
 		MobileHudLayout.PlaceTopRight(btn, "Flashlight", ShdUiTheme.GetSafeTopInsetY())
-		btn.Font = Enum.Font.GothamBold
+		btn.Font = Enum.Font.BuilderSansBold
 		btn.TextSize = 11
 		btn.Text = "FL"
 		btn.AutoButtonColor = true

@@ -7,23 +7,23 @@ local ShdUiTheme = {}
 
 -- SHD Diegetic 3D Hologram & Tactical FUI Palette
 ShdUiTheme.Colors = table.freeze({
-	Obsidian = Color3.fromRGB(6, 9, 14),
-	SmokeGlass = Color3.fromRGB(11, 16, 24),
-	Surface = Color3.fromRGB(16, 22, 32),
-	SurfaceAlt = Color3.fromRGB(24, 33, 46),
-	TrackDark = Color3.fromRGB(26, 35, 48),
-	Hairline = Color3.fromRGB(86, 104, 128),
-	HairlineBright = Color3.fromRGB(168, 188, 214),
-	SignalOrange = Color3.fromRGB(255, 112, 12),
-	OrangeHover = Color3.fromRGB(255, 148, 52),
-	OrangeGlow = Color3.fromRGB(255, 186, 104),
+	Obsidian = Color3.fromRGB(8, 10, 13),
+	SmokeGlass = Color3.fromRGB(14, 17, 21),
+	Surface = Color3.fromRGB(20, 24, 29),
+	SurfaceAlt = Color3.fromRGB(30, 35, 42),
+	TrackDark = Color3.fromRGB(34, 39, 46),
+	Hairline = Color3.fromRGB(92, 100, 112),
+	HairlineBright = Color3.fromRGB(170, 178, 190),
+	SignalOrange = Color3.fromRGB(246, 116, 32),
+	OrangeHover = Color3.fromRGB(255, 144, 66),
+	OrangeGlow = Color3.fromRGB(255, 178, 112),
 	DivisionAmber = Color3.fromRGB(242, 134, 24),
 	DivisionAmberDark = Color3.fromRGB(178, 84, 12),
 	OrangeDim = Color3.fromRGB(92, 42, 10),
 	OrangeInk = Color3.fromRGB(7, 10, 14),
-	TextPrimary = Color3.fromRGB(255, 255, 255),
-	TextSecondary = Color3.fromRGB(228, 236, 248),
-	TextMuted = Color3.fromRGB(178, 194, 214),
+	TextPrimary = Color3.fromRGB(238, 240, 242),
+	TextSecondary = Color3.fromRGB(204, 210, 218),
+	TextMuted = Color3.fromRGB(146, 155, 168),
 	SafeEmerald = Color3.fromRGB(56, 228, 164),
 	SafeBg = Color3.fromRGB(12, 42, 32),
 	CriticalRed = Color3.fromRGB(248, 68, 82),
@@ -36,9 +36,9 @@ ShdUiTheme.Colors = table.freeze({
 
 ShdUiTheme.Fonts = table.freeze({
 	Display = Enum.Font.Oswald,
-	Heavy = Enum.Font.GothamBlack,
-	Bold = Enum.Font.GothamBold,
-	Body = Enum.Font.GothamMedium,
+	Heavy = Enum.Font.BuilderSansBold,
+	Bold = Enum.Font.BuilderSansBold,
+	Body = Enum.Font.BuilderSansMedium,
 	Mono = Enum.Font.RobotoMono,
 })
 
@@ -129,6 +129,10 @@ function ShdUiTheme.AddStroke(parent: Instance, color: Color3, thickness: number
 	stroke.Color = color
 	stroke.Thickness = thickness
 	stroke.Transparency = transparency or 0
+	if color == ShdUiTheme.Colors.Hairline or color == ShdUiTheme.Colors.HairlineBright then
+		stroke.Thickness = math.min(thickness, 1)
+		stroke.Transparency = math.max(transparency or 0, 0.72)
+	end
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.Parent = parent
 	return stroke
@@ -137,7 +141,7 @@ end
 -- Crisp outline inside dark HUD panels
 function ShdUiTheme.StyleHoloText(lbl: TextLabel | TextButton, strokeAlpha: number?)
 	lbl.TextStrokeColor3 = ShdUiTheme.Colors.Obsidian
-	lbl.TextStrokeTransparency = strokeAlpha or 0.45
+	lbl.TextStrokeTransparency = strokeAlpha or 0.72
 end
 
 -- Stronger dark outline for world-floating text rendered directly over sunlit ground or bright sky
@@ -371,7 +375,7 @@ function ShdUiTheme.AddTopBottomHairlines(parent: GuiObject, color: Color3, alph
 end
 
 function ShdUiTheme.AddCornerBrackets(parent: GuiObject, color: Color3, armLenPx: number?): { Frame }
-	local len = armLenPx or 6
+	local len = math.min(armLenPx or 5, 5)
 	local z = parent.ZIndex + 2
 	local specs = {
 		{ Pos = UDim2.new(0, 0, 0, 0), Anchor = Vector2.new(0, 0), Size = UDim2.fromOffset(len, 1) },
@@ -387,6 +391,7 @@ function ShdUiTheme.AddCornerBrackets(parent: GuiObject, color: Color3, armLenPx
 		f.Position = spec.Pos
 		f.Size = spec.Size
 		f.BackgroundColor3 = color
+		f.BackgroundTransparency = 0.5
 		f.BorderSizePixel = 0
 		f.Active = false
 		f.ZIndex = z
@@ -408,7 +413,7 @@ function ShdUiTheme.AddHazardStripes(parent: GuiObject, stripeColor: Color3, tra
 
 	local stripeCount = math.max(3, count or 14)
 	local denom = math.max(1, stripeCount - 2)
-	local alpha = transparency or 0.72
+	local alpha = transparency or 0.86
 	for i = 1, stripeCount do
 		local bar = Instance.new("Frame")
 		bar.Name = "Stripe_" .. tostring(i)
@@ -454,7 +459,7 @@ function ShdUiTheme.CreateSegmentedBar(
 	container.ZIndex = z
 	container.Parent = parent
 
-	local gapPx = 3
+	local gapPx = 2
 	local segments: { Frame } = {}
 	local fills: { Frame } = {}
 

@@ -271,7 +271,7 @@ local function attachWanderRuntime(npcModel: Model, onRespawnRequested: () -> ()
 		lbl.Size = UDim2.fromScale(1, 1)
 		lbl.BackgroundColor3 = Color3.fromRGB(24, 16, 18)
 		lbl.BackgroundTransparency = 0.28
-		lbl.Font = Enum.Font.GothamMedium
+		lbl.Font = Enum.Font.BuilderSansMedium
 		lbl.TextSize = 12
 		lbl.TextColor3 = Color3.fromRGB(255, 206, 198)
 		lbl.Text = "Ugh..."

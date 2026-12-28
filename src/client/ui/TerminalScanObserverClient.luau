@@ -79,7 +79,7 @@ function TerminalScanObserverClient.CreateHud(adornee: Attachment, parent: Insta
 	header.Position = UDim2.fromOffset(10, 7)
 	header.Size = UDim2.new(1, -20, 0, 22)
 	header.BackgroundTransparency = 1
-	header.Font = Enum.Font.Code
+	header.Font = Enum.Font.RobotoMono
 	header.Text = "SHD  /  BODY SCAN"
 	header.TextColor3 = CYAN
 	header.TextSize = 13
@@ -144,7 +144,7 @@ function TerminalScanObserverClient.CreateHud(adornee: Attachment, parent: Insta
 	footer.Position = UDim2.new(0, 10, 1, -28)
 	footer.Size = UDim2.new(1, -20, 0, 18)
 	footer.BackgroundTransparency = 1
-	footer.Font = Enum.Font.Code
+	footer.Font = Enum.Font.RobotoMono
 	footer.Text = "LIMB MAP  /  LINK ACTIVE"
 	footer.TextColor3 = CYAN
 	footer.TextSize = 11

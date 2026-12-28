@@ -213,7 +213,7 @@ local function buildRadialArcBillboard(): (
 		arrow.BackgroundColor3 = COLOR_THREAT
 		arrow.BackgroundTransparency = 0.08
 		arrow.TextColor3 = Color3.fromRGB(255, 255, 255)
-		arrow.Font = Enum.Font.GothamBold
+		arrow.Font = Enum.Font.BuilderSansBold
 		arrow.TextSize = 15
 		arrow.Text = span.ArrowGlyph
 		arrow.Visible = false
@@ -463,7 +463,7 @@ local function buildDuelHudScreenGui(): (
 	stamLabel.Position = UDim2.fromOffset(12, 4)
 	stamLabel.Size = UDim2.fromOffset(204, 20)
 	stamLabel.BackgroundTransparency = 1
-	stamLabel.Font = Enum.Font.GothamMedium
+	stamLabel.Font = Enum.Font.BuilderSansMedium
 	stamLabel.TextSize = 14
 	stamLabel.TextXAlignment = Enum.TextXAlignment.Left
 	stamLabel.TextColor3 = COLOR_ACTIVE
@@ -475,7 +475,7 @@ local function buildDuelHudScreenGui(): (
 	guardText.Position = UDim2.new(1, -180, 0, 4)
 	guardText.Size = UDim2.fromOffset(168, 20)
 	guardText.BackgroundTransparency = 1
-	guardText.Font = Enum.Font.GothamBold
+	guardText.Font = Enum.Font.BuilderSansBold
 	guardText.TextSize = 13
 	guardText.TextXAlignment = Enum.TextXAlignment.Right
 	guardText.TextColor3 = COLOR_AMBER
