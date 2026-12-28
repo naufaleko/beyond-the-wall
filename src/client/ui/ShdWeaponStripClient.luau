@@ -97,7 +97,7 @@ local KEYCODE_TO_SLOT: { [Enum.KeyCode]: number } = table.freeze({
 	[Enum.KeyCode.Six] = 6,
 })
 
-local MAX_SLOTS = math.max(BackpackConfig.MaxHotbarSlots, 6)
+local MAX_SLOTS = BackpackConfig.MaxHotbarSlots
 
 local REF_MOBILE_HEIGHT = 402.0
 local MOBILE_HERO_W = 166

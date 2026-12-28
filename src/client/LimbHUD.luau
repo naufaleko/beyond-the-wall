@@ -27,12 +27,14 @@ local UiFolder = script.Parent:WaitForChild("ui")
 local PerformanceTierClient = require(UiFolder:WaitForChild("PerformanceTierClient"))
 local ShdStageAtmosphere = require(UiFolder:WaitForChild("ShdStageAtmosphere"))
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
+local ShdUiMotion = require(UiFolder:WaitForChild("ShdUiMotion"))
 local ShdWeaponStripClient = require(UiFolder:WaitForChild("ShdWeaponStripClient"))
 local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
 local LimbUiFolder = UiFolder:WaitForChild("limb")
 local LimbHudPcLayout = require(LimbUiFolder:WaitForChild("LimbHudPcLayout"))
 local LimbHudMobileLayout = require(LimbUiFolder:WaitForChild("LimbHudMobileLayout"))
 local ShdInventoryView = require(LimbUiFolder:WaitForChild("ShdInventoryView"))
+local ShdWeaponBoard = require(LimbUiFolder:WaitForChild("ShdWeaponBoard"))
 local ShdTerminalHolo = require(LimbUiFolder:WaitForChild("ShdTerminalHolo"))
 
 type LimbName = LimbTypes.LimbName
@@ -698,6 +700,13 @@ function LimbHUD:_buildUI()
 	if not isTouch then
 		ShdTerminalHolo.Attach(vigRoot, nav.LeftRail, workspaceFrame)
 	end
+	ShdUiMotion.Attach(vigRoot, workspaceFrame)
+	if nav.LeftRail then
+		ShdUiMotion.Watch(nav.LeftRail)
+	end
+	if nav.MobileTopBar then
+		ShdUiMotion.Watch(nav.MobileTopBar)
+	end
 
 	local function makePane(name: string): Frame
 		local p = Instance.new("Frame")
@@ -1185,6 +1194,7 @@ function LimbHUD:_buildUI()
 			b.Activated:Connect(function()
 				self.SelectedBagTab = chosenSub
 				self:_refreshBackpackPane()
+				ShdUiMotion.Blink(self.BagContentScroll)
 			end)
 		end
 
@@ -2896,7 +2906,7 @@ function LimbHUD:_refreshBackpackPane()
 		self.BagZoneHintLbl.TextColor3 = ShdUiTheme.Colors.TextMuted
 
 		if not self.IsTouch then
-			ShdInventoryView.Weapons(self.BagContentScroll, bag, liveSlots, self.WeaponStrip, self.SurvivalRemotes, function()
+			ShdWeaponBoard.Render(self.BagContentScroll, bag, liveSlots, self.WeaponStrip, self.SurvivalRemotes, function()
 				if self.IsTerminalOpen then
 					self:_refreshBackpackPane()
 				end

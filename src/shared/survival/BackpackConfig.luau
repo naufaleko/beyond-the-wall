@@ -41,7 +41,7 @@ export type ArmorItemDef = {
 
 local BackpackConfig = {}
 
-BackpackConfig.MaxHotbarSlots = 3
+BackpackConfig.MaxHotbarSlots = 5
 
 -- Desperate survivor starter loadout: Cleaver + 1 loaded .45 Pistol (12 in mag, 0 reserve); other guns unlock via crafting
 BackpackConfig.DefaultHotbar = table.freeze({

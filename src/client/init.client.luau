@@ -25,6 +25,7 @@ local TerminalScanObserverClient = require(script:WaitForChild("ui"):WaitForChil
 
 BloodCubeFx.Start()
 TerminalScanObserverClient.Start()
+require(script:WaitForChild("ui"):WaitForChild("ShdPromptClient")).Start()
 
 type LimbName = LimbTypes.LimbName
 type CharacterLimbState = LimbTypes.CharacterLimbState

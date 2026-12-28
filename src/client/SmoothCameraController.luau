@@ -735,10 +735,10 @@ function SmoothCameraController:_stepTerminalCamera(camera: Camera, dt: number, 
 	local goalHeightBias = 0.26
 	local goalNormX = 0.50
 	if viewMode == "Backpack" then
-		-- Orbit 164 deg behind the agent's right shoulder to showcase the SHD Backpack on the left
-		goalYawBias = math.rad(164.0)
-		goalDistMult = 0.72
-		goalHeightBias = 0.58
+		-- Face the agent head-on while the inventory is open
+		goalYawBias = 0.0
+		goalDistMult = 0.96
+		goalHeightBias = 0.24
 		goalNormX = if UserInputService.TouchEnabled then 0.20 else 0.19
 	elseif viewMode == "AR" then
 		goalNormX = 0.21

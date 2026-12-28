@@ -385,9 +385,6 @@ local function ensureHotbarToolsOnPlayer(player: Player)
 			if child:IsA("Tool") then
 				local rawWId = child:GetAttribute("WeaponId")
 				local wKey = if typeof(rawWId) == "string" and rawWId ~= "" then rawWId else child.Name
-				if typeof(rawWId) == "string" and rawWId ~= "" and findSpecialToolTemplate(rawWId) ~= nil then
-					continue
-				end
 				if BackpackConfig.GetWeaponEntry(wKey) ~= nil then
 					local slotIdx = activeSet[wKey]
 					if not slotIdx then
@@ -814,6 +811,78 @@ local function isCharacterBusyWithCombatAction(char: Model?): boolean
 	return false
 end
 
+-- Turns a weapon tool into an anchored model lying on the ground under the pickup part
+local function buildDroppedVisual(tool: Tool, drop: Part, char: Model)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { char, drop }
+	local hit = workspace:Raycast(drop.Position + Vector3.new(0, 4, 0), Vector3.new(0, -20, 0), params)
+	local groundY = if hit then hit.Position.Y else drop.Position.Y - 0.25
+	drop.Position = Vector3.new(drop.Position.X, groundY + 0.5, drop.Position.Z)
+
+	local parts: { BasePart } = {}
+	local joints: { JointInstance } = {}
+	for _, d in tool:GetDescendants() do
+		if d:IsA("BasePart") then
+			table.insert(parts, d)
+		elseif d:IsA("JointInstance") then
+			table.insert(joints, d)
+		elseif d:IsA("LuaSourceContainer") then
+			d:Destroy()
+		end
+	end
+	local handle = tool:FindFirstChild("Handle")
+	local base: BasePart? = if handle and handle:IsA("BasePart") then handle else parts[1]
+	if not base then
+		tool:Destroy()
+		return -- keep the plain box
+	end
+
+	local placed: { [BasePart]: boolean } = { [base] = true }
+	local changed = true
+	while changed do
+		changed = false
+		for _, j in joints do
+			local a, b = j.Part0, j.Part1
+			if a and b and placed[a] and not placed[b] then
+				b.CFrame = a.CFrame * j.C0 * j.C1:Inverse()
+				placed[b] = true
+				changed = true
+			elseif a and b and placed[b] and not placed[a] then
+				a.CFrame = b.CFrame * j.C1 * j.C0:Inverse()
+				placed[a] = true
+				changed = true
+			end
+		end
+	end
+
+	local model = Instance.new("Model")
+	model.Name = "Visual"
+	for _, p in parts do
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanTouch = false
+		p.CanQuery = false
+		p.Parent = model
+	end
+	for _, j in joints do
+		j:Destroy()
+	end
+	tool:Destroy()
+	model.PrimaryPart = base
+	model:PivotTo(CFrame.new(drop.Position) * CFrame.Angles(0, 0, math.rad(90)))
+
+	local lowest = math.huge
+	for _, p in parts do
+		local cf, s = p.CFrame, p.Size
+		local half = (math.abs(cf.RightVector.Y) * s.X + math.abs(cf.UpVector.Y) * s.Y + math.abs(cf.LookVector.Y) * s.Z) * 0.5
+		lowest = math.min(lowest, p.Position.Y - half)
+	end
+	model:PivotTo(model:GetPivot() + Vector3.new(0, groundY + 0.05 - lowest, 0))
+	model.Parent = drop
+	drop.Transparency = 1
+end
+
 local function handleBackpackAction(player: Player, rawAction: unknown, arg1: unknown, arg2: unknown)
 	if typeof(rawAction) ~= "string" then
 		return
@@ -912,13 +981,37 @@ local function handleBackpackAction(player: Player, rawAction: unknown, arg1: un
 			toast(player, "Info", string.format("Equipped %s to Slot [%d].", entry.DisplayName, slotIdx))
 		end
 		syncPlayer(player)
+	elseif rawAction == "SwapHotbarSlots" then
+		if not isFiniteNumber(arg1) or not isFiniteNumber(arg2) or isCharacterBusyWithCombatAction(char) then
+			return
+		end
+		local a, b = math.floor(arg1 :: number), math.floor(arg2 :: number)
+		local first, second = state.HotbarWeapons[a], state.HotbarWeapons[b]
+		if not first or not second or a == b then
+			return
+		end
+		state.HotbarWeapons[a], state.HotbarWeapons[b] = second, first
+		ensureHotbarToolsOnPlayer(player)
+		syncPlayer(player)
+	elseif rawAction == "StowWeapon" then
+		if typeof(arg1) ~= "string" or isCharacterBusyWithCombatAction(char) then
+			return
+		end
+		local pos = table.find(state.HotbarWeapons, arg1)
+		if not pos then
+			return
+		end
+		table.remove(state.HotbarWeapons, pos)
+		table.insert(state.ReserveWeapons, arg1)
+		ensureHotbarToolsOnPlayer(player)
+		syncPlayer(player)
 	elseif rawAction == "DropWeapon" then
 		if typeof(arg1) ~= "string" or not char or isCharacterBusyWithCombatAction(char) then
 			return
 		end
 		local wid = arg1
 		local root = char:FindFirstChild("HumanoidRootPart")
-		if not root or not root:IsA("BasePart") or findSpecialToolTemplate(wid) then
+		if not root or not root:IsA("BasePart") then
 			return
 		end
 		local hot = table.find(state.HotbarWeapons, wid)
@@ -930,6 +1023,8 @@ local function handleBackpackAction(player: Player, rawAction: unknown, arg1: un
 		else
 			return
 		end
+		local live = findLiveTool(player, wid)
+		local visual = if live then live:Clone() else buildToolForWeapon(wid, nil)
 		ensureHotbarToolsOnPlayer(player)
 		syncPlayer(player)
 
@@ -943,6 +1038,7 @@ local function handleBackpackAction(player: Player, rawAction: unknown, arg1: un
 		drop.CanCollide = false
 		drop.Position = root.Position + root.CFrame.LookVector * 4 - Vector3.new(0, 2, 0)
 		drop.Parent = workspace
+		buildDroppedVisual(visual, drop, char)
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.ActionText = "Pick up"
 		prompt.ObjectText = if entry then entry.DisplayName else wid
