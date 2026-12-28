@@ -26,6 +26,7 @@ local SurvivalUiFolder = script.Parent:WaitForChild("ui")
 local WorkbenchPcLayout = require(SurvivalUiFolder:WaitForChild("WorkbenchPcLayout"))
 local WorkbenchMobileLayout = require(SurvivalUiFolder:WaitForChild("WorkbenchMobileLayout"))
 local ShdWeapon3dStage = require(SurvivalUiFolder:WaitForChild("ShdWeapon3dStage"))
+local ThrowableFx = require(script.Parent:WaitForChild("ThrowableFx"))
 
 type BackpackSnapshot = SurvivalTypes.BackpackSnapshot
 type RecipeCategory = WorkbenchConfig.RecipeCategory
@@ -119,32 +120,16 @@ local function spawnImpactRing(pos: Vector3, color: Color3, endRadius: number, d
 	Debris:AddItem(ring, durationSec + 0.1)
 end
 
-local function spawnVisualProjectileArc(startPos: Vector3, startVel: Vector3, kind: ThrowableKind)
-	if kind == "AcidVial" then
-		return
-	end
-	local prop = Instance.new("Part")
-	prop.Name = "VisualThrowable_" .. kind
-	if kind == "ShockBomb" then
-		-- Charged orb for Stormburst Bomb
-		prop.Shape = Enum.PartType.Ball
-		prop.Size = Vector3.new(0.54, 0.54, 0.54)
-		prop.Color = SHOCK_COLOR
-		prop.Material = Enum.Material.Neon
-	else
-		-- Simple cylinder canister (tabung) for Decoy Can
-		prop.Shape = Enum.PartType.Cylinder
-		prop.Size = Vector3.new(0.68, 0.36, 0.36)
-		prop.Color = Color3.fromRGB(168, 176, 188)
-		prop.Material = Enum.Material.Metal
-	end
-	prop.Anchored = true
-	prop.CanCollide = false
-	prop.CanQuery = false
-	prop.CanTouch = false
-	prop.CastShadow = false
-	prop.CFrame = CFrame.new(startPos)
+local function spawnVisualProjectileArc(startPos: Vector3, startVel: Vector3, kind: ThrowableKind, thrower: Instance?)
+	local prop = ThrowableFx.buildProp(kind)
+	local baseRot = (prop.PrimaryPart :: BasePart).CFrame.Rotation
+	prop:PivotTo(CFrame.new(startPos) * baseRot)
 	prop.Parent = Workspace
+
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local char = if thrower and thrower:IsA("Player") then thrower.Character else nil
+	params.FilterDescendantsInstances = if char then { char } else {}
 
 	local pos = startPos
 	local vel = startVel
@@ -153,19 +138,11 @@ local function spawnVisualProjectileArc(startPos: Vector3, startVel: Vector3, ki
 	local conn: RBXScriptConnection? = nil
 	conn = RunService.RenderStepped:Connect(function(dt: number)
 		elapsed += dt
-		if elapsed >= 3.2 or not prop.Parent then
-			if conn then
-				conn:Disconnect()
-			end
-			if prop.Parent then
-				prop:Destroy()
-			end
-			return
-		end
 		local nextVel = vel + Vector3.new(0, GRAVITY_Y * dt, 0)
 		local stepVec = (vel + nextVel) * (0.5 * dt)
-		local hit = Workspace:Raycast(pos, stepVec)
-		if hit and (hit.Instance == Workspace.Terrain or hit.Instance.CanCollide) then
+		local hit = Workspace:Raycast(pos, stepVec, params)
+		local landed = hit ~= nil and (hit.Instance == Workspace.Terrain or hit.Instance.CanCollide)
+		if landed or elapsed >= 3.2 or not prop.Parent then
 			if conn then
 				conn:Disconnect()
 			end
@@ -175,59 +152,12 @@ local function spawnVisualProjectileArc(startPos: Vector3, startVel: Vector3, ki
 		pos += stepVec
 		vel = nextVel
 		spin += dt * 14.0
-		prop.CFrame = CFrame.new(pos) * CFrame.Angles(spin, spin * 0.6, 0)
+		prop:PivotTo(CFrame.new(pos) * CFrame.Angles(spin, spin * 0.6, 0) * baseRot)
 	end)
 end
 
 local function spawnShockBlast(pos: Vector3)
-	local function fx(shape: Enum.PartType, size: Vector3, cf: CFrame, transparency: number): Part
-		local p = Instance.new("Part")
-		p.Shape = shape
-		p.Size = size
-		p.CFrame = cf
-		p.Color = SHOCK_COLOR
-		p.Material = Enum.Material.Neon
-		p.Transparency = transparency
-		p.Anchored = true
-		p.CanCollide = false
-		p.CanQuery = false
-		p.CanTouch = false
-		p.CastShadow = false
-		p.Parent = Workspace
-		return p
-	end
-
-	local radius = WorkbenchConfig.ShockRadiusStuds
-	local dome = fx(Enum.PartType.Ball, Vector3.one * 2, CFrame.new(pos), 0.2)
-	local light = Instance.new("PointLight")
-	light.Color = SHOCK_COLOR
-	light.Brightness = 8
-	light.Range = radius * 2
-	light.Parent = dome
-	local info = TweenInfo.new(0.45, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
-	TweenService:Create(dome, info, { Size = Vector3.one * radius * 2, Transparency = 1 }):Play()
-	TweenService:Create(light, info, { Brightness = 0 }):Play()
-	Debris:AddItem(dome, 0.5)
-	spawnImpactRing(pos, SHOCK_COLOR, radius, 0.6)
-
-	-- Jagged lightning arcs, re-rolled a few times so they crackle
-	task.spawn(function()
-		local rng = Random.new()
-		for _ = 1, 5 do
-			for _ = 1, 9 do
-				local from = pos + Vector3.new(0, 1, 0)
-				local dir = Vector3.new(rng:NextNumber(-1, 1), rng:NextNumber(-0.1, 0.8), rng:NextNumber(-1, 1)).Unit
-				for _ = 1, 4 do
-					local to = from + dir * radius * 0.22 + rng:NextUnitVector() * 1.4
-					local seg = fx(Enum.PartType.Block, Vector3.new(0.14, 0.14, (to - from).Magnitude), CFrame.lookAt((from + to) * 0.5, to), 0.05)
-					Debris:AddItem(seg, 0.09)
-					from = to
-				end
-			end
-			task.wait(0.09)
-		end
-	end)
-
+	ThrowableFx.shockBlast(pos, WorkbenchConfig.ShockRadiusStuds)
 	playWorldImpactSfx(pos, "rbxasset://sounds/impact_explosion_03.mp3", 1.5, 0.8)
 	playWorldImpactSfx(pos, "rbxasset://sounds/electronicpingshort.wav", 0.4, 0.9)
 end
@@ -605,7 +535,7 @@ function WorkbenchClient.Start()
 		heldPropKind = nil
 	end
 
-	-- Simple geometric held throwable prop: round Ball (Acid Vial) or Cylinder tabung (Decoy Can)
+	-- Held throwable prop (same model as the one seen in flight)
 	local function ensureHeldProp(kind: ThrowableKind)
 		local char = localPlayer.Character
 		local rightHand = if char then (char:FindFirstChild("RightHand") or char:FindFirstChild("RightLowerArm")) else nil
@@ -617,75 +547,8 @@ function WorkbenchClient.Start()
 			return
 		end
 		destroyHeldProp()
-		local m = Instance.new("Model")
-		m.Name = "ShdHeldThrowableProp"
-
-		local body = Instance.new("Part")
-		body.Name = "Body"
-		body.CanCollide = false
-		body.CanQuery = false
-		body.CanTouch = false
-		body.CastShadow = false
-		body.Massless = true
-		body.Anchored = false
-
-		if kind ~= "DecoyCan" then
-			body.Shape = Enum.PartType.Ball
-			body.Size = Vector3.new(0.54, 0.54, 0.54)
-			body.Color = if kind == "ShockBomb" then SHOCK_COLOR else COLORS.AcidLime
-			body.Material = Enum.Material.Neon
-			body.CFrame = rightHand.CFrame * CFrame.new(0, -0.22, -0.14)
-			body.Parent = m
-
-			local cap = Instance.new("Part")
-			cap.Name = "Cork"
-			cap.Shape = Enum.PartType.Cylinder
-			cap.Size = Vector3.new(0.16, 0.22, 0.22)
-			cap.Color = Color3.fromRGB(48, 42, 36)
-			cap.Material = Enum.Material.SmoothPlastic
-			cap.CanCollide = false
-			cap.CanQuery = false
-			cap.CanTouch = false
-			cap.CastShadow = false
-			cap.Massless = true
-			cap.CFrame = body.CFrame * CFrame.new(0, 0.28, 0) * CFrame.Angles(0, 0, math.rad(90))
-			cap.Parent = m
-			local cw = Instance.new("WeldConstraint")
-			cw.Part0 = body
-			cw.Part1 = cap
-			cw.Parent = cap
-		else
-			body.Shape = Enum.PartType.Cylinder
-			body.Size = Vector3.new(0.68, 0.36, 0.36)
-			body.Color = Color3.fromRGB(76, 84, 96)
-			body.Material = Enum.Material.Metal
-			body.CFrame = rightHand.CFrame * CFrame.new(0, -0.22, -0.14) * CFrame.Angles(0, 0, math.rad(90))
-			body.Parent = m
-
-			local band = Instance.new("Part")
-			band.Name = "AccentBand"
-			band.Shape = Enum.PartType.Cylinder
-			band.Size = Vector3.new(0.14, 0.38, 0.38)
-			band.Color = COLORS.SignalOrange
-			band.Material = Enum.Material.Neon
-			band.CanCollide = false
-			band.CanQuery = false
-			band.CanTouch = false
-			band.CastShadow = false
-			band.Massless = true
-			band.CFrame = body.CFrame
-			band.Parent = m
-			local bw = Instance.new("WeldConstraint")
-			bw.Part0 = body
-			bw.Part1 = band
-			bw.Parent = band
-		end
-
-		local handWeld = Instance.new("WeldConstraint")
-		handWeld.Part0 = rightHand
-		handWeld.Part1 = body
-		handWeld.Parent = body
-
+		local m = ThrowableFx.buildProp(kind)
+		ThrowableFx.attachToHand(m, rightHand)
 		m.Parent = char
 		heldPropModel = m
 		heldPropKind = kind
@@ -1120,7 +983,6 @@ function WorkbenchClient.Start()
 		local kind: ThrowableKind = toKind(rawKind)
 		local shockCnt = getIntAttr(localPlayer, WorkbenchConfig.ShockCountAttribute, 0)
 		local curCnt = if kind == "AcidVial" then acidCnt elseif kind == "ShockBomb" then shockCnt else decoyCnt
-		local capCnt = (WorkbenchConfig.ThrowableCaps :: { [string]: number })[kind]
 
 		swapBtn.Text = stripSpec.SwapText
 		if kind == "AcidVial" then
@@ -1146,7 +1008,7 @@ function WorkbenchClient.Start()
 			throwBtnStroke.Color = SHOCK_COLOR
 			throwQtyLbl.TextColor3 = SHOCK_COLOR
 		end
-		throwQtyLbl.Text = string.format("%d/%d", curCnt, capCnt)
+		throwQtyLbl.Text = string.format("x%d", curCnt)
 	end
 
 	-- =========================================================================
@@ -1535,7 +1397,7 @@ function WorkbenchClient.Start()
 			local attr = if tKind == "AcidVial" then ATTR.ThrowableAcidCount elseif tKind == "ShockBomb" then WorkbenchConfig.ShockCountAttribute else ATTR.ThrowableDecoyCount
 			local cap = (WorkbenchConfig.ThrowableCaps :: { [string]: number })[tKind]
 			local cur = getIntAttr(localPlayer, attr, 0)
-			local stockTxt = string.format("%d / %d", cur, cap)
+			local stockTxt = string.format("x%d", cur)
 			if cur >= cap then
 				return stockTxt, "Pouch Full", false, COLORS.PostureCyan
 			end
@@ -2665,16 +2527,31 @@ function WorkbenchClient.Start()
 		end
 	end)
 
-	throwableEvent.OnClientEvent:Connect(function(kind: unknown, arg1: unknown, arg2: unknown, arg3: unknown)
+	throwableEvent.OnClientEvent:Connect(function(kind: unknown, arg1: unknown, arg2: unknown, arg3: unknown, arg4: unknown)
 		if kind == "ThrowArc" and typeof(arg1) == "Vector3" and typeof(arg2) == "Vector3" and typeof(arg3) == "string" then
 			local tKind: ThrowableKind = toKind(arg3)
-			spawnVisualProjectileArc(arg1, arg2, tKind)
+			spawnVisualProjectileArc(arg1, arg2, tKind, if typeof(arg4) == "Instance" then arg4 else nil)
+		elseif kind == "ShockLaunch" and typeof(arg1) == "Vector3" then
+			-- This client owns its character physics, so the knockback has to be applied here
+			local velocity = arg1
+			task.delay(0.1, function()
+				local char = localPlayer.Character
+				if not char then
+					return
+				end
+				for _, part in char:GetChildren() do
+					if part:IsA("BasePart") then
+						part.AssemblyLinearVelocity = velocity
+					end
+				end
+			end)
 		elseif kind == "DecoyImpact" and typeof(arg1) == "Vector3" then
-			spawnImpactRing(arg1, ECHO_AMBER, 16.0, 0.75)
+			ThrowableFx.decoyBeacon(arg1)
 			playWorldImpactSfx(arg1, "rbxasset://sounds/impact_explosion_03.mp3", 2.1, 0.45)
 		elseif kind == "ShockImpact" and typeof(arg1) == "Vector3" then
 			spawnShockBlast(arg1)
 		elseif kind == "AcidImpact" and typeof(arg1) == "Vector3" then
+			ThrowableFx.acidImpact(arg1, WorkbenchConfig.AcidSplashRadiusStuds, WorkbenchConfig.AcidPoolDurationSec)
 			playWorldImpactSfx(arg1, "rbxasset://sounds/glassbreak.wav", 1.1, 0.55)
 		end
 	end)

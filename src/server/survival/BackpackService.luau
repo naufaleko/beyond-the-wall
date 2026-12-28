@@ -57,6 +57,8 @@ local function toast(player: Player, category: string, message: string)
 	end
 end
 
+local MAX_SAVED_RESERVE_AMMO = 9999
+
 local function createDefaultState(): PlayerBackpackState
 	local hotbar: { string } = {}
 	local ownedWeapons: { [string]: boolean } = {}
@@ -1110,6 +1112,8 @@ local function handleBackpackAction(player: Player, rawAction: unknown, arg1: un
 		else
 			return
 		end
+		-- Dropped weapons are lost unless picked up again (starter weapons come back on rejoin)
+		state.OwnedWeapons[wid] = nil
 		local live = findLiveTool(player, wid)
 		local visual = if live then live:Clone() else buildToolForWeapon(wid, nil)
 		ensureHotbarToolsOnPlayer(player)
@@ -1136,6 +1140,7 @@ local function handleBackpackAction(player: Player, rawAction: unknown, arg1: un
 				return
 			end
 			drop:Destroy()
+			state.OwnedWeapons[wid] = true
 			if not table.find(state.HotbarWeapons, wid) and not table.find(state.ReserveWeapons, wid) then
 				table.insert(state.ReserveWeapons, wid)
 				syncPlayer(player)
@@ -1311,7 +1316,8 @@ function BackpackService.ApplyProfileData(player: Player, rawData: unknown)
 			for _, ammoType in BackpackConfig.AmmoTypesOrder do
 				local val = rawAmmo[ammoType]
 				if type(val) == "number" and val == val then
-					state.AmmoReserve[ammoType] = math.clamp(math.floor(val), 0, BackpackConfig.GetAmmoCap(ammoType))
+					-- No pouch cap here: dev console grants above the cap must survive a rejoin
+					state.AmmoReserve[ammoType] = math.clamp(math.floor(val), 0, MAX_SAVED_RESERVE_AMMO)
 				end
 			end
 		end

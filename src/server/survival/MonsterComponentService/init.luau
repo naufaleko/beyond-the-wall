@@ -600,7 +600,27 @@ function MonsterComponentService.ApplyAcidSplash(
 	return affected
 end
 
-function MonsterComponentService.ApplyShock(attacker: Player?, origin: Vector3, radius: number, damage: number, stunSec: number): number
+-- EMP tear: every intact part except the spine core rolls once to snap off as a normal drop
+local function shockTearComponents(model: Model, state: any, attacker: Player?, origin: Vector3, chance: number)
+	for _, compId in state.Species.ComponentOrder do
+		local comp = state.Components[compId]
+		if not comp or comp.Broken or comp.Def.Kind == "WeakpointCore" or not comp.Part or not comp.Part.Parent then
+			continue
+		end
+		if math.random() >= chance then
+			continue
+		end
+		local position = comp.Part.Position
+		comp.Broken = true
+		if comp.Def.Id == "AcousticCrest" then
+			model:SetAttribute("Deafened", true)
+		end
+		dropsAndCarve.spawnPhysicalComponentDrop(state, comp, position - origin, true)
+		fireMonsterEvent(if comp.Def.Kind == "LegTendon" then "LegCripple" else "PartTorn", model, position, attacker, comp.Def.DisplayName, comp.Def.Id)
+	end
+end
+
+function MonsterComponentService.ApplyShock(attacker: Player?, origin: Vector3, radius: number, damage: number, stunSec: number, tearChance: number?): number
 	local affected = 0
 	local now = Workspace:GetServerTimeNow()
 	for model, state in monsters do
@@ -617,6 +637,9 @@ function MonsterComponentService.ApplyShock(attacker: Player?, origin: Vector3, 
 		state.StaggeredUntil = math.max(state.StaggeredUntil, now + stunSec)
 		state.CollapseUntil = math.max(state.CollapseUntil, now + stunSec)
 		state.Health = math.max(0.0, state.Health - damage)
+		if tearChance then
+			shockTearComponents(model, state, attacker, origin, tearChance)
+		end
 		recomputeSummary(state)
 		syncModelAttributes(state)
 		local away = Vector3.new(offset.X, 0, offset.Z)

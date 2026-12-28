@@ -614,6 +614,33 @@ function MonsterAiService.SpawnMonster(speciesId: string, spawnCF: CFrame): Mode
 	return MonsterAiService.SpawnDevMonster(speciesId, spawnCF.Position, yawRad, "Hostile")
 end
 
+-- Ragdolls every monster in range and throws it; the slot resumes from where the body lands
+function MonsterAiService.LaunchRadial(origin: Vector3, radiusStuds: number, ragdollSec: number, velocityAt: (Vector3) -> Vector3)
+	for _, slot in serviceState.Slots do
+		local rig = slot.Rig
+		if not rig or not rig.Model.Parent then
+			continue
+		end
+		local position = rig.LowerTorso.Position
+		if (position - origin).Magnitude > radiusStuds + rig.HipHeight then
+			continue
+		end
+		slot.FallRagdollUntil = os.clock() + ragdollSec
+		local velocity = velocityAt(position) * (if slot.Species.Id == "CinderGoliath" then 0.5 else 1.0)
+		-- Wait for the AI step to switch the rig to FullRagdoll, otherwise AlignPosition cancels the launch
+		task.delay(0.15, function()
+			for _, part in rig.Model:GetDescendants() do
+				if part:IsA("BasePart") and not part.Anchored then
+					pcall(function()
+						part:SetNetworkOwner(nil)
+					end)
+					part.AssemblyLinearVelocity = velocity
+				end
+			end
+		end)
+	end
+end
+
 function MonsterAiService.ReportNoise(noiseOrigin: Vector3, radiusStuds: number, shooter: Player?)
 	if shooter and shooter.Parent then
 		MonsterAiService.NotifyGunshotNoise(shooter, noiseOrigin, radiusStuds, "External")

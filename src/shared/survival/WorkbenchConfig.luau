@@ -113,10 +113,11 @@ WorkbenchConfig.SuppressorCompatibleWeapons = table.freeze({
 	BlockSMG = true,
 })
 
+-- Effectively uncapped; 9999 only keeps saved values sane
 WorkbenchConfig.ThrowableCaps = table.freeze({
-	DecoyCan = 3,
-	AcidVial = 2,
-	ShockBomb = 2,
+	DecoyCan = 9999,
+	AcidVial = 9999,
+	ShockBomb = 9999,
 })
 
 WorkbenchConfig.ThrowCooldownSec = 0.85
@@ -139,9 +140,10 @@ WorkbenchConfig.AcidTickLimbDamage = 4.0
 WorkbenchConfig.ShockThrowSpeed = 46.0
 WorkbenchConfig.ShockRadiusStuds = 16.0
 WorkbenchConfig.ShockDamage = 18.0
-WorkbenchConfig.ShockLaunchSpeed = 48.0
+WorkbenchConfig.ShockLaunchSpeed = 70.0
 WorkbenchConfig.ShockRagdollSec = 3.5
 WorkbenchConfig.ShockMonsterStunSec = 3.5
+WorkbenchConfig.ShockPartTearChance = 0.5
 WorkbenchConfig.ShockCountAttribute = "ThrowableShockCount"
 
 -- false = the thrower is immune to their own acid and shock

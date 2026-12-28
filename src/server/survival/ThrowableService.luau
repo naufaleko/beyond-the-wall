@@ -41,7 +41,6 @@ type SimProjectile = {
 	Velocity: Vector3,
 	ExpiresAt: number,
 	IgnoreList: { Instance },
-	Glob: any,
 }
 
 local ATTR = SurvivalTypes.Attributes
@@ -191,31 +190,6 @@ local acidFx = vfxFactory(fxState, {
 	end,
 })
 
--- Reuses the monster spit glob so the thrown vial looks identical in flight
-local function spawnPlayerGlob(startPos: Vector3, velocity: Vector3): any
-	local origin = Instance.new("Part")
-	origin.Position = startPos
-	acidFx.spawnAcidGlob({
-		Rig = { HeadPivot = origin, Model = nil },
-		Species = {
-			Id = "PlayerVial",
-			AcidColor = ACID_COLOR,
-			SpitProjectileSpeed = WorkbenchConfig.AcidThrowSpeed,
-			SpitDamage = 0,
-			SpitLimbDamage = 0,
-			SpitBleedRate = 0,
-			SpitSplashRadius = WorkbenchConfig.AcidSplashRadiusStuds,
-		},
-	}, startPos + velocity)
-	origin:Destroy()
-	local glob = table.remove(fxState.AcidProjectiles)
-	if glob then
-		glob.Position = startPos
-		glob.Velocity = velocity
-	end
-	return glob
-end
-
 -- Living players and NPCs (not monsters) inside the radius
 local function findVictims(thrower: Player, origin: Vector3, radius: number): { Model }
 	local seen: { [Model]: boolean } = {}
@@ -257,25 +231,47 @@ local function hurt(char: Model, limbName: string, vitality: number, limbDamage:
 	LimbHealthService.ApplyBulletWound(char, limbName :: any, Vector3.zero, Vector3.new(0, 0, -1), vitality, bleed, true)
 end
 
+local function shockVelocity(position: Vector3, origin: Vector3): Vector3
+	local offset = position - origin
+	local flat = Vector3.new(offset.X, 0, offset.Z)
+	local dir = ((if flat.Magnitude > 0.1 then flat.Unit else Vector3.zAxis) + Vector3.new(0, 0.7, 0)).Unit
+	local power = WorkbenchConfig.ShockLaunchSpeed * math.clamp(1.1 - offset.Magnitude / WorkbenchConfig.ShockRadiusStuds * 0.5, 0.5, 1.0)
+	return dir * power
+end
+
+local function setServerVelocity(part: BasePart, velocity: Vector3)
+	if part.Anchored then
+		return
+	end
+	pcall(function()
+		part:SetNetworkOwner(nil)
+	end)
+	part.AssemblyLinearVelocity = velocity
+end
+
 local function launchRagdoll(char: Model, origin: Vector3)
 	local root = char:FindFirstChild("LowerTorso")
 	if not root or not root:IsA("BasePart") then
 		return
 	end
-	local offset = root.Position - origin
-	local flat = Vector3.new(offset.X, 0, offset.Z)
-	local dir = ((if flat.Magnitude > 0.1 then flat.Unit else Vector3.zAxis) + Vector3.new(0, 0.7, 0)).Unit
-	local power = WorkbenchConfig.ShockLaunchSpeed * math.clamp(1.1 - offset.Magnitude / WorkbenchConfig.ShockRadiusStuds * 0.5, 0.5, 1.0)
+	local velocity = shockVelocity(root.Position, origin)
 
 	local untilTime = Workspace:GetServerTimeNow() + WorkbenchConfig.ShockRagdollSec
 	char:SetAttribute("ShockedUntil", untilTime)
 	RagdollRigSetup.SetCharacterMode(char, "FullRagdoll")
 
-	-- Short wait so the network owner has released the joints before the impulse
+	-- Short wait so the network owner has released the joints before the launch
 	task.delay(0.12, function()
+		local victim = Players:GetPlayerFromCharacter(char)
+		if victim then
+			if eventRemote then
+				eventRemote:FireClient(victim, "ShockLaunch", velocity)
+			end
+			return
+		end
 		for _, part in char:GetChildren() do
-			if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
-				part:ApplyImpulse(dir * (part.Mass * power))
+			if part:IsA("BasePart") then
+				setServerVelocity(part, velocity)
 			end
 		end
 	end)
@@ -294,6 +290,32 @@ local function launchRagdoll(char: Model, origin: Vector3)
 		end
 		RagdollRigSetup.SetCharacterMode(char, "ActiveWalk")
 	end)
+end
+
+-- Unanchored debris (severed limbs, torn parts, corpses); living characters are handled above
+local function flingLooseParts(origin: Vector3)
+	local seen: { [BasePart]: boolean } = {}
+	for _, part in Workspace:GetPartBoundsInRadius(origin, WorkbenchConfig.ShockRadiusStuds) do
+		local root = part.AssemblyRootPart
+		-- Loot drops stay put so they are not scattered out of reach
+		if part.Anchored or not root or root.Anchored or seen[root] or part:GetAttribute(ATTR.MonsterDropMaterialId) ~= nil then
+			continue
+		end
+		local protected = false
+		local node: Instance? = part.Parent
+		while node and node ~= Workspace do
+			local hum = node:FindFirstChildOfClass("Humanoid")
+			if node:IsA("Tool") or node:GetAttribute(ATTR.IsMonster) == true or (hum and hum.Health > 0) then
+				protected = true
+				break
+			end
+			node = node.Parent
+		end
+		if not protected then
+			seen[root] = true
+			setServerVelocity(root, shockVelocity(root.Position, origin))
+		end
+	end
 end
 
 local function stepAcidPools(now: number)
@@ -333,11 +355,15 @@ local function resolveImpact(proj: SimProjectile, hitPos: Vector3, hitNormal: Ve
 
 	LimbHealthService.MarkPlayerCombatTagged(proj.Thrower)
 	if proj.Kind == "ShockBomb" then
-		MonsterComponentService.ApplyShock(proj.Thrower, hitPos, WorkbenchConfig.ShockRadiusStuds, WorkbenchConfig.ShockDamage, WorkbenchConfig.ShockMonsterStunSec)
+		MonsterComponentService.ApplyShock(proj.Thrower, hitPos, WorkbenchConfig.ShockRadiusStuds, WorkbenchConfig.ShockDamage, WorkbenchConfig.ShockMonsterStunSec, WorkbenchConfig.ShockPartTearChance)
 		for _, char in findVictims(proj.Thrower, hitPos, WorkbenchConfig.ShockRadiusStuds) do
 			hurt(char, "UpperTorso", WorkbenchConfig.ShockDamage, 8.0, 0.0)
 			launchRagdoll(char, hitPos)
 		end
+		MonsterAiService.LaunchRadial(hitPos, WorkbenchConfig.ShockRadiusStuds, WorkbenchConfig.ShockMonsterStunSec, function(position: Vector3): Vector3
+			return shockVelocity(position, hitPos)
+		end)
+		flingLooseParts(hitPos)
 		if ev then
 			ev:FireAllClients("ShockImpact", hitPos)
 		end
@@ -352,9 +378,6 @@ local function resolveImpact(proj: SimProjectile, hitPos: Vector3, hitNormal: Ve
 	local poolPos = if ground then ground.Position else hitPos
 	local normal = if ground then ground.Normal else (hitNormal or Vector3.yAxis)
 
-	if proj.Glob then
-		acidFx.retireAcidProjectile(proj.Glob)
-	end
 	acidFx.spawnAcidSplashPool(poolPos, normal, proj.Velocity, WorkbenchConfig.AcidSplashRadiusStuds, ACID_COLOR, WorkbenchConfig.AcidPoolDurationSec)
 	MonsterComponentService.ApplyAcidSplash(
 		proj.Thrower,
@@ -450,7 +473,6 @@ local function handleThrowableAction(player: Player, rawAction: unknown, rawTarg
 		Velocity = launchVel,
 		ExpiresAt = now + 4.0,
 		IgnoreList = ignores,
-		Glob = if kind == "AcidVial" then spawnPlayerGlob(startPos, launchVel) else nil,
 	})
 
 	if eventRemote then
@@ -557,11 +579,6 @@ function ThrowableService.Start(survivalRemotes: SurvivalRemoteBundle)
 				else
 					proj.Position += stepVec
 					proj.Velocity = nextVel
-					if proj.Glob then
-						proj.Glob.Position = proj.Position
-						proj.Glob.Velocity = nextVel
-						acidFx.updateAcidGlobTransform(proj.Glob, os.clock())
-					end
 				end
 			end
 			idx -= 1

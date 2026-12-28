@@ -128,7 +128,8 @@ return function(svcState: any, helpers: any)
 local function spawnPhysicalComponentDrop(
 	state: MonsterRuntime,
 	comp: MonsterComponentState,
-	hitNormal: Vector3
+	hitNormal: Vector3,
+	atFeet: boolean?
 )
 	local part = comp.Part
 	if not part or not part.Parent then
@@ -190,8 +191,28 @@ local function spawnPhysicalComponentDrop(
 		dropPart:SetNetworkOwner(nil)
 	end)
 	dropPart.Parent = helpers.getDropsFolder()
-	local safeCF = snapPhysicalLootToGround(dropPart, originCF, state.Model)
-	maintainPhysicalLoot(dropPart, safeCF, state.Model)
+	if atFeet then
+		-- Lay it on the floor under the monster and pin it there so blasts and ragdolls cannot move it.
+		-- The ray starts at body height, so a roof overhead is never picked as the floor.
+		local stand = state.Rig.LowerTorso.Position
+		local at = stand + Vector3.new(math.random(-20, 20) / 10, 0, math.random(-20, 20) / 10)
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = { state.Model, helpers.getDropsFolder() }
+		params.RespectCanCollide = true
+		params.IgnoreWater = true
+		local hit = Workspace:Raycast(at, Vector3.new(0, -60, 0), params)
+		local groundY = if hit then hit.Position.Y else stand.Y - state.Rig.HipHeight
+		local size = dropPart.Size
+		local rot = originCF.Rotation
+		local halfHeight = 0.5 * (math.abs(rot.RightVector.Y) * size.X + math.abs(rot.UpVector.Y) * size.Y + math.abs(rot.LookVector.Y) * size.Z)
+		dropPart.Anchored = true
+		dropPart.CanCollide = false
+		dropPart.CFrame = CFrame.new(at.X, groundY + halfHeight + 0.05, at.Z) * rot
+	else
+		local safeCF = snapPhysicalLootToGround(dropPart, originCF, state.Model)
+		maintainPhysicalLoot(dropPart, safeCF, state.Model)
+	end
 
 	-- Controlled physical launch strictly scaled by part.Mass (never AssemblyMass)
 	local away = if hitNormal.Magnitude > 0.1
@@ -202,8 +223,10 @@ local function spawnPhysicalComponentDrop(
 	end
 	local launchDir = (away + Vector3.new(0, 0.95, 0)).Unit
 	local dropMass = math.max(dropPart.Mass, 0.25)
-	dropPart:ApplyImpulse(launchDir * (dropMass * 18.0))
-	dropPart:ApplyAngularImpulse(Vector3.new(math.random(-6, 6), math.random(-6, 6), math.random(-6, 6)) * dropMass)
+	if not atFeet then
+		dropPart:ApplyImpulse(launchDir * (dropMass * 18.0))
+		dropPart:ApplyAngularImpulse(Vector3.new(math.random(-6, 6), math.random(-6, 6), math.random(-6, 6)) * dropMass)
+	end
 
 	-- Soft pickup prompt awarding Gold + Mastery XP now (swappable to Expedition Satchel in Phase 3)
 	local prompt = Instance.new("ProximityPrompt")
