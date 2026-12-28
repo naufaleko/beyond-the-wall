@@ -18,6 +18,7 @@ export type WorkbenchStripSpec = {
 	ThrowBtnPos: UDim2,
 	ThrowAcidLabel: string,
 	ThrowDecoyLabel: string,
+	Compact: boolean,
 }
 
 local WorkbenchPcLayout = {}
@@ -42,6 +43,7 @@ WorkbenchPcLayout.StripSpec = {
 	ThrowBtnPos = UDim2.fromOffset(80, 0),
 	ThrowAcidLabel = "[4] Acid Vial",
 	ThrowDecoyLabel = "[4] Decoy Can",
+	Compact = false,
 } :: WorkbenchStripSpec
 
 return WorkbenchPcLayout

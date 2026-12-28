@@ -18,6 +18,7 @@ local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 local SwordAudioClient = require(script.Parent:WaitForChild("SwordAudioClient"))
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
+local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
 local SpatialProjector = require(UiFolder:WaitForChild("SpatialProjector"))
 local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
 
@@ -70,10 +71,11 @@ local ATTR = SurvivalTypes.Attributes
 local DOWNED = MedicalConfig.DownedActions
 local FINISHER = MedicalConfig.Finisher
 
-local MOBILE_PANEL_W = 280
+-- One row above the weapon dock: header, then up to four 64px hold buttons
+local MOBILE_BTN_W = 64
 local MOBILE_ROW_H = 44
 local MOBILE_GAP = 6
-local MOBILE_MARGIN = 8
+local MOBILE_MIN_W = 180
 local MOBILE_ACTION_TOP = 32
 local MOBILE_ACTION_ORDER: { DownedAction } = { "Execute", "Revive", "Carry", "Rob" }
 
@@ -462,6 +464,12 @@ local function makeSlotButton(
 	header.ZIndex = 6
 	ShdUiTheme.StyleHoloText(header)
 	header.Parent = content
+	if isMobileLayout then
+		header.Position = UDim2.fromOffset(3, 0)
+		header.Size = UDim2.new(1, -3, 1, 0)
+		header.TextSize = 11
+		header.TextXAlignment = Enum.TextXAlignment.Center
+	end
 
 	local subLabel: TextLabel? = nil
 	if subtext then
@@ -469,7 +477,9 @@ local function makeSlotButton(
 		sub.Name = "Subtext"
 		sub.AnchorPoint = Vector2.new(1, 0)
 		sub.Position = UDim2.new(1, -8, 0, 0)
-		sub.Size = UDim2.fromOffset(66, size.Y.Offset)
+		-- No room for the bonus text on a 64px mobile button
+		sub.Size = if isMobileLayout then UDim2.fromOffset(0, 0) else UDim2.fromOffset(66, size.Y.Offset)
+		sub.TextTransparency = if isMobileLayout then 1 else 0
 		sub.BackgroundTransparency = 1
 		sub.Font = ShdUiTheme.Fonts.Mono
 		sub.TextSize = 12
@@ -486,15 +496,15 @@ local function makeSlotButton(
 end
 
 local function buildWheelRig(parent: Instance, isMobileLayout: boolean): WheelRig
-	local panelW = if isMobileLayout then MOBILE_PANEL_W else 224
+	local panelW = if isMobileLayout then MOBILE_MIN_W else 224
 	local rowH = if isMobileLayout then MOBILE_ROW_H else 44
-	local totalH = if isMobileLayout then 128 else 34 + rowH * 3 + 18
+	local totalH = if isMobileLayout then MOBILE_ACTION_TOP + MOBILE_ROW_H else 34 + rowH * 3 + 18
 
 	local root = Instance.new("Frame")
 	root.Name = if isMobileLayout then "MobileDownedCalloutCluster" else "DesktopDownedCalloutCluster"
 	if isMobileLayout then
 		root.AnchorPoint = Vector2.new(0.5, 1)
-		root.Position = UDim2.new(0.5, 0, 1, -64)
+		root.Position = UDim2.new(0.5, 0, 1, -MobileHudLayout.RowBottom)
 	else
 		root.Position = UDim2.fromOffset(0, 0)
 	end
@@ -675,50 +685,24 @@ local function buildWheelRig(parent: Instance, isMobileLayout: boolean): WheelRi
 end
 
 local function layoutMobileActions(wheel: WheelRig)
-	local visibleActions: { DownedAction } = {}
+	local visible: { TextButton } = {}
 	for _, action in MOBILE_ACTION_ORDER do
 		local slot = wheel.Slots[action]
 		if slot and slot.Button.Visible then
-			table.insert(visibleActions, action)
+			table.insert(visible, slot.Button)
 		end
 	end
 
-	local innerW = MOBILE_PANEL_W - MOBILE_MARGIN * 2
-	local halfW = math.floor((innerW - MOBILE_GAP) * 0.5)
-	local fullSize = UDim2.fromOffset(innerW, MOBILE_ROW_H)
-	local halfSize = UDim2.fromOffset(halfW, MOBILE_ROW_H)
-	local y1 = MOBILE_ACTION_TOP
-	local y2 = y1 + MOBILE_ROW_H + MOBILE_GAP
-
-	local function place(action: DownedAction, x: number, y: number, size: UDim2)
-		local slot = wheel.Slots[action]
-		if slot then
-			slot.Button.Position = UDim2.fromOffset(x, y)
-			slot.Button.Size = size
-		end
+	local rowW = math.max(0, #visible * (MOBILE_BTN_W + MOBILE_GAP) - MOBILE_GAP)
+	local panelW = math.max(MOBILE_MIN_W, rowW)
+	local x = math.floor((panelW - rowW) * 0.5)
+	for _, button in visible do
+		button.Position = UDim2.fromOffset(x, MOBILE_ACTION_TOP)
+		button.Size = UDim2.fromOffset(MOBILE_BTN_W, MOBILE_ROW_H)
+		x += MOBILE_BTN_W + MOBILE_GAP
 	end
 
-	local count = #visibleActions
-	if count >= 4 then
-		place(visibleActions[1], MOBILE_MARGIN, y1, halfSize)
-		place(visibleActions[2], MOBILE_MARGIN + halfW + MOBILE_GAP, y1, halfSize)
-		place(visibleActions[3], MOBILE_MARGIN, y2, halfSize)
-		place(visibleActions[4], MOBILE_MARGIN + halfW + MOBILE_GAP, y2, halfSize)
-	elseif count == 3 then
-		place(visibleActions[1], MOBILE_MARGIN, y1, fullSize)
-		place(visibleActions[2], MOBILE_MARGIN, y2, halfSize)
-		place(visibleActions[3], MOBILE_MARGIN + halfW + MOBILE_GAP, y2, halfSize)
-	elseif count == 2 then
-		place(visibleActions[1], MOBILE_MARGIN, y1, halfSize)
-		place(visibleActions[2], MOBILE_MARGIN + halfW + MOBILE_GAP, y1, halfSize)
-	elseif count == 1 then
-		place(visibleActions[1], MOBILE_MARGIN, y1, fullSize)
-	end
-
-	wheel.Root.Size = UDim2.fromOffset(
-		MOBILE_PANEL_W,
-		if count >= 3 then 124 else 80
-	)
+	wheel.Root.Size = UDim2.fromOffset(panelW, MOBILE_ACTION_TOP + MOBILE_ROW_H)
 end
 
 function DownedActionWheelClient.new(
@@ -1109,6 +1093,14 @@ function DownedActionWheelClient.new(
 		end
 		return best
 	end
+
+	-- Med pills and throwables give up their row while this one is showing
+	table.insert(
+		connections,
+		mobileWheel.Root:GetPropertyChangedSignal("Visible"):Connect(function()
+			localPlayer:SetAttribute("ShdDownedMenuOpen", mobileWheel.Root.Visible)
+		end)
+	)
 
 	local function hideBothWheels()
 		desktopWheel.Root.Visible = false

@@ -15,6 +15,7 @@ local MeleeConfig = require(SurvivalShared:WaitForChild("MeleeConfig"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
+local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
 
 type GuardDirection = DuelConfig.GuardDirection
 
@@ -59,59 +60,26 @@ local COLOR_ACCENT_INK = ShdUiTheme.Colors.OrangeInk
 local COLOR_PARRY = Color3.fromRGB(255, 244, 204)
 local COLOR_BORDER = ShdUiTheme.Colors.Hairline
 
--- Centralized Mobile right/left thumb button layout (easy to tune without hunting through builders)
-local MOBILE_LAYOUT = table.freeze({
-	GuardWheel = { Pos = UDim2.new(1, -162, 1, -148), Size = 124 },
-	FreeFlow = {
-		Light = { Size = 62, Pos = UDim2.new(1, -58, 1, -64) },
-		Heavy = { Size = 52, Pos = UDim2.new(1, -128, 1, -56) },
-		Lock = { Size = 48, Pos = UDim2.new(1, -58, 1, -134) },
-		Dodge = { Size = 50, Pos = UDim2.new(1, -192, 1, -56) },
-	},
-	Duel = {
-		ParryHeavy = { Size = 60, Pos = UDim2.new(1, -250, 1, -48) },
-		Light = { Size = 54, Pos = UDim2.new(1, -58, 1, -132) },
-		Dodge = { Size = 48, Pos = UDim2.new(1, -162, 1, -48) },
-		Unlock = { Size = 46, Pos = UDim2.new(1, -58, 1, -192) },
-	},
-	Gun = {
-		Fire = { Size = 64, Pos = UDim2.new(1, -58, 1, -68) },
-		Ads = { Size = 50, Pos = UDim2.new(1, -130, 1, -114) },
-		Reload = { Size = 50, Pos = UDim2.new(1, -58, 1, -142) },
-		Dodge = { Size = 50, Pos = UDim2.new(1, -130, 1, -52) },
-		Steady = { Size = 50, Pos = UDim2.new(1, -192, 1, -114) },
-	},
-	Scan = {
-		Size = 48,
-		PosDefault = UDim2.new(1, -192, 1, -172),
-		PosInDuel = UDim2.new(1, -248, 1, -148),
-	},
-	UnarmedDodge = { Size = 52, Pos = UDim2.new(1, -58, 1, -64) },
-	Stance = {
-		Size = 42,
-		Pos = UDim2.new(1, -16, 1, -214),
-		HoldSec = 0.28,
-	},
-})
+-- Positions live in ui/MobileHudLayout; only behaviour tuning stays here
+local STANCE_HOLD_SEC = 0.28
 
 local function makeRoundButton(
 	parent: Instance,
 	name: string,
 	label: string,
-	diameter: number,
-	pos: UDim2,
+	slot: string?,
 	primary: boolean
 ): (TextButton, UIStroke)
 	local btn = Instance.new("TextButton")
 	btn.Name = name
-	btn.AnchorPoint = Vector2.new(0.5, 0.5)
-	btn.Position = pos
-	btn.Size = UDim2.fromOffset(diameter, diameter)
+	if slot then
+		MobileHudLayout.PlaceThumb(btn, slot)
+	end
 	btn.BackgroundColor3 = if primary then COLOR_ACCENT else COLOR_BG
 	btn.BackgroundTransparency = if primary then 0.04 else 0.14
 	btn.TextColor3 = if primary then COLOR_ACCENT_INK else COLOR_TEXT
 	btn.Font = ShdUiTheme.Fonts.Heavy
-	btn.TextSize = if diameter >= 58 then 14 else 12
+	btn.TextSize = if primary then 13 else 11
 	btn.TextWrapped = true
 	btn.Text = label
 	btn.AutoButtonColor = true
@@ -119,7 +87,7 @@ local function makeRoundButton(
 	btn.Parent = parent
 
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 4)
+	corner.CornerRadius = UDim.new(1, 0)
 	corner.Parent = btn
 
 	local stroke = Instance.new("UIStroke")
@@ -137,9 +105,7 @@ local function buildMiniGuardWheel(
 ): (Frame, { [GuardDirection]: TextButton }, { [GuardDirection]: UIStroke })
 	local wheel = Instance.new("Frame")
 	wheel.Name = "MiniGuardWheel_VariasiB"
-	wheel.AnchorPoint = Vector2.new(0.5, 0.5)
-	wheel.Position = MOBILE_LAYOUT.GuardWheel.Pos
-	wheel.Size = UDim2.fromOffset(MOBILE_LAYOUT.GuardWheel.Size, MOBILE_LAYOUT.GuardWheel.Size)
+	MobileHudLayout.PlaceThumb(wheel, "GuardWheel")
 	wheel.BackgroundColor3 = COLOR_BG
 	wheel.BackgroundTransparency = 0.24
 	wheel.ZIndex = 5
@@ -291,10 +257,10 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 	meleeFreeFrame.Visible = false
 	meleeFreeFrame.Parent = gui
 
-	local ffLightBtn = makeRoundButton(meleeFreeFrame, "FreeFlowLight", "LIGHT", MOBILE_LAYOUT.FreeFlow.Light.Size, MOBILE_LAYOUT.FreeFlow.Light.Pos, true)
-	local ffHeavyBtn = makeRoundButton(meleeFreeFrame, "FreeFlowHeavy", "HEAVY", MOBILE_LAYOUT.FreeFlow.Heavy.Size, MOBILE_LAYOUT.FreeFlow.Heavy.Pos, false)
-	local ffLockBtn = makeRoundButton(meleeFreeFrame, "FreeFlowLockOn", "LOCK", MOBILE_LAYOUT.FreeFlow.Lock.Size, MOBILE_LAYOUT.FreeFlow.Lock.Pos, false)
-	local ffDodgeBtn = makeRoundButton(meleeFreeFrame, "FreeFlowDodge", "DODGE", MOBILE_LAYOUT.FreeFlow.Dodge.Size, MOBILE_LAYOUT.FreeFlow.Dodge.Pos, false)
+	local ffLightBtn = makeRoundButton(meleeFreeFrame, "FreeFlowLight", "ATK", "Primary", true)
+	local ffHeavyBtn = makeRoundButton(meleeFreeFrame, "FreeFlowHeavy", "HEAVY", "Secondary", false)
+	local ffLockBtn = makeRoundButton(meleeFreeFrame, "FreeFlowLockOn", "LOCK", "Reload", false)
+	local ffDodgeBtn = makeRoundButton(meleeFreeFrame, "FreeFlowDodge", "DODGE", "Dodge", false)
 
 	ffLightBtn.Activated:Connect(function()
 		setMobileSprintActive(false)
@@ -324,10 +290,10 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 	duelFrame.Parent = gui
 
 	local _wheel, wheelBtns, wheelStrokes = buildMiniGuardWheel(duelFrame, callbacks.OnDuelSetGuard)
-	local duelParryBtn, duelParryStroke = makeRoundButton(duelFrame, "DuelParryHeavy", "PARRY\nHVY", MOBILE_LAYOUT.Duel.ParryHeavy.Size, MOBILE_LAYOUT.Duel.ParryHeavy.Pos, true)
-	local duelLightBtn, duelLightStroke = makeRoundButton(duelFrame, "DuelLight", "LIGHT", MOBILE_LAYOUT.Duel.Light.Size, MOBILE_LAYOUT.Duel.Light.Pos, false)
-	local duelDodgeBtn = makeRoundButton(duelFrame, "DuelDodge", "DODGE", MOBILE_LAYOUT.Duel.Dodge.Size, MOBILE_LAYOUT.Duel.Dodge.Pos, false)
-	local duelUnlockBtn = makeRoundButton(duelFrame, "DuelUnlock", "FREE", MOBILE_LAYOUT.Duel.Unlock.Size, MOBILE_LAYOUT.Duel.Unlock.Pos, false)
+	local duelParryBtn, duelParryStroke = makeRoundButton(duelFrame, "DuelParryHeavy", "PARRY\nHVY", "Secondary", false)
+	local duelLightBtn, duelLightStroke = makeRoundButton(duelFrame, "DuelLight", "ATK", "Primary", true)
+	local duelDodgeBtn = makeRoundButton(duelFrame, "DuelDodge", "DODGE", "Dodge", false)
+	local duelUnlockBtn = makeRoundButton(duelFrame, "DuelUnlock", "FREE", "Reload", false)
 
 	duelParryBtn.Activated:Connect(function()
 		setMobileSprintActive(false)
@@ -362,11 +328,11 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 	lookPad.ZIndex = 1
 	lookPad.Parent = gunFrame
 
-	local gunFireBtn = makeRoundButton(gunFrame, "GunFire", "FIRE", MOBILE_LAYOUT.Gun.Fire.Size, MOBILE_LAYOUT.Gun.Fire.Pos, true)
-	local gunAdsBtn, gunAdsStroke = makeRoundButton(gunFrame, "GunAds", "ADS", MOBILE_LAYOUT.Gun.Ads.Size, MOBILE_LAYOUT.Gun.Ads.Pos, false)
-	local gunReloadBtn = makeRoundButton(gunFrame, "GunReload", "RLD", MOBILE_LAYOUT.Gun.Reload.Size, MOBILE_LAYOUT.Gun.Reload.Pos, false)
-	local gunDodgeBtn = makeRoundButton(gunFrame, "GunQuickDodge", "DODGE", MOBILE_LAYOUT.Gun.Dodge.Size, MOBILE_LAYOUT.Gun.Dodge.Pos, false)
-	local gunSteadyBtn, gunSteadyStroke = makeRoundButton(gunFrame, "GunScopeSteady", "STEADY", MOBILE_LAYOUT.Gun.Steady.Size, MOBILE_LAYOUT.Gun.Steady.Pos, false)
+	local gunFireBtn = makeRoundButton(gunFrame, "GunFire", "FIRE", "Primary", true)
+	local gunAdsBtn, gunAdsStroke = makeRoundButton(gunFrame, "GunAds", "ADS", "Secondary", false)
+	local gunReloadBtn = makeRoundButton(gunFrame, "GunReload", "RLD", "Reload", false)
+	local gunDodgeBtn = makeRoundButton(gunFrame, "GunQuickDodge", "DODGE", "Dodge", false)
+	local gunSteadyBtn, gunSteadyStroke = makeRoundButton(gunFrame, "GunScopeSteady", "STEADY", "Steady", false)
 	gunSteadyBtn.Visible = false
 
 	local steadyTouch: InputObject? = nil
@@ -474,7 +440,8 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 	end)
 
 	-- 4. Always-accessible Monster Focus Scan & Unarmed Dodge buttons outside SafeShelter (>= 44px tap targets)
-	local scanBtn, scanStroke = makeRoundButton(gui, "MonsterFocusScanBtn", "SCAN", MOBILE_LAYOUT.Scan.Size, MOBILE_LAYOUT.Scan.PosDefault, false)
+	local scanBtn, scanStroke = makeRoundButton(gui, "MonsterFocusScanBtn", "SCAN", nil, false)
+	MobileHudLayout.PlaceTopRight(scanBtn, "Scan", ShdUiTheme.GetSafeTopInsetY())
 	scanBtn.Visible = false
 	scanBtn.Activated:Connect(function()
 		if callbacks.OnMonsterFocusScan then
@@ -496,17 +463,14 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 		unarmedDodgeFrame,
 		"UnarmedQuickDodgeBtn",
 		"DODGE",
-		MOBILE_LAYOUT.UnarmedDodge.Size,
-		MOBILE_LAYOUT.UnarmedDodge.Pos,
+		"Dodge",
 		false
 	)
 	unarmedDodgeBtn.Visible = false
 
 	local stanceBtn = Instance.new("TextButton")
 	stanceBtn.Name = "MobileStanceBtn"
-	stanceBtn.AnchorPoint = Vector2.new(1, 1)
-	stanceBtn.Position = MOBILE_LAYOUT.Stance.Pos
-	stanceBtn.Size = UDim2.fromOffset(MOBILE_LAYOUT.Stance.Size, MOBILE_LAYOUT.Stance.Size)
+	MobileHudLayout.PlaceThumb(stanceBtn, "Stance")
 	stanceBtn.BackgroundColor3 = COLOR_BG
 	stanceBtn.BackgroundTransparency = 0.14
 	stanceBtn.BorderSizePixel = 0
@@ -845,6 +809,16 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 				end
 			end
 
+			local hidden = localPlayer:GetAttribute("ShdTerminalOpen") == true
+			if gui.Enabled == hidden then
+				gui.Enabled = not hidden
+				if hidden and fireTouch ~= nil then
+					fireTouch = nil
+					fireLastPos = nil
+					callbacks.OnGunFireHeld(false)
+				end
+			end
+
 			local tool = getEquippedTool()
 			local holdingBlade = tool ~= nil and MeleeConfig.IsDuelBlade(tool)
 			local holdingGun = tool ~= nil and WeaponConfig.IsBallisticGun(tool)
@@ -906,8 +880,8 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 					duelDodgeBtn.BackgroundColor3 = COLOR_BG
 					duelDodgeBtn.TextColor3 = COLOR_TEXT
 				else
-					duelParryBtn.BackgroundColor3 = COLOR_ACCENT
-					duelParryBtn.TextColor3 = COLOR_ACCENT_INK
+					duelParryBtn.BackgroundColor3 = COLOR_BG
+					duelParryBtn.TextColor3 = COLOR_TEXT
 					duelParryStroke.Thickness = 2.2
 					duelParryBtn.Text = "PARRY\nHVY"
 					duelDodgeBtn.BackgroundColor3 = COLOR_BG
@@ -921,11 +895,11 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 					duelLightStroke.Thickness = 3.0
 					duelLightBtn.Text = "COMBO!"
 				else
-					duelLightBtn.BackgroundColor3 = COLOR_BG
-					duelLightBtn.TextColor3 = COLOR_TEXT
-					duelLightStroke.Color = COLOR_BORDER
+					duelLightBtn.BackgroundColor3 = COLOR_ACCENT
+					duelLightBtn.TextColor3 = COLOR_ACCENT_INK
+					duelLightStroke.Color = COLOR_ACCENT
 					duelLightStroke.Thickness = 1.8
-					duelLightBtn.Text = "LIGHT"
+					duelLightBtn.Text = "ATK"
 				end
 			end
 
@@ -966,9 +940,9 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 				stanceHoldFill.Visible = false
 			elseif showStanceBtn and stanceTouch ~= nil and callbacks.OnToggleProne ~= nil then
 				local elapsed = os.clock() - stancePressedAt
-				local ratio = math.clamp(elapsed / MOBILE_LAYOUT.Stance.HoldSec, 0, 1)
+				local ratio = math.clamp(elapsed / STANCE_HOLD_SEC, 0, 1)
 				stanceHoldFill.Size = UDim2.new(ratio, 0, 0, 3)
-				if elapsed >= MOBILE_LAYOUT.Stance.HoldSec and not stanceHoldFired then
+				if elapsed >= STANCE_HOLD_SEC and not stanceHoldFired then
 					stanceHoldFired = true
 					stanceHoldFill.Visible = false
 					setMobileSprintActive(false)
@@ -1001,11 +975,10 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 
 			if callbacks.OnMonsterFocusScan then
 				scanBtn.Visible = char ~= nil and not terminalOpen and not inSafe
-				scanBtn.Position = if duelFrame.Visible then MOBILE_LAYOUT.Scan.PosInDuel else MOBILE_LAYOUT.Scan.PosDefault
 				if scanBtn.Visible then
 					local rem = if callbacks.GetMonsterScanRemaining then callbacks.GetMonsterScanRemaining() else 0
 					if rem > 0.05 then
-						scanBtn.Text = string.format("SCAN\n%.0fs", math.ceil(rem))
+						scanBtn.Text = string.format("%.0fs", math.ceil(rem))
 						scanStroke.Color = ShdUiTheme.Colors.PostureCyan
 					else
 						scanBtn.Text = "SCAN"

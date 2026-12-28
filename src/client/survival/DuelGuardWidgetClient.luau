@@ -64,8 +64,9 @@ local OUTER_ARC_RADIUS = 68 -- Enemy live stance & incoming attack arc
 local ENERGY_ARC_RADIUS = 74 -- Diegetic bottom enemy stamina arc
 local NOTCH_RADIUS = 38
 local ARROW_RADIUS = 82
-local SEGMENTS_PER_ARC = 7
-local ENERGY_ARC_SEGMENTS = 8
+-- Dense abutting segments read as one clean arc per direction
+local SEGMENTS_PER_ARC = 24
+local ENERGY_ARC_SEGMENTS = 24
 
 local COLOR_IDLE = ShdUiTheme.Colors.TextMuted
 local COLOR_ACTIVE = ShdUiTheme.Colors.TextPrimary
@@ -80,9 +81,9 @@ local COLOR_BG = ShdUiTheme.Colors.Obsidian
 
 -- Screen-space radial angles (degrees, 0 = right, -90 = top, 180 = left)
 local ARC_SPANS: { [GuardDirection]: { StartDeg: number, EndDeg: number, NotchDeg: number, ArrowGlyph: string } } = table.freeze({
-	Top = { StartDeg = -142, EndDeg = -38, NotchDeg = -90, ArrowGlyph = "▼" },
-	Left = { StartDeg = 128, EndDeg = 202, NotchDeg = 165, ArrowGlyph = "►" },
-	Right = { StartDeg = -22, EndDeg = 52, NotchDeg = 15, ArrowGlyph = "◄" },
+	Top = { StartDeg = -130, EndDeg = -50, NotchDeg = -90, ArrowGlyph = "▼" },
+	Left = { StartDeg = 140, EndDeg = 220, NotchDeg = 180, ArrowGlyph = "►" },
+	Right = { StartDeg = -40, EndDeg = 40, NotchDeg = 0, ArrowGlyph = "◄" },
 })
 
 local function buildArcSegments(
@@ -120,12 +121,6 @@ local function buildArcSegments(
 			seg.BorderSizePixel = 0
 			seg.ZIndex = zIndex
 			seg.Parent = parent
-
-			local stroke = Instance.new("UIStroke")
-			stroke.Thickness = 1.2
-			stroke.Color = COLOR_BG
-			stroke.Transparency = 0.25
-			stroke.Parent = seg
 
 			table.insert(list, seg)
 		end
@@ -178,7 +173,7 @@ local function buildRadialArcBillboard(): (
 	local guideStroke = Instance.new("UIStroke")
 	guideStroke.Thickness = 1.4
 	guideStroke.Color = COLOR_ACTIVE
-	guideStroke.Transparency = 0.82
+	guideStroke.Transparency = 0.92
 	guideStroke.Parent = guide
 
 	local contractRing = Instance.new("Frame")
@@ -199,8 +194,8 @@ local function buildRadialArcBillboard(): (
 	contractStroke.Transparency = 0.06
 	contractStroke.Parent = contractRing
 
-	local innerSectors = buildArcSegments(root, "PlayerArc", INNER_ARC_RADIUS, 17, 5, 2)
-	local outerSectors = buildArcSegments(root, "EnemyArc", OUTER_ARC_RADIUS, 21, 6, 3)
+	local innerSectors = buildArcSegments(root, "PlayerArc", INNER_ARC_RADIUS, 6, 3, 2)
+	local outerSectors = buildArcSegments(root, "EnemyArc", OUTER_ARC_RADIUS, 6, 3, 3)
 
 	local threatArrows: { [GuardDirection]: TextLabel } = {} :: any
 	local center = WIDGET_SIZE * 0.5
@@ -379,8 +374,8 @@ local function buildRadialArcBillboard(): (
 
 	-- Diegetic bottom Enemy Stamina Arc nestled cleanly beneath the Guard Wheel
 	local energyArcSegments: { Frame } = {}
-	local startDeg = 132
-	local endDeg = 48
+	local startDeg = 120
+	local endDeg = 60
 	for i = 1, ENERGY_ARC_SEGMENTS do
 		local frac = (i - 0.5) / ENERGY_ARC_SEGMENTS
 		local deg = startDeg + (endDeg - startDeg) * frac
@@ -392,21 +387,13 @@ local function buildRadialArcBillboard(): (
 		seg.Name = "EnemyEnergySeg_" .. tostring(i)
 		seg.AnchorPoint = Vector2.new(0.5, 0.5)
 		seg.Position = UDim2.fromOffset(math.floor(px + 0.5), math.floor(py + 0.5))
-		seg.Size = UDim2.fromOffset(14, 4)
+		seg.Size = UDim2.fromOffset(4, 3)
 		seg.Rotation = deg + 90
 		seg.BackgroundColor3 = COLOR_ENERGY_STEEL
 		seg.BackgroundTransparency = 0.46
 		seg.BorderSizePixel = 0
 		seg.ZIndex = 5
 		seg.Parent = root
-		local segCorner = Instance.new("UICorner")
-		segCorner.CornerRadius = UDim.new(1, 0)
-		segCorner.Parent = seg
-		local segStroke = Instance.new("UIStroke")
-		segStroke.Thickness = 1.1
-		segStroke.Color = COLOR_BG
-		segStroke.Transparency = 0.28
-		segStroke.Parent = seg
 		table.insert(energyArcSegments, seg)
 	end
 
@@ -913,8 +900,8 @@ function DuelGuardWidgetClient.new(): DuelGuardWidgetClient
 					elseif enemyStumbling then (0.04 + lowPulse * 0.14)
 					elseif enemyLowEnergy then (0.04 + lowPulse * 0.14)
 					else 0.46
-				local h = if (enemyStumbling or enemyLowEnergy) and filled then 7 else 4
-				seg.Size = UDim2.fromOffset(14, h)
+				local h = if (enemyStumbling or enemyLowEnergy) and filled then 5 else 3
+				seg.Size = UDim2.fromOffset(4, h)
 			end
 		end
 
@@ -958,20 +945,20 @@ function DuelGuardWidgetClient.new(): DuelGuardWidgetClient
 				elseif isPlayer then COLOR_ACTIVE
 				else COLOR_IDLE
 			local innerThickness = if localNoGuard
-				then 5
-				elseif flashParry then 9
-				elseif isPlayer then 8
-				else 4
+				then 3
+				elseif flashParry then 7
+				elseif isPlayer then 6
+				else 3
 			local innerTrans = if localNoGuard
 				then 0.35
 				elseif isPlayer or flashParry then 0.02
-				else 0.55
+				else 0.68
 
 			for idx, seg in innerSectors[dir] do
-				seg.Visible = if localNoGuard then (idx % 2 == 1) else true
+				seg.Visible = if localNoGuard then ((idx - 1) % 6 < 4) else true
 				seg.BackgroundColor3 = innerColor
 				seg.BackgroundTransparency = innerTrans
-				seg.Size = UDim2.fromOffset(17, innerThickness)
+				seg.Size = UDim2.fromOffset(6, innerThickness)
 			end
 
 			local outerVisible = isThreat or isEnemyStance
@@ -980,7 +967,7 @@ function DuelGuardWidgetClient.new(): DuelGuardWidgetClient
 				elseif isThreat and threatOnsetPulse then Color3.fromRGB(255, 118, 92)
 				elseif isThreat then (if threat and threat.IsHeavy then COLOR_THREAT_HEAVY else COLOR_THREAT)
 				else COLOR_ENEMY_STANCE
-			local outerThickness = if flashParry or (isThreat and threatOnsetPulse) then 13 elseif isThreat then 10 else 5
+			local outerThickness = if flashParry or (isThreat and threatOnsetPulse) then 8 elseif isThreat then 6 else 2
 			local outerTrans = if flashParry then 0.0 elseif isThreat then 0.02 else 0.34
 
 			for _, seg in outerSectors[dir] do
@@ -988,7 +975,7 @@ function DuelGuardWidgetClient.new(): DuelGuardWidgetClient
 				if outerVisible then
 					seg.BackgroundColor3 = outerColor
 					seg.BackgroundTransparency = outerTrans
-					seg.Size = UDim2.fromOffset(22, outerThickness)
+					seg.Size = UDim2.fromOffset(6, outerThickness)
 				end
 			end
 

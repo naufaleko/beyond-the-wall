@@ -13,6 +13,8 @@ local LimbHudMobileLayout = {}
 
 LimbHudMobileLayout.Spec = {
 	WorkspaceTransparency = 0.04,
+	-- 0.92 keeps the 48px+ rows at or above a 44px touch target
+	ContentScale = 0.92,
 	ArmorHeaderTextSize = 15,
 	ArmorSlotsGridHeight = 104,
 	ArmorSlotRowHeight = 48,
@@ -89,8 +91,7 @@ function LimbHudMobileLayout.CreateShellNavigation(
 	topBar.BorderSizePixel = 0
 	topBar.ZIndex = 12
 	topBar.Parent = vigRoot
-	ShdUiTheme.AddStroke(topBar, ShdUiTheme.Colors.HairlineBright, 1.2, 0.25)
-	ShdUiTheme.AddCornerBrackets(topBar, ShdUiTheme.Colors.SignalOrange, 6)
+	ShdUiTheme.AddStroke(topBar, ShdUiTheme.Colors.HairlineBright, 1, 0.7)
 
 	local closeBtn = Instance.new("TextButton")
 	closeBtn.Name = "MobileCloseTerminalBtn"

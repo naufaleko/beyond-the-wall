@@ -1,5 +1,14 @@
 # Project Plan
 
+## [claude] 2026-12-28 - Mobile HUD Declutter, Duel Widget, Downed Row [DONE, needs F5]
+- New `src/client/ui/MobileHudLayout.luau` owns all touch positions; removed the text-matching harmonizer in `ShdWaistHudMobileLayout.luau`.
+- Removed the dead top-right SCAN button (no listener); `MonsterFocusScanBtn` now sits there.
+- Mobile gadget strip and med pills moved above the weapon dock; downed actions are one row on mobile.
+- Duel widget: continuous arcs, thinner stamina line, dashed arcs when guard is broken.
+- Terminal content scaled down (PC 0.90, mobile 0.92); waist holo smaller.
+- Touched files still listed as claimed (`lead`): WaistHudMobileLayout, WorkbenchClient, DuelGuardWidgetClient. Claim table left unchanged.
+- Verified on Linux host: `rojo build` passes, no new syntax or unused-local findings. No Roblox type definitions and no Studio playtest.
+
 ## [gemini] 2026-12-27 - Fix Salvage Grounding/Spread & Monster Density/Overpass Stuck [DONE]
 ### Goal
 1. Prevent salvage caches and dropped satchels from sinking below floors and scatter dynamic salvage crates evenly across all rings/districts (`SalvageScoutService.luau`).
