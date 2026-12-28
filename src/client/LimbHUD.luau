@@ -905,9 +905,10 @@ function LimbHUD:_buildUI()
 
 	-- ==================== PANE 2: FULL BACKPACK & LOOT (ACTIVE [1-4] + COMPARTMENTS) ====================
 	do
-		local leftColW = layoutSpec.BackpackLeftColWidth
+		local leftColW = 0
 		local leftCol = Instance.new("Frame")
 		leftCol.Name = "HotbarActiveCol"
+		leftCol.Visible = false
 		leftCol.Size = UDim2.new(leftColW, -6, 1, 0)
 		leftCol.BackgroundTransparency = 1
 		leftCol.Parent = self.BackpackPane
@@ -2878,52 +2879,135 @@ function LimbHUD:_refreshBackpackPane()
 	clearDynamicChildren(self.BagContentScroll)
 
 	if self.SelectedBagTab == "Weapons" then
-		local picked = self.PickedWeapon
-		self.BagZoneHintLbl.Text = if picked then "NOW TAP A SLOT ON THE LEFT"
-			elseif #bag.ReserveWeapons == 0 then "NO SPARE WEAPONS. CRAFT AT THE WORKBENCH."
-			else "TAP A WEAPON, THEN A SLOT"
-		self.BagZoneHintLbl.TextColor3 = if picked then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.TextSecondary
+		local ammo: { string } = {}
+		for _, t in BackpackConfig.AmmoTypesOrder do
+			table.insert(ammo, string.format("%s %d", string.upper(t), (bag.AmmoReserve and bag.AmmoReserve[t]) or 0))
+		end
+		self.BagZoneHintLbl.Text = table.concat(ammo, "   ")
+		self.BagZoneHintLbl.TextColor3 = ShdUiTheme.Colors.TextMuted
 
-		for idx, wid in bag.ReserveWeapons do
+		local items: { { Id: string, Slot: number? } } = {}
+		for i, wid in bag.HotbarWeapons do
+			table.insert(items, { Id = wid, Slot = i })
+		end
+		for _, wid in bag.ReserveWeapons do
+			table.insert(items, { Id = wid, Slot = nil })
+		end
+
+		local cells = math.max(6, #items + #items % 2)
+		local grid = Instance.new("Frame")
+		grid.Size = UDim2.new(1, -8, 0, (cells / 2) * 96)
+		grid.BackgroundTransparency = 1
+		grid.Parent = self.BagContentScroll
+		local layout = Instance.new("UIGridLayout")
+		layout.CellSize = UDim2.new(0.5, -4, 0, 88)
+		layout.CellPadding = UDim2.fromOffset(8, 8)
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Parent = grid
+
+		for idx = 1, cells do
+			local item = items[idx]
+			local cell = Instance.new("TextButton")
+			cell.LayoutOrder = idx
+			cell.Text = ""
+			cell.AutoButtonColor = false
+			cell.BorderSizePixel = 0
+			cell.BackgroundColor3 = ShdUiTheme.Colors.Surface
+			cell.BackgroundTransparency = if item then 0.05 else 0.65
+			cell.Parent = grid
+			if not item then
+				continue
+			end
+
+			local wid, slot = item.Id, item.Slot
 			local cat = BackpackConfig.GetWeaponEntry(wid)
-			local sel = picked == wid
-			local card = Instance.new("TextButton")
-			card.Size = UDim2.new(1, -8, 0, 58)
-			card.BackgroundColor3 = if sel then ShdUiTheme.Colors.SurfaceAlt else ShdUiTheme.Colors.Surface
-			card.BackgroundTransparency = 0.06
-			card.BorderSizePixel = 0
-			card.Text = ""
-			card.AutoButtonColor = false
-			card.LayoutOrder = idx
-			card.Parent = self.BagContentScroll
-			ShdUiTheme.AddStroke(card, if sel then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.Hairline, 1, if sel then 0 else 0.6)
+			local snap = if slot then liveSlots[slot] else nil
+			local open = self.PickedWeapon == wid
+			ShdUiTheme.AddStroke(cell, if open then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.Hairline, 1, if open then 0 else 0.7)
+			if snap and snap.IsEquipped then
+				ShdUiTheme.AddLeftAccent(cell, ShdUiTheme.Colors.SignalOrange, 2)
+			end
 
-			local function label(y: number, text: string, size: number, color: Color3, font: Enum.Font)
+			local function label(y: number, text: string, size: number, color: Color3)
 				local l = Instance.new("TextLabel")
-				l.Position = UDim2.fromOffset(62, y)
-				l.Size = UDim2.new(1, -70, 0, 18)
+				l.Position = UDim2.fromOffset(12, y)
+				l.Size = UDim2.new(1, -24, 0, 18)
 				l.BackgroundTransparency = 1
-				l.Font = font
+				l.Font = ShdUiTheme.Fonts.Bold
 				l.TextSize = size
 				l.TextXAlignment = Enum.TextXAlignment.Left
 				l.TextTruncate = Enum.TextTruncate.AtEnd
 				l.TextColor3 = color
 				l.Text = text
-				l.Parent = card
+				l.Parent = cell
 			end
-			label(10, if cat then cat.DisplayName else wid, 15, ShdUiTheme.Colors.TextPrimary, ShdUiTheme.Fonts.Bold)
-			label(31, if cat then string.format("%s · DMG %d · TEAR %d", cat.RoleTag, cat.DamageLabel, cat.TearLabel) else "RESERVE", 12, ShdUiTheme.Colors.TextMuted, ShdUiTheme.Fonts.Body)
+			label(10, if cat then cat.DisplayName else wid, 14, ShdUiTheme.Colors.TextPrimary)
 
-			local gBox = Instance.new("Frame")
-			gBox.Position = UDim2.fromOffset(14, 22)
-			gBox.Size = UDim2.fromOffset(32, 14)
-			gBox.BackgroundTransparency = 1
-			gBox.Parent = card
-			ShdUiTheme.CreateWeaponGlyph(gBox, wid, ShdUiTheme.Colors.SignalOrange)
+			if not open then
+				label(30, if cat then cat.RoleTag else "", 11, ShdUiTheme.Colors.TextMuted)
+				label(62, if slot then "SLOT " .. slot else "IN BAG", 11, if slot then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.TextMuted)
+				local gBox = Instance.new("Frame")
+				gBox.Position = UDim2.new(1, -44, 0, 64)
+				gBox.Size = UDim2.fromOffset(32, 14)
+				gBox.BackgroundTransparency = 1
+				gBox.Parent = cell
+				ShdUiTheme.CreateWeaponGlyph(gBox, wid, ShdUiTheme.Colors.TextSecondary)
+			else
+				label(27, if cat then string.format("DMG %d   TEAR %d", cat.DamageLabel, cat.TearLabel) else "", 11, ShdUiTheme.Colors.TextMuted)
+				local actions: { { Text: string, Run: () -> () } } = {}
+				local function send(action: string, a: any, b: any)
+					if self.SurvivalRemotes then
+						self.SurvivalRemotes.BackpackAction:FireServer(action, a, b)
+					end
+				end
+				if slot then
+					table.insert(actions, { Text = "DRAW", Run = function()
+						if self.WeaponStrip then
+							self.WeaponStrip:EquipSlot(slot)
+						end
+					end })
+					if slot > 1 then
+						table.insert(actions, { Text = "MOVE UP", Run = function()
+							send("MoveHotbarSlot", slot, -1)
+						end })
+					end
+				else
+					for s = 1, BackpackConfig.MaxHotbarSlots do
+						table.insert(actions, { Text = "SLOT " .. s, Run = function()
+							send("SwapReserveToSlot", wid, s)
+						end })
+					end
+				end
+				table.insert(actions, { Text = "DROP", Run = function()
+					send("DropWeapon", wid, nil)
+				end })
 
-			local chosenWid = wid
-			card.Activated:Connect(function()
-				self.PickedWeapon = if self.PickedWeapon == chosenWid then nil else chosenWid
+				local n = #actions
+				for i, a in actions do
+					local b = Instance.new("TextButton")
+					b.Position = UDim2.new((i - 1) / n, 6, 1, -40)
+					b.Size = UDim2.new(1 / n, -8, 0, 34)
+					b.BorderSizePixel = 0
+					b.BackgroundColor3 = if i == 1 then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
+					b.TextColor3 = if i == 1 then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextPrimary
+					b.Font = ShdUiTheme.Fonts.Bold
+					b.TextSize = 11
+					b.Text = a.Text
+					b.Parent = cell
+					b.Activated:Connect(function()
+						self.PickedWeapon = nil
+						a.Run()
+						task.delay(0.15, function()
+							if self.IsTerminalOpen then
+								self:_refreshBackpackPane()
+							end
+						end)
+					end)
+				end
+			end
+
+			cell.Activated:Connect(function()
+				self.PickedWeapon = if self.PickedWeapon == wid then nil else wid
 				self:_refreshBackpackPane()
 			end)
 		end

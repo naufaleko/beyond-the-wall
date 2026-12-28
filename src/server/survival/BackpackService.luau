@@ -186,6 +186,8 @@ local function isFiniteNumber(v: unknown): boolean
 	return typeof(v) == "number" and v == v and math.abs(v) < math.huge
 end
 
+local syncPlayer: (player: Player) -> ()
+
 local function findSpecialToolTemplate(weaponId: string): Tool?
 	local starterPack = game:GetService("StarterPack")
 	for _, child in starterPack:GetChildren() do
@@ -461,7 +463,7 @@ function BackpackService.GetSnapshot(player: Player): BackpackSnapshot
 	}
 end
 
-local function syncPlayer(player: Player)
+function syncPlayer(player: Player)
 	local state = getState(player)
 	syncReserveAmmoAttributes(player, state)
 	applyArmorAttributesToCharacter(player)
@@ -910,6 +912,57 @@ local function handleBackpackAction(player: Player, rawAction: unknown, arg1: un
 			toast(player, "Info", string.format("Equipped %s to Slot [%d].", entry.DisplayName, slotIdx))
 		end
 		syncPlayer(player)
+	elseif rawAction == "DropWeapon" then
+		if typeof(arg1) ~= "string" or not char or isCharacterBusyWithCombatAction(char) then
+			return
+		end
+		local wid = arg1
+		local root = char:FindFirstChild("HumanoidRootPart")
+		if not root or not root:IsA("BasePart") or findSpecialToolTemplate(wid) then
+			return
+		end
+		local hot = table.find(state.HotbarWeapons, wid)
+		local res = table.find(state.ReserveWeapons, wid)
+		if hot then
+			table.remove(state.HotbarWeapons, hot)
+		elseif res then
+			table.remove(state.ReserveWeapons, res)
+		else
+			return
+		end
+		ensureHotbarToolsOnPlayer(player)
+		syncPlayer(player)
+
+		local entry = BackpackConfig.GetWeaponEntry(wid)
+		local drop = Instance.new("Part")
+		drop.Name = "DroppedWeapon_" .. wid
+		drop.Size = Vector3.new(2.4, 0.5, 0.8)
+		drop.Color = Color3.fromRGB(246, 116, 32)
+		drop.Material = Enum.Material.Metal
+		drop.Anchored = true
+		drop.CanCollide = false
+		drop.Position = root.Position + root.CFrame.LookVector * 4 - Vector3.new(0, 2, 0)
+		drop.Parent = workspace
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.ActionText = "Pick up"
+		prompt.ObjectText = if entry then entry.DisplayName else wid
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = drop
+		prompt.Triggered:Connect(function(who: Player)
+			if who ~= player or not drop.Parent or profiles[player] ~= state then
+				return
+			end
+			drop:Destroy()
+			if not table.find(state.HotbarWeapons, wid) and not table.find(state.ReserveWeapons, wid) then
+				table.insert(state.ReserveWeapons, wid)
+				syncPlayer(player)
+			end
+		end)
+		player.AncestryChanged:Connect(function()
+			if not player.Parent then
+				drop:Destroy()
+			end
+		end)
 	elseif rawAction == "SellLoot" then
 		if typeof(arg1) ~= "string" then
 			return
