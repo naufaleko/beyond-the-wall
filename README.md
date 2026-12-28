@@ -210,6 +210,21 @@ Configured in `src/shared/survival/MasteryConfig.luau` and `src/server/survival/
 
 ---
 
+### 10. Pending Asset Backlog (Production Lists)
+
+Summary of remaining assets tracked across the project production lists:
+
+| Category | Completed | Pending / Backlog | Key Remaining Items | Source |
+|---|---:|---:|---|---|
+| **Weapons (3D)** | 5 (`ScrapCleaverBlade`, `BlockPistol`, `BlockShotgun`, `BlockSMG`, `HeavySniper`) | 1 gameplay mesh (P1) + 2 optional (P3) | `FrontierRifle` `.glb` mesh (currently uses `Part` placeholder), optional `ScrapCombatKnife` & `ScrapGreatHammer`, detachable mag meshes | [ASSET_PRODUCTION_LIST.md](ASSET_PRODUCTION_LIST.md) |
+| **Armor & Utility Gear (3D)** | Config & crafting active | 11 sets / 15 mesh exports | `Head` (`ReconHood_T1`, `HoundChitinHelm_T2`, `SlagBreakerHelm_T3`), `Chest` (`ShdPatrolVest_T1`, `BehemothBastionRig_T2`, `GoliathFurnaceRig_T3`), `Arms` (2 pairs), `Legs` (2 pairs), `SHDShoulderLampArm_T1` | [ARMOR_MODEL_PRODUCTION_LIST.md](ARMOR_MODEL_PRODUCTION_LIST.md) |
+| **NPC & World** | 35+ props & 2.3 km terrain | 2+ (Milestone 3) | Milestone 3 NPC Outfits | [ASSET_PRODUCTION_LIST.md](ASSET_PRODUCTION_LIST.md) |
+| **R15 Player Animations** | 91 keys (83 manifest + 8 crouch/prone) | 3 clips (P2) | Left-leg limp walk, right-leg limp walk, injured crawl (plus syncing `crouch_prone_ids.json` into `manifest_animations.json`) | [ANIMS_ASSET_LIST.md](ANIMS_ASSET_LIST.md) |
+| **Monster Animations** | 63 Open Cloud clips + procedural rig | 24 clips (optional) | Optional custom skinned rig upgrades | [ANIMS_ASSET_LIST.md](ANIMS_ASSET_LIST.md) |
+| **SFX & Audio** | 87 / 157 slots (100% P0 & P1 done) | 70 slots (Batch 3 P2/P3) | Ragdoll/Locomotion Foley (`16`), Crime/Bounty/Mastery (`11`), Tactical HUD/UI (`9`), World Ambience/Phase 3 (`17`), P2 polish (`17` across Melee/Firearms/Monsters/Medical) | [SFX_PRODUCTION_LIST.md](SFX_PRODUCTION_LIST.md) |
+
+---
+
 ## Project Structure & Getting Started
 
 - `src/shared/` -> `ReplicatedStorage.Shared` (Configs, Types, ALS, Active Ragdoll, Procedural Anims)
