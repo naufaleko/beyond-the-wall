@@ -1,0 +1,3670 @@
+{
+ "MetalImpact_v1.ogg": {
+  "id": 101183014305312,
+  "sha1": "acd054b45b6c"
+ },
+ "MetalDuel_v1.ogg": {
+  "id": 82605352488679,
+  "sha1": "9f67f87db5ff"
+ },
+ "SteelDraw_v1.ogg": {
+  "id": 73354233906828,
+  "sha1": "600b316d18a4"
+ },
+ "ShieldBreakMetal_v1.ogg": {
+  "id": 128883526907490,
+  "sha1": "b7374df75edd"
+ },
+ "PistolFireA_v1.ogg": {
+  "id": 136207850131430,
+  "sha1": "623b010781fe"
+ },
+ "PistolFireB_v1.ogg": {
+  "id": 104009229372371,
+  "sha1": "e93de27e8c6a"
+ },
+ "RifleFire_v1.ogg": {
+  "id": 131908716308188,
+  "sha1": "073087a3397b"
+ },
+ "SniperFire_v1.ogg": {
+  "id": 112455489337236,
+  "sha1": "ef22398d9684"
+ },
+ "ShotgunFireCore_v1.ogg": {
+  "id": 101812687049761,
+  "sha1": "f130342501d4"
+ },
+ "ShotgunFireHeavyA_v1.ogg": {
+  "id": 135655119115824,
+  "sha1": "43a25250198b"
+ },
+ "ShotgunFireHeavyB_v1.ogg": {
+  "id": 72377217005796,
+  "sha1": "c5349df233ac"
+ },
+ "GunOutdoorTail_v1.ogg": {
+  "id": 82481430037429,
+  "sha1": "85570d606f01"
+ },
+ "FinisherGunExec_v1.ogg": {
+  "id": 124894984996837,
+  "sha1": "366d4823f1f3"
+ },
+ "MonsterPartTear_v1.ogg": {
+  "id": 140548684816305,
+  "sha1": "bf4366054c96"
+ },
+ "MonsterPartTearHeavy_v1.ogg": {
+  "id": 81955476481962,
+  "sha1": "3ae34b058157"
+ },
+ "MonsterAcidDetonate_v1.ogg": {
+  "id": 100541933104028,
+  "sha1": "5d5c84913007"
+ },
+ "BehemothAggro_v1.ogg": {
+  "id": 133919755444306,
+  "sha1": "32b46b2e9cb6"
+ },
+ "BehemothBellow_v1.ogg": {
+  "id": 116703436816098,
+  "sha1": "06f4b9a5d176"
+ },
+ "BehemothHornImpact_v1.ogg": {
+  "id": 78121267333142,
+  "sha1": "758d78553972"
+ },
+ "BehemothDeath_v1.ogg": {
+  "id": 100885463893503,
+  "sha1": "188e6c5d1f86"
+ },
+ "HoundDeath_v1.ogg": {
+  "id": 76228866922439,
+  "sha1": "77ed76bd1c9a"
+ },
+ "ShockBurst_v1.ogg": {
+  "id": 138487353353887,
+  "sha1": "0b7fd5e0003e"
+ },
+ "ShockTail_v1.ogg": {
+  "id": 103692760574762,
+  "sha1": "0327fdc60e4f"
+ },
+ "BlastBody_v1.ogg": {
+  "id": 96815645602647,
+  "sha1": "1b1a5355cc1e"
+ },
+ "sfx_swing_energy_v1.ogg": {
+  "id": 88459288395107,
+  "sha1": "6b2a674c4fb9"
+ },
+ "sfx_hit_metal_v1.ogg": {
+  "id": 124323371625768,
+  "sha1": "5e34fa0d51d0"
+ },
+ "sfx_hit_heavy_v1.ogg": {
+  "id": 110359696960128,
+  "sha1": "e81e68fbb1fd"
+ },
+ "sfx_hit_shock_v1.ogg": {
+  "id": 130474943933427,
+  "sha1": "a600c46649f8"
+ },
+ "sfx_slam_rock_v1.ogg": {
+  "id": 115035349970974,
+  "sha1": "c20739e2f2ed"
+ },
+ "sfx_slam_deep_v1.ogg": {
+  "id": 74076906579680,
+  "sha1": "f6d2a3fb9222"
+ },
+ "sfx_charge_rumble_v1.ogg": {
+  "id": 134374719665917,
+  "sha1": "1a7046e212a3"
+ },
+ "sfx_charge_full_v1.ogg": {
+  "id": 136012318503705,
+  "sha1": "4177436fe9ce"
+ },
+ "HeavyWhoosh_v1.ogg": {
+  "id": 72693864320055,
+  "sha1": "700817122370"
+ },
+ "MetalHitA_v1.ogg": {
+  "id": 107549427472027,
+  "sha1": "ad56755b361a"
+ },
+ "MetalHitB_v1.ogg": {
+  "id": 110301343176747,
+  "sha1": "d3d06d08cc36"
+ },
+ "FleshSlashA_v1.ogg": {
+  "id": 105071662388998,
+  "sha1": "48963dd8a958"
+ },
+ "FleshSlashB_v1.ogg": {
+  "id": 110866467284070,
+  "sha1": "144efef8d820"
+ },
+ "FleshSlashC_v1.ogg": {
+  "id": 98802829590319,
+  "sha1": "bf1c79d058de"
+ },
+ "FleshSlashD_v1.ogg": {
+  "id": 103820459246940,
+  "sha1": "617e7902dafc"
+ },
+ "FleshStabA_v1.ogg": {
+  "id": 116950610726095,
+  "sha1": "d964174feb6f"
+ },
+ "FleshStabB_v1.ogg": {
+  "id": 74919221263893,
+  "sha1": "a66fd444d2b6"
+ },
+ "SquishyBoneA_v1.ogg": {
+  "id": 99261984047002,
+  "sha1": "ab38d351d0e4"
+ },
+ "SquishyBoneB_v1.ogg": {
+  "id": 75945360343343,
+  "sha1": "498636fe2783"
+ },
+ "BoneCrack_v1.ogg": {
+  "id": 129788539585948,
+  "sha1": "d946b4f0f6b7"
+ },
+ "BootKickA_v1.ogg": {
+  "id": 123053923143224,
+  "sha1": "9451574093cf"
+ },
+ "BootKickB_v1.ogg": {
+  "id": 91286864974868,
+  "sha1": "86df7e449ced"
+ },
+ "BodyImpact_v1.ogg": {
+  "id": 93003472868143,
+  "sha1": "d86ebaff0a7c"
+ },
+ "BodyThudHeavy_v1.ogg": {
+  "id": 104110896546900,
+  "sha1": "a33fc8dab3c1"
+ },
+ "BodyThudCrack_v1.ogg": {
+  "id": 102767344839652,
+  "sha1": "79190290a53e"
+ },
+ "BreathExhale_v1.ogg": {
+  "id": 134964776037070,
+  "sha1": "5434df5386c2"
+ },
+ "BreathGasp_v1.ogg": {
+  "id": 115780858041826,
+  "sha1": "f34933c02218"
+ },
+ "SMGFireA_v1.ogg": {
+  "id": 126153386167420,
+  "sha1": "16bcd5a0d50d"
+ },
+ "SMGFireB_v1.ogg": {
+  "id": 73837128834542,
+  "sha1": "4e1382f748c9"
+ },
+ "RifleCrack_v1.ogg": {
+  "id": 99418202163874,
+  "sha1": "50fbb2e4dde5"
+ },
+ "ShellCasingDrop_v1.ogg": {
+  "id": 110093383543139,
+  "sha1": "74db67e6fe0c"
+ },
+ "BulletHitMetal_v1.ogg": {
+  "id": 80189994728003,
+  "sha1": "d2739d2506d1"
+ },
+ "BulletMetalPingA_v1.ogg": {
+  "id": 85306596397742,
+  "sha1": "6d9c30fa1bd2"
+ },
+ "BulletMetalPingB_v1.ogg": {
+  "id": 83717754585718,
+  "sha1": "7c6be0dd7800"
+ },
+ "BulletHitMetalScatter_v1.ogg": {
+  "id": 73907679907318,
+  "sha1": "c19c6829be53"
+ },
+ "BulletHitDirtStoneA_v1.ogg": {
+  "id": 94899616615485,
+  "sha1": "56c4bd8597fd"
+ },
+ "BulletHitDirtStoneB_v1.ogg": {
+  "id": 101623298415598,
+  "sha1": "97bf75c0cb77"
+ },
+ "BulletHitWood_v1.ogg": {
+  "id": 97607414177111,
+  "sha1": "239eb100c294"
+ },
+ "ShotgunGoreBurst_v1.ogg": {
+  "id": 92626241747727,
+  "sha1": "f8d050a6b5ad"
+ },
+ "ShotgunDebrisBlast_v1.ogg": {
+  "id": 131384017605473,
+  "sha1": "892cce9a2b44"
+ },
+ "FocusPing_v1.ogg": {
+  "id": 95359695688139,
+  "sha1": "ddd80b736292"
+ },
+ "FocusScanSwell_v1.ogg": {
+  "id": 109316978309752,
+  "sha1": "247c8b305502"
+ },
+ "MonsterFocusWhoosh_v1.ogg": {
+  "id": 98190230842356,
+  "sha1": "97687c8a4dba"
+ },
+ "MonsterDeflect_v1.ogg": {
+  "id": 85447381619028,
+  "sha1": "88a9d7858622"
+ },
+ "MonsterBodyHit_v1.ogg": {
+  "id": 103049211929738,
+  "sha1": "c150e195b672"
+ },
+ "MonsterWeakpointCrit_v1.ogg": {
+  "id": 83634396069552,
+  "sha1": "57244fd55b1b"
+ },
+ "MonsterAcidSpit_v1.ogg": {
+  "id": 136418615755641,
+  "sha1": "8c299ba36622"
+ },
+ "MonsterAcidSplash_v1.ogg": {
+  "id": 129805105731944,
+  "sha1": "70cb36100e15"
+ },
+ "MonsterLegCripple_v1.ogg": {
+  "id": 94465307965412,
+  "sha1": "dccff39e65da"
+ },
+ "MonsterCarve_v1.ogg": {
+  "id": 105926956739872,
+  "sha1": "6f9b05c15cad"
+ },
+ "HoundTelegraphMelee_v1.ogg": {
+  "id": 116828062215396,
+  "sha1": "d666ea01a830"
+ },
+ "HoundTelegraphSpit_v1.ogg": {
+  "id": 106662763185178,
+  "sha1": "dc6bc37f0158"
+ },
+ "BehemothTelegraphMelee_v1.ogg": {
+  "id": 112442476641117,
+  "sha1": "b0ab99cba34c"
+ },
+ "BehemothTelegraphCharge_v1.ogg": {
+  "id": 120644754155936,
+  "sha1": "12e7baaf4299"
+ },
+ "BehemothScrapeDirt_v1.ogg": {
+  "id": 83117072746310,
+  "sha1": "9a522ce494c1"
+ },
+ "BehemothTelegraphSpit_v1.ogg": {
+  "id": 107093566836899,
+  "sha1": "d8562ca42de3"
+ },
+ "BehemothGroanShort_v1.ogg": {
+  "id": 81360544373361,
+  "sha1": "ca6357c927f5"
+ },
+ "BehemothFootstepHeavy_v1.ogg": {
+  "id": 118286087872859,
+  "sha1": "538d52ec151a"
+ },
+ "MedGauzeTearA_v1.ogg": {
+  "id": 70377041139659,
+  "sha1": "2066073e5989"
+ },
+ "MedGauzeTearB_v1.ogg": {
+  "id": 100633874106626,
+  "sha1": "db57abee4aed"
+ },
+ "MedVelcroStrapA_v1.ogg": {
+  "id": 83587218324797,
+  "sha1": "bee4e9bc98b4"
+ },
+ "MedVelcroStrapB_v1.ogg": {
+  "id": 129296325889617,
+  "sha1": "307672aa4f53"
+ },
+ "MedSplintWood_v1.ogg": {
+  "id": 122039754385390,
+  "sha1": "a9acd1b9c2e3"
+ },
+ "MedCaseLatch_v1.ogg": {
+  "id": 115996091960809,
+  "sha1": "5b8b893f0f53"
+ },
+ "MedZipperFast_v1.ogg": {
+  "id": 98773306721401,
+  "sha1": "c40bcc49a11f"
+ },
+ "MedAutoinjectStim_v1.ogg": {
+  "id": 103198512921372,
+  "sha1": "7742711bb0b9"
+ },
+ "TraumaBoneFracture_v1.ogg": {
+  "id": 87554986673056,
+  "sha1": "9cffeeee4808"
+ },
+ "TraumaCartilageRip_v1.ogg": {
+  "id": 75668672898395,
+  "sha1": "3b94e3414780"
+ },
+ "FoleySatchelRummageA_v1.ogg": {
+  "id": 119159536582609,
+  "sha1": "3f2b57566aa6"
+ },
+ "FoleySatchelRummageB_v1.ogg": {
+  "id": 98299440521897,
+  "sha1": "a980c84ea955"
+ },
+ "LootScrapDropA_v1.ogg": {
+  "id": 106509864949959,
+  "sha1": "061f004ac6f0"
+ },
+ "LootScrapDropB_v1.ogg": {
+  "id": 101735880774889,
+  "sha1": "1678db918eec"
+ },
+ "Swish_v1.ogg": {
+  "id": 120464067328995,
+  "sha1": "09459e08c78b"
+ },
+ "SteelShift_v1.ogg": {
+  "id": 102463119570677,
+  "sha1": "41eacdcd53b3"
+ },
+ "GunMechSnap_v1.ogg": {
+  "id": 95265458864851,
+  "sha1": "78ff29f7958a"
+ },
+ "GunDryFire_v1.ogg": {
+  "id": 132886514220310,
+  "sha1": "6ab7ccab3cc5"
+ },
+ "GunEquip_v1.ogg": {
+  "id": 77466323900454,
+  "sha1": "39bafd80816d"
+ },
+ "GunLatchClick_v1.ogg": {
+  "id": 80251902377426,
+  "sha1": "ee4b2867eb3d"
+ },
+ "GunMagOut_v1.ogg": {
+  "id": 94618483253143,
+  "sha1": "72a97322b377"
+ },
+ "GunMagIn_v1.ogg": {
+  "id": 99634377556988,
+  "sha1": "2a8dad2fa9c6"
+ },
+ "GunMagSlap_v1.ogg": {
+  "id": 139379021561377,
+  "sha1": "f9bd679eedaa"
+ },
+ "GunShellInsert_v1.ogg": {
+  "id": 101254926835890,
+  "sha1": "ea1449196f99"
+ },
+ "GunSlideRack_v1.ogg": {
+  "id": 134409945719956,
+  "sha1": "34b0afd3d38d"
+ },
+ "GunBoltSlap_v1.ogg": {
+  "id": 109013406272154,
+  "sha1": "7b0bf6d75a19"
+ },
+ "ShotgunPumpBack_v1.ogg": {
+  "id": 122233575456915,
+  "sha1": "ffe2a92e4837"
+ },
+ "ShotgunPumpForward_v1.ogg": {
+  "id": 77598632963040,
+  "sha1": "453c7efed000"
+ },
+ "GunTacticalTopUp_v1.ogg": {
+  "id": 73149293926527,
+  "sha1": "cd82aca21801"
+ },
+ "BulletHitFleshA_v1.ogg": {
+  "id": 119395836120909,
+  "sha1": "be2b1cc4f678"
+ },
+ "BulletHitFleshB_v1.ogg": {
+  "id": 137245307906537,
+  "sha1": "d9acf2f027d6"
+ },
+ "BulletHitFleshC_v1.ogg": {
+  "id": 106253480825167,
+  "sha1": "80ee385053ee"
+ },
+ "BulletClothTapA_v1.ogg": {
+  "id": 137365521168886,
+  "sha1": "0acab694c8a3"
+ },
+ "BulletClothTapB_v1.ogg": {
+  "id": 84225620339267,
+  "sha1": "222a50107e23"
+ },
+ "BulletClothTapC_v1.ogg": {
+  "id": 84630307058948,
+  "sha1": "3f5bd15bfe30"
+ },
+ "BulletVestCoat_v1.ogg": {
+  "id": 87430154289687,
+  "sha1": "ccc4202d9627"
+ },
+ "BulletHitHeadshotLatch_v1.ogg": {
+  "id": 74712693943270,
+  "sha1": "e371a258a666"
+ },
+ "BulletDirtCrispA_v1.ogg": {
+  "id": 77588763418754,
+  "sha1": "286d663a08a4"
+ },
+ "BulletDirtCrispB_v1.ogg": {
+  "id": 137277007061481,
+  "sha1": "c9a3c35ed657"
+ },
+ "BulletHitPlaster_v1.ogg": {
+  "id": 135548912066148,
+  "sha1": "f1706ac30c80"
+ },
+ "BulletWoodSnap_v1.ogg": {
+  "id": 126007572630753,
+  "sha1": "4f7d70e22a5e"
+ },
+ "HitTorsoRibcage_v1.ogg": {
+  "id": 98626615561590,
+  "sha1": "d93b0bbb587f"
+ },
+ "HitTorsoGutA_v1.ogg": {
+  "id": 138992617818759,
+  "sha1": "459810539019"
+ },
+ "HitTorsoGutB_v1.ogg": {
+  "id": 80836177713257,
+  "sha1": "d0d51445a03b"
+ },
+ "HitTorsoForceful_v1.ogg": {
+  "id": 100466111195233,
+  "sha1": "49687e6a9cba"
+ },
+ "HitLimbNarrowA_v1.ogg": {
+  "id": 139631916473478,
+  "sha1": "8a53e5debadc"
+ },
+ "HitLimbNarrowB_v1.ogg": {
+  "id": 112655934596763,
+  "sha1": "ef1043e82448"
+ },
+ "HitLimbMetalFlesh_v1.ogg": {
+  "id": 79749700541723,
+  "sha1": "fb535facaf38"
+ },
+ "ShotgunConcussSubA_v1.ogg": {
+  "id": 101645838822086,
+  "sha1": "c6bd3956b773"
+ },
+ "ShotgunConcussSubB_v1.ogg": {
+  "id": 102951007318255,
+  "sha1": "4265dba721d2"
+ },
+ "MonsterFocusScan_v1.ogg": {
+  "id": 127542490800297,
+  "sha1": "f5739f257815"
+ },
+ "MonsterDodgeFlash_v1.ogg": {
+  "id": 105956374567301,
+  "sha1": "4457e96c01f6"
+ },
+ "MonsterPerfectDodge_v1.ogg": {
+  "id": 136120243245254,
+  "sha1": "4295fbaf4c20"
+ },
+ "MonsterWeaponArmClunk_v1.ogg": {
+  "id": 125516521108216,
+  "sha1": "aa609eb8aaa0"
+ },
+ "HoundBiteSnap_v1.ogg": {
+  "id": 92450975936193,
+  "sha1": "ded828abe41e"
+ },
+ "HoundTeethSnap_v1.ogg": {
+  "id": 85338990824292,
+  "sha1": "d48726edd93a"
+ },
+ "HoundFootstepFront_v1.ogg": {
+  "id": 112324452401926,
+  "sha1": "d9ea85dbd22f"
+ },
+ "HoundFootstepRear_v1.ogg": {
+  "id": 108948405054458,
+  "sha1": "7ed86f40b5c4"
+ },
+ "BehemothArmorClank_v1.ogg": {
+  "id": 100113645189454,
+  "sha1": "2efa1fe10270"
+ },
+ "MedClothCinch_v1.ogg": {
+  "id": 122659565524780,
+  "sha1": "4662edff767a"
+ },
+ "MedAirBurstShort_v1.ogg": {
+  "id": 126931838998970,
+  "sha1": "5c494da8d84e"
+ },
+ "MedSurgicalStapler_v1.ogg": {
+  "id": 75916991882506,
+  "sha1": "cf8583ddd444"
+ },
+ "MedPneumaticSnap_v1.ogg": {
+  "id": 134361460017116,
+  "sha1": "4ce6eec3c5ed"
+ },
+ "FoleyCoinsPouch_v1.ogg": {
+  "id": 125184980117540,
+  "sha1": "79d2ad901a66"
+ },
+ "FoleyChainRattle_v1.ogg": {
+  "id": 123534606488472,
+  "sha1": "68e837a30040"
+ },
+ "FoleyGearBuckles_v1.ogg": {
+  "id": 104511122962988,
+  "sha1": "f26ed339c4fb"
+ },
+ "LootScrapGrab_v1.ogg": {
+  "id": 128477622914581,
+  "sha1": "691aa36f616e"
+ },
+ "UiClick_v1.ogg": {
+  "id": 120907727130579,
+  "sha1": "71187df34dcf"
+ },
+ "ThrowableBeacon_v1.ogg": {
+  "id": 133683569313347,
+  "sha1": "8a4b9a98c78c"
+ },
+ "StepConcrete_v1.ogg": {
+  "id": 122653774385903,
+  "sha1": "6b6e6d7595c6"
+ },
+ "StepGravel_v1.ogg": {
+  "id": 115825564469541,
+  "sha1": "0012207a50c9"
+ },
+ "StepFoliage_v1.ogg": {
+  "id": 92205527103737,
+  "sha1": "2917a2230de9"
+ },
+ "StepSand_v1.ogg": {
+  "id": 118617513133993,
+  "sha1": "03c0f457c6f4"
+ },
+ "StepWood_v1.ogg": {
+  "id": 78842658662977,
+  "sha1": "8955648194f0"
+ },
+ "StepMetal_v1.ogg": {
+  "id": 75950033797047,
+  "sha1": "29205bf58447"
+ },
+ "StepWater_v1.ogg": {
+  "id": 93647738452026,
+  "sha1": "1a33a5e2a403"
+ },
+ "ImpactLow_v1.ogg": {
+  "id": 119701493797850,
+  "sha1": "4d699100230e"
+ },
+ "GlassShatter_v1.ogg": {
+  "id": 91900405071302,
+  "sha1": "80a8f5b29ee0"
+ },
+ "AlertTone_v1.ogg": {
+  "id": 118568900017904,
+  "sha1": "3ee1ad954fc8"
+ },
+ "sfx_swing_light_v1.ogg": {
+  "id": 81264981665481,
+  "sha1": "83403bd51b1d"
+ },
+ "sfx_swing_heavy_v1.ogg": {
+  "id": 118987599468609,
+  "sha1": "536debdb1434"
+ },
+ "sfx_charge_pulse_v1.ogg": {
+  "id": 96720618614314,
+  "sha1": "11bbed5ab93d"
+ },
+ "sfx_equip_v1.ogg": {
+  "id": 136805907468830,
+  "sha1": "e9e3b0f99965"
+ },
+ "HeartbeatLoop_v1.ogg": {
+  "id": 85112542215235,
+  "sha1": "4aea4164a915"
+ },
+ "AcidSizzle_v1.ogg": {
+  "id": 71646700024486,
+  "sha1": "97d91802b349"
+ },
+ "HubCampfire_v1.ogg": {
+  "id": 124606198655162,
+  "sha1": "bb9861bb561a"
+ },
+ "HubWind_v1.ogg": {
+  "id": 92557993470325,
+  "sha1": "bf7c9738aab8"
+ },
+ "BehemothGroundSlam_v1.ogg": {
+  "id": 91831758052805,
+  "sha1": "44fbc53feaa2"
+ },
+ "HoundAggro_v1.ogg": {
+  "id": 136965117629640,
+  "sha1": "3acaa72f83aa"
+ },
+ "MetalImpact_v2.ogg": {
+  "id": 125099521903732,
+  "sha1": "de7a2d5a24b6"
+ },
+ "MetalDuel_v2.ogg": {
+  "id": 136350044585883,
+  "sha1": "8ac1f0dd7084"
+ },
+ "SteelDraw_v2.ogg": {
+  "id": 106816926457337,
+  "sha1": "a512b92ecd11"
+ },
+ "ShieldBreakMetal_v2.ogg": {
+  "id": 89871539835984,
+  "sha1": "2278d53e6442"
+ },
+ "PistolFireA_v2.ogg": {
+  "id": 117880724736664,
+  "sha1": "9630c47e97f7"
+ },
+ "PistolFireB_v2.ogg": {
+  "id": 83534818913419,
+  "sha1": "cf1c04082de9"
+ },
+ "RifleFire_v2.ogg": {
+  "id": 137621247003589,
+  "sha1": "ee9e0b56dac2"
+ },
+ "SniperFire_v2.ogg": {
+  "id": 131783503594467,
+  "sha1": "ccd7971a1714"
+ },
+ "ShotgunFireCore_v2.ogg": {
+  "id": 98929617026172,
+  "sha1": "532b28baf3c0"
+ },
+ "ShotgunFireHeavyA_v2.ogg": {
+  "id": 81888955197902,
+  "sha1": "0e3ad7ac1e75"
+ },
+ "ShotgunFireHeavyB_v2.ogg": {
+  "id": 121190512005052,
+  "sha1": "6ca0fdc23b0c"
+ },
+ "GunOutdoorTail_v2.ogg": {
+  "id": 105944217693538,
+  "sha1": "bdc3fb37a472"
+ },
+ "FinisherGunExec_v2.ogg": {
+  "id": 138318832279514,
+  "sha1": "33220d71b0af"
+ },
+ "MonsterPartTear_v2.ogg": {
+  "id": 79598401554680,
+  "sha1": "b1458a4ff218"
+ },
+ "MonsterPartTearHeavy_v2.ogg": {
+  "id": 97251870322348,
+  "sha1": "2d75673136c2"
+ },
+ "MonsterAcidDetonate_v2.ogg": {
+  "id": 115439112066022,
+  "sha1": "4061c2da7a7d"
+ },
+ "BehemothAggro_v2.ogg": {
+  "id": 96893572456904,
+  "sha1": "65c9c4ed05ea"
+ },
+ "BehemothBellow_v2.ogg": {
+  "id": 118683374398144,
+  "sha1": "a115d5296823"
+ },
+ "BehemothHornImpact_v2.ogg": {
+  "id": 85044450414479,
+  "sha1": "207c78b97e5e"
+ },
+ "BehemothDeath_v2.ogg": {
+  "id": 103889408153352,
+  "sha1": "841f0e375fdd"
+ },
+ "HoundDeath_v2.ogg": {
+  "id": 123910395492083,
+  "sha1": "9fa629c8c5e7"
+ },
+ "ShockBurst_v2.ogg": {
+  "id": 81695858410435,
+  "sha1": "2e4405e649ab"
+ },
+ "ShockTail_v2.ogg": {
+  "id": 73131535414599,
+  "sha1": "a70ecfe7d56e"
+ },
+ "BlastBody_v2.ogg": {
+  "id": 84665300231493,
+  "sha1": "dab4fbb57093"
+ },
+ "sfx_swing_energy_v2.ogg": {
+  "id": 115063845145337,
+  "sha1": "147922241168"
+ },
+ "sfx_hit_metal_v2.ogg": {
+  "id": 78784016602135,
+  "sha1": "cf2a36d10f5f"
+ },
+ "sfx_hit_heavy_v2.ogg": {
+  "id": 104595799457610,
+  "sha1": "54bee1ff1761"
+ },
+ "sfx_hit_shock_v2.ogg": {
+  "id": 76580715600933,
+  "sha1": "15949583a33b"
+ },
+ "sfx_slam_rock_v2.ogg": {
+  "id": 95773120957561,
+  "sha1": "bf7d3536e094"
+ },
+ "sfx_slam_deep_v2.ogg": {
+  "id": 106565738956001,
+  "sha1": "af82ee84f9da"
+ },
+ "sfx_charge_rumble_v2.ogg": {
+  "id": 76661372712681,
+  "sha1": "52d8a1d53ca1"
+ },
+ "sfx_charge_full_v2.ogg": {
+  "id": 103836495202835,
+  "sha1": "e11c3849649d"
+ },
+ "HeavyWhoosh_v2.ogg": {
+  "id": 133810837056687,
+  "sha1": "893f0e382ea8"
+ },
+ "MetalHitA_v2.ogg": {
+  "id": 134432888004604,
+  "sha1": "4c121322146c"
+ },
+ "MetalHitB_v2.ogg": {
+  "id": 76934276669464,
+  "sha1": "df4464218f18"
+ },
+ "FleshSlashA_v2.ogg": {
+  "id": 77077807033924,
+  "sha1": "ce4f7ef51b4c"
+ },
+ "FleshSlashB_v2.ogg": {
+  "id": 93516462195042,
+  "sha1": "5508f8e99b19"
+ },
+ "FleshSlashC_v2.ogg": {
+  "id": 127742832832280,
+  "sha1": "76ee13ef4aac"
+ },
+ "FleshSlashD_v2.ogg": {
+  "id": 73574136998539,
+  "sha1": "4eef8d5769b8"
+ },
+ "FleshStabA_v2.ogg": {
+  "id": 138862225900517,
+  "sha1": "0e569f066e2c"
+ },
+ "FleshStabB_v2.ogg": {
+  "id": 78944840968935,
+  "sha1": "5298f663bfe3"
+ },
+ "SquishyBoneA_v2.ogg": {
+  "id": 93975878716350,
+  "sha1": "8a3bb182046f"
+ },
+ "SquishyBoneB_v2.ogg": {
+  "id": 105342732236433,
+  "sha1": "6b5ab64fdfe7"
+ },
+ "BoneCrack_v2.ogg": {
+  "id": 80518666895931,
+  "sha1": "593fe45e1982"
+ },
+ "BootKickA_v2.ogg": {
+  "id": 111766277374429,
+  "sha1": "71157c14ac62"
+ },
+ "BootKickB_v2.ogg": {
+  "id": 126372357871083,
+  "sha1": "f012f89d4b6e"
+ },
+ "BodyImpact_v2.ogg": {
+  "id": 132857446986642,
+  "sha1": "3db407869226"
+ },
+ "BodyThudHeavy_v2.ogg": {
+  "id": 98646249169605,
+  "sha1": "220f7f0988db"
+ },
+ "BodyThudCrack_v2.ogg": {
+  "id": 98784946307522,
+  "sha1": "17765051b663"
+ },
+ "BreathExhale_v2.ogg": {
+  "id": 79232948479315,
+  "sha1": "d16bd65374de"
+ },
+ "BreathGasp_v2.ogg": {
+  "id": 99137118793398,
+  "sha1": "2769deb06a13"
+ },
+ "SMGFireA_v2.ogg": {
+  "id": 116537511555642,
+  "sha1": "16eebc1ccebd"
+ },
+ "SMGFireB_v2.ogg": {
+  "id": 93778531501802,
+  "sha1": "da6406b44f52"
+ },
+ "RifleCrack_v2.ogg": {
+  "id": 97496276752693,
+  "sha1": "a12e8a26ae51"
+ },
+ "ShellCasingDrop_v2.ogg": {
+  "id": 129344248467154,
+  "sha1": "2ca9801713e6"
+ },
+ "BulletHitMetal_v2.ogg": {
+  "id": 81371517547011,
+  "sha1": "471bc2778ba3"
+ },
+ "BulletMetalPingA_v2.ogg": {
+  "id": 116449055542564,
+  "sha1": "8dec4b68f34f"
+ },
+ "BulletMetalPingB_v2.ogg": {
+  "id": 127056510932147,
+  "sha1": "b49482fccce1"
+ },
+ "BulletHitMetalScatter_v2.ogg": {
+  "id": 88196232537318,
+  "sha1": "8b69aa6402fd"
+ },
+ "BulletHitDirtStoneA_v2.ogg": {
+  "id": 118260803953854,
+  "sha1": "b9aaa68f6fce"
+ },
+ "BulletHitDirtStoneB_v2.ogg": {
+  "id": 97637540441148,
+  "sha1": "3f7b40ec7dcc"
+ },
+ "BulletHitWood_v2.ogg": {
+  "id": 114446034262932,
+  "sha1": "6d92f99ac924"
+ },
+ "ShotgunGoreBurst_v2.ogg": {
+  "id": 122693920065863,
+  "sha1": "34731faf76c7"
+ },
+ "ShotgunDebrisBlast_v2.ogg": {
+  "id": 117471389171322,
+  "sha1": "d13a691e03d7"
+ },
+ "FocusPing_v2.ogg": {
+  "id": 113877243216032,
+  "sha1": "63523ac08801"
+ },
+ "FocusScanSwell_v2.ogg": {
+  "id": 118062102426792,
+  "sha1": "6202d61662c4"
+ },
+ "MonsterFocusWhoosh_v2.ogg": {
+  "id": 119505443265025,
+  "sha1": "0a90df731f69"
+ },
+ "MonsterDeflect_v2.ogg": {
+  "id": 112468455941627,
+  "sha1": "fdba4fd7cee9"
+ },
+ "MonsterBodyHit_v2.ogg": {
+  "id": 137303121366007,
+  "sha1": "9657f7873a71"
+ },
+ "MonsterWeakpointCrit_v2.ogg": {
+  "id": 125824982013376,
+  "sha1": "868bf96149e1"
+ },
+ "MonsterAcidSpit_v2.ogg": {
+  "id": 110710129868054,
+  "sha1": "342350cd4c8b"
+ },
+ "MonsterAcidSplash_v2.ogg": {
+  "id": 92782225227545,
+  "sha1": "5b9ae73d1a6b"
+ },
+ "MonsterLegCripple_v2.ogg": {
+  "id": 72290086783529,
+  "sha1": "ba3e6f9aa877"
+ },
+ "MonsterCarve_v2.ogg": {
+  "id": 126933332027387,
+  "sha1": "ff6b3c439b80"
+ },
+ "HoundTelegraphMelee_v2.ogg": {
+  "id": 110343836895460,
+  "sha1": "c0c30257c4ee"
+ },
+ "HoundTelegraphSpit_v2.ogg": {
+  "id": 123835380714186,
+  "sha1": "1125f61061cf"
+ },
+ "BehemothTelegraphMelee_v2.ogg": {
+  "id": 118618100677342,
+  "sha1": "3f5c4bf6ee33"
+ },
+ "BehemothTelegraphCharge_v2.ogg": {
+  "id": 71305649538298,
+  "sha1": "2350a1ef629c"
+ },
+ "BehemothScrapeDirt_v2.ogg": {
+  "id": 116473225798890,
+  "sha1": "429783e079cb"
+ },
+ "BehemothTelegraphSpit_v2.ogg": {
+  "id": 104064156053195,
+  "sha1": "edcbfec71274"
+ },
+ "BehemothGroanShort_v2.ogg": {
+  "id": 79343885849664,
+  "sha1": "09d25f58470a"
+ },
+ "BehemothFootstepHeavy_v2.ogg": {
+  "id": 94143221889551,
+  "sha1": "fb4b1b0bed41"
+ },
+ "MedGauzeTearA_v2.ogg": {
+  "id": 93219260973843,
+  "sha1": "7edeab1a67d1"
+ },
+ "MedGauzeTearB_v2.ogg": {
+  "id": 107883734905124,
+  "sha1": "ebcd0bf29ac5"
+ },
+ "MedVelcroStrapA_v2.ogg": {
+  "id": 112947423908182,
+  "sha1": "e23d1002d2cf"
+ },
+ "MedVelcroStrapB_v2.ogg": {
+  "id": 127850088935768,
+  "sha1": "5d353fce57fd"
+ },
+ "MedSplintWood_v2.ogg": {
+  "id": 85577586517391,
+  "sha1": "71a288b48ff4"
+ },
+ "MedCaseLatch_v2.ogg": {
+  "id": 78577322194233,
+  "sha1": "bf7200584c7d"
+ },
+ "MedZipperFast_v2.ogg": {
+  "id": 136219986641300,
+  "sha1": "a794487aeadb"
+ },
+ "MedAutoinjectStim_v2.ogg": {
+  "id": 97072485074871,
+  "sha1": "8101025a2dcb"
+ },
+ "TraumaBoneFracture_v2.ogg": {
+  "id": 108452017977465,
+  "sha1": "ac06643278cd"
+ },
+ "TraumaCartilageRip_v2.ogg": {
+  "id": 118621350644306,
+  "sha1": "199f6095635f"
+ },
+ "FoleySatchelRummageA_v2.ogg": {
+  "id": 88252320049048,
+  "sha1": "c2ee67f7e912"
+ },
+ "FoleySatchelRummageB_v2.ogg": {
+  "id": 76320710133831,
+  "sha1": "530b08734ca7"
+ },
+ "LootScrapDropA_v2.ogg": {
+  "id": 118579654800800,
+  "sha1": "2970f49698e7"
+ },
+ "LootScrapDropB_v2.ogg": {
+  "id": 105318552315284,
+  "sha1": "ff672540d094"
+ },
+ "Swish_v2.ogg": {
+  "id": 134400182046051,
+  "sha1": "c0cd00b7b176"
+ },
+ "SteelShift_v2.ogg": {
+  "id": 93016326940519,
+  "sha1": "61640e588a1e"
+ },
+ "GunMechSnap_v2.ogg": {
+  "id": 137292355511202,
+  "sha1": "fff2c8daa993"
+ },
+ "GunDryFire_v2.ogg": {
+  "id": 73099725569609,
+  "sha1": "8a37b2ab4c2e"
+ },
+ "GunEquip_v2.ogg": {
+  "id": 89867773198095,
+  "sha1": "0fd0a9047b75"
+ },
+ "GunLatchClick_v2.ogg": {
+  "id": 87211372593523,
+  "sha1": "9d5f6b4dd8da"
+ },
+ "GunMagOut_v2.ogg": {
+  "id": 111176341338781,
+  "sha1": "dc056c5cb3d7"
+ },
+ "GunMagIn_v2.ogg": {
+  "id": 133557668222513,
+  "sha1": "7936e481bf7f"
+ },
+ "GunMagSlap_v2.ogg": {
+  "id": 76816644311947,
+  "sha1": "9aa3732f2b01"
+ },
+ "GunShellInsert_v2.ogg": {
+  "id": 90409655231017,
+  "sha1": "6a77e233858e"
+ },
+ "GunSlideRack_v2.ogg": {
+  "id": 135949585719285,
+  "sha1": "d3b49e88e7b7"
+ },
+ "GunBoltSlap_v2.ogg": {
+  "id": 106753313989527,
+  "sha1": "23a57f8eb61e"
+ },
+ "ShotgunPumpBack_v2.ogg": {
+  "id": 76880801115686,
+  "sha1": "6ab51db981ea"
+ },
+ "ShotgunPumpForward_v2.ogg": {
+  "id": 114785440218587,
+  "sha1": "b39631d2d65c"
+ },
+ "GunTacticalTopUp_v2.ogg": {
+  "id": 99900327726967,
+  "sha1": "891ca9bcc80c"
+ },
+ "BulletHitFleshA_v2.ogg": {
+  "id": 91340919028703,
+  "sha1": "278b5fe437d6"
+ },
+ "BulletHitFleshB_v2.ogg": {
+  "id": 128804025106860,
+  "sha1": "50e1e2bb05e5"
+ },
+ "BulletHitFleshC_v2.ogg": {
+  "id": 120723099946896,
+  "sha1": "6d3a4828e5b1"
+ },
+ "BulletClothTapA_v2.ogg": {
+  "id": 90512403114553,
+  "sha1": "a98d1e097e38"
+ },
+ "BulletClothTapB_v2.ogg": {
+  "id": 91101531607873,
+  "sha1": "4b6d51f7cce7"
+ },
+ "BulletClothTapC_v2.ogg": {
+  "id": 76105526773951,
+  "sha1": "0c024db6515b"
+ },
+ "BulletVestCoat_v2.ogg": {
+  "id": 101856037984508,
+  "sha1": "6409965b98dd"
+ },
+ "BulletHitHeadshotLatch_v2.ogg": {
+  "id": 131781034734693,
+  "sha1": "161fa7197475"
+ },
+ "BulletDirtCrispA_v2.ogg": {
+  "id": 120399284776327,
+  "sha1": "ac68625af5b9"
+ },
+ "BulletDirtCrispB_v2.ogg": {
+  "id": 94977155722266,
+  "sha1": "906ce312c064"
+ },
+ "BulletHitPlaster_v2.ogg": {
+  "id": 93103418055633,
+  "sha1": "d8954084fe58"
+ },
+ "BulletWoodSnap_v2.ogg": {
+  "id": 134021748972811,
+  "sha1": "64ef67cc0783"
+ },
+ "HitTorsoRibcage_v2.ogg": {
+  "id": 120330418680756,
+  "sha1": "ffa86886dd1b"
+ },
+ "HitTorsoGutA_v2.ogg": {
+  "id": 78926184531341,
+  "sha1": "7f86a9d09755"
+ },
+ "HitTorsoGutB_v2.ogg": {
+  "id": 138950088783015,
+  "sha1": "0a44edf33d55"
+ },
+ "HitTorsoForceful_v2.ogg": {
+  "id": 101581353578552,
+  "sha1": "19d766b9ba27"
+ },
+ "HitLimbNarrowA_v2.ogg": {
+  "id": 71553705541126,
+  "sha1": "2b9447185e32"
+ },
+ "HitLimbNarrowB_v2.ogg": {
+  "id": 135954368584755,
+  "sha1": "64cbc25b10bb"
+ },
+ "HitLimbMetalFlesh_v2.ogg": {
+  "id": 101455377346234,
+  "sha1": "3dea191a0827"
+ },
+ "ShotgunConcussSubA_v2.ogg": {
+  "id": 112456519009971,
+  "sha1": "54945e3e7d69"
+ },
+ "ShotgunConcussSubB_v2.ogg": {
+  "id": 104823900753909,
+  "sha1": "8b3793cc71d6"
+ },
+ "MonsterFocusScan_v2.ogg": {
+  "id": 107418201755328,
+  "sha1": "d503a31c123e"
+ },
+ "MonsterDodgeFlash_v2.ogg": {
+  "id": 137041797496407,
+  "sha1": "bb6661fbb0e1"
+ },
+ "MonsterPerfectDodge_v2.ogg": {
+  "id": 132569870916220,
+  "sha1": "54d3045a4131"
+ },
+ "MonsterWeaponArmClunk_v2.ogg": {
+  "id": 74537479193993,
+  "sha1": "74d5e3b1a81a"
+ },
+ "HoundBiteSnap_v2.ogg": {
+  "id": 125750128911935,
+  "sha1": "ead922a08800"
+ },
+ "HoundTeethSnap_v2.ogg": {
+  "id": 132357159667118,
+  "sha1": "aaca758be0e8"
+ },
+ "HoundFootstepFront_v2.ogg": {
+  "id": 97886966975605,
+  "sha1": "6e04470294b2"
+ },
+ "HoundFootstepRear_v2.ogg": {
+  "id": 94030357191131,
+  "sha1": "d847f0e7f7ee"
+ },
+ "BehemothArmorClank_v2.ogg": {
+  "id": 98247080678566,
+  "sha1": "feaab4d99a24"
+ },
+ "MedClothCinch_v2.ogg": {
+  "id": 106104176092306,
+  "sha1": "157ffb1fc542"
+ },
+ "MedAirBurstShort_v2.ogg": {
+  "id": 114624490158873,
+  "sha1": "9c8e0421e9e6"
+ },
+ "MedSurgicalStapler_v2.ogg": {
+  "id": 126309441199891,
+  "sha1": "608b1a760b9e"
+ },
+ "MedPneumaticSnap_v2.ogg": {
+  "id": 84165413925187,
+  "sha1": "728433d44739"
+ },
+ "FoleyCoinsPouch_v2.ogg": {
+  "id": 140282922207682,
+  "sha1": "3cb226b9548a"
+ },
+ "FoleyChainRattle_v2.ogg": {
+  "id": 95390142169360,
+  "sha1": "ad686f86a810"
+ },
+ "FoleyGearBuckles_v2.ogg": {
+  "id": 106446921035820,
+  "sha1": "4eed2083abd2"
+ },
+ "LootScrapGrab_v2.ogg": {
+  "id": 88273636778123,
+  "sha1": "9545fc88fc00"
+ },
+ "UiClick_v2.ogg": {
+  "id": 84546614061300,
+  "sha1": "9b26511fdb89"
+ },
+ "ThrowableBeacon_v2.ogg": {
+  "id": 81548478996672,
+  "sha1": "0363e90f00b3"
+ },
+ "StepConcrete_v2.ogg": {
+  "id": 117166523391287,
+  "sha1": "ac7fd18b1546"
+ },
+ "StepGravel_v2.ogg": {
+  "id": 94350091078867,
+  "sha1": "2dd625f3142c"
+ },
+ "StepFoliage_v2.ogg": {
+  "id": 96056102377796,
+  "sha1": "fa7231fdefd5"
+ },
+ "StepSand_v2.ogg": {
+  "id": 98873519930790,
+  "sha1": "d5c4639847ab"
+ },
+ "StepWood_v2.ogg": {
+  "id": 114005912335799,
+  "sha1": "faeeedd767d3"
+ },
+ "StepMetal_v2.ogg": {
+  "id": 127422762381983,
+  "sha1": "0ba529cf096b"
+ },
+ "StepWater_v2.ogg": {
+  "id": 126621588961574,
+  "sha1": "de4cb2ec2aa9"
+ },
+ "ImpactLow_v2.ogg": {
+  "id": 95852143794450,
+  "sha1": "4d1a636cba37"
+ },
+ "GlassShatter_v2.ogg": {
+  "id": 73759574818459,
+  "sha1": "d0cc83e744cd"
+ },
+ "AlertTone_v2.ogg": {
+  "id": 133420996964805,
+  "sha1": "40b290697f50"
+ },
+ "sfx_swing_light_v2.ogg": {
+  "id": 88531845561048,
+  "sha1": "a3996bd3b302"
+ },
+ "sfx_swing_heavy_v2.ogg": {
+  "id": 102042230696086,
+  "sha1": "ab365b955ef1"
+ },
+ "sfx_charge_pulse_v2.ogg": {
+  "id": 100671476651995,
+  "sha1": "be136c1ca2dc"
+ },
+ "sfx_equip_v2.ogg": {
+  "id": 102107882078722,
+  "sha1": "d90fa53285b1"
+ },
+ "AcidSizzle_v2.ogg": {
+  "id": 121557696477169,
+  "sha1": "a1376bdd30f4"
+ },
+ "BehemothGroundSlam_v2.ogg": {
+  "id": 83476464199410,
+  "sha1": "8dd53ca9cb8d"
+ },
+ "HoundAggro_v2.ogg": {
+  "id": 74050836138351,
+  "sha1": "b639ca77ea36"
+ },
+ "MetalImpact_v3.ogg": {
+  "id": 109443851525417,
+  "sha1": "e1e6ddcc24ed"
+ },
+ "MetalDuel_v3.ogg": {
+  "id": 112091667308622,
+  "sha1": "0c16fe9730e8"
+ },
+ "SteelDraw_v3.ogg": {
+  "id": 109837946172755,
+  "sha1": "f6ad55e7cc86"
+ },
+ "ShieldBreakMetal_v3.ogg": {
+  "id": 123188073036663,
+  "sha1": "752964854b94"
+ },
+ "PistolFireA_v3.ogg": {
+  "id": 91816502257929,
+  "sha1": "8a5cda054171"
+ },
+ "PistolFireB_v3.ogg": {
+  "id": 79112228250113,
+  "sha1": "cd3df09393eb"
+ },
+ "RifleFire_v3.ogg": {
+  "id": 90562567034251,
+  "sha1": "3b6255f096b4"
+ },
+ "SniperFire_v3.ogg": {
+  "id": 135328193377893,
+  "sha1": "f3025110d65a"
+ },
+ "ShotgunFireCore_v3.ogg": {
+  "id": 130470558836503,
+  "sha1": "74b82a72452b"
+ },
+ "ShotgunFireHeavyA_v3.ogg": {
+  "id": 110744605670130,
+  "sha1": "c81b282d0766"
+ },
+ "ShotgunFireHeavyB_v3.ogg": {
+  "id": 132884447351004,
+  "sha1": "57d67cc0f13b"
+ },
+ "GunOutdoorTail_v3.ogg": {
+  "id": 121188144881649,
+  "sha1": "f7772f25eecf"
+ },
+ "FinisherGunExec_v3.ogg": {
+  "id": 74068767782248,
+  "sha1": "8ffe824062ae"
+ },
+ "MonsterPartTear_v3.ogg": {
+  "id": 111545249139577,
+  "sha1": "f33f3b6a18d2"
+ },
+ "MonsterPartTearHeavy_v3.ogg": {
+  "id": 131064054762678,
+  "sha1": "a7372bc80106"
+ },
+ "MonsterAcidDetonate_v3.ogg": {
+  "id": 120784515569037,
+  "sha1": "f82e450c8167"
+ },
+ "BehemothAggro_v3.ogg": {
+  "id": 130553725265573,
+  "sha1": "a1a5c2374445"
+ },
+ "BehemothBellow_v3.ogg": {
+  "id": 100427498742390,
+  "sha1": "fd22df2d84e9"
+ },
+ "BehemothHornImpact_v3.ogg": {
+  "id": 130741433275673,
+  "sha1": "220792098f20"
+ },
+ "BehemothDeath_v3.ogg": {
+  "id": 120999835961821,
+  "sha1": "54a1a060bb4e"
+ },
+ "HoundDeath_v3.ogg": {
+  "id": 82010882915079,
+  "sha1": "1e1898500e8f"
+ },
+ "ShockBurst_v3.ogg": {
+  "id": 74211646763250,
+  "sha1": "09648b28cc3a"
+ },
+ "ShockTail_v3.ogg": {
+  "id": 81380614299109,
+  "sha1": "f74504b77f01"
+ },
+ "BlastBody_v3.ogg": {
+  "id": 79116989109521,
+  "sha1": "a3b4b9852a9e"
+ },
+ "sfx_swing_energy_v3.ogg": {
+  "id": 83798720019353,
+  "sha1": "ac6447ea9e93"
+ },
+ "sfx_hit_metal_v3.ogg": {
+  "id": 108259160830692,
+  "sha1": "87c5bd4b5c17"
+ },
+ "sfx_hit_heavy_v3.ogg": {
+  "id": 74985953351258,
+  "sha1": "d946fe03dbbd"
+ },
+ "sfx_hit_shock_v3.ogg": {
+  "id": 107527490058782,
+  "sha1": "22f7a5e205fc"
+ },
+ "sfx_slam_rock_v3.ogg": {
+  "id": 137053191326658,
+  "sha1": "6d9aa4a3faf8"
+ },
+ "sfx_slam_deep_v3.ogg": {
+  "id": 88108221103153,
+  "sha1": "b300020bfdb8"
+ },
+ "sfx_charge_rumble_v3.ogg": {
+  "id": 109122427953752,
+  "sha1": "9d9af2435488"
+ },
+ "sfx_charge_full_v3.ogg": {
+  "id": 124166400571194,
+  "sha1": "6dbf48eea923"
+ },
+ "HeavyWhoosh_v3.ogg": {
+  "id": 118781372012998,
+  "sha1": "8d00abfb6a9e"
+ },
+ "MetalHitA_v3.ogg": {
+  "id": 70868394335937,
+  "sha1": "c4fd652e011c"
+ },
+ "MetalHitB_v3.ogg": {
+  "id": 128848102514983,
+  "sha1": "b85b4cc5aa54"
+ },
+ "FleshSlashA_v3.ogg": {
+  "id": 135218501222717,
+  "sha1": "8b3ec5e3c820"
+ },
+ "FleshSlashB_v3.ogg": {
+  "id": 82730888678305,
+  "sha1": "716cae264e98"
+ },
+ "FleshSlashC_v3.ogg": {
+  "id": 94968723612622,
+  "sha1": "bf836033b294"
+ },
+ "FleshSlashD_v3.ogg": {
+  "id": 131469090725047,
+  "sha1": "e77583922e4f"
+ },
+ "FleshStabA_v3.ogg": {
+  "id": 122684838646859,
+  "sha1": "374d93e312cd"
+ },
+ "FleshStabB_v3.ogg": {
+  "id": 115584504673942,
+  "sha1": "4c36a99d8381"
+ },
+ "SquishyBoneA_v3.ogg": {
+  "id": 99376143140196,
+  "sha1": "71aca3a73011"
+ },
+ "SquishyBoneB_v3.ogg": {
+  "id": 104083318100477,
+  "sha1": "23ea36e60eca"
+ },
+ "BoneCrack_v3.ogg": {
+  "id": 73819339239960,
+  "sha1": "350d944e0db7"
+ },
+ "BootKickA_v3.ogg": {
+  "id": 73443021265027,
+  "sha1": "ee380a9bc2c4"
+ },
+ "BootKickB_v3.ogg": {
+  "id": 131678217120833,
+  "sha1": "809ec8c0225d"
+ },
+ "BodyImpact_v3.ogg": {
+  "id": 98570319120057,
+  "sha1": "f00fa9f426a8"
+ },
+ "BodyThudHeavy_v3.ogg": {
+  "id": 125166995900278,
+  "sha1": "bc98df867144"
+ },
+ "BodyThudCrack_v3.ogg": {
+  "id": 90905640092269,
+  "sha1": "c193514138a0"
+ },
+ "BreathExhale_v3.ogg": {
+  "id": 90142147602725,
+  "sha1": "4c5b1ebf63e3"
+ },
+ "BreathGasp_v3.ogg": {
+  "id": 97194175018885,
+  "sha1": "b39e9b6625b3"
+ },
+ "SMGFireA_v3.ogg": {
+  "id": 124392848029959,
+  "sha1": "e35cfd532e06"
+ },
+ "SMGFireB_v3.ogg": {
+  "id": 131428028420341,
+  "sha1": "866917179e53"
+ },
+ "RifleCrack_v3.ogg": {
+  "id": 112731718883925,
+  "sha1": "ccc57a47c286"
+ },
+ "ShellCasingDrop_v3.ogg": {
+  "id": 75656639261838,
+  "sha1": "ac9a2803e994"
+ },
+ "BulletHitMetal_v3.ogg": {
+  "id": 83181011977984,
+  "sha1": "326c61add4e8"
+ },
+ "BulletMetalPingA_v3.ogg": {
+  "id": 125787302653762,
+  "sha1": "e9d0072a0274"
+ },
+ "BulletMetalPingB_v3.ogg": {
+  "id": 101535144857240,
+  "sha1": "a67c7937ad42"
+ },
+ "BulletHitMetalScatter_v3.ogg": {
+  "id": 90090529733177,
+  "sha1": "5b3a70a20cb2"
+ },
+ "BulletHitDirtStoneA_v3.ogg": {
+  "id": 136287865955345,
+  "sha1": "d1d0a95eb86a"
+ },
+ "BulletHitDirtStoneB_v3.ogg": {
+  "id": 86997358284877,
+  "sha1": "6d1d5b240145"
+ },
+ "BulletHitWood_v3.ogg": {
+  "id": 77491232400542,
+  "sha1": "7be5233344b6"
+ },
+ "ShotgunGoreBurst_v3.ogg": {
+  "id": 119017189639200,
+  "sha1": "599734e9d50d"
+ },
+ "ShotgunDebrisBlast_v3.ogg": {
+  "id": 119223806075782,
+  "sha1": "8ec74caf00fc"
+ },
+ "FocusPing_v3.ogg": {
+  "id": 108631261087044,
+  "sha1": "ad074b41f522"
+ },
+ "FocusScanSwell_v3.ogg": {
+  "id": 106297408013134,
+  "sha1": "18a50a59fdec"
+ },
+ "MonsterFocusWhoosh_v3.ogg": {
+  "id": 134008789763183,
+  "sha1": "31709a4727cc"
+ },
+ "MonsterDeflect_v3.ogg": {
+  "id": 133900230772243,
+  "sha1": "cee09b68662f"
+ },
+ "MonsterBodyHit_v3.ogg": {
+  "id": 130956106164152,
+  "sha1": "292c02933062"
+ },
+ "MonsterWeakpointCrit_v3.ogg": {
+  "id": 110972560523070,
+  "sha1": "fc862db941cc"
+ },
+ "MonsterAcidSpit_v3.ogg": {
+  "id": 124288415565682,
+  "sha1": "7e1e586222da"
+ },
+ "MonsterAcidSplash_v3.ogg": {
+  "id": 91743777320703,
+  "sha1": "f5ca1a41bc37"
+ },
+ "MonsterLegCripple_v3.ogg": {
+  "id": 113578566214129,
+  "sha1": "40f3064e8ad5"
+ },
+ "MonsterCarve_v3.ogg": {
+  "id": 140259490569498,
+  "sha1": "70d7960cbd18"
+ },
+ "HoundTelegraphMelee_v3.ogg": {
+  "id": 95101016838577,
+  "sha1": "751bf6112344"
+ },
+ "HoundTelegraphSpit_v3.ogg": {
+  "id": 137355725047259,
+  "sha1": "1e365d97a180"
+ },
+ "BehemothTelegraphMelee_v3.ogg": {
+  "id": 117815852316122,
+  "sha1": "e8e0e3204149"
+ },
+ "BehemothTelegraphCharge_v3.ogg": {
+  "id": 103153725214916,
+  "sha1": "63e9aa98c67e"
+ },
+ "BehemothScrapeDirt_v3.ogg": {
+  "id": 101707501037407,
+  "sha1": "073580867c96"
+ },
+ "BehemothTelegraphSpit_v3.ogg": {
+  "id": 87381298285285,
+  "sha1": "13f6ff71a7ef"
+ },
+ "BehemothGroanShort_v3.ogg": {
+  "id": 73204180249403,
+  "sha1": "090cd5841602"
+ },
+ "BehemothFootstepHeavy_v3.ogg": {
+  "id": 96550671859220,
+  "sha1": "7f29f874e519"
+ },
+ "MedGauzeTearA_v3.ogg": {
+  "id": 99257615685434,
+  "sha1": "1819c36d9f28"
+ },
+ "MedGauzeTearB_v3.ogg": {
+  "id": 73317411152067,
+  "sha1": "06a85ce0abb8"
+ },
+ "MedVelcroStrapA_v3.ogg": {
+  "id": 83962952054214,
+  "sha1": "37ae37de9259"
+ },
+ "MedVelcroStrapB_v3.ogg": {
+  "id": 106736147533836,
+  "sha1": "72285b1ba453"
+ },
+ "MedSplintWood_v3.ogg": {
+  "id": 83921795948982,
+  "sha1": "2507a8516c95"
+ },
+ "MedCaseLatch_v3.ogg": {
+  "id": 76715004836135,
+  "sha1": "a46879994867"
+ },
+ "MedZipperFast_v3.ogg": {
+  "id": 95020620395714,
+  "sha1": "2c2f554153af"
+ },
+ "MedAutoinjectStim_v3.ogg": {
+  "id": 96213262894966,
+  "sha1": "97386fca6a6f"
+ },
+ "TraumaBoneFracture_v3.ogg": {
+  "id": 118963818025981,
+  "sha1": "813da7226480"
+ },
+ "TraumaCartilageRip_v3.ogg": {
+  "id": 104577637977222,
+  "sha1": "ade7c8ec7d96"
+ },
+ "FoleySatchelRummageA_v3.ogg": {
+  "id": 115832172265264,
+  "sha1": "a6f59fdadb9a"
+ },
+ "FoleySatchelRummageB_v3.ogg": {
+  "id": 139517783635010,
+  "sha1": "6e169c96679f"
+ },
+ "LootScrapDropA_v3.ogg": {
+  "id": 106513669070594,
+  "sha1": "a5fc0a93ca15"
+ },
+ "LootScrapDropB_v3.ogg": {
+  "id": 102759610523241,
+  "sha1": "97c9f102f534"
+ },
+ "Swish_v3.ogg": {
+  "id": 83731930168734,
+  "sha1": "74f0d0d8e724"
+ },
+ "SteelShift_v3.ogg": {
+  "id": 125562004251678,
+  "sha1": "4bb8fa959bd2"
+ },
+ "GunMechSnap_v3.ogg": {
+  "id": 126206579858762,
+  "sha1": "3886f1e96a7c"
+ },
+ "GunDryFire_v3.ogg": {
+  "id": 129158474286037,
+  "sha1": "bd221271f92f"
+ },
+ "GunEquip_v3.ogg": {
+  "id": 82460731715867,
+  "sha1": "91ba3624b171"
+ },
+ "GunLatchClick_v3.ogg": {
+  "id": 122617079032335,
+  "sha1": "fdacfa705dac"
+ },
+ "GunMagOut_v3.ogg": {
+  "id": 133711245355252,
+  "sha1": "f25b2f2594c4"
+ },
+ "GunMagIn_v3.ogg": {
+  "id": 82601612780985,
+  "sha1": "d50bda3c3205"
+ },
+ "GunMagSlap_v3.ogg": {
+  "id": 133906267143987,
+  "sha1": "867c7d50965c"
+ },
+ "GunShellInsert_v3.ogg": {
+  "id": 84168267586198,
+  "sha1": "ca607c8988a9"
+ },
+ "GunSlideRack_v3.ogg": {
+  "id": 116747453470422,
+  "sha1": "ae6f9ac96ca8"
+ },
+ "GunBoltSlap_v3.ogg": {
+  "id": 105157431683549,
+  "sha1": "6ea364e3a53d"
+ },
+ "ShotgunPumpBack_v3.ogg": {
+  "id": 134045565976918,
+  "sha1": "1acbd8328538"
+ },
+ "ShotgunPumpForward_v3.ogg": {
+  "id": 107853881038756,
+  "sha1": "a34f52ef3012"
+ },
+ "GunTacticalTopUp_v3.ogg": {
+  "id": 124465234419211,
+  "sha1": "643eeeb21c97"
+ },
+ "BulletHitFleshA_v3.ogg": {
+  "id": 125799719387408,
+  "sha1": "99b3f1ca54aa"
+ },
+ "BulletHitFleshB_v3.ogg": {
+  "id": 100614385538207,
+  "sha1": "3b31cbad76f0"
+ },
+ "BulletHitFleshC_v3.ogg": {
+  "id": 85320374817860,
+  "sha1": "2d3060eb22f7"
+ },
+ "BulletClothTapA_v3.ogg": {
+  "id": 74156227334908,
+  "sha1": "e5a661880765"
+ },
+ "BulletClothTapB_v3.ogg": {
+  "id": 85537875397426,
+  "sha1": "97905a7abf0f"
+ },
+ "BulletClothTapC_v3.ogg": {
+  "id": 128744202161589,
+  "sha1": "19e2635fdbbd"
+ },
+ "BulletHitHeadshotLatch_v3.ogg": {
+  "id": 107874168599308,
+  "sha1": "0c36642b4b57"
+ },
+ "BulletDirtCrispA_v3.ogg": {
+  "id": 91408838482340,
+  "sha1": "21198393eefc"
+ },
+ "BulletDirtCrispB_v3.ogg": {
+  "id": 111447117042435,
+  "sha1": "bcca436de200"
+ },
+ "BulletHitPlaster_v3.ogg": {
+  "id": 133873184323879,
+  "sha1": "1c8403a6d43c"
+ },
+ "BulletWoodSnap_v3.ogg": {
+  "id": 73548894523350,
+  "sha1": "573c24368d04"
+ },
+ "HitTorsoRibcage_v3.ogg": {
+  "id": 126334296116516,
+  "sha1": "105c825a64fb"
+ },
+ "HitTorsoGutA_v3.ogg": {
+  "id": 106029524037651,
+  "sha1": "b56c0e7b0598"
+ },
+ "HitTorsoGutB_v3.ogg": {
+  "id": 135154642532416,
+  "sha1": "3ebfe13d5219"
+ },
+ "HitTorsoForceful_v3.ogg": {
+  "id": 102224144904811,
+  "sha1": "95a352768761"
+ },
+ "HitLimbNarrowA_v3.ogg": {
+  "id": 137915315582956,
+  "sha1": "2a9dbc8ed087"
+ },
+ "HitLimbNarrowB_v3.ogg": {
+  "id": 77993457005796,
+  "sha1": "847909b7c41e"
+ },
+ "HitLimbMetalFlesh_v3.ogg": {
+  "id": 128222541901623,
+  "sha1": "d42bd04edc07"
+ },
+ "ShotgunConcussSubA_v3.ogg": {
+  "id": 126652120254575,
+  "sha1": "bbfbcc5d0c1e"
+ },
+ "ShotgunConcussSubB_v3.ogg": {
+  "id": 87702929376983,
+  "sha1": "a0af092a821e"
+ },
+ "MonsterDodgeFlash_v3.ogg": {
+  "id": 111101752228933,
+  "sha1": "62a009a9beb5"
+ },
+ "MonsterPerfectDodge_v3.ogg": {
+  "id": 113501100683518,
+  "sha1": "ed95b3cb8782"
+ },
+ "MonsterWeaponArmClunk_v3.ogg": {
+  "id": 84212399426386,
+  "sha1": "f2a7dc38d678"
+ },
+ "HoundBiteSnap_v3.ogg": {
+  "id": 72951119930768,
+  "sha1": "3ab71f56f449"
+ },
+ "HoundTeethSnap_v3.ogg": {
+  "id": 124971655070737,
+  "sha1": "9a52e99de92e"
+ },
+ "HoundFootstepFront_v3.ogg": {
+  "id": 89721550873919,
+  "sha1": "1c767c7d3ee2"
+ },
+ "HoundFootstepRear_v3.ogg": {
+  "id": 90434310928043,
+  "sha1": "36e80a5def08"
+ },
+ "BehemothArmorClank_v3.ogg": {
+  "id": 75102679504252,
+  "sha1": "98d553a41d3b"
+ },
+ "MedClothCinch_v3.ogg": {
+  "id": 110199370895081,
+  "sha1": "4afbc18a8e7d"
+ },
+ "MedAirBurstShort_v3.ogg": {
+  "id": 104814299011396,
+  "sha1": "251d4ffec094"
+ },
+ "MedSurgicalStapler_v3.ogg": {
+  "id": 82803001592959,
+  "sha1": "f43a8e0254e0"
+ },
+ "MedPneumaticSnap_v3.ogg": {
+  "id": 91812350587475,
+  "sha1": "bd7664af3ffd"
+ },
+ "FoleyCoinsPouch_v3.ogg": {
+  "id": 128801143114892,
+  "sha1": "e3da839a6e2a"
+ },
+ "FoleyChainRattle_v3.ogg": {
+  "id": 95409630175818,
+  "sha1": "00caa681c397"
+ },
+ "FoleyGearBuckles_v3.ogg": {
+  "id": 77692007749085,
+  "sha1": "e3fcf9c6589c"
+ },
+ "LootScrapGrab_v3.ogg": {
+  "id": 99217572609825,
+  "sha1": "6cf67f2f9539"
+ },
+ "UiClick_v3.ogg": {
+  "id": 97618087890276,
+  "sha1": "12ecf5a41e9f"
+ },
+ "ThrowableBeacon_v3.ogg": {
+  "id": 111033028126987,
+  "sha1": "b2a1ce1e6cbf"
+ },
+ "StepConcrete_v3.ogg": {
+  "id": 122164594410534,
+  "sha1": "cb704c281d3a"
+ },
+ "StepGravel_v3.ogg": {
+  "id": 118184949494548,
+  "sha1": "7aaa6fccb9f8"
+ },
+ "StepFoliage_v3.ogg": {
+  "id": 92049631002144,
+  "sha1": "6f2c6276e99e"
+ },
+ "StepSand_v3.ogg": {
+  "id": 92258742653009,
+  "sha1": "4d541e2837b6"
+ },
+ "StepWood_v3.ogg": {
+  "id": 77527200812892,
+  "sha1": "1b051906b7a3"
+ },
+ "StepMetal_v3.ogg": {
+  "id": 126884984695928,
+  "sha1": "cb8a2e8879a8"
+ },
+ "StepWater_v3.ogg": {
+  "id": 118929565677277,
+  "sha1": "59b267d11b16"
+ },
+ "ImpactLow_v3.ogg": {
+  "id": 106156485812240,
+  "sha1": "3ff9adec9ef9"
+ },
+ "GlassShatter_v3.ogg": {
+  "id": 109739018079584,
+  "sha1": "b203cf1724cb"
+ },
+ "AlertTone_v3.ogg": {
+  "id": 137398892869919,
+  "sha1": "c6b8c5fa3403"
+ },
+ "sfx_swing_light_v3.ogg": {
+  "id": 77347870369166,
+  "sha1": "afa3c80fcf0e"
+ },
+ "sfx_swing_heavy_v3.ogg": {
+  "id": 126285775956189,
+  "sha1": "5533e78d0cc4"
+ },
+ "sfx_charge_pulse_v3.ogg": {
+  "id": 80152356984840,
+  "sha1": "9acf6c9e1f1a"
+ },
+ "sfx_equip_v3.ogg": {
+  "id": 89147487534346,
+  "sha1": "44ad07823e4d"
+ },
+ "BehemothGroundSlam_v3.ogg": {
+  "id": 108953214399556,
+  "sha1": "0540c7148670"
+ },
+ "HoundAggro_v3.ogg": {
+  "id": 133091077903607,
+  "sha1": "456aab77894f"
+ },
+ "MetalImpact_v4.ogg": {
+  "id": 138155714326005,
+  "sha1": "ef23957fc52a"
+ },
+ "MetalDuel_v4.ogg": {
+  "id": 72856920177319,
+  "sha1": "7a1c3197689a"
+ },
+ "SteelDraw_v4.ogg": {
+  "id": 82421606350404,
+  "sha1": "c6416aac681a"
+ },
+ "ShieldBreakMetal_v4.ogg": {
+  "id": 94271846114145,
+  "sha1": "705e0b5e5903"
+ },
+ "PistolFireA_v4.ogg": {
+  "id": 111998017689452,
+  "sha1": "ef568ee4d0e0"
+ },
+ "PistolFireB_v4.ogg": {
+  "id": 85222603920426,
+  "sha1": "097dbb40d990"
+ },
+ "RifleFire_v4.ogg": {
+  "id": 129832519805668,
+  "sha1": "26d84ce23113"
+ },
+ "SniperFire_v4.ogg": {
+  "id": 73604202436238,
+  "sha1": "5a62c5a9ed65"
+ },
+ "ShotgunFireCore_v4.ogg": {
+  "id": 117355319242761,
+  "sha1": "bc58a0d2f213"
+ },
+ "ShotgunFireHeavyA_v4.ogg": {
+  "id": 74201828432086,
+  "sha1": "eac16f22825d"
+ },
+ "ShotgunFireHeavyB_v4.ogg": {
+  "id": 75167037576679,
+  "sha1": "53aff07b04d5"
+ },
+ "GunOutdoorTail_v4.ogg": {
+  "id": 101572040402626,
+  "sha1": "18a98d4c1f4f"
+ },
+ "FinisherGunExec_v4.ogg": {
+  "id": 127674867071132,
+  "sha1": "9228e9794a31"
+ },
+ "MonsterPartTear_v4.ogg": {
+  "id": 117552558089587,
+  "sha1": "d2340cc0d292"
+ },
+ "MonsterPartTearHeavy_v4.ogg": {
+  "id": 112566898242490,
+  "sha1": "53c1303ce9d0"
+ },
+ "MonsterAcidDetonate_v4.ogg": {
+  "id": 136720008291484,
+  "sha1": "dcd356894854"
+ },
+ "BehemothAggro_v4.ogg": {
+  "id": 113739244997143,
+  "sha1": "24eb24cc6c7d"
+ },
+ "BehemothBellow_v4.ogg": {
+  "id": 102225709569451,
+  "sha1": "7292c1a5e937"
+ },
+ "BehemothHornImpact_v4.ogg": {
+  "id": 134829228690073,
+  "sha1": "08cc64dab1d6"
+ },
+ "BehemothDeath_v4.ogg": {
+  "id": 94736884677941,
+  "sha1": "90029b654545"
+ },
+ "HoundDeath_v4.ogg": {
+  "id": 128168762163164,
+  "sha1": "247eced17dff"
+ },
+ "ShockBurst_v4.ogg": {
+  "id": 132251345194295,
+  "sha1": "e76fcf5686a2"
+ },
+ "ShockTail_v4.ogg": {
+  "id": 115466132519299,
+  "sha1": "981a217be5fe"
+ },
+ "BlastBody_v4.ogg": {
+  "id": 78455693032965,
+  "sha1": "7b96336daf75"
+ },
+ "sfx_swing_energy_v4.ogg": {
+  "id": 137736252887001,
+  "sha1": "7d867be20879"
+ },
+ "sfx_hit_metal_v4.ogg": {
+  "id": 100611189737777,
+  "sha1": "4cd1c54ca67d"
+ },
+ "sfx_hit_heavy_v4.ogg": {
+  "id": 120700712583027,
+  "sha1": "91777d83fea3"
+ },
+ "sfx_hit_shock_v4.ogg": {
+  "id": 101391208025795,
+  "sha1": "c6fbf0c88fc8"
+ },
+ "sfx_slam_rock_v4.ogg": {
+  "id": 112566968752535,
+  "sha1": "dc99b2158f73"
+ },
+ "sfx_slam_deep_v4.ogg": {
+  "id": 134753342434257,
+  "sha1": "f7562aadf996"
+ },
+ "sfx_charge_rumble_v4.ogg": {
+  "id": 135316994796163,
+  "sha1": "f3cf671d2578"
+ },
+ "sfx_charge_full_v4.ogg": {
+  "id": 129836602147424,
+  "sha1": "d1ab7d13ac52"
+ },
+ "HeavyWhoosh_v4.ogg": {
+  "id": 137312867958991,
+  "sha1": "36afb42ed49a"
+ },
+ "MetalHitA_v4.ogg": {
+  "id": 74871893225870,
+  "sha1": "d2e72ece7c03"
+ },
+ "MetalHitB_v4.ogg": {
+  "id": 131059283022360,
+  "sha1": "1c989009ceee"
+ },
+ "FleshSlashA_v4.ogg": {
+  "id": 138551122514970,
+  "sha1": "b780efb4a19f"
+ },
+ "FleshSlashB_v4.ogg": {
+  "id": 101755191196189,
+  "sha1": "937262a6ce0d"
+ },
+ "FleshSlashC_v4.ogg": {
+  "id": 75671166139661,
+  "sha1": "7344af6d06d8"
+ },
+ "FleshSlashD_v4.ogg": {
+  "id": 132877398307427,
+  "sha1": "ac203d1e50d5"
+ },
+ "FleshStabA_v4.ogg": {
+  "id": 118030603079812,
+  "sha1": "babf23c15ad4"
+ },
+ "FleshStabB_v4.ogg": {
+  "id": 123510240795672,
+  "sha1": "20946f963ddf"
+ },
+ "SquishyBoneA_v4.ogg": {
+  "id": 76641434507481,
+  "sha1": "634ba80fff6d"
+ },
+ "SquishyBoneB_v4.ogg": {
+  "id": 123212202239792,
+  "sha1": "c81123e78a88"
+ },
+ "BoneCrack_v4.ogg": {
+  "id": 105259932123284,
+  "sha1": "84a03614be54"
+ },
+ "BootKickA_v4.ogg": {
+  "id": 98888601120288,
+  "sha1": "9dd1da281e1b"
+ },
+ "BootKickB_v4.ogg": {
+  "id": 78513143756451,
+  "sha1": "001c8e8c4a7c"
+ },
+ "BodyImpact_v4.ogg": {
+  "id": 115161679874269,
+  "sha1": "694c7761d1e3"
+ },
+ "BodyThudHeavy_v4.ogg": {
+  "id": 71512025718907,
+  "sha1": "ba9a526cf1a4"
+ },
+ "BodyThudCrack_v4.ogg": {
+  "id": 107883885172058,
+  "sha1": "6901e7ed57e7"
+ },
+ "BreathExhale_v4.ogg": {
+  "id": 128963733552542,
+  "sha1": "6bd2787afe57"
+ },
+ "BreathGasp_v4.ogg": {
+  "id": 118090113290764,
+  "sha1": "82b344a0fd6a"
+ },
+ "SMGFireA_v4.ogg": {
+  "id": 83307233254991,
+  "sha1": "92ab6a77f0b0"
+ },
+ "SMGFireB_v4.ogg": {
+  "id": 93362901672026,
+  "sha1": "e26f1a468505"
+ },
+ "RifleCrack_v4.ogg": {
+  "id": 138732206575338,
+  "sha1": "4936598b5914"
+ },
+ "ShellCasingDrop_v4.ogg": {
+  "id": 87683407938547,
+  "sha1": "4d74d978f899"
+ },
+ "BulletHitMetal_v4.ogg": {
+  "id": 103911172975043,
+  "sha1": "deb82bfd1928"
+ },
+ "BulletMetalPingA_v4.ogg": {
+  "id": 104064739142452,
+  "sha1": "6685abb2eb44"
+ },
+ "BulletMetalPingB_v4.ogg": {
+  "id": 79130456782504,
+  "sha1": "30520b4218c1"
+ },
+ "BulletHitMetalScatter_v4.ogg": {
+  "id": 80450604597009,
+  "sha1": "15771d27ea2e"
+ },
+ "BulletHitDirtStoneA_v4.ogg": {
+  "id": 81653539251693,
+  "sha1": "feba592a5138"
+ },
+ "BulletHitDirtStoneB_v4.ogg": {
+  "id": 97880820069349,
+  "sha1": "7bea172864d9"
+ },
+ "BulletHitWood_v4.ogg": {
+  "id": 137555684444344,
+  "sha1": "4cd6e92d5227"
+ },
+ "ShotgunGoreBurst_v4.ogg": {
+  "id": 78560839306758,
+  "sha1": "fa7f4e27a04e"
+ },
+ "ShotgunDebrisBlast_v4.ogg": {
+  "id": 107099791130239,
+  "sha1": "5b83d200931c"
+ },
+ "FocusPing_v4.ogg": {
+  "id": 139022812087569,
+  "sha1": "54822bdcf3b5"
+ },
+ "FocusScanSwell_v4.ogg": {
+  "id": 128927862518800,
+  "sha1": "9211be538fd1"
+ },
+ "MonsterFocusWhoosh_v4.ogg": {
+  "id": 104737116573314,
+  "sha1": "97f135e95338"
+ },
+ "MonsterDeflect_v4.ogg": {
+  "id": 126171302629250,
+  "sha1": "e8e797aa7c51"
+ },
+ "MonsterBodyHit_v4.ogg": {
+  "id": 131788971280333,
+  "sha1": "aae8ef03d621"
+ },
+ "MonsterWeakpointCrit_v4.ogg": {
+  "id": 134200018219021,
+  "sha1": "cd035bf1cae9"
+ },
+ "MonsterAcidSpit_v4.ogg": {
+  "id": 107059717965461,
+  "sha1": "dbbdb24cb2d6"
+ },
+ "MonsterAcidSplash_v4.ogg": {
+  "id": 120958039331230,
+  "sha1": "d2880cd1777a"
+ },
+ "MonsterLegCripple_v4.ogg": {
+  "id": 135450280187250,
+  "sha1": "1698a210a585"
+ },
+ "MonsterCarve_v4.ogg": {
+  "id": 85469290617936,
+  "sha1": "c72802ce77ba"
+ },
+ "HoundTelegraphMelee_v4.ogg": {
+  "id": 105329806984106,
+  "sha1": "a28f782a7a58"
+ },
+ "HoundTelegraphSpit_v4.ogg": {
+  "id": 85602278778970,
+  "sha1": "4e28794815b3"
+ },
+ "BehemothTelegraphMelee_v4.ogg": {
+  "id": 107373656101757,
+  "sha1": "ee7b0445ba3c"
+ },
+ "BehemothTelegraphCharge_v4.ogg": {
+  "id": 84533095384709,
+  "sha1": "328f549dd798"
+ },
+ "BehemothScrapeDirt_v4.ogg": {
+  "id": 92753668274748,
+  "sha1": "619e64ec1ae2"
+ },
+ "BehemothTelegraphSpit_v4.ogg": {
+  "id": 111538424546877,
+  "sha1": "52d76a6aa1e8"
+ },
+ "BehemothGroanShort_v4.ogg": {
+  "id": 116860014469218,
+  "sha1": "c583287d038e"
+ },
+ "BehemothFootstepHeavy_v4.ogg": {
+  "id": 100944539669046,
+  "sha1": "76a73a671ee0"
+ },
+ "MedGauzeTearA_v4.ogg": {
+  "id": 88580819531959,
+  "sha1": "c5b059fcc9fe"
+ },
+ "MedGauzeTearB_v4.ogg": {
+  "id": 120959563857531,
+  "sha1": "7a9a8f1c8438"
+ },
+ "MedVelcroStrapA_v4.ogg": {
+  "id": 103539784202707,
+  "sha1": "5a0b8ff3ca4e"
+ },
+ "MedVelcroStrapB_v4.ogg": {
+  "id": 128815144662071,
+  "sha1": "64e89a8eede9"
+ },
+ "MedSplintWood_v4.ogg": {
+  "id": 79901579821246,
+  "sha1": "30da0072270b"
+ },
+ "MedCaseLatch_v4.ogg": {
+  "id": 95343787070256,
+  "sha1": "2f0e532f9fc8"
+ },
+ "MedZipperFast_v4.ogg": {
+  "id": 100268429774148,
+  "sha1": "b0a7c6b22963"
+ },
+ "TraumaBoneFracture_v4.ogg": {
+  "id": 127654678291095,
+  "sha1": "5a72b00145eb"
+ },
+ "TraumaCartilageRip_v4.ogg": {
+  "id": 125172271684375,
+  "sha1": "9875742b8431"
+ },
+ "FoleySatchelRummageA_v4.ogg": {
+  "id": 132437919533579,
+  "sha1": "32efd92038e8"
+ },
+ "FoleySatchelRummageB_v4.ogg": {
+  "id": 79008318114688,
+  "sha1": "6197e293452e"
+ },
+ "LootScrapDropA_v4.ogg": {
+  "id": 88958733147413,
+  "sha1": "f88f49036d58"
+ },
+ "LootScrapDropB_v4.ogg": {
+  "id": 127426521153994,
+  "sha1": "9fdd105c496c"
+ },
+ "Swish_v4.ogg": {
+  "id": 116458402582482,
+  "sha1": "90d92402d8cd"
+ },
+ "SteelShift_v4.ogg": {
+  "id": 73665622649488,
+  "sha1": "172e3817de55"
+ },
+ "GunMechSnap_v4.ogg": {
+  "id": 99976835283132,
+  "sha1": "b24aac79fd1e"
+ },
+ "GunDryFire_v4.ogg": {
+  "id": 72387813908632,
+  "sha1": "1898dbb10ac7"
+ },
+ "GunEquip_v4.ogg": {
+  "id": 106244392810879,
+  "sha1": "9bde19ebcfda"
+ },
+ "GunLatchClick_v4.ogg": {
+  "id": 94544873750424,
+  "sha1": "6b066abe6b61"
+ },
+ "GunMagOut_v4.ogg": {
+  "id": 133505263736747,
+  "sha1": "24532ad555a0"
+ },
+ "GunMagIn_v4.ogg": {
+  "id": 86822426156278,
+  "sha1": "e5b77f2bf5dc"
+ },
+ "GunShellInsert_v4.ogg": {
+  "id": 103772222315632,
+  "sha1": "9e1923eae85b"
+ },
+ "GunSlideRack_v4.ogg": {
+  "id": 78481086071829,
+  "sha1": "77db7f638bc8"
+ },
+ "GunBoltSlap_v4.ogg": {
+  "id": 112504750241852,
+  "sha1": "8881202c0b61"
+ },
+ "ShotgunPumpBack_v4.ogg": {
+  "id": 100940916447149,
+  "sha1": "a8dc3cb413e3"
+ },
+ "ShotgunPumpForward_v4.ogg": {
+  "id": 82954643353953,
+  "sha1": "677635477df0"
+ },
+ "GunTacticalTopUp_v4.ogg": {
+  "id": 126264454525493,
+  "sha1": "a2114e27cdeb"
+ },
+ "BulletHitFleshA_v4.ogg": {
+  "id": 109743864173065,
+  "sha1": "37c02f267df1"
+ },
+ "BulletHitFleshB_v4.ogg": {
+  "id": 119352759635780,
+  "sha1": "582e9ac7d49e"
+ },
+ "BulletHitFleshC_v4.ogg": {
+  "id": 118605182983532,
+  "sha1": "5ddbe86ae23d"
+ },
+ "BulletClothTapA_v4.ogg": {
+  "id": 98387300832571,
+  "sha1": "05b58bef4683"
+ },
+ "BulletClothTapB_v4.ogg": {
+  "id": 89815203845213,
+  "sha1": "fe1cbf484c4d"
+ },
+ "BulletClothTapC_v4.ogg": {
+  "id": 84570308318142,
+  "sha1": "8ad45521b3f5"
+ },
+ "BulletHitHeadshotLatch_v4.ogg": {
+  "id": 88449092957893,
+  "sha1": "41a0c87cf166"
+ },
+ "BulletDirtCrispA_v4.ogg": {
+  "id": 93317916827854,
+  "sha1": "ba337cae9187"
+ },
+ "BulletDirtCrispB_v4.ogg": {
+  "id": 93032816591017,
+  "sha1": "4624d1d5057f"
+ },
+ "BulletHitPlaster_v4.ogg": {
+  "id": 105307891006971,
+  "sha1": "ff294fcce24e"
+ },
+ "BulletWoodSnap_v4.ogg": {
+  "id": 70664943584914,
+  "sha1": "34b25a552472"
+ },
+ "HitTorsoRibcage_v4.ogg": {
+  "id": 118689911499782,
+  "sha1": "ba30c902fed3"
+ },
+ "HitTorsoGutA_v4.ogg": {
+  "id": 103977307495020,
+  "sha1": "c4356303ea32"
+ },
+ "HitTorsoGutB_v4.ogg": {
+  "id": 87301749370173,
+  "sha1": "d5768e01dd9f"
+ },
+ "HitLimbNarrowA_v4.ogg": {
+  "id": 122157513317088,
+  "sha1": "c8b42173eae8"
+ },
+ "HitLimbNarrowB_v4.ogg": {
+  "id": 120890292543045,
+  "sha1": "f86690291c55"
+ },
+ "HitLimbMetalFlesh_v4.ogg": {
+  "id": 73440136946585,
+  "sha1": "5f1e667057b3"
+ },
+ "ShotgunConcussSubA_v4.ogg": {
+  "id": 120575430625423,
+  "sha1": "1c0ffea595ba"
+ },
+ "ShotgunConcussSubB_v4.ogg": {
+  "id": 99960888085112,
+  "sha1": "83dfcdc68507"
+ },
+ "MonsterDodgeFlash_v4.ogg": {
+  "id": 116340226477991,
+  "sha1": "854fa6940d0d"
+ },
+ "MonsterPerfectDodge_v4.ogg": {
+  "id": 71892132152497,
+  "sha1": "3d12096ce21f"
+ },
+ "MonsterWeaponArmClunk_v4.ogg": {
+  "id": 107489565370913,
+  "sha1": "3fe5c0da4221"
+ },
+ "HoundBiteSnap_v4.ogg": {
+  "id": 99574121765772,
+  "sha1": "227e3bd6af72"
+ },
+ "HoundTeethSnap_v4.ogg": {
+  "id": 107806216952529,
+  "sha1": "8272785e53b4"
+ },
+ "HoundFootstepFront_v4.ogg": {
+  "id": 106440937067894,
+  "sha1": "4a51ba789bbc"
+ },
+ "HoundFootstepRear_v4.ogg": {
+  "id": 129589152873805,
+  "sha1": "70a37a9f21c9"
+ },
+ "BehemothArmorClank_v4.ogg": {
+  "id": 139133703241737,
+  "sha1": "cd18b08f772d"
+ },
+ "MedClothCinch_v4.ogg": {
+  "id": 138632439587455,
+  "sha1": "403fe1c2a422"
+ },
+ "MedSurgicalStapler_v4.ogg": {
+  "id": 122603608031450,
+  "sha1": "aa9f924ab088"
+ },
+ "MedPneumaticSnap_v4.ogg": {
+  "id": 111350113331338,
+  "sha1": "dcd9b863d736"
+ },
+ "FoleyCoinsPouch_v4.ogg": {
+  "id": 92721797898227,
+  "sha1": "62daba86eb74"
+ },
+ "FoleyChainRattle_v4.ogg": {
+  "id": 79202250639830,
+  "sha1": "27dc0f3eb226"
+ },
+ "FoleyGearBuckles_v4.ogg": {
+  "id": 111903401320053,
+  "sha1": "63da59dcfa4c"
+ },
+ "LootScrapGrab_v4.ogg": {
+  "id": 118402939505165,
+  "sha1": "46c87692f68b"
+ },
+ "UiClick_v4.ogg": {
+  "id": 76285457160180,
+  "sha1": "731f8b454075"
+ },
+ "ThrowableBeacon_v4.ogg": {
+  "id": 86303541568568,
+  "sha1": "e2cdfa6db329"
+ },
+ "StepConcrete_v4.ogg": {
+  "id": 95654815803510,
+  "sha1": "57805cae947c"
+ },
+ "StepGravel_v4.ogg": {
+  "id": 133101679364028,
+  "sha1": "85ab5c6ad367"
+ },
+ "StepFoliage_v4.ogg": {
+  "id": 92442670341504,
+  "sha1": "bb5a3f065a83"
+ },
+ "StepSand_v4.ogg": {
+  "id": 84871248535464,
+  "sha1": "d00b3f39a596"
+ },
+ "StepWood_v4.ogg": {
+  "id": 83752928512674,
+  "sha1": "16dda1c47eda"
+ },
+ "StepMetal_v4.ogg": {
+  "id": 88927161487562,
+  "sha1": "842e3043602b"
+ },
+ "StepWater_v4.ogg": {
+  "id": 137937266219804,
+  "sha1": "eea97a14b601"
+ },
+ "ImpactLow_v4.ogg": {
+  "id": 136131369012727,
+  "sha1": "1fda0cb0e50e"
+ },
+ "GlassShatter_v4.ogg": {
+  "id": 127883223970241,
+  "sha1": "cb424c3a93e4"
+ },
+ "AlertTone_v4.ogg": {
+  "id": 80508771516871,
+  "sha1": "e46b104ddf18"
+ },
+ "sfx_swing_light_v4.ogg": {
+  "id": 113747170779846,
+  "sha1": "d8bab84bd3fe"
+ },
+ "sfx_swing_heavy_v4.ogg": {
+  "id": 104489876963318,
+  "sha1": "29daf8bb8999"
+ },
+ "sfx_charge_pulse_v4.ogg": {
+  "id": 76414150831639,
+  "sha1": "6ed4a5289abf"
+ },
+ "sfx_equip_v4.ogg": {
+  "id": 134944812032713,
+  "sha1": "e74e845c84ae"
+ },
+ "BehemothGroundSlam_v4.ogg": {
+  "id": 78500666701041,
+  "sha1": "fa664a6b4639"
+ },
+ "HoundAggro_v4.ogg": {
+  "id": 113969843023404,
+  "sha1": "bed20a528b27"
+ },
+ "StalkerHoundRoar_v1.ogg": {
+  "id": 118074229031139,
+  "sha1": "df98d64a2500"
+ },
+ "StalkerHoundAttack_v1.ogg": {
+  "id": 96398251350241,
+  "sha1": "3a9d7ff3cd13"
+ },
+ "StalkerHoundCharge_v1.ogg": {
+  "id": 138044072174183,
+  "sha1": "e2460a1d49c7"
+ },
+ "StalkerHoundSpit_v1.ogg": {
+  "id": 108811480278755,
+  "sha1": "a123258589f2"
+ },
+ "StalkerHoundStrike_v1.ogg": {
+  "id": 128024308096838,
+  "sha1": "855c9c583284"
+ },
+ "StalkerHoundHurt_v1.ogg": {
+  "id": 81073898842634,
+  "sha1": "f90a4ab925ab"
+ },
+ "StalkerHoundDeath_v1.ogg": {
+  "id": 116202566347115,
+  "sha1": "19a555d76fd3"
+ },
+ "StalkerHoundIdle_v1.ogg": {
+  "id": 101212431700961,
+  "sha1": "2a200527b0de"
+ },
+ "StalkerHoundStep_v1.ogg": {
+  "id": 84523490616301,
+  "sha1": "fc4e570bcf47"
+ },
+ "NocturnalAlphaHoundRoar_v1.ogg": {
+  "id": 104796280998362,
+  "sha1": "58244d41a0e5"
+ },
+ "NocturnalAlphaHoundAttack_v1.ogg": {
+  "id": 127865896676147,
+  "sha1": "feae1ee33e3f"
+ },
+ "NocturnalAlphaHoundCharge_v1.ogg": {
+  "id": 111159900640666,
+  "sha1": "8ff9aa13401d"
+ },
+ "NocturnalAlphaHoundSpit_v1.ogg": {
+  "id": 134075353285869,
+  "sha1": "786e31e95901"
+ },
+ "NocturnalAlphaHoundStrike_v1.ogg": {
+  "id": 74131469250101,
+  "sha1": "035692166ed5"
+ },
+ "NocturnalAlphaHoundHurt_v1.ogg": {
+  "id": 126305845328990,
+  "sha1": "7576cf78e25e"
+ },
+ "NocturnalAlphaHoundDeath_v1.ogg": {
+  "id": 115226081933613,
+  "sha1": "52da31830906"
+ },
+ "NocturnalAlphaHoundIdle_v1.ogg": {
+  "id": 107877888243661,
+  "sha1": "04c2e9d1f763"
+ },
+ "NocturnalAlphaHoundStep_v1.ogg": {
+  "id": 106624008804891,
+  "sha1": "d8072d9f0e32"
+ },
+ "RukoLurkerRoar_v1.ogg": {
+  "id": 79510869020273,
+  "sha1": "f72030fad818"
+ },
+ "RukoLurkerAttack_v1.ogg": {
+  "id": 133495550278163,
+  "sha1": "0cf8f9d9bc41"
+ },
+ "RukoLurkerCharge_v1.ogg": {
+  "id": 118984638782583,
+  "sha1": "77000df5c55f"
+ },
+ "RukoLurkerSpit_v1.ogg": {
+  "id": 72701108590873,
+  "sha1": "daf3e89d28b8"
+ },
+ "RukoLurkerStrike_v1.ogg": {
+  "id": 116114765881915,
+  "sha1": "d37e2cc23521"
+ },
+ "RukoLurkerHurt_v1.ogg": {
+  "id": 124628316122236,
+  "sha1": "01392f05a23b"
+ },
+ "RukoLurkerDeath_v1.ogg": {
+  "id": 74332842461167,
+  "sha1": "860c41988a52"
+ },
+ "RukoLurkerIdle_v1.ogg": {
+  "id": 132765019576498,
+  "sha1": "c08b2a9bd72f"
+ },
+ "RukoLurkerStep_v1.ogg": {
+  "id": 120643158970393,
+  "sha1": "159512ba2c09"
+ },
+ "ArmoredBehemothRoar_v1.ogg": {
+  "id": 101595076396482,
+  "sha1": "d532cfec3a5f"
+ },
+ "ArmoredBehemothAttack_v1.ogg": {
+  "id": 124115674184099,
+  "sha1": "7a29bff0f5b2"
+ },
+ "ArmoredBehemothCharge_v1.ogg": {
+  "id": 125751696899570,
+  "sha1": "36e9e5bd65f7"
+ },
+ "ArmoredBehemothSpit_v1.ogg": {
+  "id": 126340429660160,
+  "sha1": "4e898d2209ed"
+ },
+ "ArmoredBehemothStrike_v1.ogg": {
+  "id": 92659434656085,
+  "sha1": "2564aefbba6d"
+ },
+ "ArmoredBehemothHurt_v1.ogg": {
+  "id": 70612225875100,
+  "sha1": "dc849e9023db"
+ },
+ "ArmoredBehemothDeath_v1.ogg": {
+  "id": 73885031779705,
+  "sha1": "b114ddbdc91c"
+ },
+ "ArmoredBehemothIdle_v1.ogg": {
+  "id": 92969371626623,
+  "sha1": "6ef52e8c5f04"
+ },
+ "ArmoredBehemothStep_v1.ogg": {
+  "id": 112970117090826,
+  "sha1": "3ffdfc9fa3b7"
+ },
+ "CiliwungCrawlerRoar_v1.ogg": {
+  "id": 126196774653995,
+  "sha1": "8bec1d79bf43"
+ },
+ "CiliwungCrawlerAttack_v1.ogg": {
+  "id": 103140052630117,
+  "sha1": "ab8340769981"
+ },
+ "CiliwungCrawlerCharge_v1.ogg": {
+  "id": 70997008222816,
+  "sha1": "b49da4a8c3eb"
+ },
+ "CiliwungCrawlerSpit_v1.ogg": {
+  "id": 139630207235953,
+  "sha1": "ff2a5fc12ba4"
+ },
+ "CiliwungCrawlerStrike_v1.ogg": {
+  "id": 93317455153678,
+  "sha1": "16ea6fa6cdff"
+ },
+ "CiliwungCrawlerHurt_v1.ogg": {
+  "id": 124706030960089,
+  "sha1": "34cb722e1f69"
+ },
+ "CiliwungCrawlerDeath_v1.ogg": {
+  "id": 130437430506076,
+  "sha1": "2a31bb7b89e7"
+ },
+ "CiliwungCrawlerIdle_v1.ogg": {
+  "id": 127261081881650,
+  "sha1": "d7eca0513dae"
+ },
+ "CiliwungCrawlerStep_v1.ogg": {
+  "id": 92317814405600,
+  "sha1": "2cb1d13e7d59"
+ },
+ "WendigoWalkerRoar_v1.ogg": {
+  "id": 71301327302836,
+  "sha1": "37997a48d843"
+ },
+ "WendigoWalkerAttack_v1.ogg": {
+  "id": 93641279551200,
+  "sha1": "a3fe10fd4f51"
+ },
+ "WendigoWalkerCharge_v1.ogg": {
+  "id": 97756324417791,
+  "sha1": "b502cfb7857a"
+ },
+ "WendigoWalkerSpit_v1.ogg": {
+  "id": 117585600503215,
+  "sha1": "e9812e95bc40"
+ },
+ "WendigoWalkerStrike_v1.ogg": {
+  "id": 96200035344334,
+  "sha1": "b0e36edbe2d0"
+ },
+ "WendigoWalkerHurt_v1.ogg": {
+  "id": 94140502818800,
+  "sha1": "4c50956936e7"
+ },
+ "WendigoWalkerDeath_v1.ogg": {
+  "id": 77004646370858,
+  "sha1": "a2dc4f3efc7f"
+ },
+ "WendigoWalkerIdle_v1.ogg": {
+  "id": 115043410491926,
+  "sha1": "907eff36ffea"
+ },
+ "WendigoWalkerStep_v1.ogg": {
+  "id": 108285684596418,
+  "sha1": "5203ca689c74"
+ },
+ "CinderGoliathRoar_v1.ogg": {
+  "id": 83841104492492,
+  "sha1": "3859f74ac33b"
+ },
+ "CinderGoliathAttack_v1.ogg": {
+  "id": 139422878426657,
+  "sha1": "fc7b662277d4"
+ },
+ "CinderGoliathCharge_v1.ogg": {
+  "id": 89572603659791,
+  "sha1": "f96779061e84"
+ },
+ "CinderGoliathSpit_v1.ogg": {
+  "id": 87449130217772,
+  "sha1": "c3002e9de166"
+ },
+ "CinderGoliathStrike_v1.ogg": {
+  "id": 73103130194648,
+  "sha1": "bf1ec3444659"
+ },
+ "CinderGoliathHurt_v1.ogg": {
+  "id": 110938806906227,
+  "sha1": "b4c76f7eda95"
+ },
+ "CinderGoliathDeath_v1.ogg": {
+  "id": 75650148904201,
+  "sha1": "c8bd07f3909b"
+ },
+ "CinderGoliathIdle_v1.ogg": {
+  "id": 122609710367187,
+  "sha1": "935179fe2131"
+ },
+ "CinderGoliathStep_v1.ogg": {
+  "id": 118832402209881,
+  "sha1": "44fb072cddc2"
+ },
+ "StalkerHoundRoar_v2.ogg": {
+  "id": 86940391143386,
+  "sha1": "6d91f15af944"
+ },
+ "StalkerHoundAttack_v2.ogg": {
+  "id": 80521695622189,
+  "sha1": "2f3e200d69f6"
+ },
+ "StalkerHoundCharge_v2.ogg": {
+  "id": 71276363700790,
+  "sha1": "af50d6e1246a"
+ },
+ "StalkerHoundSpit_v2.ogg": {
+  "id": 70675482350242,
+  "sha1": "43d909a493e8"
+ },
+ "StalkerHoundStrike_v2.ogg": {
+  "id": 118253690849911,
+  "sha1": "13fc0fe52e39"
+ },
+ "StalkerHoundHurt_v2.ogg": {
+  "id": 119932899336939,
+  "sha1": "f8677a0b3fea"
+ },
+ "StalkerHoundDeath_v2.ogg": {
+  "id": 133139920356381,
+  "sha1": "cf81603195d6"
+ },
+ "StalkerHoundIdle_v2.ogg": {
+  "id": 130514046048665,
+  "sha1": "034bf54391ff"
+ },
+ "StalkerHoundStep_v2.ogg": {
+  "id": 119959326886240,
+  "sha1": "0415432303f9"
+ },
+ "NocturnalAlphaHoundRoar_v2.ogg": {
+  "id": 100475052506031,
+  "sha1": "388b1a355d36"
+ },
+ "NocturnalAlphaHoundAttack_v2.ogg": {
+  "id": 104673036253942,
+  "sha1": "80ca0c218339"
+ },
+ "NocturnalAlphaHoundCharge_v2.ogg": {
+  "id": 123790217241162,
+  "sha1": "03f462f346b2"
+ },
+ "NocturnalAlphaHoundSpit_v2.ogg": {
+  "id": 74804446336771,
+  "sha1": "a4d1b8741a6a"
+ },
+ "NocturnalAlphaHoundStrike_v2.ogg": {
+  "id": 103084181341752,
+  "sha1": "01b49da0548b"
+ },
+ "NocturnalAlphaHoundHurt_v2.ogg": {
+  "id": 124106493177800,
+  "sha1": "f9c6f8782b79"
+ },
+ "NocturnalAlphaHoundDeath_v2.ogg": {
+  "id": 116045423535904,
+  "sha1": "9e3e2c09ca82"
+ },
+ "NocturnalAlphaHoundIdle_v2.ogg": {
+  "id": 76279906196409,
+  "sha1": "65f67df4607c"
+ },
+ "NocturnalAlphaHoundStep_v2.ogg": {
+  "id": 116054587706831,
+  "sha1": "19bb9be3d4c6"
+ },
+ "RukoLurkerRoar_v2.ogg": {
+  "id": 73873954492116,
+  "sha1": "54338ebc67e6"
+ },
+ "RukoLurkerAttack_v2.ogg": {
+  "id": 72252045778863,
+  "sha1": "b096bfc8eaff"
+ },
+ "RukoLurkerCharge_v2.ogg": {
+  "id": 104049957004987,
+  "sha1": "310462a4de5c"
+ },
+ "RukoLurkerSpit_v2.ogg": {
+  "id": 85927759697638,
+  "sha1": "a0c7d22c6fc4"
+ },
+ "RukoLurkerStrike_v2.ogg": {
+  "id": 101511367069762,
+  "sha1": "c6cd8a15ccc1"
+ },
+ "RukoLurkerHurt_v2.ogg": {
+  "id": 130815089458060,
+  "sha1": "4be69187c730"
+ },
+ "RukoLurkerDeath_v2.ogg": {
+  "id": 95496042927240,
+  "sha1": "96a2bae79eb5"
+ },
+ "RukoLurkerIdle_v2.ogg": {
+  "id": 117866832813107,
+  "sha1": "ddaca50ae59a"
+ },
+ "RukoLurkerStep_v2.ogg": {
+  "id": 122445597912876,
+  "sha1": "3362aaf58e55"
+ },
+ "ArmoredBehemothRoar_v2.ogg": {
+  "id": 80621645442320,
+  "sha1": "18002afefd73"
+ },
+ "ArmoredBehemothAttack_v2.ogg": {
+  "id": 95267836047627,
+  "sha1": "279850f3c307"
+ },
+ "ArmoredBehemothCharge_v2.ogg": {
+  "id": 85188925062341,
+  "sha1": "02524295b91e"
+ },
+ "ArmoredBehemothSpit_v2.ogg": {
+  "id": 77985284282906,
+  "sha1": "6f115ac27859"
+ },
+ "ArmoredBehemothStrike_v2.ogg": {
+  "id": 129205769148807,
+  "sha1": "5f804cf118e7"
+ },
+ "ArmoredBehemothHurt_v2.ogg": {
+  "id": 139716583844044,
+  "sha1": "fbb5d781ceb4"
+ },
+ "ArmoredBehemothDeath_v2.ogg": {
+  "id": 122661662294658,
+  "sha1": "f8a8e1a31ed4"
+ },
+ "ArmoredBehemothIdle_v2.ogg": {
+  "id": 82099332489139,
+  "sha1": "eeabe24175f1"
+ },
+ "ArmoredBehemothStep_v2.ogg": {
+  "id": 78644926956403,
+  "sha1": "f79779610de0"
+ },
+ "CiliwungCrawlerRoar_v2.ogg": {
+  "id": 114715133416059,
+  "sha1": "57047798507d"
+ },
+ "CiliwungCrawlerAttack_v2.ogg": {
+  "id": 129871688402020,
+  "sha1": "d77cd6864f6c"
+ },
+ "CiliwungCrawlerCharge_v2.ogg": {
+  "id": 126819268041061,
+  "sha1": "880e4020cbb6"
+ },
+ "CiliwungCrawlerSpit_v2.ogg": {
+  "id": 135576682246544,
+  "sha1": "7cd010b13ffd"
+ },
+ "CiliwungCrawlerStrike_v2.ogg": {
+  "id": 131437429895548,
+  "sha1": "ec687e7ab125"
+ },
+ "CiliwungCrawlerHurt_v2.ogg": {
+  "id": 96571876656279,
+  "sha1": "f63bf51db0ac"
+ },
+ "CiliwungCrawlerDeath_v2.ogg": {
+  "id": 95460484704356,
+  "sha1": "b4bbcce1e316"
+ },
+ "CiliwungCrawlerIdle_v2.ogg": {
+  "id": 124574456924246,
+  "sha1": "f089737ca094"
+ },
+ "CiliwungCrawlerStep_v2.ogg": {
+  "id": 73218648464915,
+  "sha1": "84066812c808"
+ },
+ "WendigoWalkerRoar_v2.ogg": {
+  "id": 78412647370789,
+  "sha1": "4f78fee06d1b"
+ },
+ "WendigoWalkerAttack_v2.ogg": {
+  "id": 118092954122789,
+  "sha1": "52675c710484"
+ },
+ "WendigoWalkerCharge_v2.ogg": {
+  "id": 85502733239341,
+  "sha1": "3912887226c7"
+ },
+ "WendigoWalkerSpit_v2.ogg": {
+  "id": 120045157600353,
+  "sha1": "14253ec45c79"
+ },
+ "WendigoWalkerStrike_v2.ogg": {
+  "id": 126674874820607,
+  "sha1": "09efbca12359"
+ },
+ "WendigoWalkerHurt_v2.ogg": {
+  "id": 119631177167235,
+  "sha1": "f7d94aab763c"
+ },
+ "WendigoWalkerDeath_v2.ogg": {
+  "id": 118897418796581,
+  "sha1": "f2ddec3f2cd6"
+ },
+ "WendigoWalkerIdle_v2.ogg": {
+  "id": 80088053452414,
+  "sha1": "4fdb4f5009ea"
+ },
+ "WendigoWalkerStep_v2.ogg": {
+  "id": 117121631338757,
+  "sha1": "b2b18f60afb5"
+ },
+ "CinderGoliathRoar_v2.ogg": {
+  "id": 89341404482253,
+  "sha1": "ea95e6db138e"
+ },
+ "CinderGoliathAttack_v2.ogg": {
+  "id": 85769288764991,
+  "sha1": "acb6ae6b3ed7"
+ },
+ "CinderGoliathCharge_v2.ogg": {
+  "id": 129175286876730,
+  "sha1": "df4016524f32"
+ },
+ "CinderGoliathSpit_v2.ogg": {
+  "id": 139915292794747,
+  "sha1": "91bb3b02fc97"
+ },
+ "CinderGoliathStrike_v2.ogg": {
+  "id": 73635376751241,
+  "sha1": "2ad51507b682"
+ },
+ "CinderGoliathHurt_v2.ogg": {
+  "id": 88614149087983,
+  "sha1": "9024dc5c8f5a"
+ },
+ "CinderGoliathDeath_v2.ogg": {
+  "id": 70593235637627,
+  "sha1": "9daf8a3d8f23"
+ },
+ "CinderGoliathIdle_v2.ogg": {
+  "id": 122181996097124,
+  "sha1": "28e922ca4c24"
+ },
+ "CinderGoliathStep_v2.ogg": {
+  "id": 99269126924653,
+  "sha1": "4a224e447352"
+ },
+ "StalkerHoundRoar_v3.ogg": {
+  "id": 94910243458787,
+  "sha1": "a9860ca1e7de"
+ },
+ "StalkerHoundAttack_v3.ogg": {
+  "id": 106131988024758,
+  "sha1": "92094d38de81"
+ },
+ "StalkerHoundCharge_v3.ogg": {
+  "id": 119977357738100,
+  "sha1": "fab96da5757c"
+ },
+ "StalkerHoundSpit_v3.ogg": {
+  "id": 91000834876438,
+  "sha1": "0b3b6941766f"
+ },
+ "StalkerHoundStrike_v3.ogg": {
+  "id": 98305152828543,
+  "sha1": "61ef2364b090"
+ },
+ "StalkerHoundHurt_v3.ogg": {
+  "id": 75394068633002,
+  "sha1": "a7bc85d02899"
+ },
+ "StalkerHoundDeath_v3.ogg": {
+  "id": 88520232020205,
+  "sha1": "ac7765fa4c86"
+ },
+ "StalkerHoundIdle_v3.ogg": {
+  "id": 112028737614519,
+  "sha1": "0a363dae4fdf"
+ },
+ "StalkerHoundStep_v3.ogg": {
+  "id": 122243528027392,
+  "sha1": "991a2d58195c"
+ },
+ "NocturnalAlphaHoundRoar_v3.ogg": {
+  "id": 88831245458722,
+  "sha1": "e4f9754328dd"
+ },
+ "NocturnalAlphaHoundAttack_v3.ogg": {
+  "id": 111885009674046,
+  "sha1": "b1f9c374c41b"
+ },
+ "NocturnalAlphaHoundCharge_v3.ogg": {
+  "id": 96885407241807,
+  "sha1": "80e928b7e785"
+ },
+ "NocturnalAlphaHoundSpit_v3.ogg": {
+  "id": 111066261087210,
+  "sha1": "85e8a472bc25"
+ },
+ "NocturnalAlphaHoundStrike_v3.ogg": {
+  "id": 79571994247528,
+  "sha1": "8f8369af8e39"
+ },
+ "NocturnalAlphaHoundHurt_v3.ogg": {
+  "id": 99912333273544,
+  "sha1": "bc3cff3e8014"
+ },
+ "NocturnalAlphaHoundDeath_v3.ogg": {
+  "id": 92349905286767,
+  "sha1": "86e8c021fd90"
+ },
+ "NocturnalAlphaHoundIdle_v3.ogg": {
+  "id": 99926154828836,
+  "sha1": "b595da4ccd67"
+ },
+ "NocturnalAlphaHoundStep_v3.ogg": {
+  "id": 84761573666251,
+  "sha1": "499d0f158aeb"
+ },
+ "RukoLurkerRoar_v3.ogg": {
+  "id": 76794953714682,
+  "sha1": "e35cb0b8d025"
+ },
+ "RukoLurkerAttack_v3.ogg": {
+  "id": 96891907464657,
+  "sha1": "4f5ddf7c50a7"
+ },
+ "RukoLurkerCharge_v3.ogg": {
+  "id": 85204508332731,
+  "sha1": "51717a54e501"
+ },
+ "RukoLurkerSpit_v3.ogg": {
+  "id": 88673733293003,
+  "sha1": "ea2796fb67d7"
+ },
+ "RukoLurkerStrike_v3.ogg": {
+  "id": 128262869802529,
+  "sha1": "a2f385876b2c"
+ },
+ "RukoLurkerHurt_v3.ogg": {
+  "id": 81797864076264,
+  "sha1": "55d48e077d85"
+ },
+ "RukoLurkerDeath_v3.ogg": {
+  "id": 78109507672731,
+  "sha1": "357dbfe5fa62"
+ },
+ "RukoLurkerIdle_v3.ogg": {
+  "id": 137428585896045,
+  "sha1": "775604200629"
+ },
+ "RukoLurkerStep_v3.ogg": {
+  "id": 73010023462700,
+  "sha1": "ec8385a5d8b1"
+ },
+ "ArmoredBehemothRoar_v3.ogg": {
+  "id": 120549122576034,
+  "sha1": "9d6c4e4b7b17"
+ },
+ "ArmoredBehemothAttack_v3.ogg": {
+  "id": 139389287392003,
+  "sha1": "2b798d2d6090"
+ },
+ "ArmoredBehemothCharge_v3.ogg": {
+  "id": 125552138901399,
+  "sha1": "6f745c93c18a"
+ },
+ "ArmoredBehemothSpit_v3.ogg": {
+  "id": 120186350319853,
+  "sha1": "c89efa1d98a5"
+ },
+ "ArmoredBehemothStrike_v3.ogg": {
+  "id": 104019308914247,
+  "sha1": "dd9f0262c814"
+ },
+ "ArmoredBehemothHurt_v3.ogg": {
+  "id": 101344890517461,
+  "sha1": "75b308ed19ba"
+ },
+ "ArmoredBehemothDeath_v3.ogg": {
+  "id": 101159049134674,
+  "sha1": "5ee2bb1983f7"
+ },
+ "ArmoredBehemothIdle_v3.ogg": {
+  "id": 102032592235618,
+  "sha1": "a8e56bf23761"
+ },
+ "ArmoredBehemothStep_v3.ogg": {
+  "id": 117425965576464,
+  "sha1": "d046f1743933"
+ },
+ "CiliwungCrawlerRoar_v3.ogg": {
+  "id": 71898540722267,
+  "sha1": "f7cf35d6edaf"
+ },
+ "CiliwungCrawlerAttack_v3.ogg": {
+  "id": 128213880714384,
+  "sha1": "e9358f2984fe"
+ },
+ "CiliwungCrawlerCharge_v3.ogg": {
+  "id": 115342949998496,
+  "sha1": "95b8a9975578"
+ },
+ "CiliwungCrawlerSpit_v3.ogg": {
+  "id": 125227757086539,
+  "sha1": "337890b22402"
+ },
+ "CiliwungCrawlerStrike_v3.ogg": {
+  "id": 85444442194043,
+  "sha1": "1fe468d461bd"
+ },
+ "CiliwungCrawlerHurt_v3.ogg": {
+  "id": 83122846644025,
+  "sha1": "d1896f2fbf66"
+ },
+ "CiliwungCrawlerDeath_v3.ogg": {
+  "id": 70767313242293,
+  "sha1": "d8fb9fea123c"
+ },
+ "CiliwungCrawlerIdle_v3.ogg": {
+  "id": 88418794736291,
+  "sha1": "95025d52c619"
+ },
+ "CiliwungCrawlerStep_v3.ogg": {
+  "id": 73881427280853,
+  "sha1": "82a012b5058d"
+ },
+ "WendigoWalkerRoar_v3.ogg": {
+  "id": 139805424668535,
+  "sha1": "148e4ee7669d"
+ },
+ "WendigoWalkerAttack_v3.ogg": {
+  "id": 136029814056085,
+  "sha1": "eea3214886fe"
+ },
+ "WendigoWalkerCharge_v3.ogg": {
+  "id": 115118392145555,
+  "sha1": "417ae68f609b"
+ },
+ "WendigoWalkerSpit_v3.ogg": {
+  "id": 76113800340332,
+  "sha1": "311a4eb1a44c"
+ },
+ "WendigoWalkerStrike_v3.ogg": {
+  "id": 105323784055558,
+  "sha1": "19d9fa967969"
+ },
+ "WendigoWalkerHurt_v3.ogg": {
+  "id": 97278040765098,
+  "sha1": "736ff6088910"
+ },
+ "WendigoWalkerDeath_v3.ogg": {
+  "id": 105213257835354,
+  "sha1": "c53ca8d81db8"
+ },
+ "WendigoWalkerIdle_v3.ogg": {
+  "id": 104276517626127,
+  "sha1": "a49c67c6cacd"
+ },
+ "WendigoWalkerStep_v3.ogg": {
+  "id": 133552804017452,
+  "sha1": "630de1e6812c"
+ },
+ "CinderGoliathRoar_v3.ogg": {
+  "id": 83406104736453,
+  "sha1": "6527f0c99ab8"
+ },
+ "CinderGoliathAttack_v3.ogg": {
+  "id": 121977839057065,
+  "sha1": "11762ebe025b"
+ },
+ "CinderGoliathCharge_v3.ogg": {
+  "id": 86433411679855,
+  "sha1": "e15255ed11bd"
+ },
+ "CinderGoliathSpit_v3.ogg": {
+  "id": 126495152112281,
+  "sha1": "84733c470d9b"
+ },
+ "CinderGoliathStrike_v3.ogg": {
+  "id": 116913866727461,
+  "sha1": "81ba04a65d9d"
+ },
+ "CinderGoliathHurt_v3.ogg": {
+  "id": 88177139212068,
+  "sha1": "4c16ffe37f08"
+ },
+ "CinderGoliathDeath_v3.ogg": {
+  "id": 107890106260964,
+  "sha1": "d2dd351e25bb"
+ },
+ "CinderGoliathIdle_v3.ogg": {
+  "id": 136649125798285,
+  "sha1": "3f100984dc2c"
+ },
+ "CinderGoliathStep_v3.ogg": {
+  "id": 108262078214754,
+  "sha1": "e986590928bf"
+ },
+ "StalkerHoundRoar_v4.ogg": {
+  "id": 82364971031187,
+  "sha1": "41ea89db872b"
+ },
+ "StalkerHoundAttack_v4.ogg": {
+  "id": 110883264718145,
+  "sha1": "250c25558784"
+ },
+ "StalkerHoundCharge_v4.ogg": {
+  "id": 139371451365565,
+  "sha1": "012e3916dd11"
+ },
+ "StalkerHoundSpit_v4.ogg": {
+  "id": 83437026990104,
+  "sha1": "5ff96b6d022c"
+ },
+ "StalkerHoundStrike_v4.ogg": {
+  "id": 79841473583211,
+  "sha1": "0fc1132ea2b0"
+ },
+ "StalkerHoundHurt_v4.ogg": {
+  "id": 97079195833326,
+  "sha1": "ea7d918d0929"
+ },
+ "StalkerHoundDeath_v4.ogg": {
+  "id": 82910357808063,
+  "sha1": "57d30c0f2081"
+ },
+ "StalkerHoundIdle_v4.ogg": {
+  "id": 134335252959449,
+  "sha1": "2ddf9c820720"
+ },
+ "StalkerHoundStep_v4.ogg": {
+  "id": 135710025996338,
+  "sha1": "d3c72608932f"
+ },
+ "NocturnalAlphaHoundRoar_v4.ogg": {
+  "id": 113824820854011,
+  "sha1": "7dd09c4501c9"
+ },
+ "NocturnalAlphaHoundAttack_v4.ogg": {
+  "id": 136883173222100,
+  "sha1": "2e1dd03b7c56"
+ },
+ "NocturnalAlphaHoundCharge_v4.ogg": {
+  "id": 128987358284867,
+  "sha1": "46b749b851a9"
+ },
+ "NocturnalAlphaHoundSpit_v4.ogg": {
+  "id": 114310928167989,
+  "sha1": "4b802aa86ce1"
+ },
+ "NocturnalAlphaHoundStrike_v4.ogg": {
+  "id": 82669766109137,
+  "sha1": "cf6eb97742ef"
+ },
+ "NocturnalAlphaHoundHurt_v4.ogg": {
+  "id": 77546802681390,
+  "sha1": "94b8da7537db"
+ },
+ "NocturnalAlphaHoundDeath_v4.ogg": {
+  "id": 70412127823757,
+  "sha1": "3583d83bd2f5"
+ },
+ "NocturnalAlphaHoundIdle_v4.ogg": {
+  "id": 71666848495746,
+  "sha1": "c1406a53af93"
+ },
+ "NocturnalAlphaHoundStep_v4.ogg": {
+  "id": 85407797770825,
+  "sha1": "fddb82601c00"
+ },
+ "RukoLurkerRoar_v4.ogg": {
+  "id": 111404508785640,
+  "sha1": "6dae3c59f362"
+ },
+ "RukoLurkerAttack_v4.ogg": {
+  "id": 124436625689170,
+  "sha1": "8f9b525f95b1"
+ },
+ "RukoLurkerCharge_v4.ogg": {
+  "id": 119503947418526,
+  "sha1": "d3f972cfabcd"
+ },
+ "RukoLurkerSpit_v4.ogg": {
+  "id": 78439120141065,
+  "sha1": "33230f14c2a2"
+ },
+ "RukoLurkerStrike_v4.ogg": {
+  "id": 109706141627548,
+  "sha1": "5bac0bbbe5b8"
+ },
+ "RukoLurkerHurt_v4.ogg": {
+  "id": 117395824874863,
+  "sha1": "7be33932b60e"
+ },
+ "RukoLurkerDeath_v4.ogg": {
+  "id": 130842847704167,
+  "sha1": "452a22f1e587"
+ },
+ "RukoLurkerIdle_v4.ogg": {
+  "id": 113897400139665,
+  "sha1": "fdf8bded7bb7"
+ },
+ "RukoLurkerStep_v4.ogg": {
+  "id": 93498274790219,
+  "sha1": "763a4a20dafb"
+ },
+ "ArmoredBehemothRoar_v4.ogg": {
+  "id": 124062408593444,
+  "sha1": "0aff2a32d6b3"
+ },
+ "ArmoredBehemothAttack_v4.ogg": {
+  "id": 139654683055076,
+  "sha1": "2e7443963e9e"
+ },
+ "ArmoredBehemothCharge_v4.ogg": {
+  "id": 93233133097685,
+  "sha1": "f985f964ffae"
+ },
+ "ArmoredBehemothSpit_v4.ogg": {
+  "id": 110555559812529,
+  "sha1": "6fb4e3880a32"
+ },
+ "ArmoredBehemothStrike_v4.ogg": {
+  "id": 135466901113658,
+  "sha1": "e31aa8311811"
+ },
+ "ArmoredBehemothHurt_v4.ogg": {
+  "id": 94128632487521,
+  "sha1": "56b1326a5d97"
+ },
+ "ArmoredBehemothDeath_v4.ogg": {
+  "id": 137188559818670,
+  "sha1": "c9e10395bad2"
+ },
+ "ArmoredBehemothIdle_v4.ogg": {
+  "id": 136269270404183,
+  "sha1": "ece4e91cdcdd"
+ },
+ "ArmoredBehemothStep_v4.ogg": {
+  "id": 131832011713170,
+  "sha1": "5c52c6539094"
+ },
+ "CiliwungCrawlerRoar_v4.ogg": {
+  "id": 83452411108364,
+  "sha1": "0ca5d9916880"
+ },
+ "CiliwungCrawlerAttack_v4.ogg": {
+  "id": 118493449245518,
+  "sha1": "ba6a2085ae62"
+ },
+ "CiliwungCrawlerCharge_v4.ogg": {
+  "id": 88412038468858,
+  "sha1": "f221ae59d6ca"
+ },
+ "CiliwungCrawlerSpit_v4.ogg": {
+  "id": 124376578828968,
+  "sha1": "bcb38daa372a"
+ },
+ "CiliwungCrawlerStrike_v4.ogg": {
+  "id": 137155482830752,
+  "sha1": "bb949f9c4eb6"
+ },
+ "CiliwungCrawlerHurt_v4.ogg": {
+  "id": 80204945827890,
+  "sha1": "b4ef502c1017"
+ },
+ "CiliwungCrawlerDeath_v4.ogg": {
+  "id": 85533845531044,
+  "sha1": "03ad86c3563a"
+ },
+ "CiliwungCrawlerIdle_v4.ogg": {
+  "id": 88876532450114,
+  "sha1": "bdcf2af64cb6"
+ },
+ "CiliwungCrawlerStep_v4.ogg": {
+  "id": 133243529448844,
+  "sha1": "73c4afd161e5"
+ },
+ "WendigoWalkerRoar_v4.ogg": {
+  "id": 82126422967495,
+  "sha1": "a5f1d04d49a2"
+ },
+ "WendigoWalkerAttack_v4.ogg": {
+  "id": 72322698928224,
+  "sha1": "b3691038d696"
+ },
+ "WendigoWalkerCharge_v4.ogg": {
+  "id": 138070608091310,
+  "sha1": "f4b9aff9a4d2"
+ },
+ "WendigoWalkerSpit_v4.ogg": {
+  "id": 121128156506215,
+  "sha1": "200d4e268570"
+ },
+ "WendigoWalkerStrike_v4.ogg": {
+  "id": 110168779791988,
+  "sha1": "eb3ea784f071"
+ },
+ "WendigoWalkerHurt_v4.ogg": {
+  "id": 83834017624364,
+  "sha1": "8a71472036ae"
+ },
+ "WendigoWalkerDeath_v4.ogg": {
+  "id": 77809001039149,
+  "sha1": "71e4409cbe58"
+ },
+ "WendigoWalkerIdle_v4.ogg": {
+  "id": 77282710723875,
+  "sha1": "9ad66ddf3a65"
+ },
+ "WendigoWalkerStep_v4.ogg": {
+  "id": 71873092762380,
+  "sha1": "a437f02ea3a9"
+ },
+ "CinderGoliathRoar_v4.ogg": {
+  "id": 139316598094330,
+  "sha1": "6bfcc4d4bd9d"
+ },
+ "CinderGoliathAttack_v4.ogg": {
+  "id": 74127297509463,
+  "sha1": "9891f9e7e41d"
+ },
+ "CinderGoliathCharge_v4.ogg": {
+  "id": 137170265998071,
+  "sha1": "ecbe53fac376"
+ },
+ "CinderGoliathSpit_v4.ogg": {
+  "id": 75507704638403,
+  "sha1": "5922872e3b59"
+ },
+ "CinderGoliathStrike_v4.ogg": {
+  "id": 83320213540605,
+  "sha1": "7edd0184fb69"
+ },
+ "CinderGoliathHurt_v4.ogg": {
+  "id": 96674648584065,
+  "sha1": "1b7d309b6dd9"
+ },
+ "CinderGoliathDeath_v4.ogg": {
+  "id": 132861018563276,
+  "sha1": "0011320d8ca2"
+ },
+ "CinderGoliathIdle_v4.ogg": {
+  "id": 91341410630282,
+  "sha1": "d0a231bcefb9"
+ },
+ "CinderGoliathStep_v4.ogg": {
+  "id": 134154095844136,
+  "sha1": "39a322c3a6f3"
+ }
+}

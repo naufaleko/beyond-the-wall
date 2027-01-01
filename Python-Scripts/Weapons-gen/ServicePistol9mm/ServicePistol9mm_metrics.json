@@ -1,0 +1,129 @@
+{
+  "name": "ServicePistol9mm",
+  "units": "Roblox studs, Handle local space (+Y up, -Z forward)",
+  "boundsSize": [
+    0.34,
+    1.2142,
+    1.68
+  ],
+  "targetBounds": [
+    0.34,
+    1.32,
+    1.68
+  ],
+  "boundsDelta": [
+    0.0,
+    -0.1058,
+    0.0
+  ],
+  "boundsMin": [
+    -0.17,
+    -0.5222,
+    -1.32
+  ],
+  "boundsMax": [
+    0.17,
+    0.692,
+    0.36
+  ],
+  "proportionMode": "reference-drawing",
+  "triangles": {
+    "total": 1800,
+    "LowerFrame": 560,
+    "LeatherPistolGrip": 288,
+    "TriggerGuard": 140,
+    "Trigger": 124,
+    "SlideUpper": 360,
+    "CeramicTopRidge": 28,
+    "BarrelInner": 120,
+    "IronSights": 80,
+    "DetachableMag9mm": 100
+  },
+  "attachments": {
+    "MuzzleAttachment": {
+      "position": [
+        0.0,
+        0.54,
+        -1.32
+      ],
+      "rotDeg": [
+        0,
+        0,
+        0
+      ]
+    },
+    "LeftGripAttachment": {
+      "position": [
+        -0.06,
+        -0.22,
+        -0.22
+      ],
+      "rotDeg": [
+        0,
+        -18,
+        6
+      ]
+    },
+    "MagWellAttachment": {
+      "position": [
+        0.0,
+        -0.4467,
+        0.1019
+      ],
+      "rotDeg": [
+        0,
+        0,
+        0
+      ]
+    },
+    "EjectionAttachment": {
+      "position": [
+        0.117,
+        0.5773,
+        -0.5342
+      ],
+      "rotDeg": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "toolGrip": {
+    "position": [
+      0.0,
+      -0.22,
+      -0.18
+    ]
+  },
+  "r15": {
+    "handleInTorsoSpace": [
+      0.16,
+      0.74,
+      -1.45
+    ],
+    "rightArm": {
+      "shoulderToWrist": 1.424,
+      "maxReach": 2.071,
+      "reachable": true
+    },
+    "leftArm": {
+      "shoulderToWrist": 1.7497,
+      "maxReach": 2.071,
+      "reachable": true
+    },
+    "gripAttachment": {
+      "position": [
+        0,
+        -0.175,
+        0
+      ],
+      "rotDeg": [
+        -90,
+        0,
+        0
+      ]
+    }
+  },
+  "gltfYaw180": false
+}

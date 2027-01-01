@@ -1,0 +1,466 @@
+[
+  {
+    "key": "GS_DuelGuard_Left",
+    "gripShift": 0.0,
+    "legShort": 0.001,
+    "fistGap": 0.0,
+    "wristBend": {
+      "Right": [
+        37,
+        53
+      ],
+      "Left": [
+        40,
+        96
+      ]
+    },
+    "wristTwist": {
+      "Right": [
+        61,
+        63
+      ],
+      "Left": [
+        65,
+        67
+      ]
+    },
+    "elbow": {
+      "Right": [
+        42,
+        43
+      ],
+      "Left": [
+        63,
+        65
+      ]
+    },
+    "maxStep": [
+      0,
+      "RightLowerLeg",
+      93
+    ],
+    "inside": {}
+  },
+  {
+    "key": "GS_DuelAttack_Left",
+    "gripShift": 0.337,
+    "legShort": 0.069,
+    "fistGap": 0.0,
+    "wristBend": {
+      "Right": [
+        55,
+        45
+      ],
+      "Left": [
+        49,
+        52
+      ]
+    },
+    "wristTwist": {
+      "Right": [
+        102,
+        41
+      ],
+      "Left": [
+        102,
+        52
+      ]
+    },
+    "elbow": {
+      "Right": [
+        23,
+        55
+      ],
+      "Left": [
+        23,
+        89
+      ]
+    },
+    "maxStep": [
+      35,
+      "LeftHand",
+      42
+    ],
+    "inside": {
+      "arm>UpperTorso": [
+        0.23,
+        27,
+        56
+      ]
+    },
+    "edgeOff": 11,
+    "topTipSpeed": [
+      100,
+      59
+    ]
+  },
+  {
+    "key": "GS_DuelAttack_Left_Heavy",
+    "gripShift": 0.341,
+    "legShort": 0.145,
+    "fistGap": 0.0,
+    "wristBend": {
+      "Right": [
+        55,
+        69
+      ],
+      "Left": [
+        48,
+        78
+      ]
+    },
+    "wristTwist": {
+      "Right": [
+        98,
+        62
+      ],
+      "Left": [
+        97,
+        77
+      ]
+    },
+    "elbow": {
+      "Right": [
+        23,
+        56
+      ],
+      "Left": [
+        23,
+        90
+      ]
+    },
+    "maxStep": [
+      34,
+      "LeftHand",
+      63
+    ],
+    "inside": {
+      "arm>UpperTorso": [
+        0.27,
+        45,
+        81
+      ]
+    },
+    "edgeOff": 18,
+    "topTipSpeed": [
+      86,
+      85
+    ]
+  },
+  {
+    "key": "GS_DuelGuard_Right",
+    "gripShift": 0.011,
+    "legShort": 0.0,
+    "fistGap": 0.0,
+    "wristBend": {
+      "Right": [
+        52,
+        52
+      ],
+      "Left": [
+        32,
+        58
+      ]
+    },
+    "wristTwist": {
+      "Right": [
+        18,
+        64
+      ],
+      "Left": [
+        56,
+        39
+      ]
+    },
+    "elbow": {
+      "Right": [
+        56,
+        57
+      ],
+      "Left": [
+        62,
+        63
+      ]
+    },
+    "maxStep": [
+      0,
+      "RightHand",
+      96
+    ],
+    "inside": {}
+  },
+  {
+    "key": "GS_DuelAttack_Right",
+    "gripShift": 0.086,
+    "legShort": 0.031,
+    "fistGap": 0.0,
+    "wristBend": {
+      "Right": [
+        70,
+        32
+      ],
+      "Left": [
+        52,
+        40
+      ]
+    },
+    "wristTwist": {
+      "Right": [
+        80,
+        49
+      ],
+      "Left": [
+        125,
+        41
+      ]
+    },
+    "elbow": {
+      "Right": [
+        27,
+        59
+      ],
+      "Left": [
+        56,
+        99
+      ]
+    },
+    "maxStep": [
+      16,
+      "LeftUpperArm",
+      43
+    ],
+    "inside": {
+      "arm>UpperTorso": [
+        0.18,
+        27,
+        57
+      ],
+      "sword>UpperTorso": [
+        0.1,
+        45,
+        52
+      ]
+    },
+    "edgeOff": 5,
+    "topTipSpeed": [
+      100,
+      59
+    ]
+  },
+  {
+    "key": "GS_DuelAttack_Right_Heavy",
+    "gripShift": 0.087,
+    "legShort": 0.281,
+    "fistGap": 0.0,
+    "wristBend": {
+      "Right": [
+        71,
+        51
+      ],
+      "Left": [
+        54,
+        63
+      ]
+    },
+    "wristTwist": {
+      "Right": [
+        80,
+        75
+      ],
+      "Left": [
+        128,
+        62
+      ]
+    },
+    "elbow": {
+      "Right": [
+        24,
+        58
+      ],
+      "Left": [
+        56,
+        101
+      ]
+    },
+    "maxStep": [
+      19,
+      "LeftHand",
+      63
+    ],
+    "inside": {
+      "arm>UpperTorso": [
+        0.17,
+        46,
+        82
+      ],
+      "sword>UpperTorso": [
+        0.11,
+        67,
+        80
+      ]
+    },
+    "edgeOff": 9,
+    "topTipSpeed": [
+      86,
+      85
+    ]
+  },
+  {
+    "key": "GS_DuelGuard_Top",
+    "gripShift": 0.022,
+    "legShort": 0.0,
+    "fistGap": 0.0,
+    "wristBend": {
+      "Right": [
+        42,
+        40
+      ],
+      "Left": [
+        18,
+        60
+      ]
+    },
+    "wristTwist": {
+      "Right": [
+        25,
+        31
+      ],
+      "Left": [
+        32,
+        26
+      ]
+    },
+    "elbow": {
+      "Right": [
+        56,
+        59
+      ],
+      "Left": [
+        77,
+        78
+      ]
+    },
+    "maxStep": [
+      0,
+      "RightLowerArm",
+      95
+    ],
+    "inside": {}
+  },
+  {
+    "key": "GS_DuelAttack_Top",
+    "gripShift": 0.078,
+    "legShort": 0.0,
+    "fistGap": 0.0,
+    "wristBend": {
+      "Right": [
+        55,
+        18
+      ],
+      "Left": [
+        38,
+        51
+      ]
+    },
+    "wristTwist": {
+      "Right": [
+        56,
+        51
+      ],
+      "Left": [
+        94,
+        53
+      ]
+    },
+    "elbow": {
+      "Right": [
+        26,
+        63
+      ],
+      "Left": [
+        49,
+        82
+      ]
+    },
+    "maxStep": [
+      17,
+      "LeftHand",
+      42
+    ],
+    "inside": {
+      "sword>Head": [
+        0.07,
+        23,
+        36
+      ],
+      "arm>Head": [
+        0.11,
+        24,
+        29
+      ]
+    },
+    "edgeOff": 12,
+    "topTipSpeed": [
+      106,
+      37
+    ]
+  },
+  {
+    "key": "GS_DuelAttack_Top_Heavy",
+    "gripShift": 0.148,
+    "legShort": 0.16,
+    "fistGap": 0.0,
+    "wristBend": {
+      "Right": [
+        53,
+        62
+      ],
+      "Left": [
+        38,
+        42
+      ]
+    },
+    "wristTwist": {
+      "Right": [
+        68,
+        78
+      ],
+      "Left": [
+        91,
+        78
+      ]
+    },
+    "elbow": {
+      "Right": [
+        24,
+        62
+      ],
+      "Left": [
+        41,
+        83
+      ]
+    },
+    "maxStep": [
+      21,
+      "LeftHand",
+      59
+    ],
+    "inside": {
+      "sword>Head": [
+        0.09,
+        33,
+        56
+      ],
+      "arm>Head": [
+        0.21,
+        36,
+        48
+      ]
+    },
+    "edgeOff": 30,
+    "topTipSpeed": [
+      94,
+      58
+    ]
+  }
+]

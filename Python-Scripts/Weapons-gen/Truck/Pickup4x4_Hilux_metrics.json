@@ -1,0 +1,165 @@
+{
+  "asset": "Pickup4x4_Hilux",
+  "blender": "5.2.6 LTS",
+  "units": "1 BU = 1 stud; values below are Roblox chassis-local (X, Y, Z)",
+  "body": {
+    "triangles": 7280,
+    "size_xyz": [
+      7.8,
+      6.4,
+      19.435
+    ],
+    "bbox_center_offset": [
+      0.0,
+      2.5,
+      0.032
+    ],
+    "objects": [
+      "ChassisFrame",
+      "RockSliderSteps",
+      "FrontClip",
+      "FacetedHood",
+      "CeramicHoodArmorPlates",
+      "SlattedArmoredGrille",
+      "HeadlightClusters",
+      "HeavySkidPlate",
+      "WedgedRamBumper",
+      "HexExoBullbar",
+      "ArmoredDoubleCab",
+      "CabGlass",
+      "BallisticWindshield",
+      "UpperVisorGuard",
+      "TacticalDashboard",
+      "SteeringWheel",
+      "RightAPillarArmoredSnorkel",
+      "HexRoofExoRack",
+      "ModularSupplyCases",
+      "RoofLedBarHousing",
+      "ArmoredWheelArchCowls",
+      "OpenTacticalBed",
+      "TailLightClusters",
+      "SlantedExoRollbar",
+      "ReinforcedTailgate",
+      "ArmoredRearBumper",
+      "TowHitchBall",
+      "HexFasteners"
+    ],
+    "triangles_per_part": {
+      "ChassisFrame": 320,
+      "RockSliderSteps": 232,
+      "FrontClip": 162,
+      "FacetedHood": 84,
+      "CeramicHoodArmorPlates": 118,
+      "SlattedArmoredGrille": 232,
+      "HeadlightClusters": 152,
+      "HeavySkidPlate": 68,
+      "WedgedRamBumper": 372,
+      "HexExoBullbar": 92,
+      "ArmoredDoubleCab": 1144,
+      "CabGlass": 60,
+      "BallisticWindshield": 76,
+      "UpperVisorGuard": 52,
+      "TacticalDashboard": 72,
+      "SteeringWheel": 152,
+      "RightAPillarArmoredSnorkel": 152,
+      "HexRoofExoRack": 396,
+      "ModularSupplyCases": 288,
+      "RoofLedBarHousing": 180,
+      "ArmoredWheelArchCowls": 144,
+      "OpenTacticalBed": 300,
+      "TailLightClusters": 264,
+      "SlantedExoRollbar": 316,
+      "ReinforcedTailgate": 92,
+      "ArmoredRearBumper": 136,
+      "TowHitchBall": 120,
+      "HexFasteners": 1504
+    }
+  },
+  "wheel": {
+    "triangles": 1180,
+    "radius": 1.85,
+    "size_xyz": [
+      1.25,
+      3.7,
+      3.7
+    ]
+  },
+  "attachments": {
+    "WheelMountAtt_FL": [
+      -3.65,
+      -0.45,
+      -5.65
+    ],
+    "WheelMountAtt_FR": [
+      3.65,
+      -0.45,
+      -5.65
+    ],
+    "WheelMountAtt_RL": [
+      -3.65,
+      -0.45,
+      5.55
+    ],
+    "WheelMountAtt_RR": [
+      3.65,
+      -0.45,
+      5.55
+    ],
+    "DriverSeat": [
+      -1.35,
+      1.35,
+      -0.65
+    ],
+    "PassengerSeat": [
+      1.35,
+      1.35,
+      -0.65
+    ],
+    "SteeringWheel": [
+      -1.35,
+      2.35,
+      -2.15
+    ],
+    "TowHitchAtt": [
+      0.0,
+      -0.15,
+      9.6
+    ],
+    "Headlight_L": [
+      -2.35,
+      1.35,
+      -8.92
+    ],
+    "Headlight_R": [
+      2.35,
+      1.35,
+      -8.92
+    ],
+    "RoofLedBar": [
+      0.0,
+      5.45,
+      -2.55
+    ],
+    "BrakeLight_L": [
+      -2.7,
+      1.65,
+      9.22
+    ],
+    "BrakeLight_R": [
+      2.7,
+      1.65,
+      9.22
+    ]
+  },
+  "checks": {
+    "body_tris_in_5500_9000": true,
+    "wheel_tris_in_750_1200": true,
+    "wheel_poses_tested": 324,
+    "wheel_pose_collisions": 0,
+    "collision_samples": [],
+    "seat_envelope_clear": {
+      "DriverSeat": true,
+      "PassengerSeat": true
+    }
+  }
+}

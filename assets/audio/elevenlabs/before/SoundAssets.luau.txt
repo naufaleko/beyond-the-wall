@@ -1,0 +1,222 @@
+--!strict
+
+export type SoundBusName =
+	"SG_Weapons"
+	| "SG_MeleeDuel"
+	| "SG_Monsters"
+	| "SG_Vitals"
+	| "SG_UI"
+	| "SG_Ambience"
+
+export type RollOffPreset = {
+	Min: number,
+	Max: number,
+}
+
+local SoundAssets = {}
+
+SoundAssets.BusList = table.freeze({
+	"SG_Weapons",
+	"SG_MeleeDuel",
+	"SG_Monsters",
+	"SG_Vitals",
+	"SG_UI",
+	"SG_Ambience",
+}) :: { SoundBusName }
+
+SoundAssets.BusDefaultVolumes = table.freeze({
+	SG_Weapons = 1.0,
+	SG_MeleeDuel = 1.0,
+	SG_Monsters = 0.55,
+	SG_Vitals = 1.0,
+	SG_UI = 1.0,
+	SG_Ambience = 1.0,
+})
+
+-- Open frontier PvPvE requires gunfire to carry across zones (240 studs) while reload foley stays intimate
+SoundAssets.RollOff = table.freeze({
+	Gunfire = table.freeze({ Min = 20, Max = 240 }) :: RollOffPreset,
+	MonsterHeavy = table.freeze({ Min = 12, Max = 115 }) :: RollOffPreset,
+	MonsterMedium = table.freeze({ Min = 10, Max = 80 }) :: RollOffPreset,
+	CombatClose = table.freeze({ Min = 14, Max = 78 }) :: RollOffPreset,
+	LootDrop = table.freeze({ Min = 10, Max = 68 }) :: RollOffPreset,
+	FoleyClose = table.freeze({ Min = 8, Max = 48 }) :: RollOffPreset,
+	TacticalFoley = table.freeze({ Min = 8, Max = 44 }) :: RollOffPreset,
+})
+
+-- Primary clip ID per key; SoundVariants holds the full variant pool, Seek, and Gain for each key
+SoundAssets.Ids = table.freeze({
+	Swish = "rbxassetid://9126014020",
+	HeavyWhoosh = "rbxassetid://9120729007",
+	MetalHitA = "rbxassetid://9113133643",
+	MetalHitB = "rbxassetid://9113500863",
+	MetalImpact = "rbxassetid://9125672562",
+	MetalDuel = "rbxassetid://9119072674",
+	SteelDraw = "rbxassetid://9119742967",
+	SteelShift = "rbxassetid://9119743392",
+	ShieldBreakMetal = "rbxassetid://9116673944",
+	FleshSlashA = "rbxassetid://9114485429",
+	FleshSlashB = "rbxassetid://9114484359",
+	FleshSlashC = "rbxassetid://9114484901",
+	FleshSlashD = "rbxassetid://9114485646",
+	FleshStabA = "rbxassetid://9114486948",
+	FleshStabB = "rbxassetid://9114487162",
+	SquishyBoneA = "rbxassetid://9120572784",
+	SquishyBoneB = "rbxassetid://9120572970",
+	BoneCrack = "rbxassetid://9113582284",
+	BootKickA = "rbxassetid://9113529162",
+	BootKickB = "rbxassetid://9113529624",
+	BodyImpact = "rbxassetid://9113510368",
+	BodyThudHeavy = "rbxassetid://9117969717",
+	BodyThudCrack = "rbxassetid://9113480915",
+
+	HeartbeatLoop = "rbxassetid://9043365993",
+	BreathExhale = "rbxassetid://9113586280",
+	BreathGasp = "rbxassetid://9125572450",
+
+	PistolFireA = "rbxassetid://9117397321",
+	PistolFireB = "rbxassetid://9119295553",
+	RifleFire = "rbxassetid://9113198012",
+	RifleCrack = "rbxassetid://9113177810",
+	SniperFire = "rbxassetid://9118173988",
+	ShotgunFireCore = "rbxassetid://9114716022",
+	ShotgunFireHeavyA = "rbxassetid://9114722577",
+	ShotgunFireHeavyB = "rbxassetid://9112912379",
+	SMGFireA = "rbxassetid://9114692535",
+	SMGFireB = "rbxassetid://9114692321",
+	GunMechSnap = "rbxassetid://9119135785",
+	GunOutdoorTail = "rbxassetid://9114720370",
+	FinisherGunExec = "rbxassetid://9119297472",
+	GunDryFire = "rbxassetid://9118138693",
+	GunEquip = "rbxassetid://9117888652",
+	GunLatchClick = "rbxassetid://9126029394",
+	GunMagOut = "rbxassetid://9113104337",
+	GunMagIn = "rbxassetid://9113104335",
+	GunMagSlap = "rbxassetid://9117396164",
+	GunShellInsert = "rbxassetid://9120407587",
+	GunSlideRack = "rbxassetid://9112913564",
+	GunBoltSlap = "rbxassetid://9116728376",
+	ShotgunPumpBack = "rbxassetid://9112913483",
+	ShotgunPumpForward = "rbxassetid://9112910245",
+	GunTacticalTopUp = "rbxassetid://9114704338",
+	ShellCasingDrop = "rbxassetid://9113631067",
+
+	BulletHitFleshA = "rbxassetid://9118167124",
+	BulletHitFleshB = "rbxassetid://9118168014",
+	BulletHitFleshC = "rbxassetid://9118167591",
+	BulletClothTapA = "rbxassetid://9113534108",
+	BulletClothTapB = "rbxassetid://9113823418",
+	BulletClothTapC = "rbxassetid://9113822732",
+	BulletVestCoat = "rbxassetid://9113514100",
+	BulletHitHeadshotLatch = "rbxassetid://9113511790",
+	BulletHitMetal = "rbxassetid://9113634065",
+	BulletMetalPingA = "rbxassetid://9117387954",
+	BulletMetalPingB = "rbxassetid://9117387948",
+	BulletHitMetalScatter = "rbxassetid://9116547504",
+	BulletHitDirtStoneA = "rbxassetid://9118597103",
+	BulletHitDirtStoneB = "rbxassetid://9118598722",
+	BulletDirtCrispA = "rbxassetid://9118598729",
+	BulletDirtCrispB = "rbxassetid://9118768256",
+	BulletHitPlaster = "rbxassetid://9114032158",
+	BulletHitWood = "rbxassetid://9120888980",
+	BulletWoodSnap = "rbxassetid://9113581977",
+
+	HitTorsoRibcage = "rbxassetid://9118167788",
+	HitTorsoGutA = "rbxassetid://9114482566",
+	HitTorsoGutB = "rbxassetid://9114482147",
+	HitTorsoForceful = "rbxassetid://9113510526",
+	HitLimbNarrowA = "rbxassetid://9113510643",
+	HitLimbNarrowB = "rbxassetid://9113485712",
+	HitLimbMetalFlesh = "rbxassetid://9113500973",
+	ShotgunConcussSubA = "rbxassetid://9116973607",
+	ShotgunConcussSubB = "rbxassetid://9116973348",
+	ShotgunGoreBurst = "rbxassetid://9120627691",
+	ShotgunDebrisBlast = "rbxassetid://9114086949",
+
+	MonsterFocusScan = "rbxassetid://9125981410",
+	FocusPing = "rbxassetid://116046084124523",
+	FocusScanSwell = "rbxassetid://9117963953",
+	MonsterFocusWhoosh = "rbxassetid://9125805579",
+	MonsterDodgeFlash = "rbxassetid://9119707271",
+	MonsterPerfectDodge = "rbxassetid://9119750131",
+	MonsterWeaponArmClunk = "rbxassetid://9116644054",
+	MonsterDeflect = "rbxassetid://9125669515",
+	MonsterBodyHit = "rbxassetid://9117969892",
+	MonsterPartTear = "rbxassetid://9125668055",
+	MonsterPartTearHeavy = "rbxassetid://9116546968",
+	MonsterWeakpointCrit = "rbxassetid://9119165650",
+	MonsterAcidDetonate = "rbxassetid://9119166199",
+	MonsterAcidSpit = "rbxassetid://9113989919",
+	MonsterAcidSplash = "rbxassetid://9119166195",
+	MonsterLegCripple = "rbxassetid://9126242477",
+	MonsterCarve = "rbxassetid://9114485854",
+
+	HoundAggro = "rbxassetid://9120038606",
+	HoundTelegraphMelee = "rbxassetid://9120038999",
+	HoundTelegraphSpit = "rbxassetid://9120038797",
+	HoundBiteSnap = "rbxassetid://9125466463",
+	HoundTeethSnap = "rbxassetid://9117394633",
+	HoundDeath = "rbxassetid://9125628981",
+	HoundFootstepFront = "rbxassetid://9125467664",
+	HoundFootstepRear = "rbxassetid://9114523358",
+
+	BehemothAggro = "rbxassetid://9116302511",
+	BehemothBellow = "rbxassetid://9113628549",
+	BehemothTelegraphMelee = "rbxassetid://9125470288",
+	BehemothTelegraphCharge = "rbxassetid://9125629224",
+	BehemothScrapeDirt = "rbxassetid://9114658416",
+	BehemothTelegraphSpit = "rbxassetid://9114630281",
+	BehemothGroanShort = "rbxassetid://9114627733",
+	BehemothGroundSlam = "rbxassetid://9118614718",
+	BehemothHornImpact = "rbxassetid://9116546637",
+	BehemothDeath = "rbxassetid://9113987603",
+	BehemothFootstepHeavy = "rbxassetid://9114078861",
+	BehemothArmorClank = "rbxassetid://9117652002",
+
+	MedGauzeTearA = "rbxassetid://9113836715",
+	MedGauzeTearB = "rbxassetid://9113836270",
+	MedClothCinch = "rbxassetid://9116257572",
+	MedVelcroStrapA = "rbxassetid://9113827004",
+	MedVelcroStrapB = "rbxassetid://9113826857",
+	MedSplintWood = "rbxassetid://9125407023",
+	MedCaseLatch = "rbxassetid://9125891976",
+	MedZipperFast = "rbxassetid://9113260699",
+	MedAutoinjectStim = "rbxassetid://9113070119",
+	MedAirBurstShort = "rbxassetid://9113052763",
+	MedSurgicalStapler = "rbxassetid://9113075419",
+	MedPneumaticSnap = "rbxassetid://9117052716",
+
+	TraumaBoneFracture = "rbxassetid://9120960025",
+	TraumaCartilageRip = "rbxassetid://9116146300",
+
+	FoleySatchelRummageA = "rbxassetid://9113241463",
+	FoleySatchelRummageB = "rbxassetid://9113242188",
+	FoleyCoinsPouch = "rbxassetid://9113849492",
+	FoleyChainRattle = "rbxassetid://9114764005",
+	FoleyGearBuckles = "rbxassetid://9125921369",
+
+	LootScrapDropA = "rbxassetid://9116617140",
+	LootScrapDropB = "rbxassetid://9116618323",
+	LootScrapGrab = "rbxassetid://9113759010",
+
+	ImpactLow = "rbxassetid://9125577419",
+	UiClick = "rbxassetid://9119717529",
+	ThrowableBeacon = "rbxassetid://9120456889",
+	GlassShatter = "rbxassetid://9114615010",
+	AcidSizzle = "rbxassetid://9113040409",
+	ShockBurst = "rbxassetid://9116275998",
+	ShockTail = "rbxassetid://9119992532",
+	BlastBody = "rbxassetid://9114086405",
+
+	StepConcrete = "rbxassetid://9114523161",
+	StepGravel = "rbxassetid://9125869107",
+	StepFoliage = "rbxassetid://9114518077",
+	StepSand = "rbxassetid://9118768537",
+	StepWood = "rbxassetid://9113481994",
+	StepMetal = "rbxassetid://9116635464",
+	StepWater = "rbxassetid://9117947034",
+
+	AlertTone = "rbxassetid://9120458059",
+})
+
+return table.freeze(SoundAssets)

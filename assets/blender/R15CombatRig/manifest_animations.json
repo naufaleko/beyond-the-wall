@@ -758,6 +758,138 @@
     "Priority": "Action3",
     "RightAssetId": 80607641604687
   },
+  "GS_DuelAttack_Left": {
+    "BaseDurationSec": 1.1167,
+    "DrivesLowerBody": true,
+    "FadeInSec": 0.06,
+    "FadeOutSec": 0.18,
+    "HasRecoveryTail": true,
+    "LeftAssetId": 88139576613904,
+    "Looped": false,
+    "Priority": "Action3",
+    "RightAssetId": 88139576613904
+  },
+  "GS_DuelAttack_Left_Heavy": {
+    "BaseDurationSec": 1.5833,
+    "DrivesLowerBody": true,
+    "FadeInSec": 0.06,
+    "FadeOutSec": 0.18,
+    "HasRecoveryTail": true,
+    "LeftAssetId": 83203865735661,
+    "Looped": false,
+    "Priority": "Action3",
+    "RightAssetId": 83203865735661
+  },
+  "GS_DuelAttack_Right": {
+    "BaseDurationSec": 1.1167,
+    "DrivesLowerBody": true,
+    "FadeInSec": 0.06,
+    "FadeOutSec": 0.18,
+    "HasRecoveryTail": true,
+    "LeftAssetId": 132214021390615,
+    "Looped": false,
+    "Priority": "Action3",
+    "RightAssetId": 132214021390615
+  },
+  "GS_DuelAttack_Right_Heavy": {
+    "BaseDurationSec": 1.5833,
+    "DrivesLowerBody": true,
+    "FadeInSec": 0.06,
+    "FadeOutSec": 0.18,
+    "HasRecoveryTail": true,
+    "LeftAssetId": 91610011356785,
+    "Looped": false,
+    "Priority": "Action3",
+    "RightAssetId": 91610011356785
+  },
+  "GS_DuelAttack_Top": {
+    "BaseDurationSec": 1.1167,
+    "DrivesLowerBody": true,
+    "FadeInSec": 0.06,
+    "FadeOutSec": 0.18,
+    "HasRecoveryTail": true,
+    "LeftAssetId": 96242384041804,
+    "Looped": false,
+    "Priority": "Action3",
+    "RightAssetId": 96242384041804
+  },
+  "GS_DuelAttack_Top_Heavy": {
+    "BaseDurationSec": 1.5833,
+    "DrivesLowerBody": true,
+    "FadeInSec": 0.06,
+    "FadeOutSec": 0.18,
+    "HasRecoveryTail": true,
+    "LeftAssetId": 87055102452294,
+    "Looped": false,
+    "Priority": "Action3",
+    "RightAssetId": 87055102452294
+  },
+  "GS_DuelGuard_Left": {
+    "BaseDurationSec": 1.6,
+    "DrivesLowerBody": false,
+    "FadeInSec": 0.12,
+    "FadeOutSec": 0.18,
+    "HasRecoveryTail": false,
+    "LeftAssetId": 104088637254706,
+    "Looped": true,
+    "Priority": "Action",
+    "RightAssetId": 104088637254706
+  },
+  "GS_DuelGuard_Right": {
+    "BaseDurationSec": 1.6,
+    "DrivesLowerBody": false,
+    "FadeInSec": 0.12,
+    "FadeOutSec": 0.18,
+    "HasRecoveryTail": false,
+    "LeftAssetId": 109494772231800,
+    "Looped": true,
+    "Priority": "Action",
+    "RightAssetId": 109494772231800
+  },
+  "GS_DuelGuard_Top": {
+    "BaseDurationSec": 1.6,
+    "DrivesLowerBody": false,
+    "FadeInSec": 0.12,
+    "FadeOutSec": 0.18,
+    "HasRecoveryTail": false,
+    "LeftAssetId": 140162955949267,
+    "Looped": true,
+    "Priority": "Action",
+    "RightAssetId": 140162955949267
+  },
+  "GS_DuelStance_Left": {
+    "BaseDurationSec": 1.6,
+    "DrivesLowerBody": false,
+    "FadeInSec": 0.12,
+    "FadeOutSec": 0.18,
+    "HasRecoveryTail": false,
+    "LeftAssetId": 82982530393201,
+    "Looped": true,
+    "Priority": "Action",
+    "RightAssetId": 82982530393201
+  },
+  "GS_DuelStance_Right": {
+    "BaseDurationSec": 1.6,
+    "DrivesLowerBody": false,
+    "FadeInSec": 0.12,
+    "FadeOutSec": 0.18,
+    "HasRecoveryTail": false,
+    "LeftAssetId": 136412950490662,
+    "Looped": true,
+    "Priority": "Action",
+    "RightAssetId": 136412950490662
+  },
+  "GS_DuelStance_Top": {
+    "BaseDurationSec": 1.6,
+    "DrivesLowerBody": false,
+    "FadeInSec": 0.12,
+    "FadeOutSec": 0.18,
+    "HasRecoveryTail": false,
+    "LeftAssetId": 130789241095847,
+    "Looped": true,
+    "Priority": "Action",
+    "RightAssetId": 130789241095847
+  },
   "Gun_EquipDraw": {
     "BaseDurationSec": 0.35,
     "DrivesLowerBody": false,

@@ -1,0 +1,34 @@
+{
+  "weaponId": "ScrapCombatKnife",
+  "verts": 555,
+  "tris": 1086,
+  "sizeStuds": [
+    0.2161,
+    1.85,
+    0.4593
+  ],
+  "robloxMeshOffsetFromHandle": [
+    0.0,
+    0.46,
+    0.0
+  ],
+  "attachments": {
+    "BladeBaseAttachment": [
+      0.0,
+      0.3427,
+      0.0
+    ],
+    "BladeTipAttachment": [
+      0.0,
+      1.385,
+      0.0398
+    ]
+  },
+  "bladeLengthStuds": 1.385,
+  "fitMode": "reference",
+  "targetSizeStuds": [
+    0.2,
+    1.85,
+    0.36
+  ]
+}

@@ -1,0 +1,713 @@
+--!strict
+
+export type SoundVariant = {
+	Id: string,
+	Seek: number,
+	Gain: number,
+}
+
+local SoundVariants = {}
+
+SoundVariants.PITCH_MIN = 0.82
+SoundVariants.PITCH_MAX = 1.18
+
+local VARIANTS_BY_KEY: { [string]: { SoundVariant } } = {
+	Swish = {
+		{ Id = "rbxassetid://9126014020", Seek = 0.05, Gain = 1.10 },
+		{ Id = "rbxassetid://9126013382", Seek = 0.08, Gain = 1.32 },
+		{ Id = "rbxassetid://9126013644", Seek = 0.10, Gain = 1.42 },
+		{ Id = "rbxassetid://9126013302", Seek = 0.08, Gain = 3.88 },
+	},
+	HeavyWhoosh = {
+		{ Id = "rbxassetid://9120729007", Seek = 0.08, Gain = 0.40 },
+		{ Id = "rbxassetid://9120729005", Seek = 0.16, Gain = 0.37 },
+		{ Id = "rbxassetid://9120728883", Seek = 0.11, Gain = 0.31 },
+		{ Id = "rbxassetid://9120728815", Seek = 0.08, Gain = 0.30 },
+		{ Id = "rbxassetid://9120729339", Seek = 0.08, Gain = 0.29 },
+	},
+	MetalHitA = {
+		{ Id = "rbxassetid://9113133643", Seek = 0.01, Gain = 2.28 },
+		{ Id = "rbxassetid://9113133597", Seek = 0.01, Gain = 2.72 },
+		{ Id = "rbxassetid://9125362690", Seek = 0.01, Gain = 2.97 },
+	},
+	MetalHitB = {
+		{ Id = "rbxassetid://9113500863", Seek = 0.01, Gain = 2.06 },
+		{ Id = "rbxassetid://9113500760", Seek = 0.01, Gain = 2.27 },
+		{ Id = "rbxassetid://9113500380", Seek = 0.01, Gain = 2.35 },
+		{ Id = "rbxassetid://9113500510", Seek = 0.01, Gain = 2.44 },
+	},
+	MetalImpact = {
+		{ Id = "rbxassetid://9125672562", Seek = 0.00, Gain = 1.36 },
+		{ Id = "rbxassetid://9125672726", Seek = 0.00, Gain = 1.37 },
+		{ Id = "rbxassetid://9125672731", Seek = 0.00, Gain = 1.39 },
+		{ Id = "rbxassetid://9125671932", Seek = 0.00, Gain = 1.82 },
+	},
+	MetalDuel = {
+		{ Id = "rbxassetid://9119072674", Seek = 0.00, Gain = 0.82 },
+		{ Id = "rbxassetid://9119072660", Seek = 0.01, Gain = 0.65 },
+		{ Id = "rbxassetid://9116688837", Seek = 0.01, Gain = 1.94 },
+	},
+	SteelDraw = {
+		{ Id = "rbxassetid://9119742967", Seek = 0.00, Gain = 0.72 },
+		{ Id = "rbxassetid://9119743883", Seek = 0.00, Gain = 0.53 },
+		{ Id = "rbxassetid://9119742538", Seek = 0.00, Gain = 0.51 },
+		{ Id = "rbxassetid://9119743648", Seek = 0.00, Gain = 0.42 },
+	},
+	SteelShift = {
+		{ Id = "rbxassetid://9119743392", Seek = 0.00, Gain = 2.91 },
+		{ Id = "rbxassetid://9119744718", Seek = 0.00, Gain = 3.17 },
+		{ Id = "rbxassetid://9119743543", Seek = 0.00, Gain = 3.22 },
+	},
+	ShieldBreakMetal = {
+		{ Id = "rbxassetid://9116673944", Seek = 0.01, Gain = 0.49 },
+		{ Id = "rbxassetid://9116673771", Seek = 0.01, Gain = 0.47 },
+		{ Id = "rbxassetid://9116673678", Seek = 0.01, Gain = 0.44 },
+	},
+	FleshSlashA = {
+		{ Id = "rbxassetid://9114485429", Seek = 0.05, Gain = 0.73 },
+		{ Id = "rbxassetid://9114484243", Seek = 0.11, Gain = 0.60 },
+	},
+	FleshSlashB = {
+		{ Id = "rbxassetid://9114484359", Seek = 0.14, Gain = 0.79 },
+		{ Id = "rbxassetid://9114483898", Seek = 0.14, Gain = 0.73 },
+	},
+	FleshSlashC = {
+		{ Id = "rbxassetid://9114484901", Seek = 0.14, Gain = 0.75 },
+		{ Id = "rbxassetid://9114485291", Seek = 0.11, Gain = 0.72 },
+	},
+	FleshSlashD = {
+		{ Id = "rbxassetid://9114485646", Seek = 0.26, Gain = 0.85 },
+		{ Id = "rbxassetid://9114484128", Seek = 0.56, Gain = 0.54 },
+	},
+	FleshStabA = {
+		{ Id = "rbxassetid://9114486948", Seek = 0.09, Gain = 1.03 },
+		{ Id = "rbxassetid://9114487427", Seek = 0.05, Gain = 0.97 },
+		{ Id = "rbxassetid://9114487054", Seek = 0.09, Gain = 1.15 },
+	},
+	FleshStabB = {
+		{ Id = "rbxassetid://9114487162", Seek = 0.09, Gain = 1.07 },
+		{ Id = "rbxassetid://9114487004", Seek = 0.05, Gain = 0.84 },
+		{ Id = "rbxassetid://9114487010", Seek = 0.09, Gain = 1.22 },
+	},
+	SquishyBoneA = {
+		{ Id = "rbxassetid://9120572784", Seek = 0.08, Gain = 0.44 },
+		{ Id = "rbxassetid://9113542386", Seek = 0.11, Gain = 0.29 },
+	},
+	SquishyBoneB = {
+		{ Id = "rbxassetid://9120572970", Seek = 0.03, Gain = 0.71 },
+		{ Id = "rbxassetid://9113546532", Seek = 0.03, Gain = 0.62 },
+	},
+	BoneCrack = {
+		{ Id = "rbxassetid://9113582284", Seek = 0.12, Gain = 0.80 },
+		{ Id = "rbxassetid://9120965777", Seek = 0.01, Gain = 0.55 },
+		{ Id = "rbxassetid://9120826936", Seek = 0.09, Gain = 0.52 },
+	},
+	BootKickA = {
+		{ Id = "rbxassetid://9113529162", Seek = 0.43, Gain = 1.01 },
+		{ Id = "rbxassetid://9113529434", Seek = 0.08, Gain = 1.02 },
+	},
+	BootKickB = {
+		{ Id = "rbxassetid://9113529624", Seek = 0.38, Gain = 1.03 },
+		{ Id = "rbxassetid://9113530903", Seek = 0.30, Gain = 2.03 },
+	},
+	BodyImpact = {
+		{ Id = "rbxassetid://9113510368", Seek = 0.01, Gain = 1.97 },
+		{ Id = "rbxassetid://9113510381", Seek = 0.03, Gain = 2.06 },
+		{ Id = "rbxassetid://9113510517", Seek = 0.01, Gain = 2.39 },
+	},
+	BodyThudHeavy = {
+		{ Id = "rbxassetid://9117969717", Seek = 0.03, Gain = 1.10 },
+		{ Id = "rbxassetid://9117969878", Seek = 0.01, Gain = 1.14 },
+	},
+	BodyThudCrack = {
+		{ Id = "rbxassetid://9113480915", Seek = 0.05, Gain = 0.72 },
+		{ Id = "rbxassetid://9113481839", Seek = 0.08, Gain = 1.89 },
+		{ Id = "rbxassetid://9113481039", Seek = 0.01, Gain = 2.38 },
+	},
+	BreathExhale = {
+		{ Id = "rbxassetid://9113586280", Seek = 0.03, Gain = 1.04 },
+		{ Id = "rbxassetid://9113585730", Seek = 0.11, Gain = 0.95 },
+		{ Id = "rbxassetid://9113585957", Seek = 0.11, Gain = 0.94 },
+	},
+	BreathGasp = {
+		{ Id = "rbxassetid://9125572450", Seek = 0.08, Gain = 1.67 },
+		{ Id = "rbxassetid://9125573322", Seek = 0.08, Gain = 1.73 },
+		{ Id = "rbxassetid://9125572759", Seek = 0.01, Gain = 3.02 },
+	},
+	PistolFireA = {
+		{ Id = "rbxassetid://9117397321", Seek = 0.01, Gain = 0.89 },
+		{ Id = "rbxassetid://9117397684", Seek = 0.01, Gain = 0.89 },
+	},
+	PistolFireB = {
+		{ Id = "rbxassetid://9119295553", Seek = 0.00, Gain = 1.01 },
+		{ Id = "rbxassetid://9117400892", Seek = 0.01, Gain = 0.87 },
+	},
+	RifleFire = {
+		{ Id = "rbxassetid://9113198012", Seek = 0.01, Gain = 0.72 },
+		{ Id = "rbxassetid://9113193315", Seek = 0.01, Gain = 0.71 },
+		{ Id = "rbxassetid://9113193653", Seek = 0.01, Gain = 0.71 },
+		{ Id = "rbxassetid://9113176384", Seek = 0.01, Gain = 0.69 },
+	},
+	RifleCrack = {
+		{ Id = "rbxassetid://9113177810", Seek = 0.01, Gain = 0.80 },
+		{ Id = "rbxassetid://9113188670", Seek = 0.01, Gain = 0.56 },
+	},
+	SniperFire = {
+		{ Id = "rbxassetid://9118173988", Seek = 0.01, Gain = 1.06 },
+		{ Id = "rbxassetid://9118174272", Seek = 0.01, Gain = 1.06 },
+		{ Id = "rbxassetid://9118173739", Seek = 0.01, Gain = 1.06 },
+		{ Id = "rbxassetid://9118173992", Seek = 0.01, Gain = 1.08 },
+	},
+	ShotgunFireCore = {
+		{ Id = "rbxassetid://9114716022", Seek = 1.57, Gain = 0.30 },
+		{ Id = "rbxassetid://9114712727", Seek = 1.62, Gain = 0.28 },
+		{ Id = "rbxassetid://9114707172", Seek = 1.06, Gain = 0.22 },
+	},
+	ShotgunFireHeavyA = {
+		{ Id = "rbxassetid://9114722577", Seek = 1.39, Gain = 0.60 },
+		{ Id = "rbxassetid://9114706105", Seek = 1.06, Gain = 0.55 },
+	},
+	ShotgunFireHeavyB = {
+		{ Id = "rbxassetid://9112912379", Seek = 0.01, Gain = 1.10 },
+	},
+	SMGFireA = {
+		{ Id = "rbxassetid://9114692535", Seek = 0.00, Gain = 1.25 },
+		{ Id = "rbxassetid://9114693225", Seek = 0.00, Gain = 2.01 },
+	},
+	SMGFireB = {
+		{ Id = "rbxassetid://9114692321", Seek = 0.00, Gain = 1.11 },
+		{ Id = "rbxassetid://9114693708", Seek = 0.00, Gain = 2.23 },
+	},
+	GunMechSnap = {
+		{ Id = "rbxassetid://9119135785", Seek = 0.00, Gain = 1.00 },
+		{ Id = "rbxassetid://9116347612", Seek = 0.18, Gain = 0.88 },
+	},
+	GunOutdoorTail = {
+		{ Id = "rbxassetid://9114720370", Seek = 0.17, Gain = 0.47 },
+		{ Id = "rbxassetid://9114551929", Seek = 0.01, Gain = 0.26 },
+	},
+	FinisherGunExec = {
+		{ Id = "rbxassetid://9119297472", Seek = 0.00, Gain = 0.88 },
+		{ Id = "rbxassetid://9119296692", Seek = 0.00, Gain = 0.87 },
+	},
+	GunDryFire = {
+		{ Id = "rbxassetid://9118138693", Seek = 0.01, Gain = 1.11 },
+		{ Id = "rbxassetid://9119717950", Seek = 0.03, Gain = 1.35 },
+	},
+	GunEquip = {
+		{ Id = "rbxassetid://9117888652", Seek = 0.01, Gain = 1.88 },
+		{ Id = "rbxassetid://9114004212", Seek = 0.26, Gain = 0.52 },
+	},
+	GunLatchClick = {
+		{ Id = "rbxassetid://9126029394", Seek = 0.05, Gain = 2.43 },
+	},
+	GunMagOut = {
+		{ Id = "rbxassetid://9113104337", Seek = 0.01, Gain = 1.01 },
+		{ Id = "rbxassetid://9113104176", Seek = 0.03, Gain = 0.75 },
+	},
+	GunMagIn = {
+		{ Id = "rbxassetid://9113104335", Seek = 0.01, Gain = 1.12 },
+		{ Id = "rbxassetid://9113104208", Seek = 0.01, Gain = 0.62 },
+	},
+	GunMagSlap = {
+		{ Id = "rbxassetid://9117396164", Seek = 0.87, Gain = 2.92 },
+	},
+	GunShellInsert = {
+		{ Id = "rbxassetid://9120407587", Seek = 0.03, Gain = 0.76 },
+		{ Id = "rbxassetid://9120409020", Seek = 0.03, Gain = 0.73 },
+	},
+	GunSlideRack = {
+		{ Id = "rbxassetid://9112913564", Seek = 0.01, Gain = 2.50 },
+	},
+	GunBoltSlap = {
+		{ Id = "rbxassetid://9116728376", Seek = 0.01, Gain = 2.27 },
+		{ Id = "rbxassetid://9116722779", Seek = 0.01, Gain = 2.29 },
+	},
+	ShotgunPumpBack = {
+		{ Id = "rbxassetid://9112913483", Seek = 0.01, Gain = 2.52 },
+	},
+	ShotgunPumpForward = {
+		{ Id = "rbxassetid://9112910245", Seek = 0.01, Gain = 2.73 },
+	},
+	GunTacticalTopUp = {
+		{ Id = "rbxassetid://9114704338", Seek = 1.02, Gain = 1.61 },
+	},
+	ShellCasingDrop = {
+		{ Id = "rbxassetid://9113631067", Seek = 0.01, Gain = 1.35 },
+		{ Id = "rbxassetid://9113631202", Seek = 0.01, Gain = 1.39 },
+		{ Id = "rbxassetid://9113631584", Seek = 0.01, Gain = 1.59 },
+		{ Id = "rbxassetid://9113631610", Seek = 0.01, Gain = 1.71 },
+	},
+	BulletHitFleshA = {
+		{ Id = "rbxassetid://9118167124", Seek = 0.34, Gain = 1.13 },
+	},
+	BulletHitFleshB = {
+		{ Id = "rbxassetid://9118168014", Seek = 0.23, Gain = 1.73 },
+	},
+	BulletHitFleshC = {
+		{ Id = "rbxassetid://9118167591", Seek = 0.16, Gain = 1.27 },
+		{ Id = "rbxassetid://9118167969", Seek = 0.32, Gain = 1.72 },
+	},
+	BulletClothTapA = {
+		{ Id = "rbxassetid://9113534108", Seek = 0.47, Gain = 1.32 },
+		{ Id = "rbxassetid://9119313205", Seek = 0.13, Gain = 0.46 },
+	},
+	BulletClothTapB = {
+		{ Id = "rbxassetid://9113823418", Seek = 0.28, Gain = 2.93 },
+	},
+	BulletClothTapC = {
+		{ Id = "rbxassetid://9113822732", Seek = 0.05, Gain = 1.49 },
+	},
+	BulletVestCoat = {
+		{ Id = "rbxassetid://9113514100", Seek = 0.01, Gain = 0.91 },
+		{ Id = "rbxassetid://9119312076", Seek = 0.00, Gain = 0.74 },
+	},
+	BulletHitHeadshotLatch = {
+		{ Id = "rbxassetid://9113511790", Seek = 0.01, Gain = 0.79 },
+		{ Id = "rbxassetid://9113502506", Seek = 0.01, Gain = 0.78 },
+	},
+	BulletHitMetal = {
+		{ Id = "rbxassetid://9113634065", Seek = 0.13, Gain = 1.09 },
+		{ Id = "rbxassetid://9116673915", Seek = 0.01, Gain = 0.72 },
+	},
+	BulletMetalPingA = {
+		{ Id = "rbxassetid://9117387954", Seek = 0.01, Gain = 1.00 },
+		{ Id = "rbxassetid://9113133466", Seek = 0.01, Gain = 2.03 },
+	},
+	BulletMetalPingB = {
+		{ Id = "rbxassetid://9117387948", Seek = 0.01, Gain = 1.02 },
+		{ Id = "rbxassetid://9117387956", Seek = 0.01, Gain = 0.86 },
+	},
+	BulletHitMetalScatter = {
+		{ Id = "rbxassetid://9116547504", Seek = 0.18, Gain = 1.50 },
+		{ Id = "rbxassetid://9125669267", Seek = 0.00, Gain = 1.97 },
+	},
+	BulletHitDirtStoneA = {
+		{ Id = "rbxassetid://9118597103", Seek = 0.01, Gain = 1.05 },
+		{ Id = "rbxassetid://9118598240", Seek = 0.01, Gain = 0.73 },
+	},
+	BulletHitDirtStoneB = {
+		{ Id = "rbxassetid://9118598722", Seek = 0.03, Gain = 1.00 },
+		{ Id = "rbxassetid://9118597467", Seek = 0.01, Gain = 1.51 },
+	},
+	BulletDirtCrispA = {
+		{ Id = "rbxassetid://9118598729", Seek = 0.01, Gain = 0.84 },
+		{ Id = "rbxassetid://9118598470", Seek = 0.01, Gain = 1.26 },
+		{ Id = "rbxassetid://9114109952", Seek = 0.01, Gain = 3.68 },
+	},
+	BulletDirtCrispB = {
+		{ Id = "rbxassetid://9118768256", Seek = 0.21, Gain = 3.67 },
+	},
+	BulletHitPlaster = {
+		{ Id = "rbxassetid://9114032158", Seek = 0.01, Gain = 1.42 },
+	},
+	BulletHitWood = {
+		{ Id = "rbxassetid://9120888980", Seek = 0.01, Gain = 0.46 },
+		{ Id = "rbxassetid://9120888847", Seek = 0.01, Gain = 0.28 },
+	},
+	BulletWoodSnap = {
+		{ Id = "rbxassetid://9113581977", Seek = 0.23, Gain = 0.91 },
+		{ Id = "rbxassetid://9120888730", Seek = 0.01, Gain = 0.42 },
+	},
+	HitTorsoRibcage = {
+		{ Id = "rbxassetid://9118167788", Seek = 0.01, Gain = 1.99 },
+	},
+	HitTorsoGutA = {
+		{ Id = "rbxassetid://9114482566", Seek = 0.01, Gain = 1.00 },
+	},
+	HitTorsoGutB = {
+		{ Id = "rbxassetid://9114482147", Seek = 0.28, Gain = 1.04 },
+	},
+	HitTorsoForceful = {
+		{ Id = "rbxassetid://9113510526", Seek = 0.01, Gain = 0.95 },
+		{ Id = "rbxassetid://9113510525", Seek = 0.01, Gain = 1.14 },
+	},
+	HitLimbNarrowA = {
+		{ Id = "rbxassetid://9113510643", Seek = 0.01, Gain = 1.11 },
+	},
+	HitLimbNarrowB = {
+		{ Id = "rbxassetid://9113485712", Seek = 0.01, Gain = 1.76 },
+	},
+	HitLimbMetalFlesh = {
+		{ Id = "rbxassetid://9113500973", Seek = 0.01, Gain = 1.00 },
+		{ Id = "rbxassetid://9113500744", Seek = 0.01, Gain = 0.99 },
+		{ Id = "rbxassetid://9113500520", Seek = 0.01, Gain = 1.19 },
+	},
+	ShotgunConcussSubA = {
+		{ Id = "rbxassetid://9116973607", Seek = 0.01, Gain = 1.09 },
+		{ Id = "rbxassetid://9116973611", Seek = 0.01, Gain = 1.19 },
+	},
+	ShotgunConcussSubB = {
+		{ Id = "rbxassetid://9116973348", Seek = 0.01, Gain = 1.07 },
+		{ Id = "rbxassetid://9116973852", Seek = 0.01, Gain = 1.08 },
+	},
+	ShotgunGoreBurst = {
+		{ Id = "rbxassetid://9120627691", Seek = 0.01, Gain = 0.60 },
+		{ Id = "rbxassetid://9120086769", Seek = 0.05, Gain = 0.25 },
+	},
+	ShotgunDebrisBlast = {
+		{ Id = "rbxassetid://9114086949", Seek = 0.01, Gain = 0.45 },
+		{ Id = "rbxassetid://9114086583", Seek = 0.01, Gain = 0.44 },
+	},
+	MonsterFocusScan = {
+		{ Id = "rbxassetid://9125981410", Seek = 0.41, Gain = 0.90 },
+	},
+	FocusPing = {
+		{ Id = "rbxassetid://116046084124523", Seek = 0, Gain = 0.45 },
+	},
+	FocusScanSwell = {
+		{ Id = "rbxassetid://9117963953", Seek = 0.3, Gain = 0.4 },
+	},
+	MonsterFocusWhoosh = {
+		{ Id = "rbxassetid://9125805579", Seek = 0.10, Gain = 0.82 },
+	},
+	MonsterDodgeFlash = {
+		{ Id = "rbxassetid://9119707271", Seek = 0.08, Gain = 0.58 },
+	},
+	MonsterPerfectDodge = {
+		{ Id = "rbxassetid://9119750131", Seek = 0.03, Gain = 2.46 },
+		{ Id = "rbxassetid://9119749931", Seek = 0.03, Gain = 2.69 },
+	},
+	MonsterWeaponArmClunk = {
+		{ Id = "rbxassetid://9116644054", Seek = 0.17, Gain = 0.32 },
+	},
+	MonsterDeflect = {
+		{ Id = "rbxassetid://9125669515", Seek = 0.00, Gain = 0.30 },
+		{ Id = "rbxassetid://9125670740", Seek = 0.00, Gain = 0.30 },
+	},
+	MonsterBodyHit = {
+		{ Id = "rbxassetid://9117969892", Seek = 0.03, Gain = 1.09 },
+		{ Id = "rbxassetid://9117970227", Seek = 0.01, Gain = 1.14 },
+		{ Id = "rbxassetid://9117969584", Seek = 0.03, Gain = 1.18 },
+	},
+	MonsterPartTear = {
+		{ Id = "rbxassetid://9125668055", Seek = 0.28, Gain = 0.97 },
+		{ Id = "rbxassetid://9125666248", Seek = 0.20, Gain = 1.07 },
+	},
+	MonsterPartTearHeavy = {
+		{ Id = "rbxassetid://9116546968", Seek = 0.15, Gain = 1.02 },
+		{ Id = "rbxassetid://9116547012", Seek = 0.15, Gain = 1.09 },
+		{ Id = "rbxassetid://9116546593", Seek = 0.15, Gain = 1.11 },
+	},
+	MonsterWeakpointCrit = {
+		{ Id = "rbxassetid://9119165650", Seek = 0.20, Gain = 0.82 },
+		{ Id = "rbxassetid://9116276051", Seek = 0.03, Gain = 0.72 },
+	},
+	MonsterAcidDetonate = {
+		{ Id = "rbxassetid://9119166199", Seek = 0.10, Gain = 0.97 },
+		{ Id = "rbxassetid://9119166424", Seek = 0.18, Gain = 0.93 },
+	},
+	MonsterAcidSpit = {
+		{ Id = "rbxassetid://9113989919", Seek = 0.05, Gain = 1.37 },
+		{ Id = "rbxassetid://9113991846", Seek = 0.05, Gain = 0.44 },
+	},
+	MonsterAcidSplash = {
+		{ Id = "rbxassetid://9119166195", Seek = 0.28, Gain = 0.82 },
+	},
+	MonsterLegCripple = {
+		{ Id = "rbxassetid://9126242477", Seek = 0.18, Gain = 0.73 },
+		{ Id = "rbxassetid://9120805690", Seek = 0.03, Gain = 1.42 },
+	},
+	MonsterCarve = {
+		{ Id = "rbxassetid://9114485854", Seek = 0.21, Gain = 0.89 },
+		{ Id = "rbxassetid://9114483471", Seek = 0.18, Gain = 1.47 },
+	},
+	HoundAggro = {
+		{ Id = "rbxassetid://9120038606", Seek = 0.18, Gain = 0.46 },
+	},
+	HoundTelegraphMelee = {
+		{ Id = "rbxassetid://9120038999", Seek = 0.13, Gain = 0.45 },
+		{ Id = "rbxassetid://9120039885", Seek = 0.23, Gain = 3.76 },
+	},
+	HoundTelegraphSpit = {
+		{ Id = "rbxassetid://9120038797", Seek = 0.13, Gain = 1.28 },
+	},
+	HoundBiteSnap = {
+		{ Id = "rbxassetid://9125466463", Seek = 0.03, Gain = 1.07 },
+	},
+	HoundTeethSnap = {
+		{ Id = "rbxassetid://9117394633", Seek = 0.05, Gain = 1.25 },
+	},
+	HoundDeath = {
+		{ Id = "rbxassetid://9125628981", Seek = 0.20, Gain = 0.82 },
+		{ Id = "rbxassetid://9120038597", Seek = 0.18, Gain = 0.36 },
+	},
+	HoundFootstepFront = {
+		{ Id = "rbxassetid://9125467664", Seek = 0.01, Gain = 0.95 },
+		{ Id = "rbxassetid://9114523345", Seek = 0.01, Gain = 3.79 },
+	},
+	HoundFootstepRear = {
+		{ Id = "rbxassetid://9114523358", Seek = 0.01, Gain = 4.33 },
+	},
+	BehemothAggro = {
+		{ Id = "rbxassetid://9116302511", Seek = 0.08, Gain = 1.37 },
+		{ Id = "rbxassetid://9113985604", Seek = 0.05, Gain = 2.09 },
+	},
+	BehemothBellow = {
+		{ Id = "rbxassetid://9113628549", Seek = 0.20, Gain = 1.27 },
+		{ Id = "rbxassetid://9113628951", Seek = 1.16, Gain = 0.61 },
+	},
+	BehemothTelegraphMelee = {
+		{ Id = "rbxassetid://9125470288", Seek = 0.13, Gain = 0.84 },
+		{ Id = "rbxassetid://9116302323", Seek = 0.03, Gain = 1.20 },
+	},
+	BehemothTelegraphCharge = {
+		{ Id = "rbxassetid://9125629224", Seek = 0.33, Gain = 0.28 },
+		{ Id = "rbxassetid://9125629454", Seek = 0.38, Gain = 0.26 },
+	},
+	BehemothScrapeDirt = {
+		{ Id = "rbxassetid://9114658416", Seek = 0.13, Gain = 2.06 },
+	},
+	BehemothTelegraphSpit = {
+		{ Id = "rbxassetid://9114630281", Seek = 0.08, Gain = 0.41 },
+		{ Id = "rbxassetid://9114628598", Seek = 0.05, Gain = 0.35 },
+	},
+	BehemothGroanShort = {
+		{ Id = "rbxassetid://9114627733", Seek = 0.01, Gain = 0.39 },
+		{ Id = "rbxassetid://9125470306", Seek = 0.08, Gain = 0.29 },
+	},
+	BehemothGroundSlam = {
+		{ Id = "rbxassetid://9118614718", Seek = 0.18, Gain = 1.02 },
+		{ Id = "rbxassetid://9120769331", Seek = 0.18, Gain = 0.79 },
+	},
+	BehemothHornImpact = {
+		{ Id = "rbxassetid://9116546637", Seek = 0.15, Gain = 1.01 },
+		{ Id = "rbxassetid://9125661443", Seek = 0.18, Gain = 1.16 },
+	},
+	BehemothDeath = {
+		{ Id = "rbxassetid://9113987603", Seek = 0.58, Gain = 0.62 },
+		{ Id = "rbxassetid://9113980512", Seek = 0.01, Gain = 0.51 },
+	},
+	BehemothFootstepHeavy = {
+		{ Id = "rbxassetid://9114078861", Seek = 0.01, Gain = 1.47 },
+		{ Id = "rbxassetid://9114080709", Seek = 0.01, Gain = 2.24 },
+		{ Id = "rbxassetid://9114080859", Seek = 0.01, Gain = 2.30 },
+		{ Id = "rbxassetid://9114081009", Seek = 0.01, Gain = 2.35 },
+	},
+	BehemothArmorClank = {
+		{ Id = "rbxassetid://9117652002", Seek = 0.23, Gain = 2.39 },
+		{ Id = "rbxassetid://9117652348", Seek = 0.18, Gain = 2.90 },
+	},
+	MedGauzeTearA = {
+		{ Id = "rbxassetid://9113836715", Seek = 0.03, Gain = 1.66 },
+	},
+	MedGauzeTearB = {
+		{ Id = "rbxassetid://9113836270", Seek = 0.01, Gain = 1.91 },
+	},
+	MedClothCinch = {
+		{ Id = "rbxassetid://9116257572", Seek = 0.00, Gain = 1.65 },
+	},
+	MedVelcroStrapA = {
+		{ Id = "rbxassetid://9113827004", Seek = 0.01, Gain = 0.72 },
+	},
+	MedVelcroStrapB = {
+		{ Id = "rbxassetid://9113826857", Seek = 0.01, Gain = 0.60 },
+	},
+	MedSplintWood = {
+		{ Id = "rbxassetid://9125407023", Seek = 0.13, Gain = 0.82 },
+		{ Id = "rbxassetid://9125407169", Seek = 0.20, Gain = 0.71 },
+	},
+	MedCaseLatch = {
+		{ Id = "rbxassetid://9125891976", Seek = 0.84, Gain = 1.28 },
+	},
+	MedZipperFast = {
+		{ Id = "rbxassetid://9113260699", Seek = 0.05, Gain = 0.66 },
+	},
+	MedAutoinjectStim = {
+		{ Id = "rbxassetid://9113070119", Seek = 0.26, Gain = 2.48 },
+		{ Id = "rbxassetid://9113069681", Seek = 0.18, Gain = 3.71 },
+	},
+	MedAirBurstShort = {
+		{ Id = "rbxassetid://9113052763", Seek = 0.05, Gain = 1.45 },
+	},
+	MedSurgicalStapler = {
+		{ Id = "rbxassetid://9113075419", Seek = 0.11, Gain = 0.98 },
+		{ Id = "rbxassetid://9113075882", Seek = 0.11, Gain = 0.81 },
+		{ Id = "rbxassetid://9113075143", Seek = 0.08, Gain = 1.50 },
+	},
+	MedPneumaticSnap = {
+		{ Id = "rbxassetid://9117052716", Seek = 0.05, Gain = 0.98 },
+		{ Id = "rbxassetid://9113076053", Seek = 0.11, Gain = 0.89 },
+	},
+	TraumaBoneFracture = {
+		{ Id = "rbxassetid://9120960025", Seek = 0.18, Gain = 0.59 },
+		{ Id = "rbxassetid://9113225476", Seek = 0.01, Gain = 0.41 },
+	},
+	TraumaCartilageRip = {
+		{ Id = "rbxassetid://9116146300", Seek = 1.66, Gain = 1.13 },
+		{ Id = "rbxassetid://9114741191", Seek = 0.30, Gain = 0.32 },
+	},
+	FoleySatchelRummageA = {
+		{ Id = "rbxassetid://9113241463", Seek = 0.10, Gain = 1.02 },
+	},
+	FoleySatchelRummageB = {
+		{ Id = "rbxassetid://9113242188", Seek = 0.26, Gain = 0.81 },
+	},
+	FoleyCoinsPouch = {
+		{ Id = "rbxassetid://9113849492", Seek = 0.01, Gain = 0.71 },
+	},
+	FoleyChainRattle = {
+		{ Id = "rbxassetid://9114764005", Seek = 0.00, Gain = 0.51 },
+		{ Id = "rbxassetid://9116635534", Seek = 0.13, Gain = 0.20 },
+	},
+	FoleyGearBuckles = {
+		{ Id = "rbxassetid://9125921369", Seek = 1.10, Gain = 0.60 },
+		{ Id = "rbxassetid://9125921121", Seek = 1.02, Gain = 0.60 },
+	},
+	LootScrapDropA = {
+		{ Id = "rbxassetid://9116617140", Seek = 0.01, Gain = 1.57 },
+		{ Id = "rbxassetid://9116616884", Seek = 0.00, Gain = 1.83 },
+	},
+	LootScrapDropB = {
+		{ Id = "rbxassetid://9116618323", Seek = 0.26, Gain = 1.74 },
+	},
+	LootScrapGrab = {
+		{ Id = "rbxassetid://9113759010", Seek = 0.87, Gain = 1.92 },
+		{ Id = "rbxassetid://9113759326", Seek = 0.61, Gain = 1.97 },
+	},
+	ImpactLow = {
+		{ Id = "rbxassetid://9125577419", Seek = 0.25, Gain = 1.01 },
+		{ Id = "rbxassetid://9125577695", Seek = 0.20, Gain = 1.14 },
+	},
+	UiClick = {
+		{ Id = "rbxassetid://9119717529", Seek = 0.00, Gain = 0.62 },
+		{ Id = "rbxassetid://9119717523", Seek = 0.00, Gain = 0.61 },
+	},
+	ThrowableBeacon = {
+		{ Id = "rbxassetid://9120456889", Seek = 0.11, Gain = 0.46 },
+	},
+	GlassShatter = {
+		{ Id = "rbxassetid://9114615010", Seek = 0.28, Gain = 1.08 },
+		{ Id = "rbxassetid://9114173350", Seek = 0.51, Gain = 0.92 },
+	},
+	AcidSizzle = {
+		{ Id = "rbxassetid://9113040409", Seek = 0.70, Gain = 1.53 },
+	},
+	ShockBurst = {
+		{ Id = "rbxassetid://9116275998", Seek = 0.23, Gain = 0.90 },
+		{ Id = "rbxassetid://9116279560", Seek = 0.14, Gain = 1.18 },
+		{ Id = "rbxassetid://9116279339", Seek = 0.00, Gain = 3.62 },
+	},
+	ShockTail = {
+		{ Id = "rbxassetid://9119992532", Seek = 0.03, Gain = 0.97 },
+		{ Id = "rbxassetid://9114277402", Seek = 0.14, Gain = 0.96 },
+		{ Id = "rbxassetid://9114277338", Seek = 0.14, Gain = 1.13 },
+	},
+	BlastBody = {
+		{ Id = "rbxassetid://9114086405", Seek = 0.01, Gain = 0.85 },
+		{ Id = "rbxassetid://9114086455", Seek = 0.01, Gain = 0.81 },
+	},
+	StepConcrete = {
+		{ Id = "rbxassetid://9114523161", Seek = 0.01, Gain = 0.84 },
+		{ Id = "rbxassetid://9114523629", Seek = 0.01, Gain = 1.20 },
+		{ Id = "rbxassetid://9114523612", Seek = 0.01, Gain = 0.66 },
+		{ Id = "rbxassetid://9114523636", Seek = 0.01, Gain = 0.65 },
+	},
+	StepGravel = {
+		{ Id = "rbxassetid://9125869107", Seek = 0.00, Gain = 1.14 },
+		{ Id = "rbxassetid://9125869108", Seek = 0.00, Gain = 1.37 },
+	},
+	StepFoliage = {
+		{ Id = "rbxassetid://9114518077", Seek = 0.01, Gain = 1.90 },
+		{ Id = "rbxassetid://9114515381", Seek = 0.03, Gain = 0.47 },
+	},
+	StepSand = {
+		{ Id = "rbxassetid://9118768537", Seek = 0.41, Gain = 0.65 },
+		{ Id = "rbxassetid://9118768545", Seek = 0.11, Gain = 0.35 },
+		{ Id = "rbxassetid://9118768199", Seek = 0.30, Gain = 0.32 },
+	},
+	StepWood = {
+		{ Id = "rbxassetid://9113481994", Seek = 0.08, Gain = 1.39 },
+		{ Id = "rbxassetid://9113225979", Seek = 0.01, Gain = 0.28 },
+		{ Id = "rbxassetid://9113225986", Seek = 0.03, Gain = 0.27 },
+	},
+	StepMetal = {
+		{ Id = "rbxassetid://9116635464", Seek = 0.10, Gain = 0.80 },
+		{ Id = "rbxassetid://9125661438", Seek = 0.00, Gain = 0.53 },
+		{ Id = "rbxassetid://9116523708", Seek = 0.05, Gain = 0.37 },
+	},
+	StepWater = {
+		{ Id = "rbxassetid://9117947034", Seek = 0.13, Gain = 0.83 },
+		{ Id = "rbxassetid://9117946658", Seek = 0.03, Gain = 3.57 },
+	},
+	AlertTone = {
+		{ Id = "rbxassetid://9120458059", Seek = 0.60, Gain = 1.82 },
+	},
+}
+
+local BY_PRIMARY: { [string]: { SoundVariant } } = {}
+for _, list in VARIANTS_BY_KEY do
+	for _, entry in list do
+		table.freeze(entry)
+	end
+	table.freeze(list)
+	if #list > 0 then
+		BY_PRIMARY[list[1].Id] = list
+	end
+end
+table.freeze(VARIANTS_BY_KEY)
+table.freeze(BY_PRIMARY)
+
+SoundVariants.ByKey = VARIANTS_BY_KEY
+
+local rng = Random.new()
+local lastPicked: { [string]: SoundVariant } = {}
+
+function SoundVariants.ForPrimary(soundId: string): { SoundVariant }?
+	return BY_PRIMARY[soundId]
+end
+
+function SoundVariants.Pick(soundId: string, isReady: ((string) -> boolean)?): SoundVariant?
+	local list = BY_PRIMARY[soundId]
+	if not list or #list == 0 then
+		return nil
+	end
+
+	local pool: { SoundVariant }
+	if isReady then
+		local ready: { SoundVariant } = {}
+		for _, variant in list do
+			if isReady(variant.Id) then
+				table.insert(ready, variant)
+			end
+		end
+		if #ready == 0 then
+			local fallback = list[1]
+			lastPicked[soundId] = fallback
+			return fallback
+		end
+		pool = ready
+	else
+		pool = list
+	end
+
+	local chosen: SoundVariant
+	if #pool == 1 then
+		chosen = pool[1]
+	else
+		local prev = lastPicked[soundId]
+		local prevIdx: number? = nil
+		if prev then
+			for i, variant in pool do
+				if variant == prev then
+					prevIdx = i
+					break
+				end
+			end
+		end
+		if prevIdx then
+			local idx = rng:NextInteger(1, #pool - 1)
+			if idx >= prevIdx then
+				idx += 1
+			end
+			chosen = pool[idx]
+		else
+			chosen = pool[rng:NextInteger(1, #pool)]
+		end
+	end
+
+	lastPicked[soundId] = chosen
+	return chosen
+end
+
+return table.freeze(SoundVariants)

@@ -1,0 +1,66 @@
+{
+  "monster": "CiliwungCrawler",
+  "fps": 60,
+  "clips": {
+    "CiliwungCrawler_Idle": {
+      "frames": 240,
+      "seconds": 4.0,
+      "loop": true
+    },
+    "CiliwungCrawler_Walk": {
+      "frames": 32,
+      "seconds": 0.5333,
+      "loop": true
+    },
+    "CiliwungCrawler_Run": {
+      "frames": 18,
+      "seconds": 0.3,
+      "loop": true
+    },
+    "CiliwungCrawler_TurnL": {
+      "frames": 14,
+      "seconds": 0.2333,
+      "loop": true
+    },
+    "CiliwungCrawler_TurnR": {
+      "frames": 14,
+      "seconds": 0.2333,
+      "loop": true
+    },
+    "CiliwungCrawler_Attack1": {
+      "frames": 99,
+      "seconds": 1.65,
+      "loop": false
+    },
+    "CiliwungCrawler_Attack2": {
+      "frames": 96,
+      "seconds": 1.6,
+      "loop": false
+    },
+    "CiliwungCrawler_Attack3": {
+      "frames": 117,
+      "seconds": 1.95,
+      "loop": false
+    },
+    "CiliwungCrawler_Stagger": {
+      "frames": 46,
+      "seconds": 0.7667,
+      "loop": false
+    },
+    "CiliwungCrawler_ProwlL": {
+      "frames": 28,
+      "seconds": 0.4667,
+      "loop": true
+    },
+    "CiliwungCrawler_ProwlR": {
+      "frames": 28,
+      "seconds": 0.4667,
+      "loop": true
+    },
+    "CiliwungCrawler_Pin": {
+      "frames": 42,
+      "seconds": 0.7,
+      "loop": true
+    }
+  }
+}

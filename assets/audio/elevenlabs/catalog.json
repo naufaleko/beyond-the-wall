@@ -1,0 +1,1807 @@
+[
+ {
+  "key": "MetalImpact",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Huge steel weapon smashing into a steel plate, hard clang with heavy low body, gritty ring, close-mic"
+ },
+ {
+  "key": "MetalDuel",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Two steel swords meeting edge on edge, loud pure metallic ring, sharp attack, long clean resonance"
+ },
+ {
+  "key": "SteelDraw",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Long steel sword drawn from a metal scabbard, smooth rising scrape, bright ring at the end, close-mic"
+ },
+ {
+  "key": "ShieldBreakMetal",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Steel shield shattering under a heavy blow, loud metal crunch, broken plates clattering down"
+ },
+ {
+  "key": "PistolFireA",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "One loud handgun shot fired close to the microphone, explosive sharp crack, punchy low thump, quick decay"
+ },
+ {
+  "key": "PistolFireB",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "One loud heavy .45 pistol shot, hard crack with a deep chest thump, short outdoor tail, close-mic"
+ },
+ {
+  "key": "RifleFire",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "One loud battle rifle shot, violent supersonic crack, strong low punch, outdoor tail, close-mic"
+ },
+ {
+  "key": "SniperFire",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "One loud .50 caliber sniper rifle shot, massive explosive boom, sharp crack, long rolling outdoor echo"
+ },
+ {
+  "key": "ShotgunFireCore",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "One loud 12 gauge shotgun blast, explosive crack with deep heavy boom, close-mic, short tail"
+ },
+ {
+  "key": "ShotgunFireHeavyA",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "One huge sawed-off shotgun blast, brutal low boom, distorted punch, short tail"
+ },
+ {
+  "key": "ShotgunFireHeavyB",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "One loud double barrel shotgun blast, thick explosive bang, heavy bass body, outdoor tail"
+ },
+ {
+  "key": "GunOutdoorTail",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Distant gunshot echo rolling across an empty city, low rumbling tail only, fading away"
+ },
+ {
+  "key": "FinisherGunExec",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "One pistol shot fired point blank, brutal loud bang, dull muffled thump, short ringing tail"
+ },
+ {
+  "key": "MonsterPartTear",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Thick armor plate ripped off a machine, screeching tearing metal, bolts snapping, heavy clatter"
+ },
+ {
+  "key": "MonsterPartTearHeavy",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Massive steel armor torn from a giant machine, deep groaning metal tear, loud snap, heavy crash on the ground"
+ },
+ {
+  "key": "MonsterAcidDetonate",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Pressurized acid tank exploding, wet burst with a deep pop, liquid spraying and corrosive hiss"
+ },
+ {
+  "key": "BehemothAggro",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Gigantic mechanical beast waking up with a deep distorted roar, grinding metal, hydraulic pressure, terrifying"
+ },
+ {
+  "key": "BehemothBellow",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Gigantic war machine bellowing like a furnace horn, very deep distorted blast, rattling metal, menacing"
+ },
+ {
+  "key": "BehemothHornImpact",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Giant steel horns ramming a concrete wall, deep crushing impact, metal groan, rubble falling"
+ },
+ {
+  "key": "BehemothDeath",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Gigantic mechanical beast dying, deep distorted groan falling in pitch, engines winding down, heavy metal collapse"
+ },
+ {
+  "key": "HoundMech.roar",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Mechanical beast roar, deep distorted robotic growl, grinding metal throat, menacing, rising into a harsh metallic screech"
+ },
+ {
+  "key": "HoundDeath",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Robotic hound dying, distorted mechanical shriek breaking up, servos failing, electric sputter, power down"
+ },
+ {
+  "key": "ShockBurst",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Loud electric shock bomb burst, violent zap crack with a deep punch, crackling arcs"
+ },
+ {
+  "key": "ShockTail",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Electric arcs crackling and fading out, sparse sharp zaps, buzzing tail"
+ },
+ {
+  "key": "BlastBody",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Hand grenade explosion, hard loud blast with deep bass body, dirt and debris falling"
+ },
+ {
+  "key": "sfx.swing.energy",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Stylized fantasy energy greatsword swing, fiery roaring whoosh with a bright searing tail, powerful, clean"
+ },
+ {
+  "key": "sfx.hit.metal",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Stylized heavy magic weapon hitting metal, punchy bright clang with a short energy ring, action game"
+ },
+ {
+  "key": "sfx.hit.heavy",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Stylized giant warhammer impact, huge punchy thud with a deep metallic boom, powerful, action game"
+ },
+ {
+  "key": "sfx.hit.shock",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Stylized electric shock impact, punchy zap burst with crackling arcs, tight low thump, action game"
+ },
+ {
+  "key": "sfx.slam.rock",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Ground breaking under a giant hammer, rocks cracking and splitting loudly, heavy stone debris falling"
+ },
+ {
+  "key": "sfx.slam.deep",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Enormous deep impact boom, hard punchy attack, powerful low body, short rumble tail"
+ },
+ {
+  "key": "sfx.charge.rumble",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Deep energy weapon charging, low pulsing rumble slowly rising in power, ominous"
+ },
+ {
+  "key": "sfx.charge.full",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Stylized perfect parry, bright crystalline metal chime with a punchy impact, clear ringing tail, action game"
+ },
+ {
+  "key": "Slam.concrete",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Concrete slab smashed by a huge weight, violent crunching crack, heavy chunks and rubble falling, loud"
+ },
+ {
+  "key": "Slam.steel",
+  "seconds": 2.1,
+  "loop": false,
+  "prompt": "Multi-ton steel machine dropped on the ground, massive dull metal slam, heavy armor plates rattling, deep"
+ },
+ {
+  "key": "HeavyWhoosh",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Heavy greatsword swinging through the air, deep powerful whoosh with airy edge, one pass, close-mic"
+ },
+ {
+  "key": "MetalHitA",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Heavy steel sword clashing against a steel blade, hard sharp transient, short gritty metallic ring, close-mic, dry"
+ },
+ {
+  "key": "MetalHitB",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Steel blade blocked by a steel blade, dull heavy clank, short scrape, little ring, close-mic, dry"
+ },
+ {
+  "key": "FleshSlashA",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Blade slicing into thick meat, wet tearing cut with a dull body thump, single hit, close-mic, dry"
+ },
+ {
+  "key": "FleshSlashB",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Sharp knife slashing raw meat, quick wet rip, crisp, single cut, close-mic, dry"
+ },
+ {
+  "key": "FleshSlashC",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Heavy cleaver chopping deep into flesh, wet crunch and thud, single hit, close-mic, dry"
+ },
+ {
+  "key": "FleshSlashD",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Long sword slash across a body, fast wet slice with cloth tearing, single hit, close-mic, dry"
+ },
+ {
+  "key": "FleshStabA",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Blade stabbing deep into flesh, wet puncture with a dull thud, single hit, close-mic, dry"
+ },
+ {
+  "key": "FleshStabB",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Sword thrust through a body and pulled out, wet squelch, sliding metal, close-mic, dry"
+ },
+ {
+  "key": "SquishyBoneA",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Wet bone and flesh crushed, squishy crunch, single hit, close-mic, dry"
+ },
+ {
+  "key": "SquishyBoneB",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Limb torn apart, wet gristle snapping and squelching, short, close-mic, dry"
+ },
+ {
+  "key": "BoneCrack",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Thick bone snapping in half, loud dry crack, single hit, close-mic"
+ },
+ {
+  "key": "BootKickA",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Heavy leather boot kicking a body hard, solid thud with a leather slap, close-mic, dry"
+ },
+ {
+  "key": "BootKickB",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Boot stomping on a chest, deep dull thump with cloth and gear rustle, close-mic, dry"
+ },
+ {
+  "key": "BodyImpact",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Hard punch to a human torso, tight meaty thud, close-mic, dry"
+ },
+ {
+  "key": "BodyThudHeavy",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Heavy human body slamming on the ground, deep thud with gear rattle, close-mic, dry"
+ },
+ {
+  "key": "BodyThudCrack",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Body hitting concrete hard, heavy thud with a bone crack, close-mic, dry"
+ },
+ {
+  "key": "BreathExhale",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Exhausted man exhaling heavily once, breathy, close-mic, dry"
+ },
+ {
+  "key": "BreathGasp",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Man gasping for air sharply once after nearly passing out, close-mic, dry"
+ },
+ {
+  "key": "SMGFireA",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "One loud submachine gun shot, tight sharp crack, punchy, fast decay, close-mic"
+ },
+ {
+  "key": "SMGFireB",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "One loud compact automatic gun shot, snappy metallic bang with bolt clack, fast decay, close-mic"
+ },
+ {
+  "key": "RifleCrack",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Supersonic bullet crack, one very sharp loud snap, short outdoor slap echo"
+ },
+ {
+  "key": "ShellCasingDrop",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Single brass bullet casing dropping on concrete, bright small metallic bounces, close-mic"
+ },
+ {
+  "key": "BulletHitMetal",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Loud bullet impact on a heavy steel plate, hard metallic clang with a sharp ping, short ring, close-mic"
+ },
+ {
+  "key": "BulletMetalPingA",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Bullet ricocheting off steel, sharp ping with a fast whining tail, close-mic"
+ },
+ {
+  "key": "BulletMetalPingB",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Bullet striking thin sheet metal, bright tinny ping, short rattle, close-mic"
+ },
+ {
+  "key": "BulletHitMetalScatter",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Shotgun pellets spraying a metal plate, many quick sharp metallic ticks at once, close-mic"
+ },
+ {
+  "key": "BulletHitDirtStoneA",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Bullet hitting concrete, hard dry crack with stone chips scattering, close-mic"
+ },
+ {
+  "key": "BulletHitDirtStoneB",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Bullet hitting packed dirt, dull punchy thud with gravel spray, close-mic"
+ },
+ {
+  "key": "BulletHitWood",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Bullet hitting a thick wooden plank, sharp knock with splintering, close-mic"
+ },
+ {
+  "key": "ShotgunGoreBurst",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Wet explosive flesh burst, heavy splatter with meaty chunks landing, close-mic"
+ },
+ {
+  "key": "ShotgunDebrisBlast",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Concrete debris blown apart, sharp crumbling burst with small chunks falling, close-mic"
+ },
+ {
+  "key": "FocusPing",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Clean high sonar ping, single futuristic scanner tone, soft short echo"
+ },
+ {
+  "key": "FocusScanSwell",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Futuristic scanner sweep swelling up, smooth rising digital hum, clean"
+ },
+ {
+  "key": "MonsterFocusWhoosh",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Fast low sci-fi whoosh, focused vision activating, soft airy tail"
+ },
+ {
+  "key": "MonsterDeflect",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Blade deflected by thick machine armor, hard loud clang with sparks sizzling, close-mic"
+ },
+ {
+  "key": "MonsterBodyHit",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Weapon hitting a robot body, dull heavy metal thud with inner parts rattling, close-mic"
+ },
+ {
+  "key": "MonsterWeakpointCrit",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Critical hit on a machine core, sharp glassy crack with an electric burst, punchy, close-mic"
+ },
+ {
+  "key": "MonsterAcidSpit",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Mechanical beast spitting acid, gurgling pressurized wet burst, fast spray, close-mic"
+ },
+ {
+  "key": "MonsterAcidSplash",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Glob of acid splattering on concrete, thick wet splat followed by corrosive sizzling hiss, close-mic"
+ },
+ {
+  "key": "MonsterLegCripple",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Robot leg joint breaking, metal snap, hydraulic hiss and servo failing, close-mic"
+ },
+ {
+  "key": "MonsterCarve",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Knife cutting cables and metal plating from a machine, gritty scrape with wet squelch, close-mic"
+ },
+ {
+  "key": "HoundTelegraphMelee",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Robotic hound lunging, short distorted mechanical snarl with fast servo whine, aggressive"
+ },
+ {
+  "key": "HoundTelegraphSpit",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Robotic hound charging acid in its throat, rising gurgle with electric buzz and pressure hiss"
+ },
+ {
+  "key": "BehemothTelegraphMelee",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Gigantic mechanical beast growling before a strike, deep distorted rumble with grinding gears, threatening"
+ },
+ {
+  "key": "BehemothTelegraphCharge",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Gigantic machine revving up to charge, deep engine growl rising fast with hydraulic hiss, threatening"
+ },
+ {
+  "key": "BehemothScrapeDirt",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Giant metal hoof scraping concrete, slow heavy gritty drag, close-mic"
+ },
+ {
+  "key": "BehemothTelegraphSpit",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Giant machine building acid pressure, deep gurgling rumble with rising hiss, threatening"
+ },
+ {
+  "key": "BehemothGroanShort",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Gigantic mechanical beast short pained groan, deep distorted metal moan"
+ },
+ {
+  "key": "BehemothFootstepHeavy",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "One giant mechanical footstep, massive deep thud on concrete with hydraulic hiss and metal creak"
+ },
+ {
+  "key": "MedGauzeTearA",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Gauze bandage torn from a roll, crisp dry fabric rip, close-mic"
+ },
+ {
+  "key": "MedGauzeTearB",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Medical tape pulled and torn, sticky sharp rip, close-mic"
+ },
+ {
+  "key": "MedVelcroStrapA",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Velcro strap ripped open, sharp crackling tear, close-mic"
+ },
+ {
+  "key": "MedVelcroStrapB",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Velcro strap pulled tight and pressed shut, short scratchy crackle, close-mic"
+ },
+ {
+  "key": "MedSplintWood",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Wooden splint pressed against a limb and tightened with straps, wood knock and creak, close-mic"
+ },
+ {
+  "key": "MedCaseLatch",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Metal medical case latches snapping open, two quick clicks, close-mic"
+ },
+ {
+  "key": "MedZipperFast",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Zipper of a nylon bag pulled open fast, close-mic"
+ },
+ {
+  "key": "MedAutoinjectStim",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Auto-injector firing, sharp spring click with a short pressurized hiss, close-mic"
+ },
+ {
+  "key": "TraumaBoneFracture",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Human bone fracturing, sharp wet crack with a dull crunch, close-mic, dry"
+ },
+ {
+  "key": "TraumaCartilageRip",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Cartilage and tendons ripping slowly, wet stretchy tearing, close-mic, dry"
+ },
+ {
+  "key": "FoleySatchelRummageA",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Hand rummaging in a canvas backpack, cloth and small gear rustling, close-mic"
+ },
+ {
+  "key": "FoleySatchelRummageB",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Searching a leather satchel, metal items clinking and cloth rustling, close-mic"
+ },
+ {
+  "key": "LootScrapDropA",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Heavy scrap metal plate dropped on concrete, loud clang with short rattle, close-mic"
+ },
+ {
+  "key": "LootScrapDropB",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Handful of scrap metal parts falling on the ground, mixed clinks and clatter, close-mic"
+ },
+ {
+  "key": "Swish",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Thin sword blade slicing fast through the air, sharp airy swish, bright and crisp, one pass, close-mic"
+ },
+ {
+  "key": "SteelShift",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Steel sword shifting in gloved hands, quick small metal slide with a click, close-mic, dry"
+ },
+ {
+  "key": "GunMechSnap",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Gun mechanism snapping, one sharp metallic clack, close-mic, dry"
+ },
+ {
+  "key": "GunDryFire",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Empty gun trigger pulled, one dry metallic click, close-mic"
+ },
+ {
+  "key": "GunEquip",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Gun lifted and gripped, short metal and plastic rattle, close-mic, dry"
+ },
+ {
+  "key": "GunLatchClick",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Small metal latch clicking once, crisp, close-mic, dry"
+ },
+ {
+  "key": "GunMagOut",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Gun magazine released and pulled out, click with a metal slide, close-mic, dry"
+ },
+ {
+  "key": "GunMagIn",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Gun magazine pushed in until it locks, metal slide with a solid click, close-mic, dry"
+ },
+ {
+  "key": "GunMagSlap",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Palm slapping a gun magazine into place, firm metal thunk, close-mic, dry"
+ },
+ {
+  "key": "GunShellInsert",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Shotgun shell pushed into a tube magazine, short slide with a spring click, close-mic, dry"
+ },
+ {
+  "key": "GunSlideRack",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Pistol slide racked back and released, two fast hard metallic clacks, close-mic, dry"
+ },
+ {
+  "key": "GunBoltSlap",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Rifle bolt slammed forward, one heavy hard metallic clack, close-mic, dry"
+ },
+ {
+  "key": "ShotgunPumpBack",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Pump shotgun pulled back, one rough heavy mechanical clack, close-mic, dry"
+ },
+ {
+  "key": "ShotgunPumpForward",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Pump shotgun pushed forward and locked, one solid mechanical clack, close-mic, dry"
+ },
+ {
+  "key": "GunTacticalTopUp",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Single bullet pressed into a magazine, small metal click with spring, close-mic, dry"
+ },
+ {
+  "key": "BulletHitFleshA",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Bullet hitting flesh, loud wet smack, one hit, close-mic, dry"
+ },
+ {
+  "key": "BulletHitFleshB",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Bullet hitting a body, deep meaty thump with a wet pop, one hit, close-mic, dry"
+ },
+ {
+  "key": "BulletHitFleshC",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Bullet piercing muscle, sharp wet slap, one hit, close-mic, dry"
+ },
+ {
+  "key": "BulletClothTapA",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Bullet tapping thick cloth, short dull pat, one hit, close-mic, dry"
+ },
+ {
+  "key": "BulletClothTapB",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Hard flick against a canvas jacket, crisp short snap, one hit, close-mic, dry"
+ },
+ {
+  "key": "BulletClothTapC",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Small stone hitting a padded vest, tight dry thup, one hit, close-mic"
+ },
+ {
+  "key": "BulletVestCoat",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Bullet stopped by a ballistic vest, firm dull thud with a hard plate knock, one hit, close-mic"
+ },
+ {
+  "key": "BulletHitHeadshotLatch",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Headshot impact, sharp skull crack with a wet pop, one hit, close-mic, dry"
+ },
+ {
+  "key": "BulletDirtCrispA",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Bullet hitting dry dirt, short crisp puff with tiny grains, one hit, close-mic"
+ },
+ {
+  "key": "BulletDirtCrispB",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Bullet hitting sand, soft sharp thup with a grain spray, one hit, close-mic"
+ },
+ {
+  "key": "BulletHitPlaster",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Bullet hitting a plaster wall, brittle crack with dust crumbling, one hit, close-mic"
+ },
+ {
+  "key": "BulletWoodSnap",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Dry wood splintering from a bullet, one sharp snap, close-mic"
+ },
+ {
+  "key": "HitTorsoRibcage",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Bullet hitting a human ribcage, hard thump with a small bone crack, one hit, close-mic, dry"
+ },
+ {
+  "key": "HitTorsoGutA",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Bullet hitting a belly, low soft wet thud, one hit, close-mic, dry"
+ },
+ {
+  "key": "HitTorsoGutB",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Gut punch, deep dull squishy thump, one hit, close-mic, dry"
+ },
+ {
+  "key": "HitTorsoForceful",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Powerful chest hit, big solid body thud, one hit, close-mic, dry"
+ },
+ {
+  "key": "HitLimbNarrowA",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Hit on a forearm, tight light fleshy smack, one hit, close-mic, dry"
+ },
+ {
+  "key": "HitLimbNarrowB",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Hit on a shin, short hard bony knock, one hit, close-mic, dry"
+ },
+ {
+  "key": "HitLimbMetalFlesh",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Metal pipe hitting a limb, fleshy smack with a small metallic clink, one hit, close-mic, dry"
+ },
+ {
+  "key": "ShotgunConcussSubA",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Deep concussive thump, punchy bass pressure hit, one hit, close-mic, dry"
+ },
+ {
+  "key": "ShotgunConcussSubB",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Short explosive bass punch, heavy air blast, one hit, close-mic, dry"
+ },
+ {
+  "key": "MonsterFocusScan",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Futuristic scanner switching on, short clean digital chirp"
+ },
+ {
+  "key": "MonsterDodgeFlash",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Quick warning shimmer, sharp bright sci-fi flash, short"
+ },
+ {
+  "key": "MonsterPerfectDodge",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Perfect dodge cue, fast airy whoosh with a bright metallic glint, short"
+ },
+ {
+  "key": "MonsterWeaponArmClunk",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Robot weapon arm locking in place, heavy servo whir with a solid metal clunk, short"
+ },
+ {
+  "key": "HoundBiteSnap",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Robotic jaws snapping shut, hard steel clack with a servo snap, aggressive, short"
+ },
+ {
+  "key": "HoundTeethSnap",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Metal teeth clacking fast twice, sharp steel clicks, threatening, short"
+ },
+ {
+  "key": "HoundFootstepFront",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Robot dog paw stepping on concrete, light metal tap with a tiny servo whir, one step, close-mic"
+ },
+ {
+  "key": "HoundFootstepRear",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Robot dog rear leg stepping, dull metal tap with a claw scratch, one step, close-mic"
+ },
+ {
+  "key": "BehemothArmorClank",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Heavy armor plates knocking together once, thick dull metallic clank, close-mic"
+ },
+ {
+  "key": "MedClothCinch",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Cloth bandage pulled tight, short firm fabric tug, close-mic, dry"
+ },
+ {
+  "key": "MedAirBurstShort",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Short burst of compressed air, sharp clean hiss, close-mic"
+ },
+ {
+  "key": "MedSurgicalStapler",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Surgical stapler firing once, sharp mechanical snap, close-mic"
+ },
+ {
+  "key": "MedPneumaticSnap",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Pneumatic clamp locking, sharp snap with a short air hiss, close-mic"
+ },
+ {
+  "key": "FoleyCoinsPouch",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Small pouch of coins shaken once, bright metallic jingle, close-mic"
+ },
+ {
+  "key": "FoleyChainRattle",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Short chain rattling once, heavy metal links, close-mic"
+ },
+ {
+  "key": "FoleyGearBuckles",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Tactical gear buckles and straps jostling once, close-mic, dry"
+ },
+ {
+  "key": "LootScrapGrab",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Hand grabbing a piece of scrap metal, short clink with a scrape, close-mic"
+ },
+ {
+  "key": "UiClick",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Clean soft interface click, tight and subtle"
+ },
+ {
+  "key": "ThrowableBeacon",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Short electronic beacon beep, clean single tone, small device"
+ },
+ {
+  "key": "StepConcrete",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "One boot footstep on concrete, firm heel tap, close-mic, dry"
+ },
+ {
+  "key": "StepGravel",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "One boot footstep on loose gravel, short crunch, close-mic"
+ },
+ {
+  "key": "StepFoliage",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "One boot footstep in dry leaves and grass, soft rustling crunch, close-mic"
+ },
+ {
+  "key": "StepSand",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "One boot footstep on sand, soft muffled scrunch, close-mic"
+ },
+ {
+  "key": "StepWood",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "One boot footstep on old wooden boards, hollow knock with slight creak, close-mic"
+ },
+ {
+  "key": "StepMetal",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "One boot footstep on a metal grate, solid clank, short, close-mic"
+ },
+ {
+  "key": "StepWater",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "One boot footstep in a shallow puddle, short splash, close-mic"
+ },
+ {
+  "key": "ImpactLow",
+  "seconds": 0.7,
+  "loop": false,
+  "prompt": "Short low thud, tight soft bass hit, close-mic, dry"
+ },
+ {
+  "key": "GlassShatter",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Glass bottle shattering on concrete, sharp bright burst with pieces scattering, close-mic"
+ },
+ {
+  "key": "AlertTone",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Short futuristic alert, two clean descending warning tones"
+ },
+ {
+  "key": "sfx.swing.light",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Stylized light magic blade swing, fast bright airy slash with a faint shimmer, action game"
+ },
+ {
+  "key": "sfx.swing.heavy",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Stylized massive magic weapon swing, deep heavy whoosh with a low energy hum, powerful, action game"
+ },
+ {
+  "key": "sfx.charge.pulse",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Stylized energy pulse, short deep throb with a bright electric edge, action game"
+ },
+ {
+  "key": "sfx.equip",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Stylized magic weapon drawn, metallic slide with an energy ignition hum, clean, action game"
+ },
+ {
+  "key": "HoundMech.servo",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Heavy robot servo motors revving up fast, hydraulic hiss, gears grinding and metal jaw plates clacking, close-mic"
+ },
+ {
+  "key": "HeartbeatLoop",
+  "seconds": 8,
+  "loop": true,
+  "prompt": "Human heartbeat, slow steady deep thumps, close, muffled, constant rhythm"
+ },
+ {
+  "key": "AcidSizzle",
+  "seconds": 8,
+  "loop": true,
+  "prompt": "Acid pool sizzling and bubbling, steady corrosive hiss, close-mic"
+ },
+ {
+  "key": "HubCampfire",
+  "seconds": 8,
+  "loop": true,
+  "prompt": "Campfire crackling, steady soft fire with occasional wood pops, close-mic"
+ },
+ {
+  "key": "HubWind",
+  "seconds": 8,
+  "loop": true,
+  "prompt": "Quiet wind blowing through an abandoned settlement, steady low airy bed, no gusts"
+ },
+ {
+  "key": "FleshSlashB",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Loud fast knife slash through raw meat, sharp wet rip, one hit, very close microphone",
+  "top_up": true
+ },
+ {
+  "key": "HoundTelegraphSpit",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Robotic monster gargling acid, loud distorted mechanical growl rising with electric buzz, menacing",
+  "top_up": true
+ },
+ {
+  "key": "MedSplintWood",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Loud wooden boards clacked together and leather strap pulled tight with a creak, very close microphone",
+  "top_up": true
+ },
+ {
+  "key": "FoleySatchelRummageB",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Loud rummaging in a leather bag full of metal tools, clinks and rustle, very close microphone",
+  "top_up": true
+ },
+ {
+  "key": "SteelShift",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Loud steel sword blade sliding against a metal guard, one quick scrape with a click, very close microphone",
+  "top_up": true
+ },
+ {
+  "key": "GunDryFire",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Loud dry click of an empty pistol hammer falling, one sharp metal snap, very close microphone",
+  "top_up": true
+ },
+ {
+  "key": "GunBoltSlap",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Loud rifle bolt slammed shut, one hard heavy metal clack, very close microphone",
+  "top_up": true
+ },
+ {
+  "key": "BulletClothTapC",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Loud dull slap on a padded fabric vest, one hit, very close microphone",
+  "top_up": true
+ },
+ {
+  "key": "BulletHitPlaster",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Loud plaster wall breaking from one bullet, brittle crunchy crack with falling crumbs, very close microphone",
+  "top_up": true
+ },
+ {
+  "key": "HitTorsoGutA",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Loud heavy punch into a soft belly, deep wet body thud, one hit, very close microphone",
+  "top_up": true
+ },
+ {
+  "key": "HitLimbNarrowB",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Loud hard kick on a shin bone, solid bony knock, one hit, very close microphone",
+  "top_up": true
+ },
+ {
+  "key": "LootScrapGrab",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Loud grab of a metal scrap piece from a pile, clank and scrape, very close microphone",
+  "top_up": true
+ },
+ {
+  "key": "UiClick",
+  "seconds": 1.3,
+  "loop": false,
+  "prompt": "Clear crisp interface button click, one short solid tick, loud and clean",
+  "top_up": true
+ },
+ {
+  "key": "raw.StalkerHoundRoar",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Robot attack dog roaring, snarling wolf growl mixed with a distorted steel throat and whining servos, vicious, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.StalkerHoundDeath",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Robot attack dog dying, yelping snarl that glitches and slows down, servos grinding to a stop, body clattering down, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.StalkerHoundIdle",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Robot attack dog idling, low threatening wolf growl with clicking servos and short breaths through a metal muzzle, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.StalkerHoundBody",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Dense robotic machinery growl, electric motors, gears and a low animal snarl running together without pause, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.StalkerHoundAttack",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Robot attack dog lunging, explosive snarling bark with a fast servo whine, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.StalkerHoundCharge",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Robot attack dog sprinting in, snarling faster and faster with revving electric motors, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.StalkerHoundSpit",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Robot attack dog building up acid in its throat, gargling growl with pressure pump and electric buzz, then a burst, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.StalkerHoundHurt",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Robot attack dog hit hard, sharp angry yelp with metal crunch and electric sparks, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.StalkerHoundStrike",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Steel jaws biting through meat and metal, violent crunch with a snarl and servo snap, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.StalkerHoundStep",
+  "seconds": 1.0,
+  "loop": false,
+  "prompt": "One robot dog paw step on concrete, solid metal tap with claw scratch and servo click, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.NocturnalAlphaHoundRoar",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Giant alpha wolf machine howling, deep howl turning into a brutal double-voiced metallic roar, terrifying, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.NocturnalAlphaHoundDeath",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Giant alpha wolf machine dying, long broken howl falling in pitch, power core failing, heavy metal body collapsing, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.NocturnalAlphaHoundIdle",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Giant wolf machine prowling at night, very deep slow growl with heavy breathing and humming power core, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.NocturnalAlphaHoundBody",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Huge wolf chest growl layered with a deep humming power core and heavy motors, continuous and dense, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.NocturnalAlphaHoundAttack",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Giant wolf machine pouncing, deep ferocious double-voiced bark with heavy jaw motors, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.NocturnalAlphaHoundCharge",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Giant wolf machine charging, deep growl rising into a roar with heavy galloping motors, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.NocturnalAlphaHoundSpit",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Giant wolf machine heaving up acid, deep wet retching growl with a rising power core, then a heavy burst, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.NocturnalAlphaHoundHurt",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Giant wolf machine wounded, deep furious roar with armor cracking and sparks, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.NocturnalAlphaHoundStrike",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Giant wolf jaws crushing armor and bone, massive bite crunch with a deep growl, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.NocturnalAlphaHoundStep",
+  "seconds": 1.0,
+  "loop": false,
+  "prompt": "One giant wolf machine paw step on concrete, heavy padded thud with steel claws and motor hum, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.RukoLurkerRoar",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Blind cave creature shrieking, fast throat clicks exploding into a piercing raspy scream with wet rattling throat, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.RukoLurkerDeath",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Blind cave creature dying, choking scream breaking into slowing throat clicks, wet gurgle and bones cracking, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.RukoLurkerIdle",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Blind cave creature listening in the dark, fast echolocation clicks, wet throat rattle and creepy raspy breathing, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.RukoLurkerBody",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Wet croaking throat rattle, thick fleshy vocal sac vibrating fast and continuously, creepy and dense, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.RukoLurkerAttack",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Blind cave creature attacking, sudden raspy screech with rattling throat clicks, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.RukoLurkerCharge",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Blind cave creature rushing in, clicks getting faster and faster into a harsh scream, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.RukoLurkerSpit",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Blind cave creature swelling its throat sac, stretching wet croak with bubbling bile, then a sharp spray, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.RukoLurkerHurt",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Blind cave creature hit, short pained raspy shriek with wet flesh and a bone crack, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.RukoLurkerStrike",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Long bony claws slashing flesh, three fast wet rips with cracking bone and a hiss, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.RukoLurkerStep",
+  "seconds": 1.0,
+  "loop": false,
+  "prompt": "One bony clawed hand slapping on concrete, flesh pat with clicking claws, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.ArmoredBehemothRoar",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Colossal armored bull beast roaring, deep bison bellow with a diesel engine growl and shaking steel plates, enormous, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.ArmoredBehemothDeath",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Colossal armored bull beast dying, long agonized bellow, engine stalling, tons of armor crashing to the ground, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.ArmoredBehemothIdle",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Colossal armored bull beast breathing, huge snorts through the nose, low rumbling chest and creaking armor plates, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.ArmoredBehemothBody",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Massive diesel engine rumble mixed with a deep bull growl and rattling steel plates, continuous and dense, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.ArmoredBehemothAttack",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Colossal armored bull beast swinging, short furious bellow with grinding steel and a hydraulic blast, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.ArmoredBehemothCharge",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Colossal armored bull beast charging, hoof scraping concrete, furious snort, engine revving up into a bellow, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.ArmoredBehemothSpit",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Colossal armored beast pumping acid, deep belly gurgle with rising steam pressure, then a violent burst, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.ArmoredBehemothHurt",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Colossal armored bull beast hit, angry deep grunt with dented steel and a steam leak, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.ArmoredBehemothStrike",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Steel horns smashing into a concrete wall, crunching impact, rebar bending, rubble spraying, heavy snort, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.ArmoredBehemothStep",
+  "seconds": 1.0,
+  "loop": false,
+  "prompt": "One colossal hoof step, crunching concrete and grit under tons of weight, armor plates clanking, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CiliwungCrawlerRoar",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Giant swamp crocodile monster roaring, deep wet guttural bellow with bubbling water and long harsh hiss, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CiliwungCrawlerDeath",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Giant swamp reptile dying, wet gurgling roar drowning in slime, last bubbling breath, soggy body slapping down, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CiliwungCrawlerIdle",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Giant swamp reptile lurking, slow wet breathing through gills, bubbling throat, deep croaks and dripping slime, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CiliwungCrawlerBody",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Thick bubbling swamp mud mixed with a deep crocodile growl and wet gurgling throat, continuous and dense, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CiliwungCrawlerAttack",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Giant swamp reptile lunging, sudden wet guttural snarl with a loud hiss and splashing, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CiliwungCrawlerCharge",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Giant swamp reptile rushing, splashing and slithering fast with a rising guttural growl, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CiliwungCrawlerSpit",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Giant swamp reptile vomiting bile, deep slimy gurgle rising from the belly, then a thick wet splatter, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CiliwungCrawlerHurt",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Giant swamp reptile hit, wet pained croaking bark with cracked shell and slime squelch, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CiliwungCrawlerStrike",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Crocodile jaws slamming shut on flesh, massive wet chomp with bone crunch and slime, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CiliwungCrawlerStep",
+  "seconds": 1.0,
+  "loop": false,
+  "prompt": "One heavy webbed wet foot slapping into mud and water, squelch and drip, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.WendigoWalkerRoar",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Wendigo screaming, elk bugle twisted into a hoarse human scream with a deep demonic growl under it, horrifying, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.WendigoWalkerDeath",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Wendigo dying, hoarse human-like wail breaking into a rattling last breath, antlers and bones snapping, body falling, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.WendigoWalkerIdle",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Wendigo breathing in the dark, hoarse starving human breaths, creaking antlers, low moan and clicking bones, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.WendigoWalkerBody",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Deep demonic throat growl with hoarse breath and creaking dry bones, continuous and dense, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.WendigoWalkerAttack",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Wendigo attacking, hoarse furious human-like shriek with a deep growl and bones cracking, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.WendigoWalkerCharge",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Wendigo running at you, hoarse panting getting faster into a rising scream with cracking joints, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.WendigoWalkerSpit",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Wendigo retching black bile, choking human-like gag with a deep growl, then a wet splash, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.WendigoWalkerHurt",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Wendigo hit, hoarse pained human-like cry with cracking bone and a growl, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.WendigoWalkerStrike",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Huge bone claws tearing a body open, heavy swing, bone crack and deep wet rip, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.WendigoWalkerStep",
+  "seconds": 1.0,
+  "loop": false,
+  "prompt": "One long bony hoof step on dry ground, hard hoof knock with cracking joint and dead leaves, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CinderGoliathRoar",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Volcano titan roaring, earth-shaking monster roar with erupting lava, grinding boulders and a blazing furnace, epic boss, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CinderGoliathDeath",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Volcano titan dying, enormous roar crumbling apart, rocks collapsing, lava hissing and the furnace going out, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CinderGoliathIdle",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Volcano titan breathing, huge slow furnace breaths, bubbling magma, grinding stone and deep chest rumble, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CinderGoliathBody",
+  "seconds": 2.6,
+  "loop": false,
+  "prompt": "Roaring furnace fire, bubbling magma and grinding boulders with a deep monster growl, continuous and dense, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CinderGoliathAttack",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Volcano titan swinging, short enormous roar with grinding boulders and a burst of flame, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CinderGoliathCharge",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Volcano titan building power, furnace roaring louder and louder, magma boiling and stone cracking, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CinderGoliathSpit",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Volcano titan erupting, pressure rumble then lava blasting out with fire and flying rocks, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CinderGoliathHurt",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Volcano titan hit, deep furious grunt with cracking stone and hissing lava, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CinderGoliathStrike",
+  "seconds": 1.6,
+  "loop": false,
+  "prompt": "Giant stone fist smashing the ground, explosive crunching impact, rocks flying, lava hissing, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.CinderGoliathStep",
+  "seconds": 1.0,
+  "loop": false,
+  "prompt": "One titan stone foot step, boulder crushing gravel with hissing embers and deep ground crunch, loud, rich and full-bodied, close microphone, no music",
+  "monster": true
+ },
+ {
+  "key": "raw.AlphaHowlWolf",
+  "seconds": 8.0,
+  "loop": false,
+  "prompt": "Lone wolf howling, long clear high howl rising then slowly falling in pitch, mournful and eerie, close microphone, no music"
+ },
+ {
+  "key": "raw.AlphaHowlRobot",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Robotic wolf howl through a broken metal speaker throat, high sustained synthetic howl with glitching pitch and electric buzz, creepy, no music"
+ },
+ {
+  "key": "raw.AlphaHowlClose",
+  "seconds": 8.0,
+  "loop": false,
+  "prompt": "Huge wolf howling right into the microphone, raspy throaty howl with audible breath and growl in the voice, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.WolfAttack",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Huge wolf attacking, one explosive vicious snarling bark, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.WolfCharge",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Huge wolf growl rising fast into a furious snarl, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.WolfHurt",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Huge wolf hurt, one short sharp angry yelp, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.WolfDeath",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Huge wolf dying, long broken whining howl falling in pitch into a last breath, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.WolfIdle",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Huge wolf slow threatening growl with breathing through the teeth, steady, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.WolfSpit",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Huge wolf retching, wet gurgling growl in the throat and then a violent spit, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.LurkerScream",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Blind cave creature screaming, one long piercing raspy shriek from a wet rattling throat, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.LurkerAttack",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Blind cave creature attacking, one sudden short raspy screech, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.LurkerClicks",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Creature echolocation, single sharp hollow throat clicks getting faster and faster into a rattle, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.LurkerListen",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Blind cave creature listening, slow wet throat rattle with raspy breathing, creepy and steady, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.LurkerHurt",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Blind cave creature hurt, one short pained raspy shriek, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.LurkerDeath",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Blind cave creature dying, long choking scream falling apart into a wet rattling last breath, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.LurkerBreath",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Monster sucking in one huge raspy breath, leathery throat sac stretching and filling with air, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.LurkerCroak",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Horror death rattle, slow deep croaking from a crushed human throat, creaky vocal fry breaking into separate wet pops, uneven, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.LurkerGasp",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Possessed creature croaking while breathing in, low guttural throat rattle rising faster and faster into a strangled gasp, terrifying, extremely close, completely dry studio recording, no reverb, no e"
+ },
+ {
+  "key": "raw.LurkerMoan",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Inhuman dissonant moan from a hollow chest, several broken voices at once sliding down in pitch, horror, extremely close, completely dry studio recording, no reverb, no echo"
+ },
+ {
+  "key": "raw.CrocBellow",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Huge bull crocodile bellowing, extremely deep rumbling vibrating growl from the chest, slow rattling throat, close microphone, dry, menacing, no music"
+ },
+ {
+  "key": "raw.CrocHiss",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Giant angry crocodile with open mouth, long harsh breathy hiss that turns into a deep rattling growl, close and dry, no music"
+ },
+ {
+  "key": "raw.CrocSnarl",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Giant crocodile lunging, sudden short explosive guttural snarl and loud bark-like growl, close and dry, terrifying, no music"
+ },
+ {
+  "key": "raw.CrocPain",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Giant crocodile wounded, short hoarse guttural roar breaking into a wet hiss, close and dry, no music"
+ },
+ {
+  "key": "raw.CrocRoll",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Crocodile death roll, heavy body thrashing and slamming over and over in mud and shallow water, violent wet splashes, furious growling"
+ },
+ {
+  "key": "raw.CrocRetch",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Giant reptile retching from deep in its belly, thick wet gurgling throat, then three violent heaving vomits, disgusting, close and dry"
+ },
+ {
+  "key": "raw.SiegeBellow",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Enormous fighting bull bellowing in rage, extremely deep hoarse roar from a huge chest, throat tearing at the end, close microphone, dry, menacing, no music"
+ },
+ {
+  "key": "raw.SiegeSnort",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Giant angry bull snorting hard through wet nostrils, violent bursts of breath with a deep threatening growl between them, close and dry, no music"
+ },
+ {
+  "key": "raw.SiegeGrunt",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Giant bull attacking, sudden short explosive guttural bellow with huge effort, savage and deep, close and dry, terrifying, no music"
+ },
+ {
+  "key": "raw.SiegePain",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Giant bull badly wounded, short hoarse deep moan that cracks, heavy pained breath, close and dry, no music"
+ },
+ {
+  "key": "raw.SiegeScrape",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Huge heavy hoof raking hard dirt and gravel, two slow long powerful scrapes with stones flying, close and dry, no music"
+ },
+ {
+  "key": "raw.SiegeRam",
+  "seconds": 5.0,
+  "loop": false,
+  "prompt": "Giant bull skull ramming a thick stone wall, one massive crunching impact, rubble falling, then a dazed deep groaning breath, no music"
+ }
+]

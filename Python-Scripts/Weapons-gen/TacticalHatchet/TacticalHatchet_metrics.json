@@ -1,0 +1,41 @@
+{
+  "weaponId": "TacticalHatchet",
+  "fitMode": "reference",
+  "verts": 750,
+  "tris": 1388,
+  "sizeStuds": [
+    0.2377,
+    2.35,
+    1.3657
+  ],
+  "robloxMeshOffsetFromHandle": [
+    0.0,
+    0.4888,
+    -0.0848
+  ],
+  "bladeLengthStuds": 2.15,
+  "attachments": {
+    "BladeBaseAttachment": [
+      0.0,
+      1.35,
+      0.0
+    ],
+    "BladeTipAttachment": [
+      0.0,
+      1.6638,
+      -0.7351
+    ]
+  },
+  "specAttachments": {
+    "BladeBaseAttachment": [
+      0.0,
+      1.35,
+      0.0
+    ],
+    "BladeTipAttachment": [
+      0.0,
+      2.15,
+      -0.45
+    ]
+  }
+}

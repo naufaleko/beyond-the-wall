@@ -1,117 +1,66 @@
 {
   "monster": "CiliwungCrawler",
-  "fps": 30,
+  "fps": 60,
   "clips": {
     "CiliwungCrawler_Idle": {
-      "frames": 120,
+      "frames": 240,
       "seconds": 4.0,
       "loop": true
     },
     "CiliwungCrawler_Walk": {
-      "frames": 40,
-      "seconds": 1.333,
+      "frames": 32,
+      "seconds": 0.5333,
       "loop": true
     },
     "CiliwungCrawler_Run": {
-      "frames": 24,
-      "seconds": 0.8,
+      "frames": 18,
+      "seconds": 0.3,
       "loop": true
     },
     "CiliwungCrawler_TurnL": {
-      "frames": 40,
-      "seconds": 1.333,
+      "frames": 14,
+      "seconds": 0.2333,
       "loop": true
     },
     "CiliwungCrawler_TurnR": {
-      "frames": 40,
-      "seconds": 1.333,
+      "frames": 14,
+      "seconds": 0.2333,
       "loop": true
     },
     "CiliwungCrawler_Attack1": {
-      "frames": 37,
-      "seconds": 1.233,
+      "frames": 99,
+      "seconds": 1.65,
       "loop": false
     },
     "CiliwungCrawler_Attack2": {
-      "frames": 60,
-      "seconds": 2.0,
+      "frames": 96,
+      "seconds": 1.6,
       "loop": false
     },
     "CiliwungCrawler_Attack3": {
-      "frames": 44,
-      "seconds": 1.467,
+      "frames": 117,
+      "seconds": 1.95,
       "loop": false
     },
     "CiliwungCrawler_Stagger": {
-      "frames": 43,
-      "seconds": 1.433,
+      "frames": 46,
+      "seconds": 0.7667,
       "loop": false
+    },
+    "CiliwungCrawler_ProwlL": {
+      "frames": 28,
+      "seconds": 0.4667,
+      "loop": true
+    },
+    "CiliwungCrawler_ProwlR": {
+      "frames": 28,
+      "seconds": 0.4667,
+      "loop": true
+    },
+    "CiliwungCrawler_Pin": {
+      "frames": 42,
+      "seconds": 0.7,
+      "loop": true
     }
-  },
-  "previews": {
-    "CiliwungCrawler_Idle": {
-      "frames": 120,
-      "seconds": 4.0,
-      "loop": true,
-      "preview_frame": 43,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CILIWUNGCRAWLER_IDLE_BLOCKING.png"
-    },
-    "CiliwungCrawler_Walk": {
-      "frames": 40,
-      "seconds": 1.333,
-      "loop": true,
-      "preview_frame": 11,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CILIWUNGCRAWLER_WALK_BLOCKING.png"
-    },
-    "CiliwungCrawler_Run": {
-      "frames": 24,
-      "seconds": 0.8,
-      "loop": true,
-      "preview_frame": 7,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CILIWUNGCRAWLER_RUN_BLOCKING.png"
-    },
-    "CiliwungCrawler_TurnL": {
-      "frames": 40,
-      "seconds": 1.333,
-      "loop": true,
-      "preview_frame": 21,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CILIWUNGCRAWLER_TURNL_BLOCKING.png"
-    },
-    "CiliwungCrawler_TurnR": {
-      "frames": 40,
-      "seconds": 1.333,
-      "loop": true,
-      "preview_frame": 21,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CILIWUNGCRAWLER_TURNR_BLOCKING.png"
-    },
-    "CiliwungCrawler_Attack1": {
-      "frames": 37,
-      "seconds": 1.233,
-      "loop": false,
-      "preview_frame": 21,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CILIWUNGCRAWLER_ATTACK1_BLOCKING.png"
-    },
-    "CiliwungCrawler_Attack2": {
-      "frames": 60,
-      "seconds": 2.0,
-      "loop": false,
-      "preview_frame": 34,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CILIWUNGCRAWLER_ATTACK2_BLOCKING.png"
-    },
-    "CiliwungCrawler_Attack3": {
-      "frames": 44,
-      "seconds": 1.467,
-      "loop": false,
-      "preview_frame": 25,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CILIWUNGCRAWLER_ATTACK3_BLOCKING.png"
-    },
-    "CiliwungCrawler_Stagger": {
-      "frames": 43,
-      "seconds": 1.433,
-      "loop": false,
-      "preview_frame": 25,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_CILIWUNGCRAWLER_STAGGER_BLOCKING.png"
-    },
-    "sheet": "assets/blender/Monsters/preview/blocking/MONSTER_CILIWUNGCRAWLER_BLOCKING_FULLBODY.png"
   }
 }

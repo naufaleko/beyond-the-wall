@@ -1,0 +1,66 @@
+{
+  "monster": "StalkerHound",
+  "fps": 60,
+  "clips": {
+    "StalkerHound_Idle": {
+      "frames": 192,
+      "seconds": 3.2,
+      "loop": true
+    },
+    "StalkerHound_Walk": {
+      "frames": 46,
+      "seconds": 0.7667,
+      "loop": true
+    },
+    "StalkerHound_Run": {
+      "frames": 28,
+      "seconds": 0.4667,
+      "loop": true
+    },
+    "StalkerHound_TurnL": {
+      "frames": 16,
+      "seconds": 0.2667,
+      "loop": true
+    },
+    "StalkerHound_TurnR": {
+      "frames": 16,
+      "seconds": 0.2667,
+      "loop": true
+    },
+    "StalkerHound_Attack1": {
+      "frames": 99,
+      "seconds": 1.65,
+      "loop": false
+    },
+    "StalkerHound_Attack2": {
+      "frames": 108,
+      "seconds": 1.8,
+      "loop": false
+    },
+    "StalkerHound_Attack3": {
+      "frames": 66,
+      "seconds": 1.1,
+      "loop": false
+    },
+    "StalkerHound_Stagger": {
+      "frames": 38,
+      "seconds": 0.6333,
+      "loop": false
+    },
+    "StalkerHound_ProwlL": {
+      "frames": 32,
+      "seconds": 0.5333,
+      "loop": true
+    },
+    "StalkerHound_ProwlR": {
+      "frames": 32,
+      "seconds": 0.5333,
+      "loop": true
+    },
+    "StalkerHound_Drag": {
+      "frames": 32,
+      "seconds": 0.5333,
+      "loop": true
+    }
+  }
+}

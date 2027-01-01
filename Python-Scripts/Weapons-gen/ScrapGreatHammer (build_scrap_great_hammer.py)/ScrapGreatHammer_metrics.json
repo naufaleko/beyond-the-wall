@@ -1,0 +1,92 @@
+{
+  "weaponId": "ScrapGreatHammer",
+  "fitMode": "reference",
+  "verts": 1857,
+  "tris": 2590,
+  "sizeStuds": [
+    1.3064,
+    4.8,
+    2.515
+  ],
+  "targetSizeStuds": [
+    0.78,
+    4.8,
+    1.45
+  ],
+  "BladeLengthStuds": 4.6,
+  "robloxMeshOffsetFromHandle": [
+    0.0,
+    1.4087,
+    0.1658
+  ],
+  "attachments": {
+    "Handle": {
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotDeg": [
+        0,
+        0,
+        0
+      ]
+    },
+    "LeftGripAttachment": {
+      "position": [
+        0.0,
+        1.15,
+        0.0
+      ],
+      "rotDeg": [
+        0,
+        0,
+        0
+      ]
+    },
+    "ImpactHeadAttachment": {
+      "position": [
+        0.0,
+        3.1441,
+        -1.0917
+      ],
+      "rotDeg": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "handGripAttachment": {
+    "position": [
+      0,
+      -0.175,
+      0
+    ],
+    "rotDeg": [
+      -90,
+      0,
+      0
+    ]
+  },
+  "partTris": {
+    "MainShaft": 648,
+    "LowerGripWrap": 140,
+    "UpperSupportGripWrap": 140,
+    "PommelCounterweight": 140,
+    "HammerHeadCore": 500,
+    "CeramicShoulderPlates": 576,
+    "HexImpactFace": 172,
+    "RearBeakSpike": 274
+  },
+  "r15PreviewPoseReach": {
+    "right": {
+      "shoulderToGripStuds": 1.762,
+      "shortfallStuds": 0.0
+    },
+    "left": {
+      "shoulderToGripStuds": 1.788,
+      "shortfallStuds": 0.0
+    }
+  }
+}

@@ -1,0 +1,2759 @@
+{
+  "source_place": "Gunung Sinanjaya (placeId: 110336750218044)",
+  "total_unique_assets": 186,
+  "category_counts": {
+    "Trees": 31,
+    "TreeLODs": 3,
+    "LogsAndStumps": 1,
+    "Rocks": 66,
+    "Bushes": 24,
+    "FernsAndGrass": 27,
+    "VinesAndPlants": 34
+  },
+  "files": [
+    "Sinanjaya_NaturePack_All.rbxmx",
+    "Sinanjaya_Trees.rbxmx",
+    "Sinanjaya_Rocks.rbxmx",
+    "Sinanjaya_Bushes_Foliage.rbxmx"
+  ],
+  "categories": {
+    "Trees": [
+      {
+        "name": "FatSpruce",
+        "class": "Model",
+        "size_studs": [
+          25.01,
+          26.34,
+          24.84
+        ],
+        "source_path": "Workspace.FatSpruce",
+        "mesh_ids": [
+          "rbxassetid://743206643",
+          "rbxassetid://743206786"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "NewPohonPart2",
+        "class": "Model",
+        "size_studs": [
+          130.09,
+          100.73,
+          134.07
+        ],
+        "source_path": "Workspace.Danau Bawah.NewPohonPart2",
+        "mesh_ids": [
+          "rbxassetid://105987989889667",
+          "rbxassetid://112394179509920"
+        ],
+        "color_maps": [
+          "rbxassetid://126411378472264",
+          "rbxassetid://72017399080371"
+        ]
+      },
+      {
+        "name": "Pine_Med_Tree1",
+        "class": "Model",
+        "size_studs": [
+          23.77,
+          46.81,
+          23.32
+        ],
+        "source_path": "ReplicatedStorage.Tree1",
+        "mesh_ids": [
+          "rbxassetid://85673479649631",
+          "rbxassetid://93883131082703"
+        ],
+        "color_maps": [
+          "rbxassetid://79719867541988"
+        ]
+      },
+      {
+        "name": "Pine_Tree1",
+        "class": "Model",
+        "size_studs": [
+          42.56,
+          100.9,
+          41.77
+        ],
+        "source_path": "ReplicatedStorage.Models.Trees.Tree1",
+        "mesh_ids": [
+          "rbxassetid://74785912554223",
+          "rbxassetid://80957108142219"
+        ],
+        "color_maps": [
+          "rbxassetid://85392798314401"
+        ]
+      },
+      {
+        "name": "Pine_Tree2",
+        "class": "Model",
+        "size_studs": [
+          64.84,
+          91.64,
+          58.99
+        ],
+        "source_path": "ReplicatedStorage.Models.Trees.Tree2",
+        "mesh_ids": [
+          "rbxassetid://115593178014280",
+          "rbxassetid://118534356687422"
+        ],
+        "color_maps": [
+          "rbxassetid://85392798314401"
+        ]
+      },
+      {
+        "name": "Pohon Ijo Velora By Mbudd",
+        "class": "Model",
+        "size_studs": [
+          72.38,
+          73.13,
+          65.68
+        ],
+        "source_path": "Workspace.Pohon Ijo Velora By Mbudd",
+        "mesh_ids": [
+          "rbxassetid://5547037928",
+          "rbxassetid://740991432"
+        ],
+        "color_maps": [
+          "rbxassetid://4668043207"
+        ]
+      },
+      {
+        "name": "ShortSpruce",
+        "class": "Model",
+        "size_studs": [
+          20.82,
+          28.81,
+          23.9
+        ],
+        "source_path": "Workspace.ShortSpruce",
+        "mesh_ids": [
+          "rbxassetid://743201960",
+          "rbxassetid://743202103"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "ShortTree",
+        "class": "Model",
+        "size_studs": [
+          17.39,
+          18.88,
+          22.5
+        ],
+        "source_path": "Workspace.ShortTree",
+        "mesh_ids": [
+          "rbxassetid://743210165",
+          "rbxassetid://743210434"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "TallSpruce",
+        "class": "Model",
+        "size_studs": [
+          10.52,
+          26.9,
+          10.53
+        ],
+        "source_path": "Workspace.TallSpruce",
+        "mesh_ids": [
+          "rbxassetid://743207333",
+          "rbxassetid://743207493"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree",
+        "class": "Model",
+        "size_studs": [
+          8.65,
+          14.25,
+          8.65
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://1056198622",
+          "rbxassetid://821828841"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_02",
+        "class": "Model",
+        "size_studs": [
+          12.29,
+          11.21,
+          12.96
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://739823389",
+          "rbxassetid://740980634"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_03",
+        "class": "Model",
+        "size_studs": [
+          6.15,
+          14.95,
+          6.64
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://739614116",
+          "rbxassetid://739619496",
+          "rbxassetid://821837397"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_04",
+        "class": "Model",
+        "size_studs": [
+          8.4,
+          10.62,
+          10.65
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://740946948",
+          "rbxassetid://740947740"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_05",
+        "class": "Model",
+        "size_studs": [
+          8.65,
+          14.25,
+          8.65
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://1056198622",
+          "rbxassetid://821828841"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_06",
+        "class": "Model",
+        "size_studs": [
+          6.89,
+          11.67,
+          7.57
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://739595299",
+          "rbxassetid://739596007"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_07",
+        "class": "Model",
+        "size_studs": [
+          8.69,
+          15.32,
+          8.68
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://821827959",
+          "rbxassetid://821828841"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_08",
+        "class": "Model",
+        "size_studs": [
+          11.27,
+          19.26,
+          11.27
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://1054830408",
+          "rbxassetid://739614116"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_09",
+        "class": "Model",
+        "size_studs": [
+          9.64,
+          16.28,
+          8.18
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://739823052",
+          "rbxassetid://739823389"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_10",
+        "class": "Model",
+        "size_studs": [
+          9.32,
+          30.15,
+          10.84
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://821852992",
+          "rbxassetid://821853484"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_11",
+        "class": "Model",
+        "size_studs": [
+          12.45,
+          19.91,
+          12.57
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://1053260113",
+          "rbxassetid://821828841"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_12",
+        "class": "Model",
+        "size_studs": [
+          11.27,
+          19.26,
+          11.27
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://1054830408",
+          "rbxassetid://739614116"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_13",
+        "class": "Model",
+        "size_studs": [
+          5.61,
+          18.15,
+          6.52
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://821852992",
+          "rbxassetid://821853484"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_14",
+        "class": "Model",
+        "size_studs": [
+          6.95,
+          13.06,
+          6.24
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://740971617",
+          "rbxassetid://740972516"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_15",
+        "class": "Model",
+        "size_studs": [
+          7.42,
+          13.38,
+          7.72
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://821837030",
+          "rbxassetid://821837397"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_16",
+        "class": "Model",
+        "size_studs": [
+          6.65,
+          14.79,
+          6.67
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://471956553"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_17",
+        "class": "Model",
+        "size_studs": [
+          8.58,
+          20.39,
+          9.27
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://739614116",
+          "rbxassetid://739619496"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_18",
+        "class": "Model",
+        "size_studs": [
+          14.92,
+          13.34,
+          14.57
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://430327350",
+          "rbxassetid://740991432"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_19",
+        "class": "Model",
+        "size_studs": [
+          15.92,
+          26.45,
+          17.09
+        ],
+        "source_path": "Workspace.\u0414\u0435\u0440\u0435\u0432\u043e.Tree",
+        "mesh_ids": [
+          "rbxassetid://740998664"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_20",
+        "class": "Model",
+        "size_studs": [
+          7.78,
+          16.98,
+          7.27
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://430327350",
+          "rbxassetid://430327773"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_21",
+        "class": "Model",
+        "size_studs": [
+          23.95,
+          44.09,
+          26.79
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://740998664",
+          "rbxassetid://740999396"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Tree_22",
+        "class": "Model",
+        "size_studs": [
+          8.22,
+          8.52,
+          18.8
+        ],
+        "source_path": "Workspace.Tree",
+        "mesh_ids": [
+          "rbxassetid://836010339",
+          "rbxassetid://836010550"
+        ],
+        "color_maps": []
+      }
+    ],
+    "TreeLODs": [
+      {
+        "name": "Pine_Med_Tree1LOW",
+        "class": "Model",
+        "size_studs": [
+          23.44,
+          46.19,
+          23.44
+        ],
+        "source_path": "ReplicatedStorage.Tree1LOW",
+        "mesh_ids": [
+          "rbxassetid://101887697693082"
+        ],
+        "color_maps": [
+          "rbxassetid://77232261459500"
+        ]
+      },
+      {
+        "name": "Pine_Tree1LOW",
+        "class": "Model",
+        "size_studs": [
+          29.47,
+          58.06,
+          0
+        ],
+        "source_path": "ReplicatedStorage.Models.TreeLODs.Tree1LOW",
+        "mesh_ids": [
+          "rbxassetid://87996006882427"
+        ],
+        "color_maps": [
+          "rbxassetid://77232261459500"
+        ]
+      },
+      {
+        "name": "Pine_Tree2LOW",
+        "class": "Model",
+        "size_studs": [
+          24.01,
+          30,
+          0
+        ],
+        "source_path": "ReplicatedStorage.Models.TreeLODs.Tree2LOW",
+        "mesh_ids": [
+          "rbxassetid://128538392471512"
+        ],
+        "color_maps": [
+          "rbxassetid://128665586515028"
+        ]
+      }
+    ],
+    "LogsAndStumps": [
+      {
+        "name": "AI Generated Mossy Tree Log",
+        "class": "Model",
+        "size_studs": [
+          25.54,
+          4.7,
+          4.95
+        ],
+        "source_path": "Workspace.Danau Bawah.AI Generated Mossy Tree Log",
+        "mesh_ids": [
+          "rbxassetid://5547039339"
+        ],
+        "color_maps": [
+          "rbxassetid://18497713045"
+        ]
+      }
+    ],
+    "Rocks": [
+      {
+        "name": "Big Rock 1",
+        "class": "MeshPart",
+        "size_studs": [
+          13.11,
+          7.7,
+          19.02
+        ],
+        "source_path": "Workspace.Big Rock 1",
+        "mesh_ids": [
+          "rbxassetid://1669120004"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Big Rock 2",
+        "class": "MeshPart",
+        "size_studs": [
+          9.77,
+          8.69,
+          11.03
+        ],
+        "source_path": "Workspace.Big Rock 2",
+        "mesh_ids": [
+          "rbxassetid://1669119437"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Big Rock 3",
+        "class": "MeshPart",
+        "size_studs": [
+          16.37,
+          8.38,
+          10.31
+        ],
+        "source_path": "Workspace.Big Rock 3",
+        "mesh_ids": [
+          "rbxassetid://1669120343"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Big Rock 4",
+        "class": "MeshPart",
+        "size_studs": [
+          12.59,
+          12.03,
+          11.84
+        ],
+        "source_path": "Workspace.Big Rock 4",
+        "mesh_ids": [
+          "rbxassetid://1669119686"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Big Rock 5",
+        "class": "MeshPart",
+        "size_studs": [
+          13.13,
+          9.14,
+          10.06
+        ],
+        "source_path": "Workspace.Big Rock 5",
+        "mesh_ids": [
+          "rbxassetid://1669120940"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Boulder",
+        "class": "MeshPart",
+        "size_studs": [
+          46.61,
+          37.37,
+          44.96
+        ],
+        "source_path": "Workspace.Model.Boulder",
+        "mesh_ids": [
+          "rbxassetid://5547039389"
+        ],
+        "color_maps": [
+          "rbxassetid://5196965320"
+        ]
+      },
+      {
+        "name": "Boulder-2",
+        "class": "MeshPart",
+        "size_studs": [
+          29.48,
+          55.71,
+          43.51
+        ],
+        "source_path": "Workspace.Boulder-2",
+        "mesh_ids": [
+          "rbxassetid://5547037547"
+        ],
+        "color_maps": [
+          "rbxassetid://5127576858"
+        ]
+      },
+      {
+        "name": "boulder01",
+        "class": "MeshPart",
+        "size_studs": [
+          19.04,
+          9.41,
+          20.04
+        ],
+        "source_path": "Workspace.boulder01",
+        "mesh_ids": [
+          "rbxassetid://4034571177"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Boulder_02",
+        "class": "MeshPart",
+        "size_studs": [
+          26.57,
+          14.7,
+          16.21
+        ],
+        "source_path": "Workspace.Model.Boulder",
+        "mesh_ids": [
+          "rbxassetid://5547037289"
+        ],
+        "color_maps": [
+          "rbxassetid://5197034067"
+        ]
+      },
+      {
+        "name": "de_inferno_boulder1",
+        "class": "MeshPart",
+        "size_studs": [
+          9.88,
+          4.14,
+          7.16
+        ],
+        "source_path": "Workspace.de_inferno_boulder1",
+        "mesh_ids": [
+          "rbxassetid://4034571068"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "de_inferno_boulder2",
+        "class": "MeshPart",
+        "size_studs": [
+          11.15,
+          2.68,
+          6.74
+        ],
+        "source_path": "Workspace.de_inferno_boulder2",
+        "mesh_ids": [
+          "rbxassetid://4034570946"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "de_inferno_boulder3",
+        "class": "MeshPart",
+        "size_studs": [
+          10.5,
+          9.29,
+          10.85
+        ],
+        "source_path": "Workspace.de_inferno_boulder3",
+        "mesh_ids": [
+          "rbxassetid://4034570813"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "LargeBoulderVar1",
+        "class": "Model",
+        "size_studs": [
+          53.28,
+          34.07,
+          54.12
+        ],
+        "source_path": "Workspace.LargeBoulderVar1",
+        "mesh_ids": [
+          "rbxassetid://6817666422"
+        ],
+        "color_maps": [
+          "rbxassetid://5127576858"
+        ]
+      },
+      {
+        "name": "LargeMossBoulderVar01",
+        "class": "Model",
+        "size_studs": [
+          14.63,
+          10.99,
+          16.15
+        ],
+        "source_path": "Workspace.Danau Bawah.LargeMossBoulderVar01",
+        "mesh_ids": [
+          "rbxassetid://5547039389"
+        ],
+        "color_maps": [
+          "rbxassetid://5196965320"
+        ]
+      },
+      {
+        "name": "Medium Moss Boulder 01",
+        "class": "MeshPart",
+        "size_studs": [
+          21.13,
+          19.7,
+          16.48
+        ],
+        "source_path": "Workspace.Model.Medium Moss Boulder 01",
+        "mesh_ids": [
+          "rbxassetid://5547037341"
+        ],
+        "color_maps": [
+          "rbxassetid://5023755574"
+        ]
+      },
+      {
+        "name": "MediumBoulderVar01",
+        "class": "Model",
+        "size_studs": [
+          20.11,
+          13.89,
+          10.34
+        ],
+        "source_path": "Workspace.boulder.MediumBoulderVar01",
+        "mesh_ids": [
+          "rbxassetid://5547038797"
+        ],
+        "color_maps": [
+          "rbxassetid://5123600215"
+        ]
+      },
+      {
+        "name": "MediumMossBoulder01",
+        "class": "Model",
+        "size_studs": [
+          9.77,
+          9.11,
+          7.62
+        ],
+        "source_path": "Workspace.MediumMossBoulder01",
+        "mesh_ids": [
+          "rbxassetid://5547037341"
+        ],
+        "color_maps": [
+          "rbxassetid://5023755574"
+        ]
+      },
+      {
+        "name": "Mid Rock 1",
+        "class": "MeshPart",
+        "size_studs": [
+          6.12,
+          2.15,
+          6.89
+        ],
+        "source_path": "Workspace.Mid Rock 1",
+        "mesh_ids": [
+          "rbxassetid://1669123121"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Mid Rock 10",
+        "class": "MeshPart",
+        "size_studs": [
+          3.59,
+          3.21,
+          4.01
+        ],
+        "source_path": "Workspace.Mid Rock 10",
+        "mesh_ids": [
+          "rbxassetid://1669130817"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Mid Rock 2",
+        "class": "MeshPart",
+        "size_studs": [
+          4.57,
+          1.92,
+          3.92
+        ],
+        "source_path": "Workspace.Mid Rock 2",
+        "mesh_ids": [
+          "rbxassetid://1669124358"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Mid Rock 3",
+        "class": "MeshPart",
+        "size_studs": [
+          3.91,
+          3.48,
+          4.41
+        ],
+        "source_path": "Workspace.Mid Rock 3",
+        "mesh_ids": [
+          "rbxassetid://1669146411"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Mid Rock 4",
+        "class": "MeshPart",
+        "size_studs": [
+          4.11,
+          3.32,
+          4.59
+        ],
+        "source_path": "Workspace.Mid Rock 4",
+        "mesh_ids": [
+          "rbxassetid://1669150330"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Mid Rock 5",
+        "class": "MeshPart",
+        "size_studs": [
+          5.34,
+          3.25,
+          4.5
+        ],
+        "source_path": "Workspace.Mid Rock 5",
+        "mesh_ids": [
+          "rbxassetid://1669125958"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Mid Rock 6",
+        "class": "MeshPart",
+        "size_studs": [
+          4.18,
+          2.16,
+          4.28
+        ],
+        "source_path": "Workspace.Mid Rock 6",
+        "mesh_ids": [
+          "rbxassetid://1669126258"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Mid Rock 7",
+        "class": "MeshPart",
+        "size_studs": [
+          3.64,
+          4.94,
+          3.66
+        ],
+        "source_path": "Workspace.Mid Rock 7",
+        "mesh_ids": [
+          "rbxassetid://1669125721"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Mid Rock 9",
+        "class": "MeshPart",
+        "size_studs": [
+          6.1,
+          3.73,
+          5.97
+        ],
+        "source_path": "Workspace.Mid Rock 9",
+        "mesh_ids": [
+          "rbxassetid://1669127470"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Militia Rock 1",
+        "class": "MeshPart",
+        "size_studs": [
+          12.2,
+          11.4,
+          7.6
+        ],
+        "source_path": "Workspace.Militia Rock 1",
+        "mesh_ids": [
+          "rbxassetid://472713628"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Militia Rock 1_02",
+        "class": "MeshPart",
+        "size_studs": [
+          12.2,
+          11.4,
+          7.6
+        ],
+        "source_path": "Workspace.Militia Rock 1",
+        "mesh_ids": [
+          "rbxassetid://472713628"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Militia Rock 1_03",
+        "class": "MeshPart",
+        "size_studs": [
+          12.2,
+          11.4,
+          7.6
+        ],
+        "source_path": "Workspace.Militia Rock 1",
+        "mesh_ids": [
+          "rbxassetid://472713628"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Militia Rock 2",
+        "class": "MeshPart",
+        "size_studs": [
+          9.7,
+          13.6,
+          5.7
+        ],
+        "source_path": "Workspace.Militia Rock 2",
+        "mesh_ids": [
+          "rbxassetid://472717714"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Militia Rock 2_02",
+        "class": "MeshPart",
+        "size_studs": [
+          9.7,
+          13.6,
+          5.7
+        ],
+        "source_path": "Workspace.Militia Rock 2",
+        "mesh_ids": [
+          "rbxassetid://472717714"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Militia Rock 3",
+        "class": "MeshPart",
+        "size_studs": [
+          9,
+          7,
+          11.2
+        ],
+        "source_path": "Workspace.Militia Rock 3",
+        "mesh_ids": [
+          "rbxassetid://472718044"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Militia Rock 3_02",
+        "class": "MeshPart",
+        "size_studs": [
+          9,
+          7,
+          11.2
+        ],
+        "source_path": "Workspace.Militia Rock 3",
+        "mesh_ids": [
+          "rbxassetid://472718044"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Militia Rock 3_03",
+        "class": "MeshPart",
+        "size_studs": [
+          9,
+          7,
+          11.2
+        ],
+        "source_path": "Workspace.Militia Rock 3",
+        "mesh_ids": [
+          "rbxassetid://472718044"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Militia Rock 5",
+        "class": "MeshPart",
+        "size_studs": [
+          3.2,
+          3.7,
+          3.1
+        ],
+        "source_path": "Workspace.Militia Rock 5",
+        "mesh_ids": [
+          "rbxassetid://472718661"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Militia Rock 5_02",
+        "class": "MeshPart",
+        "size_studs": [
+          3.2,
+          3.7,
+          3.1
+        ],
+        "source_path": "Workspace.Militia Rock 5",
+        "mesh_ids": [
+          "rbxassetid://472718661"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Militia Rock 5_03",
+        "class": "MeshPart",
+        "size_studs": [
+          3.2,
+          3.7,
+          3.1
+        ],
+        "source_path": "Workspace.Militia Rock 5",
+        "mesh_ids": [
+          "rbxassetid://472718661"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Militia Rock 6",
+        "class": "MeshPart",
+        "size_studs": [
+          20.1,
+          25.2,
+          11.4
+        ],
+        "source_path": "Workspace.Militia Rock 6",
+        "mesh_ids": [
+          "rbxassetid://472718790"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Militia Rock 6_02",
+        "class": "MeshPart",
+        "size_studs": [
+          20.1,
+          25.2,
+          11.4
+        ],
+        "source_path": "Workspace.Militia Rock 6",
+        "mesh_ids": [
+          "rbxassetid://472718790"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Militia Rock 6_03",
+        "class": "MeshPart",
+        "size_studs": [
+          20.1,
+          25.2,
+          11.4
+        ],
+        "source_path": "Workspace.Militia Rock 6",
+        "mesh_ids": [
+          "rbxassetid://472718790"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "militiarock01",
+        "class": "MeshPart",
+        "size_studs": [
+          13.35,
+          12.53,
+          8.33
+        ],
+        "source_path": "Workspace.militiarock01",
+        "mesh_ids": [
+          "rbxassetid://3955547471"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "militiarock02",
+        "class": "MeshPart",
+        "size_studs": [
+          9.88,
+          13.82,
+          5.82
+        ],
+        "source_path": "Workspace.militiarock02",
+        "mesh_ids": [
+          "rbxassetid://3955548812"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "militiarock03",
+        "class": "MeshPart",
+        "size_studs": [
+          17.41,
+          11.57,
+          18.54
+        ],
+        "source_path": "Workspace.militiarock03",
+        "mesh_ids": [
+          "rbxassetid://4031187816"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "militiarock05",
+        "class": "MeshPart",
+        "size_studs": [
+          10.95,
+          12.96,
+          10.82
+        ],
+        "source_path": "Workspace.militiarock05",
+        "mesh_ids": [
+          "rbxassetid://3955550535"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock",
+        "class": "MeshPart",
+        "size_studs": [
+          5,
+          5,
+          3
+        ],
+        "source_path": "Workspace.caveitem.Rock",
+        "mesh_ids": [
+          "rbxassetid://433631286"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock and Grass",
+        "class": "Model",
+        "size_studs": [
+          46.32,
+          15.48,
+          32.61
+        ],
+        "source_path": "Workspace.Rock and Grass",
+        "mesh_ids": [
+          "rbxassetid://1545393085"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock and Grass_02",
+        "class": "Model",
+        "size_studs": [
+          42.78,
+          15.48,
+          39.57
+        ],
+        "source_path": "Workspace.Rock and Grass",
+        "mesh_ids": [
+          "rbxassetid://1545393085"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock Arch",
+        "class": "MeshPart",
+        "size_studs": [
+          7.35,
+          9.86,
+          18.32
+        ],
+        "source_path": "Workspace.Rock Arch",
+        "mesh_ids": [
+          "rbxassetid://1669123773"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock Pile 1",
+        "class": "MeshPart",
+        "size_studs": [
+          3.91,
+          0.38,
+          2.74
+        ],
+        "source_path": "Workspace.Rock Pile 1",
+        "mesh_ids": [
+          "rbxassetid://1669125390"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock_02",
+        "class": "MeshPart",
+        "size_studs": [
+          2,
+          5,
+          4
+        ],
+        "source_path": "Workspace.caveitem.Rock",
+        "mesh_ids": [
+          "rbxassetid://664504567"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock_03",
+        "class": "MeshPart",
+        "size_studs": [
+          1,
+          5,
+          5
+        ],
+        "source_path": "Workspace.Model.Rock",
+        "mesh_ids": [
+          "rbxassetid://664503187"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock_04",
+        "class": "MeshPart",
+        "size_studs": [
+          5,
+          1,
+          4
+        ],
+        "source_path": "Workspace.Model.Rock",
+        "mesh_ids": [
+          "rbxassetid://433620379"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock_05",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          5,
+          1
+        ],
+        "source_path": "Workspace.Model.Rock",
+        "mesh_ids": [
+          "rbxassetid://433651599"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock_06",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          5,
+          1
+        ],
+        "source_path": "Workspace.Model.Rock",
+        "mesh_ids": [
+          "rbxassetid://435114427"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock_07",
+        "class": "MeshPart",
+        "size_studs": [
+          1,
+          5,
+          5
+        ],
+        "source_path": "Workspace.Model.Rock",
+        "mesh_ids": [
+          "rbxassetid://435115175"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock_08",
+        "class": "MeshPart",
+        "size_studs": [
+          5,
+          5,
+          1
+        ],
+        "source_path": "Workspace.Model.Rock",
+        "mesh_ids": [
+          "rbxassetid://664504301"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock_09",
+        "class": "MeshPart",
+        "size_studs": [
+          5,
+          5,
+          3
+        ],
+        "source_path": "Workspace.Model.Rock",
+        "mesh_ids": [
+          "rbxassetid://433626812"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock_10",
+        "class": "MeshPart",
+        "size_studs": [
+          5,
+          5,
+          3
+        ],
+        "source_path": "Workspace.Model.Rock",
+        "mesh_ids": [
+          "rbxassetid://433643512"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock_11",
+        "class": "MeshPart",
+        "size_studs": [
+          5,
+          2,
+          4
+        ],
+        "source_path": "Workspace.Model.Rock",
+        "mesh_ids": [
+          "rbxassetid://435126594"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock_12",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          3,
+          5
+        ],
+        "source_path": "Workspace.Model.Rock",
+        "mesh_ids": [
+          "rbxassetid://435114964"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock_13",
+        "class": "MeshPart",
+        "size_studs": [
+          2,
+          2,
+          2
+        ],
+        "source_path": "Workspace.Rock",
+        "mesh_ids": [
+          "rbxassetid://471566442"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Rock_14",
+        "class": "MeshPart",
+        "size_studs": [
+          2,
+          2,
+          2
+        ],
+        "source_path": "Workspace.Rock",
+        "mesh_ids": [
+          "rbxassetid://433651192"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Small Rock 1",
+        "class": "MeshPart",
+        "size_studs": [
+          2.73,
+          2.21,
+          3.05
+        ],
+        "source_path": "Workspace.Small Rock 1",
+        "mesh_ids": [
+          "rbxassetid://1669124136"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Small Rock 2",
+        "class": "MeshPart",
+        "size_studs": [
+          3.29,
+          0.8,
+          3.58
+        ],
+        "source_path": "Workspace.Small Rock 2",
+        "mesh_ids": [
+          "rbxassetid://1669130502"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Small Rock 3",
+        "class": "MeshPart",
+        "size_studs": [
+          1.56,
+          1.19,
+          2.19
+        ],
+        "source_path": "Workspace.Small Rock 3",
+        "mesh_ids": [
+          "rbxassetid://1669124669"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Small Rock 4",
+        "class": "MeshPart",
+        "size_studs": [
+          2.46,
+          1.34,
+          2.24
+        ],
+        "source_path": "Workspace.Small Rock 4",
+        "mesh_ids": [
+          "rbxassetid://1669125023"
+        ],
+        "color_maps": []
+      }
+    ],
+    "Bushes": [
+      {
+        "name": "bramble001a",
+        "class": "MeshPart",
+        "size_studs": [
+          21.88,
+          6.89,
+          20.3
+        ],
+        "source_path": "Workspace.bramble001a",
+        "mesh_ids": [
+          "rbxassetid://1218954355"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Bush",
+        "class": "MeshPart",
+        "size_studs": [
+          8.0,
+          9.14,
+          12.46
+        ],
+        "source_path": "Workspace.Bush",
+        "mesh_ids": [
+          "rbxassetid://5638516110"
+        ],
+        "color_maps": [
+          "rbxassetid://5638514330"
+        ]
+      },
+      {
+        "name": "Bush Parts",
+        "class": "Model",
+        "size_studs": [
+          5.5,
+          5.5,
+          5.5
+        ],
+        "source_path": "Workspace.Bush Parts",
+        "mesh_ids": [
+          "rbxassetid://516875678"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Bush1",
+        "class": "MeshPart",
+        "size_studs": [
+          7.53,
+          8.18,
+          6.76
+        ],
+        "source_path": "Workspace.Bush1",
+        "mesh_ids": [
+          "rbxassetid://742752350"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Bush1_02",
+        "class": "MeshPart",
+        "size_studs": [
+          7.53,
+          8.18,
+          6.76
+        ],
+        "source_path": "Workspace.Bush1",
+        "mesh_ids": [
+          "rbxassetid://742752350"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Bush1_03",
+        "class": "MeshPart",
+        "size_studs": [
+          7.53,
+          8.18,
+          6.76
+        ],
+        "source_path": "Workspace.Bush1",
+        "mesh_ids": [
+          "rbxassetid://742752350"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Bush1_04",
+        "class": "MeshPart",
+        "size_studs": [
+          7.53,
+          8.18,
+          6.76
+        ],
+        "source_path": "Workspace.Bush1",
+        "mesh_ids": [
+          "rbxassetid://742752350"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Bush2",
+        "class": "MeshPart",
+        "size_studs": [
+          14.07,
+          9.04,
+          13.8
+        ],
+        "source_path": "Workspace.Bush2",
+        "mesh_ids": [
+          "rbxassetid://742756209"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Bush2_02",
+        "class": "MeshPart",
+        "size_studs": [
+          14.07,
+          9.04,
+          13.8
+        ],
+        "source_path": "Workspace.Bush2",
+        "mesh_ids": [
+          "rbxassetid://742756209"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Bush2_03",
+        "class": "MeshPart",
+        "size_studs": [
+          14.07,
+          9.04,
+          13.8
+        ],
+        "source_path": "Workspace.Bush2",
+        "mesh_ids": [
+          "rbxassetid://742756209"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Bush2_04",
+        "class": "MeshPart",
+        "size_studs": [
+          14.07,
+          9.04,
+          13.8
+        ],
+        "source_path": "Workspace.Bush2",
+        "mesh_ids": [
+          "rbxassetid://742756209"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Bush_02",
+        "class": "MeshPart",
+        "size_studs": [
+          11.8,
+          9.73,
+          11.98
+        ],
+        "source_path": "Workspace.Bush",
+        "mesh_ids": [
+          "rbxassetid://5638510861"
+        ],
+        "color_maps": [
+          "rbxassetid://5638514330"
+        ]
+      },
+      {
+        "name": "Bush_03",
+        "class": "MeshPart",
+        "size_studs": [
+          8.53,
+          8.53,
+          7.79
+        ],
+        "source_path": "Workspace.Bush",
+        "mesh_ids": [
+          "rbxassetid://5638515630"
+        ],
+        "color_maps": [
+          "rbxassetid://5638514330"
+        ]
+      },
+      {
+        "name": "Bush_04",
+        "class": "MeshPart",
+        "size_studs": [
+          6.83,
+          5.51,
+          7.1
+        ],
+        "source_path": "Workspace.Bush",
+        "mesh_ids": [
+          "rbxassetid://3098951439"
+        ],
+        "color_maps": [
+          "rbxassetid://6995306226"
+        ]
+      },
+      {
+        "name": "Bush_05",
+        "class": "MeshPart",
+        "size_studs": [
+          8.48,
+          8.48,
+          7.75
+        ],
+        "source_path": "Workspace.Bush",
+        "mesh_ids": [
+          "rbxassetid://5638515630"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Hedge1",
+        "class": "MeshPart",
+        "size_studs": [
+          12.39,
+          8.02,
+          7.42
+        ],
+        "source_path": "Workspace.Hedge1",
+        "mesh_ids": [
+          "rbxassetid://742757197"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Large Bush 5",
+        "class": "Model",
+        "size_studs": [
+          7.58,
+          9.47,
+          3.81
+        ],
+        "source_path": "Workspace.Large Bush 5",
+        "mesh_ids": [
+          "rbxassetid://841664517",
+          "rbxassetid://841664748"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Large Bush E",
+        "class": "MeshPart",
+        "size_studs": [
+          4.87,
+          6.21,
+          1.47
+        ],
+        "source_path": "Workspace.Model.Large Bush E",
+        "mesh_ids": [
+          "rbxassetid://841644546"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Large Bush G",
+        "class": "MeshPart",
+        "size_studs": [
+          5.4,
+          6.88,
+          2.77
+        ],
+        "source_path": "Workspace.Model.Large Bush G",
+        "mesh_ids": [
+          "rbxassetid://841657656"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Realistic bush with flowers",
+        "class": "Model",
+        "size_studs": [
+          4.2,
+          2.55,
+          5.15
+        ],
+        "source_path": "Workspace.House+Outhouse.House.Realistic bush with flowers",
+        "mesh_ids": [
+          "rbxassetid://5547038308",
+          "rbxassetid://5547038744"
+        ],
+        "color_maps": [
+          "rbxassetid://5164021540",
+          "rbxassetid://5164022511"
+        ]
+      },
+      {
+        "name": "RS_Bush1",
+        "class": "Model",
+        "size_studs": [
+          15.14,
+          7.16,
+          16.0
+        ],
+        "source_path": "ReplicatedStorage.Models.Bushes.Bush1",
+        "mesh_ids": [
+          "rbxassetid://760766662"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "RS_Bush2",
+        "class": "Model",
+        "size_studs": [
+          7.52,
+          6.13,
+          7.77
+        ],
+        "source_path": "ReplicatedStorage.Models.Bushes.Bush2",
+        "mesh_ids": [
+          "rbxassetid://5547037928",
+          "rbxassetid://739849436"
+        ],
+        "color_maps": [
+          "rbxassetid://603258556",
+          "rbxassetid://6702766730"
+        ]
+      },
+      {
+        "name": "RS_Bush3",
+        "class": "Model",
+        "size_studs": [
+          8.79,
+          9.54,
+          7.82
+        ],
+        "source_path": "ReplicatedStorage.Models.Bushes.Bush3",
+        "mesh_ids": [
+          "rbxassetid://742752350"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "White Flower Bush",
+        "class": "Model",
+        "size_studs": [
+          7.71,
+          6.06,
+          7.71
+        ],
+        "source_path": "Workspace.Danau Bawah.White Flower Bush",
+        "mesh_ids": [
+          "rbxassetid://5547038502",
+          "rbxassetid://5547038659"
+        ],
+        "color_maps": [
+          "rbxassetid://5099981959"
+        ]
+      }
+    ],
+    "FernsAndGrass": [
+      {
+        "name": "de_inferno_boulder1",
+        "class": "MeshPart",
+        "size_studs": [
+          9.88,
+          4.14,
+          7.16
+        ],
+        "source_path": "Workspace.de_inferno_boulder1",
+        "mesh_ids": [
+          "rbxassetid://4034571068"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "de_inferno_boulder2",
+        "class": "MeshPart",
+        "size_studs": [
+          11.15,
+          2.68,
+          6.74
+        ],
+        "source_path": "Workspace.de_inferno_boulder2",
+        "mesh_ids": [
+          "rbxassetid://4034570946"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "de_inferno_boulder3",
+        "class": "MeshPart",
+        "size_studs": [
+          10.5,
+          9.29,
+          10.85
+        ],
+        "source_path": "Workspace.de_inferno_boulder3",
+        "mesh_ids": [
+          "rbxassetid://4034570813"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Fern",
+        "class": "Model",
+        "size_studs": [
+          5.37,
+          4.1,
+          5.37
+        ],
+        "source_path": "Workspace.Fern",
+        "mesh_ids": [
+          "http://www.roblox.com/asset/?id=1091940"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Fern Grass",
+        "class": "Model",
+        "size_studs": [
+          8.7,
+          6.96,
+          7.75
+        ],
+        "source_path": "Workspace.Model.Fern Grass",
+        "mesh_ids": [
+          "http://www.roblox.com/asset/?id=1091940"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Fern_02",
+        "class": "MeshPart",
+        "size_studs": [
+          18.68,
+          18.52,
+          16.15
+        ],
+        "source_path": "Workspace.Palm Tree.Fern",
+        "mesh_ids": [
+          "rbxassetid://1485915491"
+        ],
+        "color_maps": [
+          "rbxassetid://1485918076"
+        ]
+      },
+      {
+        "name": "Fern_03",
+        "class": "MeshPart",
+        "size_studs": [
+          2.83,
+          3.11,
+          3.34
+        ],
+        "source_path": "Workspace.Fern",
+        "mesh_ids": [
+          "rbxassetid://1242075317"
+        ],
+        "color_maps": [
+          "rbxassetid://1242063026"
+        ]
+      },
+      {
+        "name": "Fern_04",
+        "class": "MeshPart",
+        "size_studs": [
+          5.53,
+          3.52,
+          5.89
+        ],
+        "source_path": "Workspace.Fern",
+        "mesh_ids": [
+          "rbxassetid://1242075232"
+        ],
+        "color_maps": [
+          "rbxassetid://1242063212"
+        ]
+      },
+      {
+        "name": "Fern_05",
+        "class": "MeshPart",
+        "size_studs": [
+          2.83,
+          3.11,
+          3.34
+        ],
+        "source_path": "Workspace.Fern",
+        "mesh_ids": [
+          "rbxassetid://1242075317"
+        ],
+        "color_maps": [
+          "rbxassetid://1242063212"
+        ]
+      },
+      {
+        "name": "Fern_06",
+        "class": "MeshPart",
+        "size_studs": [
+          6.16,
+          3.29,
+          6.42
+        ],
+        "source_path": "Workspace.Fern",
+        "mesh_ids": [
+          "rbxassetid://431127734"
+        ],
+        "color_maps": [
+          "rbxassetid://434183152"
+        ]
+      },
+      {
+        "name": "Fern_07",
+        "class": "MeshPart",
+        "size_studs": [
+          5.73,
+          3.95,
+          6.0
+        ],
+        "source_path": "Workspace.Fern",
+        "mesh_ids": [
+          "rbxassetid://5548364402"
+        ],
+        "color_maps": [
+          "rbxassetid://5548259390"
+        ]
+      },
+      {
+        "name": "Fern_08",
+        "class": "Model",
+        "size_studs": [
+          7.2,
+          4.26,
+          6.9
+        ],
+        "source_path": "Workspace.Fern",
+        "mesh_ids": [
+          "rbxassetid://1242072958",
+          "rbxassetid://1242075232"
+        ],
+        "color_maps": [
+          "rbxassetid://1242063026"
+        ]
+      },
+      {
+        "name": "Fern_09",
+        "class": "MeshPart",
+        "size_studs": [
+          7.21,
+          4.26,
+          6.9
+        ],
+        "source_path": "Workspace.Fern",
+        "mesh_ids": [
+          "rbxassetid://1242072958"
+        ],
+        "color_maps": [
+          "rbxassetid://1242063026"
+        ]
+      },
+      {
+        "name": "Fern_10",
+        "class": "MeshPart",
+        "size_studs": [
+          7.21,
+          4.26,
+          6.9
+        ],
+        "source_path": "Workspace.Fern",
+        "mesh_ids": [
+          "rbxassetid://1242072958"
+        ],
+        "color_maps": [
+          "rbxassetid://1242063212"
+        ]
+      },
+      {
+        "name": "Fern_11",
+        "class": "MeshPart",
+        "size_studs": [
+          5.53,
+          3.52,
+          5.89
+        ],
+        "source_path": "Workspace.Fern",
+        "mesh_ids": [
+          "rbxassetid://1242075232"
+        ],
+        "color_maps": [
+          "rbxassetid://1242063026"
+        ]
+      },
+      {
+        "name": "Grass",
+        "class": "MeshPart",
+        "size_studs": [
+          3.5,
+          1.5,
+          5
+        ],
+        "source_path": "Workspace.Grass",
+        "mesh_ids": [
+          "rbxassetid://683885750"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "grass02fix_",
+        "class": "MeshPart",
+        "size_studs": [
+          5,
+          1,
+          5
+        ],
+        "source_path": "Workspace.grass02fix_",
+        "mesh_ids": [
+          "rbxassetid://760766662"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Grass_02",
+        "class": "MeshPart",
+        "size_studs": [
+          3.5,
+          1.5,
+          5
+        ],
+        "source_path": "Workspace.Grass",
+        "mesh_ids": [
+          "rbxassetid://683885750"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Grass_03",
+        "class": "MeshPart",
+        "size_studs": [
+          3.5,
+          1.5,
+          5
+        ],
+        "source_path": "Workspace.Grass",
+        "mesh_ids": [
+          "rbxassetid://683885750"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Grass_04",
+        "class": "MeshPart",
+        "size_studs": [
+          3.5,
+          1.5,
+          5
+        ],
+        "source_path": "Workspace.Grass",
+        "mesh_ids": [
+          "rbxassetid://683885750"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "GrassPlants",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          2,
+          4
+        ],
+        "source_path": "Workspace.GrassPlants",
+        "mesh_ids": [
+          "rbxassetid://739802595"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "GrassPlants_02",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          4,
+          4
+        ],
+        "source_path": "Workspace.GrassPlants",
+        "mesh_ids": [
+          "rbxassetid://739802595"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "GrassPlants_03",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          2,
+          4
+        ],
+        "source_path": "Workspace.GrassPlants",
+        "mesh_ids": [
+          "rbxassetid://739802595"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "GrassPlants_04",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          4,
+          4
+        ],
+        "source_path": "Workspace.GrassPlants",
+        "mesh_ids": [
+          "rbxassetid://739802595"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "GrassPlants_05",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          2,
+          4
+        ],
+        "source_path": "Workspace.GrassPlants",
+        "mesh_ids": [
+          "rbxassetid://739802595"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "MeshPart Fern",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          1,
+          4
+        ],
+        "source_path": "Workspace.MeshPart Fern",
+        "mesh_ids": [
+          "rbxassetid://430877178"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Short Unioned Grass",
+        "class": "Model",
+        "size_studs": [
+          7.07,
+          7.56,
+          7.31
+        ],
+        "source_path": "Workspace.Short Unioned Grass",
+        "mesh_ids": [],
+        "color_maps": []
+      }
+    ],
+    "VinesAndPlants": [
+      {
+        "name": "flower",
+        "class": "Model",
+        "size_studs": [
+          10.58,
+          2.51,
+          10.29
+        ],
+        "source_path": "Workspace.POS 3.flower",
+        "mesh_ids": [
+          "rbxassetid://6817666839"
+        ],
+        "color_maps": [
+          "rbxassetid://5197149333"
+        ]
+      },
+      {
+        "name": "Mall Bigleaves Plant 1 Medium",
+        "class": "Model",
+        "size_studs": [
+          4.78,
+          4.86,
+          5.64
+        ],
+        "source_path": "Workspace.Mall Bigleaves Plant 1 Medium",
+        "mesh_ids": [
+          "rbxassetid://841827395",
+          "rbxassetid://841827559"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant",
+        "class": "MeshPart",
+        "size_studs": [
+          6.4,
+          6.4,
+          6.4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://430327350"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant 01a",
+        "class": "MeshPart",
+        "size_studs": [
+          4.5,
+          6.1,
+          5.9
+        ],
+        "source_path": "Workspace.Plant 01a",
+        "mesh_ids": [
+          "rbxassetid://477730620"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant 1",
+        "class": "Model",
+        "size_studs": [
+          2.8,
+          3.3,
+          4.69
+        ],
+        "source_path": "Workspace.Plant 1",
+        "mesh_ids": [
+          "rbxassetid://470348583",
+          "rbxassetid://470348700"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_02",
+        "class": "MeshPart",
+        "size_studs": [
+          6.4,
+          6.4,
+          6.4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://430327350"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_03",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          4,
+          4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://961887877"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_04",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          4,
+          4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://430877178"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_05",
+        "class": "MeshPart",
+        "size_studs": [
+          6.4,
+          6.4,
+          6.4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "http://www.roblox.com/asset/?id=1091940"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_06",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          4,
+          4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://516875678"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_07",
+        "class": "MeshPart",
+        "size_studs": [
+          6.4,
+          6.4,
+          6.4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://430327350"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_08",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          4,
+          4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://841664748"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_09",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          4,
+          4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://841840908"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_10",
+        "class": "MeshPart",
+        "size_studs": [
+          6.4,
+          6.4,
+          6.4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://430327350"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_11",
+        "class": "MeshPart",
+        "size_studs": [
+          6.4,
+          6.4,
+          6.4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://430327350"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_12",
+        "class": "MeshPart",
+        "size_studs": [
+          6.4,
+          6.4,
+          6.4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://430327350"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_13",
+        "class": "MeshPart",
+        "size_studs": [
+          6.4,
+          6.4,
+          6.4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://430327350"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_14",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          4,
+          4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://841657929"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_15",
+        "class": "MeshPart",
+        "size_studs": [
+          6.4,
+          6.4,
+          6.4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "http://www.roblox.com/asset/?id=1091940"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_16",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          4,
+          4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://841827559"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_17",
+        "class": "MeshPart",
+        "size_studs": [
+          6.4,
+          6.4,
+          6.4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://430327350"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_18",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          4,
+          4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://841644747"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_19",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          4,
+          4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://438253448"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_20",
+        "class": "MeshPart",
+        "size_studs": [
+          6.4,
+          6.4,
+          6.4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://430327350"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_21",
+        "class": "MeshPart",
+        "size_studs": [
+          6.4,
+          6.4,
+          6.4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "http://www.roblox.com/asset/?id=1091940"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_22",
+        "class": "MeshPart",
+        "size_studs": [
+          6.4,
+          6.4,
+          6.4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "http://www.roblox.com/asset/?id=1091940"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Plant_23",
+        "class": "MeshPart",
+        "size_studs": [
+          4,
+          4,
+          4
+        ],
+        "source_path": "Workspace.Plant",
+        "mesh_ids": [
+          "rbxassetid://529532384"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Swamp Plant",
+        "class": "MeshPart",
+        "size_studs": [
+          2.9,
+          3.73,
+          3.8
+        ],
+        "source_path": "Workspace.Swamp Plant",
+        "mesh_ids": [
+          "rbxassetid://841840908"
+        ],
+        "color_maps": [
+          "rbxassetid://841834645"
+        ]
+      },
+      {
+        "name": "Swamp Plant_02",
+        "class": "MeshPart",
+        "size_studs": [
+          6.06,
+          6.56,
+          3.1
+        ],
+        "source_path": "Workspace.Swamp Plant",
+        "mesh_ids": [
+          "rbxassetid://477817212"
+        ],
+        "color_maps": [
+          "rbxassetid://477810299"
+        ]
+      },
+      {
+        "name": "Swamp Plant_03",
+        "class": "MeshPart",
+        "size_studs": [
+          6.49,
+          6.6,
+          7.65
+        ],
+        "source_path": "Workspace.Swamp Plant",
+        "mesh_ids": [
+          "rbxassetid://841827559"
+        ],
+        "color_maps": [
+          "rbxassetid://477810299"
+        ]
+      },
+      {
+        "name": "Vine",
+        "class": "MeshPart",
+        "size_studs": [
+          4.92,
+          10.32,
+          0.09
+        ],
+        "source_path": "Workspace.Vine",
+        "mesh_ids": [
+          "rbxassetid://5239114138"
+        ],
+        "color_maps": []
+      },
+      {
+        "name": "Vines",
+        "class": "MeshPart",
+        "size_studs": [
+          4.24,
+          11.73,
+          6.7
+        ],
+        "source_path": "Workspace.Vines",
+        "mesh_ids": [
+          "rbxassetid://2961720999"
+        ],
+        "color_maps": [
+          "rbxassetid://6995330073"
+        ]
+      },
+      {
+        "name": "Vines_02",
+        "class": "MeshPart",
+        "size_studs": [
+          6.56,
+          5.59,
+          0.78
+        ],
+        "source_path": "Workspace.Vines",
+        "mesh_ids": [
+          "rbxassetid://11333942779"
+        ],
+        "color_maps": [
+          "rbxassetid://11333933389"
+        ]
+      },
+      {
+        "name": "Wildflower02",
+        "class": "Model",
+        "size_studs": [
+          3.48,
+          2.59,
+          2.91
+        ],
+        "source_path": "Workspace.Danau Bawah.Wildflower02",
+        "mesh_ids": [
+          "rbxassetid://5547039023"
+        ],
+        "color_maps": [
+          "rbxassetid://5197149333"
+        ]
+      }
+    ]
+  }
+}

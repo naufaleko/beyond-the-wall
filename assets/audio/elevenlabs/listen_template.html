@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pilot SFX</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171a1c;color:#eceff0;font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:32px 16px 48px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px}h2{font-size:20px;margin:32px 0 4px}p{margin:0 0 8px;color:#b9c1c5}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #31383c}
+.name{flex:1 1 220px}.name b{display:block}.name span{font-size:14px;color:#a5afb4}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+button,select{min-height:44px;padding:0 16px;font:inherit;border-radius:6px;border:1px solid #56626a;background:#242a2e;color:inherit;cursor:pointer}
+button:hover{background:#303940}button.on{border-color:#ffb454}
+#copy{background:#ffb454;color:#171a1c;border:0;font-weight:600;margin-top:24px}
+:focus-visible{outline:3px solid #8fd0ff;outline-offset:2px}
+textarea{width:100%;margin-top:12px;min-height:180px;font:15px/1.5 Consolas,monospace;background:#101214;color:inherit;border:1px solid #56626a;border-radius:6px;padding:12px}
+</style></head><body><main>
+<h1>Pilot SFX: dengar dan pilih</h1>
+<p>Volume sudah disamakan, kecuali hantaman Behemoth yang sengaja lebih keras. Pilih yang dipakai, lalu salin hasilnya ke chat.</p>
+<div id="list"></div>
+<button id="copy" type="button">Salin pilihan</button>
+<p id="msg" role="status"></p>
+<label for="out">Hasil pilihan</label><textarea id="out" readonly></textarea>
+</main><script>
+const ROWS=/*ROWS*/[];
+const AUDIO=/*AUDIO*/{};
+const list=document.getElementById('list'),out=document.getElementById('out'),msg=document.getElementById('msg');
+let current=null;
+function play(file,btn){
+  if(current){current.audio.pause();current.btn.classList.remove('on')}
+  const audio=new Audio(AUDIO[file]);current={audio,btn};btn.classList.add('on');
+  audio.onended=()=>btn.classList.remove('on');
+  audio.play().catch(e=>{if(e.name==='AbortError')return;btn.classList.remove('on');msg.textContent='File '+file+' gagal diputar.'});
+}
+function refresh(){out.value=[...document.querySelectorAll('select')].map(s=>s.dataset.key+': '+s.value).join('\n')}
+for(const style of ['realistic','stylized']){
+  const h=document.createElement('h2');h.textContent=style==='realistic'?'Realistis: dunia, senjata api, monster':'Stylized: senjata spesial';list.append(h);
+  for(const r of ROWS.filter(r=>r.style===style).sort((a,b)=>b.new-a.new)){
+    const row=document.createElement('div');row.className='row';
+    const name=document.createElement('div');name.className='name';
+    const b=document.createElement('b');b.textContent=r.label;const k=document.createElement('span');k.textContent=r.key+(r.new?' (baru dirombak)':'');name.append(b,k);
+    const acts=document.createElement('div');acts.className='acts';
+    const sel=document.createElement('select');sel.dataset.key=r.key;sel.setAttribute('aria-label','Pilihan untuk '+r.label);
+    const opts=r.takes.length>1?['Belum dipilih','Pakai semua']:['Belum dipilih'];
+    r.takes.forEach((f,i)=>{const p=document.createElement('button');p.type='button';p.textContent='Putar take '+(i+1);p.onclick=()=>play(f,p);acts.append(p);opts.push('Take '+(i+1))});
+    opts.push('Ulangi, kurang cocok','Tetap suara lama');
+    for(const o of opts)sel.add(new Option(o));
+    sel.onchange=refresh;acts.append(sel);row.append(name,acts);list.append(row);
+  }
+}
+document.getElementById('copy').onclick=async()=>{refresh();try{await navigator.clipboard.writeText(out.value);msg.textContent='Tersalin. Tempel di chat.'}catch{out.select();msg.textContent='Salin manual dari kotak di bawah.'}};
+refresh();
+</script></body></html>

@@ -1,0 +1,66 @@
+{
+  "monster": "ArmoredBehemoth",
+  "fps": 60,
+  "clips": {
+    "ArmoredBehemoth_Idle": {
+      "frames": 270,
+      "seconds": 4.5,
+      "loop": true
+    },
+    "ArmoredBehemoth_Walk": {
+      "frames": 50,
+      "seconds": 0.8333,
+      "loop": true
+    },
+    "ArmoredBehemoth_Run": {
+      "frames": 30,
+      "seconds": 0.5,
+      "loop": true
+    },
+    "ArmoredBehemoth_TurnL": {
+      "frames": 26,
+      "seconds": 0.4333,
+      "loop": true
+    },
+    "ArmoredBehemoth_TurnR": {
+      "frames": 26,
+      "seconds": 0.4333,
+      "loop": true
+    },
+    "ArmoredBehemoth_Attack1": {
+      "frames": 96,
+      "seconds": 1.6,
+      "loop": false
+    },
+    "ArmoredBehemoth_Attack2": {
+      "frames": 150,
+      "seconds": 2.5,
+      "loop": false
+    },
+    "ArmoredBehemoth_Attack3": {
+      "frames": 69,
+      "seconds": 1.15,
+      "loop": false
+    },
+    "ArmoredBehemoth_Stagger": {
+      "frames": 55,
+      "seconds": 0.9167,
+      "loop": false
+    },
+    "ArmoredBehemoth_Ram": {
+      "frames": 20,
+      "seconds": 0.3333,
+      "loop": true
+    },
+    "ArmoredBehemoth_Skid": {
+      "frames": 72,
+      "seconds": 1.2,
+      "loop": false
+    },
+    "ArmoredBehemoth_Crash": {
+      "frames": 159,
+      "seconds": 2.65,
+      "loop": false
+    }
+  }
+}

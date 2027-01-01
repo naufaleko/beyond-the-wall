@@ -1,117 +1,66 @@
 {
   "monster": "NocturnalAlphaHound",
-  "fps": 30,
+  "fps": 60,
   "clips": {
     "NocturnalAlphaHound_Idle": {
-      "frames": 120,
-      "seconds": 4.0,
+      "frames": 216,
+      "seconds": 3.6,
       "loop": true
     },
     "NocturnalAlphaHound_Walk": {
-      "frames": 40,
-      "seconds": 1.333,
+      "frames": 46,
+      "seconds": 0.7667,
       "loop": true
     },
     "NocturnalAlphaHound_Run": {
-      "frames": 24,
-      "seconds": 0.8,
+      "frames": 26,
+      "seconds": 0.4333,
       "loop": true
     },
     "NocturnalAlphaHound_TurnL": {
-      "frames": 40,
-      "seconds": 1.333,
+      "frames": 16,
+      "seconds": 0.2667,
       "loop": true
     },
     "NocturnalAlphaHound_TurnR": {
-      "frames": 40,
-      "seconds": 1.333,
+      "frames": 16,
+      "seconds": 0.2667,
       "loop": true
     },
     "NocturnalAlphaHound_Attack1": {
-      "frames": 41,
-      "seconds": 1.367,
+      "frames": 150,
+      "seconds": 2.5,
       "loop": false
     },
     "NocturnalAlphaHound_Attack2": {
-      "frames": 49,
-      "seconds": 1.633,
+      "frames": 120,
+      "seconds": 2.0,
       "loop": false
     },
     "NocturnalAlphaHound_Attack3": {
-      "frames": 62,
-      "seconds": 2.067,
+      "frames": 150,
+      "seconds": 2.5,
       "loop": false
     },
     "NocturnalAlphaHound_Stagger": {
-      "frames": 45,
-      "seconds": 1.5,
+      "frames": 41,
+      "seconds": 0.6833,
       "loop": false
+    },
+    "NocturnalAlphaHound_ProwlL": {
+      "frames": 36,
+      "seconds": 0.6,
+      "loop": true
+    },
+    "NocturnalAlphaHound_ProwlR": {
+      "frames": 36,
+      "seconds": 0.6,
+      "loop": true
+    },
+    "NocturnalAlphaHound_Pin": {
+      "frames": 72,
+      "seconds": 1.2,
+      "loop": true
     }
-  },
-  "previews": {
-    "NocturnalAlphaHound_Idle": {
-      "frames": 120,
-      "seconds": 4.0,
-      "loop": true,
-      "preview_frame": 43,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_NOCTURNALALPHAHOUND_IDLE_BLOCKING.png"
-    },
-    "NocturnalAlphaHound_Walk": {
-      "frames": 40,
-      "seconds": 1.333,
-      "loop": true,
-      "preview_frame": 11,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_NOCTURNALALPHAHOUND_WALK_BLOCKING.png"
-    },
-    "NocturnalAlphaHound_Run": {
-      "frames": 24,
-      "seconds": 0.8,
-      "loop": true,
-      "preview_frame": 7,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_NOCTURNALALPHAHOUND_RUN_BLOCKING.png"
-    },
-    "NocturnalAlphaHound_TurnL": {
-      "frames": 40,
-      "seconds": 1.333,
-      "loop": true,
-      "preview_frame": 21,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_NOCTURNALALPHAHOUND_TURNL_BLOCKING.png"
-    },
-    "NocturnalAlphaHound_TurnR": {
-      "frames": 40,
-      "seconds": 1.333,
-      "loop": true,
-      "preview_frame": 21,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_NOCTURNALALPHAHOUND_TURNR_BLOCKING.png"
-    },
-    "NocturnalAlphaHound_Attack1": {
-      "frames": 41,
-      "seconds": 1.367,
-      "loop": false,
-      "preview_frame": 24,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_NOCTURNALALPHAHOUND_ATTACK1_BLOCKING.png"
-    },
-    "NocturnalAlphaHound_Attack2": {
-      "frames": 49,
-      "seconds": 1.633,
-      "loop": false,
-      "preview_frame": 28,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_NOCTURNALALPHAHOUND_ATTACK2_BLOCKING.png"
-    },
-    "NocturnalAlphaHound_Attack3": {
-      "frames": 62,
-      "seconds": 2.067,
-      "loop": false,
-      "preview_frame": 35,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_NOCTURNALALPHAHOUND_ATTACK3_BLOCKING.png"
-    },
-    "NocturnalAlphaHound_Stagger": {
-      "frames": 45,
-      "seconds": 1.5,
-      "loop": false,
-      "preview_frame": 26,
-      "preview": "assets/blender/Monsters/preview/blocking/MONSTER_NOCTURNALALPHAHOUND_STAGGER_BLOCKING.png"
-    },
-    "sheet": "assets/blender/Monsters/preview/blocking/MONSTER_NOCTURNALALPHAHOUND_BLOCKING_FULLBODY.png"
   }
 }

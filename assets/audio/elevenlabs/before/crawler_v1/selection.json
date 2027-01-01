@@ -1,0 +1,5530 @@
+{
+ "MetalImpact": [
+  {
+   "file": "MetalImpact_v1.ogg",
+   "from": "MetalImpact_4.mp3",
+   "gain": 0.84,
+   "seconds": 0.92
+  },
+  {
+   "file": "MetalImpact_v2.ogg",
+   "from": "MetalImpact_1.mp3",
+   "gain": 1.0,
+   "seconds": 0.86
+  },
+  {
+   "file": "MetalImpact_v3.ogg",
+   "from": "MetalImpact_2.mp3",
+   "gain": 1.0,
+   "seconds": 0.84
+  },
+  {
+   "file": "MetalImpact_v4.ogg",
+   "from": "MetalImpact_3.mp3",
+   "gain": 1.44,
+   "seconds": 0.82
+  }
+ ],
+ "MetalDuel": [
+  {
+   "file": "MetalDuel_v1.ogg",
+   "from": "MetalDuel_5.mp3",
+   "gain": 0.7,
+   "seconds": 1.24
+  },
+  {
+   "file": "MetalDuel_v2.ogg",
+   "from": "MetalDuel_1.mp3",
+   "gain": 0.72,
+   "seconds": 0.86
+  },
+  {
+   "file": "MetalDuel_v3.ogg",
+   "from": "MetalDuel_2.mp3",
+   "gain": 0.84,
+   "seconds": 0.95
+  },
+  {
+   "file": "MetalDuel_v4.ogg",
+   "from": "MetalDuel_4.mp3",
+   "gain": 0.84,
+   "seconds": 1.1
+  }
+ ],
+ "SteelDraw": [
+  {
+   "file": "SteelDraw_v1.ogg",
+   "from": "SteelDraw_5.mp3",
+   "gain": 1.87,
+   "seconds": 1.09
+  },
+  {
+   "file": "SteelDraw_v2.ogg",
+   "from": "SteelDraw_3.mp3",
+   "gain": 1.99,
+   "seconds": 0.78
+  },
+  {
+   "file": "SteelDraw_v3.ogg",
+   "from": "SteelDraw_4.mp3",
+   "gain": 2.12,
+   "seconds": 1.26
+  },
+  {
+   "file": "SteelDraw_v4.ogg",
+   "from": "SteelDraw_2.mp3",
+   "gain": 2.42,
+   "seconds": 1.44
+  }
+ ],
+ "ShieldBreakMetal": [
+  {
+   "file": "ShieldBreakMetal_v1.ogg",
+   "from": "ShieldBreakMetal_2.mp3",
+   "gain": 0.65,
+   "seconds": 1.08
+  },
+  {
+   "file": "ShieldBreakMetal_v2.ogg",
+   "from": "ShieldBreakMetal_3.mp3",
+   "gain": 0.65,
+   "seconds": 0.92
+  },
+  {
+   "file": "ShieldBreakMetal_v3.ogg",
+   "from": "ShieldBreakMetal_1.mp3",
+   "gain": 0.68,
+   "seconds": 1.27
+  },
+  {
+   "file": "ShieldBreakMetal_v4.ogg",
+   "from": "ShieldBreakMetal_4.mp3",
+   "gain": 0.77,
+   "seconds": 1.18
+  }
+ ],
+ "PistolFireA": [
+  {
+   "file": "PistolFireA_v1.ogg",
+   "from": "PistolFireA_5.mp3",
+   "gain": 1.03,
+   "seconds": 1.85
+  },
+  {
+   "file": "PistolFireA_v2.ogg",
+   "from": "PistolFireA_6.mp3",
+   "gain": 1.13,
+   "seconds": 1.15
+  },
+  {
+   "file": "PistolFireA_v3.ogg",
+   "from": "PistolFireA_3.mp3",
+   "gain": 1.41,
+   "seconds": 1.2
+  },
+  {
+   "file": "PistolFireA_v4.ogg",
+   "from": "PistolFireA_7.mp3",
+   "gain": 2.42,
+   "seconds": 1.8
+  }
+ ],
+ "PistolFireB": [
+  {
+   "file": "PistolFireB_v1.ogg",
+   "from": "PistolFireB_4.mp3",
+   "gain": 1.04,
+   "seconds": 1.99
+  },
+  {
+   "file": "PistolFireB_v2.ogg",
+   "from": "PistolFireB_2.mp3",
+   "gain": 1.12,
+   "seconds": 2.0
+  },
+  {
+   "file": "PistolFireB_v3.ogg",
+   "from": "PistolFireB_5.mp3",
+   "gain": 1.35,
+   "seconds": 1.84
+  },
+  {
+   "file": "PistolFireB_v4.ogg",
+   "from": "PistolFireB_3.mp3",
+   "gain": 1.46,
+   "seconds": 1.91
+  }
+ ],
+ "RifleFire": [
+  {
+   "file": "RifleFire_v1.ogg",
+   "from": "RifleFire_2.mp3",
+   "gain": 1.2,
+   "seconds": 1.03
+  },
+  {
+   "file": "RifleFire_v2.ogg",
+   "from": "RifleFire_5.mp3",
+   "gain": 1.84,
+   "seconds": 1.86
+  },
+  {
+   "file": "RifleFire_v3.ogg",
+   "from": "RifleFire_1.mp3",
+   "gain": 3.85,
+   "seconds": 1.97
+  },
+  {
+   "file": "RifleFire_v4.ogg",
+   "from": "RifleFire_3.mp3",
+   "gain": 4.71,
+   "seconds": 1.92
+  }
+ ],
+ "SniperFire": [
+  {
+   "file": "SniperFire_v1.ogg",
+   "from": "SniperFire_2.mp3",
+   "gain": 1.87,
+   "seconds": 1.81
+  },
+  {
+   "file": "SniperFire_v2.ogg",
+   "from": "SniperFire_4.mp3",
+   "gain": 2.68,
+   "seconds": 1.93
+  },
+  {
+   "file": "SniperFire_v3.ogg",
+   "from": "SniperFire_3.mp3",
+   "gain": 3.43,
+   "seconds": 2.08
+  },
+  {
+   "file": "SniperFire_v4.ogg",
+   "from": "SniperFire_1.mp3",
+   "gain": 4.52,
+   "seconds": 2.08
+  }
+ ],
+ "ShotgunFireCore": [
+  {
+   "file": "ShotgunFireCore_v1.ogg",
+   "from": "ShotgunFireCore_1.mp3",
+   "gain": 1.06,
+   "seconds": 1.6
+  },
+  {
+   "file": "ShotgunFireCore_v2.ogg",
+   "from": "ShotgunFireCore_6.mp3",
+   "gain": 1.17,
+   "seconds": 1.22
+  },
+  {
+   "file": "ShotgunFireCore_v3.ogg",
+   "from": "ShotgunFireCore_2.mp3",
+   "gain": 1.26,
+   "seconds": 1.39
+  },
+  {
+   "file": "ShotgunFireCore_v4.ogg",
+   "from": "ShotgunFireCore_5.mp3",
+   "gain": 1.35,
+   "seconds": 1.39
+  }
+ ],
+ "ShotgunFireHeavyA": [
+  {
+   "file": "ShotgunFireHeavyA_v1.ogg",
+   "from": "ShotgunFireHeavyA_1.mp3",
+   "gain": 1.03,
+   "seconds": 1.85
+  },
+  {
+   "file": "ShotgunFireHeavyA_v2.ogg",
+   "from": "ShotgunFireHeavyA_3.mp3",
+   "gain": 1.11,
+   "seconds": 1.9
+  },
+  {
+   "file": "ShotgunFireHeavyA_v3.ogg",
+   "from": "ShotgunFireHeavyA_4.mp3",
+   "gain": 1.14,
+   "seconds": 1.91
+  },
+  {
+   "file": "ShotgunFireHeavyA_v4.ogg",
+   "from": "ShotgunFireHeavyA_5.mp3",
+   "gain": 2.76,
+   "seconds": 1.92
+  }
+ ],
+ "ShotgunFireHeavyB": [
+  {
+   "file": "ShotgunFireHeavyB_v1.ogg",
+   "from": "ShotgunFireHeavyB_1.mp3",
+   "gain": 0.86,
+   "seconds": 1.26
+  },
+  {
+   "file": "ShotgunFireHeavyB_v2.ogg",
+   "from": "ShotgunFireHeavyB_5.mp3",
+   "gain": 1.09,
+   "seconds": 1.43
+  },
+  {
+   "file": "ShotgunFireHeavyB_v3.ogg",
+   "from": "ShotgunFireHeavyB_2.mp3",
+   "gain": 1.11,
+   "seconds": 1.76
+  },
+  {
+   "file": "ShotgunFireHeavyB_v4.ogg",
+   "from": "ShotgunFireHeavyB_3.mp3",
+   "gain": 1.24,
+   "seconds": 1.64
+  }
+ ],
+ "GunOutdoorTail": [
+  {
+   "file": "GunOutdoorTail_v1.ogg",
+   "from": "GunOutdoorTail_4.mp3",
+   "gain": 5.19,
+   "seconds": 2.08
+  },
+  {
+   "file": "GunOutdoorTail_v2.ogg",
+   "from": "GunOutdoorTail_3.mp3",
+   "gain": 7.41,
+   "seconds": 2.08
+  },
+  {
+   "file": "GunOutdoorTail_v3.ogg",
+   "from": "GunOutdoorTail_1.mp3",
+   "gain": 7.62,
+   "seconds": 2.08
+  },
+  {
+   "file": "GunOutdoorTail_v4.ogg",
+   "from": "GunOutdoorTail_2.mp3",
+   "gain": 9.84,
+   "seconds": 2.08
+  }
+ ],
+ "FinisherGunExec": [
+  {
+   "file": "FinisherGunExec_v1.ogg",
+   "from": "FinisherGunExec_3.mp3",
+   "gain": 1.18,
+   "seconds": 1.1
+  },
+  {
+   "file": "FinisherGunExec_v2.ogg",
+   "from": "FinisherGunExec_2.mp3",
+   "gain": 1.52,
+   "seconds": 1.82
+  },
+  {
+   "file": "FinisherGunExec_v3.ogg",
+   "from": "FinisherGunExec_1.mp3",
+   "gain": 1.74,
+   "seconds": 1.91
+  },
+  {
+   "file": "FinisherGunExec_v4.ogg",
+   "from": "FinisherGunExec_4.mp3",
+   "gain": 3.21,
+   "seconds": 2.02
+  }
+ ],
+ "MonsterPartTear": [
+  {
+   "file": "MonsterPartTear_v1.ogg",
+   "from": "MonsterPartTear_1.mp3",
+   "gain": 0.77,
+   "seconds": 1.67
+  },
+  {
+   "file": "MonsterPartTear_v2.ogg",
+   "from": "MonsterPartTear_2.mp3",
+   "gain": 0.84,
+   "seconds": 1.43
+  },
+  {
+   "file": "MonsterPartTear_v3.ogg",
+   "from": "MonsterPartTear_4.mp3",
+   "gain": 0.9,
+   "seconds": 1.66
+  },
+  {
+   "file": "MonsterPartTear_v4.ogg",
+   "from": "MonsterPartTear_5.mp3",
+   "gain": 0.97,
+   "seconds": 1.48
+  }
+ ],
+ "MonsterPartTearHeavy": [
+  {
+   "file": "MonsterPartTearHeavy_v1.ogg",
+   "from": "MonsterPartTearHeavy_4.mp3",
+   "gain": 0.95,
+   "seconds": 1.3
+  },
+  {
+   "file": "MonsterPartTearHeavy_v2.ogg",
+   "from": "MonsterPartTearHeavy_1.mp3",
+   "gain": 0.99,
+   "seconds": 1.4
+  },
+  {
+   "file": "MonsterPartTearHeavy_v3.ogg",
+   "from": "MonsterPartTearHeavy_2.mp3",
+   "gain": 1.05,
+   "seconds": 1.31
+  },
+  {
+   "file": "MonsterPartTearHeavy_v4.ogg",
+   "from": "MonsterPartTearHeavy_5.mp3",
+   "gain": 1.31,
+   "seconds": 1.41
+  }
+ ],
+ "MonsterAcidDetonate": [
+  {
+   "file": "MonsterAcidDetonate_v1.ogg",
+   "from": "MonsterAcidDetonate_3.mp3",
+   "gain": 0.98,
+   "seconds": 1.6
+  },
+  {
+   "file": "MonsterAcidDetonate_v2.ogg",
+   "from": "MonsterAcidDetonate_4.mp3",
+   "gain": 1.03,
+   "seconds": 1.43
+  },
+  {
+   "file": "MonsterAcidDetonate_v3.ogg",
+   "from": "MonsterAcidDetonate_5.mp3",
+   "gain": 1.46,
+   "seconds": 1.68
+  },
+  {
+   "file": "MonsterAcidDetonate_v4.ogg",
+   "from": "MonsterAcidDetonate_2.mp3",
+   "gain": 1.89,
+   "seconds": 1.55
+  }
+ ],
+ "ShockBurst": [
+  {
+   "file": "ShockBurst_v1.ogg",
+   "from": "ShockBurst_5.mp3",
+   "gain": 0.95,
+   "seconds": 1.25
+  },
+  {
+   "file": "ShockBurst_v2.ogg",
+   "from": "ShockBurst_2.mp3",
+   "gain": 0.97,
+   "seconds": 1.0
+  },
+  {
+   "file": "ShockBurst_v3.ogg",
+   "from": "ShockBurst_3.mp3",
+   "gain": 0.99,
+   "seconds": 1.3
+  },
+  {
+   "file": "ShockBurst_v4.ogg",
+   "from": "ShockBurst_4.mp3",
+   "gain": 1.17,
+   "seconds": 1.29
+  }
+ ],
+ "ShockTail": [
+  {
+   "file": "ShockTail_v1.ogg",
+   "from": "ShockTail_3.mp3",
+   "gain": 3.48,
+   "seconds": 1.55
+  },
+  {
+   "file": "ShockTail_v2.ogg",
+   "from": "ShockTail_2.mp3",
+   "gain": 3.49,
+   "seconds": 1.36
+  },
+  {
+   "file": "ShockTail_v3.ogg",
+   "from": "ShockTail_1.mp3",
+   "gain": 3.83,
+   "seconds": 1.44
+  },
+  {
+   "file": "ShockTail_v4.ogg",
+   "from": "ShockTail_5.mp3",
+   "gain": 4.13,
+   "seconds": 1.56
+  }
+ ],
+ "BlastBody": [
+  {
+   "file": "BlastBody_v1.ogg",
+   "from": "BlastBody_2.mp3",
+   "gain": 0.91,
+   "seconds": 1.68
+  },
+  {
+   "file": "BlastBody_v2.ogg",
+   "from": "BlastBody_1.mp3",
+   "gain": 1.14,
+   "seconds": 1.64
+  },
+  {
+   "file": "BlastBody_v3.ogg",
+   "from": "BlastBody_4.mp3",
+   "gain": 1.26,
+   "seconds": 1.75
+  },
+  {
+   "file": "BlastBody_v4.ogg",
+   "from": "BlastBody_3.mp3",
+   "gain": 1.31,
+   "seconds": 1.61
+  }
+ ],
+ "sfx.swing.energy": [
+  {
+   "file": "sfx_swing_energy_v1.ogg",
+   "from": "sfx_swing_energy_2.mp3",
+   "gain": 1.14,
+   "seconds": 0.97
+  },
+  {
+   "file": "sfx_swing_energy_v2.ogg",
+   "from": "sfx_swing_energy_1.mp3",
+   "gain": 1.19,
+   "seconds": 0.99
+  },
+  {
+   "file": "sfx_swing_energy_v3.ogg",
+   "from": "sfx_swing_energy_3.mp3",
+   "gain": 1.25,
+   "seconds": 1.39
+  },
+  {
+   "file": "sfx_swing_energy_v4.ogg",
+   "from": "sfx_swing_energy_5.mp3",
+   "gain": 1.6,
+   "seconds": 1.29
+  }
+ ],
+ "sfx.hit.metal": [
+  {
+   "file": "sfx_hit_metal_v1.ogg",
+   "from": "sfx_hit_metal_2.mp3",
+   "gain": 0.81,
+   "seconds": 1.23
+  },
+  {
+   "file": "sfx_hit_metal_v2.ogg",
+   "from": "sfx_hit_metal_3.mp3",
+   "gain": 0.9,
+   "seconds": 1.22
+  },
+  {
+   "file": "sfx_hit_metal_v3.ogg",
+   "from": "sfx_hit_metal_1.mp3",
+   "gain": 1.12,
+   "seconds": 1.19
+  },
+  {
+   "file": "sfx_hit_metal_v4.ogg",
+   "from": "sfx_hit_metal_4.mp3",
+   "gain": 1.14,
+   "seconds": 1.26
+  }
+ ],
+ "sfx.hit.heavy": [
+  {
+   "file": "sfx_hit_heavy_v1.ogg",
+   "from": "sfx_hit_heavy_2.mp3",
+   "gain": 1.62,
+   "seconds": 1.52
+  },
+  {
+   "file": "sfx_hit_heavy_v2.ogg",
+   "from": "sfx_hit_heavy_1.mp3",
+   "gain": 1.66,
+   "seconds": 1.43
+  },
+  {
+   "file": "sfx_hit_heavy_v3.ogg",
+   "from": "sfx_hit_heavy_4.mp3",
+   "gain": 1.9,
+   "seconds": 1.51
+  },
+  {
+   "file": "sfx_hit_heavy_v4.ogg",
+   "from": "sfx_hit_heavy_3.mp3",
+   "gain": 2.02,
+   "seconds": 1.59
+  }
+ ],
+ "sfx.hit.shock": [
+  {
+   "file": "sfx_hit_shock_v1.ogg",
+   "from": "sfx_hit_shock_5.mp3",
+   "gain": 0.94,
+   "seconds": 1.17
+  },
+  {
+   "file": "sfx_hit_shock_v2.ogg",
+   "from": "sfx_hit_shock_7.mp3",
+   "gain": 1.29,
+   "seconds": 1.39
+  },
+  {
+   "file": "sfx_hit_shock_v3.ogg",
+   "from": "sfx_hit_shock_3.mp3",
+   "gain": 1.65,
+   "seconds": 1.15
+  },
+  {
+   "file": "sfx_hit_shock_v4.ogg",
+   "from": "sfx_hit_shock_1.mp3",
+   "gain": 1.66,
+   "seconds": 0.6
+  }
+ ],
+ "sfx.slam.rock": [
+  {
+   "file": "sfx_slam_rock_v1.ogg",
+   "from": "sfx_slam_rock_2.mp3",
+   "gain": 0.84,
+   "seconds": 1.32
+  },
+  {
+   "file": "sfx_slam_rock_v2.ogg",
+   "from": "sfx_slam_rock_1.mp3",
+   "gain": 1.1,
+   "seconds": 1.59
+  },
+  {
+   "file": "sfx_slam_rock_v3.ogg",
+   "from": "sfx_slam_rock_4.mp3",
+   "gain": 1.2,
+   "seconds": 1.53
+  },
+  {
+   "file": "sfx_slam_rock_v4.ogg",
+   "from": "sfx_slam_rock_3.mp3",
+   "gain": 1.72,
+   "seconds": 1.72
+  }
+ ],
+ "sfx.slam.deep": [
+  {
+   "file": "sfx_slam_deep_v1.ogg",
+   "from": "sfx_slam_deep_2.mp3",
+   "gain": 1.72,
+   "seconds": 1.23
+  },
+  {
+   "file": "sfx_slam_deep_v2.ogg",
+   "from": "sfx_slam_deep_3.mp3",
+   "gain": 2.2,
+   "seconds": 1.12
+  },
+  {
+   "file": "sfx_slam_deep_v3.ogg",
+   "from": "sfx_slam_deep_4.mp3",
+   "gain": 2.42,
+   "seconds": 1.26
+  },
+  {
+   "file": "sfx_slam_deep_v4.ogg",
+   "from": "sfx_slam_deep_1.mp3",
+   "gain": 2.73,
+   "seconds": 1.16
+  }
+ ],
+ "sfx.charge.rumble": [
+  {
+   "file": "sfx_charge_rumble_v1.ogg",
+   "from": "sfx_charge_rumble_5.mp3",
+   "gain": 2.05,
+   "seconds": 1.77
+  },
+  {
+   "file": "sfx_charge_rumble_v2.ogg",
+   "from": "sfx_charge_rumble_1.mp3",
+   "gain": 2.4,
+   "seconds": 1.73
+  },
+  {
+   "file": "sfx_charge_rumble_v3.ogg",
+   "from": "sfx_charge_rumble_2.mp3",
+   "gain": 2.42,
+   "seconds": 1.68
+  },
+  {
+   "file": "sfx_charge_rumble_v4.ogg",
+   "from": "sfx_charge_rumble_3.mp3",
+   "gain": 2.69,
+   "seconds": 1.66
+  }
+ ],
+ "sfx.charge.full": [
+  {
+   "file": "sfx_charge_full_v1.ogg",
+   "from": "sfx_charge_full_5.mp3",
+   "gain": 1.13,
+   "seconds": 1.39
+  },
+  {
+   "file": "sfx_charge_full_v2.ogg",
+   "from": "sfx_charge_full_4.mp3",
+   "gain": 1.14,
+   "seconds": 1.18
+  },
+  {
+   "file": "sfx_charge_full_v3.ogg",
+   "from": "sfx_charge_full_2.mp3",
+   "gain": 1.14,
+   "seconds": 0.94
+  },
+  {
+   "file": "sfx_charge_full_v4.ogg",
+   "from": "sfx_charge_full_6.mp3",
+   "gain": 1.86,
+   "seconds": 1.36
+  }
+ ],
+ "HeavyWhoosh": [
+  {
+   "file": "HeavyWhoosh_v1.ogg",
+   "from": "HeavyWhoosh_5.mp3",
+   "gain": 0.71,
+   "seconds": 0.68
+  },
+  {
+   "file": "HeavyWhoosh_v2.ogg",
+   "from": "HeavyWhoosh_2.mp3",
+   "gain": 0.71,
+   "seconds": 0.73
+  },
+  {
+   "file": "HeavyWhoosh_v3.ogg",
+   "from": "HeavyWhoosh_1.mp3",
+   "gain": 0.77,
+   "seconds": 0.85
+  },
+  {
+   "file": "HeavyWhoosh_v4.ogg",
+   "from": "HeavyWhoosh_3.mp3",
+   "gain": 1.24,
+   "seconds": 0.78
+  }
+ ],
+ "MetalHitA": [
+  {
+   "file": "MetalHitA_v1.ogg",
+   "from": "MetalHitA_4.mp3",
+   "gain": 0.96,
+   "seconds": 0.53
+  },
+  {
+   "file": "MetalHitA_v2.ogg",
+   "from": "MetalHitA_2.mp3",
+   "gain": 0.99,
+   "seconds": 0.64
+  },
+  {
+   "file": "MetalHitA_v3.ogg",
+   "from": "MetalHitA_7.mp3",
+   "gain": 1.02,
+   "seconds": 0.88
+  },
+  {
+   "file": "MetalHitA_v4.ogg",
+   "from": "MetalHitA_1.mp3",
+   "gain": 1.06,
+   "seconds": 0.62
+  }
+ ],
+ "MetalHitB": [
+  {
+   "file": "MetalHitB_v1.ogg",
+   "from": "MetalHitB_3.mp3",
+   "gain": 2.58,
+   "seconds": 0.82
+  },
+  {
+   "file": "MetalHitB_v2.ogg",
+   "from": "MetalHitB_5.mp3",
+   "gain": 3.26,
+   "seconds": 0.4
+  },
+  {
+   "file": "MetalHitB_v3.ogg",
+   "from": "MetalHitB_2.mp3",
+   "gain": 3.51,
+   "seconds": 1.18
+  },
+  {
+   "file": "MetalHitB_v4.ogg",
+   "from": "MetalHitB_4.mp3",
+   "gain": 5.2,
+   "seconds": 1.12
+  }
+ ],
+ "FleshSlashA": [
+  {
+   "file": "FleshSlashA_v1.ogg",
+   "from": "FleshSlashA_7.mp3",
+   "gain": 1.32,
+   "seconds": 0.89
+  },
+  {
+   "file": "FleshSlashA_v2.ogg",
+   "from": "FleshSlashA_6.mp3",
+   "gain": 1.47,
+   "seconds": 0.79
+  },
+  {
+   "file": "FleshSlashA_v3.ogg",
+   "from": "FleshSlashA_4.mp3",
+   "gain": 1.54,
+   "seconds": 0.94
+  },
+  {
+   "file": "FleshSlashA_v4.ogg",
+   "from": "FleshSlashA_2.mp3",
+   "gain": 1.54,
+   "seconds": 0.76
+  }
+ ],
+ "FleshSlashB": [
+  {
+   "file": "FleshSlashB_v1.ogg",
+   "from": "FleshSlashB_5.mp3",
+   "gain": 1.94,
+   "seconds": 1.23
+  },
+  {
+   "file": "FleshSlashB_v2.ogg",
+   "from": "FleshSlashB_8.mp3",
+   "gain": 3.34,
+   "seconds": 0.58
+  },
+  {
+   "file": "FleshSlashB_v3.ogg",
+   "from": "FleshSlashB_3.mp3",
+   "gain": 3.37,
+   "seconds": 0.83
+  },
+  {
+   "file": "FleshSlashB_v4.ogg",
+   "from": "FleshSlashB_6.mp3",
+   "gain": 3.58,
+   "seconds": 1.08
+  }
+ ],
+ "FleshSlashC": [
+  {
+   "file": "FleshSlashC_v1.ogg",
+   "from": "FleshSlashC_1.mp3",
+   "gain": 0.9,
+   "seconds": 0.99
+  },
+  {
+   "file": "FleshSlashC_v2.ogg",
+   "from": "FleshSlashC_2.mp3",
+   "gain": 0.99,
+   "seconds": 0.81
+  },
+  {
+   "file": "FleshSlashC_v3.ogg",
+   "from": "FleshSlashC_5.mp3",
+   "gain": 1.15,
+   "seconds": 0.45
+  },
+  {
+   "file": "FleshSlashC_v4.ogg",
+   "from": "FleshSlashC_3.mp3",
+   "gain": 1.22,
+   "seconds": 0.41
+  }
+ ],
+ "FleshSlashD": [
+  {
+   "file": "FleshSlashD_v1.ogg",
+   "from": "FleshSlashD_3.mp3",
+   "gain": 0.75,
+   "seconds": 1.07
+  },
+  {
+   "file": "FleshSlashD_v2.ogg",
+   "from": "FleshSlashD_2.mp3",
+   "gain": 0.95,
+   "seconds": 1.04
+  },
+  {
+   "file": "FleshSlashD_v3.ogg",
+   "from": "FleshSlashD_1.mp3",
+   "gain": 0.98,
+   "seconds": 1.01
+  },
+  {
+   "file": "FleshSlashD_v4.ogg",
+   "from": "FleshSlashD_5.mp3",
+   "gain": 1.05,
+   "seconds": 0.43
+  }
+ ],
+ "FleshStabA": [
+  {
+   "file": "FleshStabA_v1.ogg",
+   "from": "FleshStabA_4.mp3",
+   "gain": 1.09,
+   "seconds": 0.96
+  },
+  {
+   "file": "FleshStabA_v2.ogg",
+   "from": "FleshStabA_5.mp3",
+   "gain": 1.28,
+   "seconds": 0.72
+  },
+  {
+   "file": "FleshStabA_v3.ogg",
+   "from": "FleshStabA_3.mp3",
+   "gain": 1.36,
+   "seconds": 1.09
+  },
+  {
+   "file": "FleshStabA_v4.ogg",
+   "from": "FleshStabA_1.mp3",
+   "gain": 1.42,
+   "seconds": 0.89
+  }
+ ],
+ "FleshStabB": [
+  {
+   "file": "FleshStabB_v1.ogg",
+   "from": "FleshStabB_3.mp3",
+   "gain": 0.71,
+   "seconds": 0.95
+  },
+  {
+   "file": "FleshStabB_v2.ogg",
+   "from": "FleshStabB_5.mp3",
+   "gain": 0.71,
+   "seconds": 0.73
+  },
+  {
+   "file": "FleshStabB_v3.ogg",
+   "from": "FleshStabB_4.mp3",
+   "gain": 0.73,
+   "seconds": 0.81
+  },
+  {
+   "file": "FleshStabB_v4.ogg",
+   "from": "FleshStabB_1.mp3",
+   "gain": 0.78,
+   "seconds": 1.17
+  }
+ ],
+ "SquishyBoneA": [
+  {
+   "file": "SquishyBoneA_v1.ogg",
+   "from": "SquishyBoneA_1.mp3",
+   "gain": 1.35,
+   "seconds": 0.75
+  },
+  {
+   "file": "SquishyBoneA_v2.ogg",
+   "from": "SquishyBoneA_3.mp3",
+   "gain": 1.63,
+   "seconds": 0.74
+  },
+  {
+   "file": "SquishyBoneA_v3.ogg",
+   "from": "SquishyBoneA_5.mp3",
+   "gain": 1.7,
+   "seconds": 0.88
+  },
+  {
+   "file": "SquishyBoneA_v4.ogg",
+   "from": "SquishyBoneA_2.mp3",
+   "gain": 2.45,
+   "seconds": 0.81
+  }
+ ],
+ "SquishyBoneB": [
+  {
+   "file": "SquishyBoneB_v1.ogg",
+   "from": "SquishyBoneB_4.mp3",
+   "gain": 2.22,
+   "seconds": 0.54
+  },
+  {
+   "file": "SquishyBoneB_v2.ogg",
+   "from": "SquishyBoneB_5.mp3",
+   "gain": 2.47,
+   "seconds": 0.33
+  },
+  {
+   "file": "SquishyBoneB_v3.ogg",
+   "from": "SquishyBoneB_2.mp3",
+   "gain": 3.7,
+   "seconds": 0.24
+  },
+  {
+   "file": "SquishyBoneB_v4.ogg",
+   "from": "SquishyBoneB_1.mp3",
+   "gain": 5.36,
+   "seconds": 0.71
+  }
+ ],
+ "BoneCrack": [
+  {
+   "file": "BoneCrack_v1.ogg",
+   "from": "BoneCrack_5.mp3",
+   "gain": 1.3,
+   "seconds": 0.32
+  },
+  {
+   "file": "BoneCrack_v2.ogg",
+   "from": "BoneCrack_4.mp3",
+   "gain": 1.52,
+   "seconds": 0.19
+  },
+  {
+   "file": "BoneCrack_v3.ogg",
+   "from": "BoneCrack_2.mp3",
+   "gain": 1.94,
+   "seconds": 0.31
+  },
+  {
+   "file": "BoneCrack_v4.ogg",
+   "from": "BoneCrack_3.mp3",
+   "gain": 2.27,
+   "seconds": 0.81
+  }
+ ],
+ "BootKickA": [
+  {
+   "file": "BootKickA_v1.ogg",
+   "from": "BootKickA_2.mp3",
+   "gain": 1.34,
+   "seconds": 0.67
+  },
+  {
+   "file": "BootKickA_v2.ogg",
+   "from": "BootKickA_1.mp3",
+   "gain": 1.43,
+   "seconds": 0.52
+  },
+  {
+   "file": "BootKickA_v3.ogg",
+   "from": "BootKickA_5.mp3",
+   "gain": 1.75,
+   "seconds": 0.7
+  },
+  {
+   "file": "BootKickA_v4.ogg",
+   "from": "BootKickA_3.mp3",
+   "gain": 1.86,
+   "seconds": 1.03
+  }
+ ],
+ "BootKickB": [
+  {
+   "file": "BootKickB_v1.ogg",
+   "from": "BootKickB_3.mp3",
+   "gain": 1.39,
+   "seconds": 0.9
+  },
+  {
+   "file": "BootKickB_v2.ogg",
+   "from": "BootKickB_4.mp3",
+   "gain": 1.4,
+   "seconds": 0.7
+  },
+  {
+   "file": "BootKickB_v3.ogg",
+   "from": "BootKickB_2.mp3",
+   "gain": 1.79,
+   "seconds": 0.41
+  },
+  {
+   "file": "BootKickB_v4.ogg",
+   "from": "BootKickB_5.mp3",
+   "gain": 2.25,
+   "seconds": 0.53
+  }
+ ],
+ "BodyImpact": [
+  {
+   "file": "BodyImpact_v1.ogg",
+   "from": "BodyImpact_4.mp3",
+   "gain": 1.82,
+   "seconds": 0.97
+  },
+  {
+   "file": "BodyImpact_v2.ogg",
+   "from": "BodyImpact_1.mp3",
+   "gain": 2.02,
+   "seconds": 1.01
+  },
+  {
+   "file": "BodyImpact_v3.ogg",
+   "from": "BodyImpact_5.mp3",
+   "gain": 2.68,
+   "seconds": 0.79
+  },
+  {
+   "file": "BodyImpact_v4.ogg",
+   "from": "BodyImpact_3.mp3",
+   "gain": 4.89,
+   "seconds": 0.76
+  }
+ ],
+ "BodyThudHeavy": [
+  {
+   "file": "BodyThudHeavy_v1.ogg",
+   "from": "BodyThudHeavy_1.mp3",
+   "gain": 0.9,
+   "seconds": 0.38
+  },
+  {
+   "file": "BodyThudHeavy_v2.ogg",
+   "from": "BodyThudHeavy_3.mp3",
+   "gain": 0.99,
+   "seconds": 0.53
+  },
+  {
+   "file": "BodyThudHeavy_v3.ogg",
+   "from": "BodyThudHeavy_5.mp3",
+   "gain": 1.23,
+   "seconds": 0.41
+  },
+  {
+   "file": "BodyThudHeavy_v4.ogg",
+   "from": "BodyThudHeavy_4.mp3",
+   "gain": 1.52,
+   "seconds": 0.79
+  }
+ ],
+ "BodyThudCrack": [
+  {
+   "file": "BodyThudCrack_v1.ogg",
+   "from": "BodyThudCrack_4.mp3",
+   "gain": 0.71,
+   "seconds": 0.79
+  },
+  {
+   "file": "BodyThudCrack_v2.ogg",
+   "from": "BodyThudCrack_1.mp3",
+   "gain": 1.13,
+   "seconds": 0.68
+  },
+  {
+   "file": "BodyThudCrack_v3.ogg",
+   "from": "BodyThudCrack_5.mp3",
+   "gain": 1.29,
+   "seconds": 0.36
+  },
+  {
+   "file": "BodyThudCrack_v4.ogg",
+   "from": "BodyThudCrack_3.mp3",
+   "gain": 1.45,
+   "seconds": 0.18
+  }
+ ],
+ "BreathExhale": [
+  {
+   "file": "BreathExhale_v1.ogg",
+   "from": "BreathExhale_2.mp3",
+   "gain": 1.94,
+   "seconds": 1.12
+  },
+  {
+   "file": "BreathExhale_v2.ogg",
+   "from": "BreathExhale_5.mp3",
+   "gain": 2.13,
+   "seconds": 1.16
+  },
+  {
+   "file": "BreathExhale_v3.ogg",
+   "from": "BreathExhale_1.mp3",
+   "gain": 2.28,
+   "seconds": 0.96
+  },
+  {
+   "file": "BreathExhale_v4.ogg",
+   "from": "BreathExhale_3.mp3",
+   "gain": 2.7,
+   "seconds": 1.12
+  }
+ ],
+ "BreathGasp": [
+  {
+   "file": "BreathGasp_v1.ogg",
+   "from": "BreathGasp_5.mp3",
+   "gain": 0.65,
+   "seconds": 0.66
+  },
+  {
+   "file": "BreathGasp_v2.ogg",
+   "from": "BreathGasp_3.mp3",
+   "gain": 0.89,
+   "seconds": 0.82
+  },
+  {
+   "file": "BreathGasp_v3.ogg",
+   "from": "BreathGasp_2.mp3",
+   "gain": 1.09,
+   "seconds": 0.87
+  },
+  {
+   "file": "BreathGasp_v4.ogg",
+   "from": "BreathGasp_1.mp3",
+   "gain": 1.17,
+   "seconds": 0.76
+  }
+ ],
+ "SMGFireA": [
+  {
+   "file": "SMGFireA_v1.ogg",
+   "from": "SMGFireA_2.mp3",
+   "gain": 4.32,
+   "seconds": 1.28
+  },
+  {
+   "file": "SMGFireA_v2.ogg",
+   "from": "SMGFireA_5.mp3",
+   "gain": 4.83,
+   "seconds": 1.22
+  },
+  {
+   "file": "SMGFireA_v3.ogg",
+   "from": "SMGFireA_4.mp3",
+   "gain": 4.66,
+   "seconds": 1.28
+  },
+  {
+   "file": "SMGFireA_v4.ogg",
+   "from": "SMGFireA_3.mp3",
+   "gain": 11.61,
+   "seconds": 1.28
+  }
+ ],
+ "SMGFireB": [
+  {
+   "file": "SMGFireB_v1.ogg",
+   "from": "SMGFireB_3.mp3",
+   "gain": 2.05,
+   "seconds": 1.2
+  },
+  {
+   "file": "SMGFireB_v2.ogg",
+   "from": "SMGFireB_4.mp3",
+   "gain": 2.61,
+   "seconds": 1.25
+  },
+  {
+   "file": "SMGFireB_v3.ogg",
+   "from": "SMGFireB_1.mp3",
+   "gain": 3.37,
+   "seconds": 1.28
+  },
+  {
+   "file": "SMGFireB_v4.ogg",
+   "from": "SMGFireB_2.mp3",
+   "gain": 3.72,
+   "seconds": 1.28
+  }
+ ],
+ "RifleCrack": [
+  {
+   "file": "RifleCrack_v1.ogg",
+   "from": "RifleCrack_1.mp3",
+   "gain": 1.62,
+   "seconds": 1.09
+  },
+  {
+   "file": "RifleCrack_v2.ogg",
+   "from": "RifleCrack_2.mp3",
+   "gain": 3.65,
+   "seconds": 1.28
+  },
+  {
+   "file": "RifleCrack_v3.ogg",
+   "from": "RifleCrack_4.mp3",
+   "gain": 5.15,
+   "seconds": 1.24
+  },
+  {
+   "file": "RifleCrack_v4.ogg",
+   "from": "RifleCrack_3.mp3",
+   "gain": 7.54,
+   "seconds": 1.28
+  }
+ ],
+ "ShellCasingDrop": [
+  {
+   "file": "ShellCasingDrop_v1.ogg",
+   "from": "ShellCasingDrop_3.mp3",
+   "gain": 2.28,
+   "seconds": 0.99
+  },
+  {
+   "file": "ShellCasingDrop_v2.ogg",
+   "from": "ShellCasingDrop_2.mp3",
+   "gain": 3.11,
+   "seconds": 1.04
+  },
+  {
+   "file": "ShellCasingDrop_v3.ogg",
+   "from": "ShellCasingDrop_1.mp3",
+   "gain": 3.23,
+   "seconds": 1.04
+  },
+  {
+   "file": "ShellCasingDrop_v4.ogg",
+   "from": "ShellCasingDrop_5.mp3",
+   "gain": 3.24,
+   "seconds": 1.12
+  }
+ ],
+ "BulletHitMetal": [
+  {
+   "file": "BulletHitMetal_v1.ogg",
+   "from": "BulletHitMetal_6.mp3",
+   "gain": 0.86,
+   "seconds": 0.36
+  },
+  {
+   "file": "BulletHitMetal_v2.ogg",
+   "from": "BulletHitMetal_3.mp3",
+   "gain": 1.33,
+   "seconds": 0.39
+  },
+  {
+   "file": "BulletHitMetal_v3.ogg",
+   "from": "BulletHitMetal_8.mp3",
+   "gain": 1.54,
+   "seconds": 0.35
+  },
+  {
+   "file": "BulletHitMetal_v4.ogg",
+   "from": "BulletHitMetal_5.mp3",
+   "gain": 2.17,
+   "seconds": 1.25
+  }
+ ],
+ "BulletMetalPingA": [
+  {
+   "file": "BulletMetalPingA_v1.ogg",
+   "from": "BulletMetalPingA_3.mp3",
+   "gain": 1.19,
+   "seconds": 1.16
+  },
+  {
+   "file": "BulletMetalPingA_v2.ogg",
+   "from": "BulletMetalPingA_2.mp3",
+   "gain": 1.71,
+   "seconds": 1.18
+  },
+  {
+   "file": "BulletMetalPingA_v3.ogg",
+   "from": "BulletMetalPingA_4.mp3",
+   "gain": 1.89,
+   "seconds": 1.22
+  },
+  {
+   "file": "BulletMetalPingA_v4.ogg",
+   "from": "BulletMetalPingA_1.mp3",
+   "gain": 3.38,
+   "seconds": 1.28
+  }
+ ],
+ "BulletMetalPingB": [
+  {
+   "file": "BulletMetalPingB_v1.ogg",
+   "from": "BulletMetalPingB_1.mp3",
+   "gain": 2.21,
+   "seconds": 0.66
+  },
+  {
+   "file": "BulletMetalPingB_v2.ogg",
+   "from": "BulletMetalPingB_5.mp3",
+   "gain": 2.72,
+   "seconds": 0.84
+  },
+  {
+   "file": "BulletMetalPingB_v3.ogg",
+   "from": "BulletMetalPingB_2.mp3",
+   "gain": 4.85,
+   "seconds": 1.28
+  },
+  {
+   "file": "BulletMetalPingB_v4.ogg",
+   "from": "BulletMetalPingB_4.mp3",
+   "gain": 6.02,
+   "seconds": 1.28
+  }
+ ],
+ "BulletHitMetalScatter": [
+  {
+   "file": "BulletHitMetalScatter_v1.ogg",
+   "from": "BulletHitMetalScatter_5.mp3",
+   "gain": 0.98,
+   "seconds": 1.08
+  },
+  {
+   "file": "BulletHitMetalScatter_v2.ogg",
+   "from": "BulletHitMetalScatter_3.mp3",
+   "gain": 1.07,
+   "seconds": 0.91
+  },
+  {
+   "file": "BulletHitMetalScatter_v3.ogg",
+   "from": "BulletHitMetalScatter_4.mp3",
+   "gain": 1.11,
+   "seconds": 0.39
+  },
+  {
+   "file": "BulletHitMetalScatter_v4.ogg",
+   "from": "BulletHitMetalScatter_2.mp3",
+   "gain": 1.34,
+   "seconds": 0.28
+  }
+ ],
+ "BulletHitDirtStoneA": [
+  {
+   "file": "BulletHitDirtStoneA_v1.ogg",
+   "from": "BulletHitDirtStoneA_5.mp3",
+   "gain": 0.98,
+   "seconds": 1.09
+  },
+  {
+   "file": "BulletHitDirtStoneA_v2.ogg",
+   "from": "BulletHitDirtStoneA_3.mp3",
+   "gain": 1.14,
+   "seconds": 0.99
+  },
+  {
+   "file": "BulletHitDirtStoneA_v3.ogg",
+   "from": "BulletHitDirtStoneA_2.mp3",
+   "gain": 1.18,
+   "seconds": 1.06
+  },
+  {
+   "file": "BulletHitDirtStoneA_v4.ogg",
+   "from": "BulletHitDirtStoneA_1.mp3",
+   "gain": 1.38,
+   "seconds": 1.16
+  }
+ ],
+ "BulletHitDirtStoneB": [
+  {
+   "file": "BulletHitDirtStoneB_v1.ogg",
+   "from": "BulletHitDirtStoneB_2.mp3",
+   "gain": 0.75,
+   "seconds": 0.68
+  },
+  {
+   "file": "BulletHitDirtStoneB_v2.ogg",
+   "from": "BulletHitDirtStoneB_1.mp3",
+   "gain": 0.84,
+   "seconds": 1.02
+  },
+  {
+   "file": "BulletHitDirtStoneB_v3.ogg",
+   "from": "BulletHitDirtStoneB_5.mp3",
+   "gain": 0.85,
+   "seconds": 1.05
+  },
+  {
+   "file": "BulletHitDirtStoneB_v4.ogg",
+   "from": "BulletHitDirtStoneB_3.mp3",
+   "gain": 1.02,
+   "seconds": 1.0
+  }
+ ],
+ "BulletHitWood": [
+  {
+   "file": "BulletHitWood_v1.ogg",
+   "from": "BulletHitWood_5.mp3",
+   "gain": 0.74,
+   "seconds": 0.74
+  },
+  {
+   "file": "BulletHitWood_v2.ogg",
+   "from": "BulletHitWood_3.mp3",
+   "gain": 0.79,
+   "seconds": 0.64
+  },
+  {
+   "file": "BulletHitWood_v3.ogg",
+   "from": "BulletHitWood_4.mp3",
+   "gain": 1.12,
+   "seconds": 0.69
+  },
+  {
+   "file": "BulletHitWood_v4.ogg",
+   "from": "BulletHitWood_1.mp3",
+   "gain": 1.23,
+   "seconds": 0.84
+  }
+ ],
+ "ShotgunGoreBurst": [
+  {
+   "file": "ShotgunGoreBurst_v1.ogg",
+   "from": "ShotgunGoreBurst_1.mp3",
+   "gain": 1.16,
+   "seconds": 1.0
+  },
+  {
+   "file": "ShotgunGoreBurst_v2.ogg",
+   "from": "ShotgunGoreBurst_5.mp3",
+   "gain": 1.19,
+   "seconds": 0.9
+  },
+  {
+   "file": "ShotgunGoreBurst_v3.ogg",
+   "from": "ShotgunGoreBurst_3.mp3",
+   "gain": 1.19,
+   "seconds": 0.97
+  },
+  {
+   "file": "ShotgunGoreBurst_v4.ogg",
+   "from": "ShotgunGoreBurst_2.mp3",
+   "gain": 1.25,
+   "seconds": 1.05
+  }
+ ],
+ "ShotgunDebrisBlast": [
+  {
+   "file": "ShotgunDebrisBlast_v1.ogg",
+   "from": "ShotgunDebrisBlast_1.mp3",
+   "gain": 4.26,
+   "seconds": 0.85
+  },
+  {
+   "file": "ShotgunDebrisBlast_v2.ogg",
+   "from": "ShotgunDebrisBlast_5.mp3",
+   "gain": 6.62,
+   "seconds": 0.99
+  },
+  {
+   "file": "ShotgunDebrisBlast_v3.ogg",
+   "from": "ShotgunDebrisBlast_3.mp3",
+   "gain": 6.74,
+   "seconds": 0.82
+  },
+  {
+   "file": "ShotgunDebrisBlast_v4.ogg",
+   "from": "ShotgunDebrisBlast_2.mp3",
+   "gain": 13.97,
+   "seconds": 0.88
+  }
+ ],
+ "FocusPing": [
+  {
+   "file": "FocusPing_v1.ogg",
+   "from": "FocusPing_3.mp3",
+   "gain": 2.83,
+   "seconds": 1.13
+  },
+  {
+   "file": "FocusPing_v2.ogg",
+   "from": "FocusPing_1.mp3",
+   "gain": 3.24,
+   "seconds": 1.1
+  },
+  {
+   "file": "FocusPing_v3.ogg",
+   "from": "FocusPing_5.mp3",
+   "gain": 4.47,
+   "seconds": 1.28
+  },
+  {
+   "file": "FocusPing_v4.ogg",
+   "from": "FocusPing_4.mp3",
+   "gain": 4.48,
+   "seconds": 1.28
+  }
+ ],
+ "FocusScanSwell": [
+  {
+   "file": "FocusScanSwell_v1.ogg",
+   "from": "FocusScanSwell_5.mp3",
+   "gain": 2.25,
+   "seconds": 1.11
+  },
+  {
+   "file": "FocusScanSwell_v2.ogg",
+   "from": "FocusScanSwell_3.mp3",
+   "gain": 2.34,
+   "seconds": 1.11
+  },
+  {
+   "file": "FocusScanSwell_v3.ogg",
+   "from": "FocusScanSwell_4.mp3",
+   "gain": 3.18,
+   "seconds": 1.18
+  },
+  {
+   "file": "FocusScanSwell_v4.ogg",
+   "from": "FocusScanSwell_2.mp3",
+   "gain": 3.48,
+   "seconds": 1.11
+  }
+ ],
+ "MonsterFocusWhoosh": [
+  {
+   "file": "MonsterFocusWhoosh_v1.ogg",
+   "from": "MonsterFocusWhoosh_1.mp3",
+   "gain": 1.3,
+   "seconds": 0.77
+  },
+  {
+   "file": "MonsterFocusWhoosh_v2.ogg",
+   "from": "MonsterFocusWhoosh_3.mp3",
+   "gain": 1.36,
+   "seconds": 0.87
+  },
+  {
+   "file": "MonsterFocusWhoosh_v3.ogg",
+   "from": "MonsterFocusWhoosh_2.mp3",
+   "gain": 2.19,
+   "seconds": 0.88
+  },
+  {
+   "file": "MonsterFocusWhoosh_v4.ogg",
+   "from": "MonsterFocusWhoosh_4.mp3",
+   "gain": 2.66,
+   "seconds": 0.96
+  }
+ ],
+ "MonsterDeflect": [
+  {
+   "file": "MonsterDeflect_v1.ogg",
+   "from": "MonsterDeflect_3.mp3",
+   "gain": 1.06,
+   "seconds": 0.69
+  },
+  {
+   "file": "MonsterDeflect_v2.ogg",
+   "from": "MonsterDeflect_5.mp3",
+   "gain": 1.19,
+   "seconds": 1.03
+  },
+  {
+   "file": "MonsterDeflect_v3.ogg",
+   "from": "MonsterDeflect_1.mp3",
+   "gain": 1.29,
+   "seconds": 1.07
+  },
+  {
+   "file": "MonsterDeflect_v4.ogg",
+   "from": "MonsterDeflect_4.mp3",
+   "gain": 1.52,
+   "seconds": 1.13
+  }
+ ],
+ "MonsterBodyHit": [
+  {
+   "file": "MonsterBodyHit_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.7
+  },
+  {
+   "file": "MonsterBodyHit_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.7
+  },
+  {
+   "file": "MonsterBodyHit_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.7
+  },
+  {
+   "file": "MonsterBodyHit_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.7
+  }
+ ],
+ "MonsterWeakpointCrit": [
+  {
+   "file": "MonsterWeakpointCrit_v1.ogg",
+   "from": "MonsterWeakpointCrit_4.mp3",
+   "gain": 0.88,
+   "seconds": 0.85
+  },
+  {
+   "file": "MonsterWeakpointCrit_v2.ogg",
+   "from": "MonsterWeakpointCrit_3.mp3",
+   "gain": 1.05,
+   "seconds": 0.89
+  },
+  {
+   "file": "MonsterWeakpointCrit_v3.ogg",
+   "from": "MonsterWeakpointCrit_2.mp3",
+   "gain": 1.13,
+   "seconds": 1.02
+  },
+  {
+   "file": "MonsterWeakpointCrit_v4.ogg",
+   "from": "MonsterWeakpointCrit_1.mp3",
+   "gain": 1.33,
+   "seconds": 0.89
+  }
+ ],
+ "MonsterAcidSpit": [
+  {
+   "file": "MonsterAcidSpit_v1.ogg",
+   "from": "MonsterAcidSpit_1.mp3",
+   "gain": 1.04,
+   "seconds": 0.99
+  },
+  {
+   "file": "MonsterAcidSpit_v2.ogg",
+   "from": "MonsterAcidSpit_5.mp3",
+   "gain": 1.11,
+   "seconds": 0.87
+  },
+  {
+   "file": "MonsterAcidSpit_v3.ogg",
+   "from": "MonsterAcidSpit_2.mp3",
+   "gain": 1.63,
+   "seconds": 0.63
+  },
+  {
+   "file": "MonsterAcidSpit_v4.ogg",
+   "from": "MonsterAcidSpit_4.mp3",
+   "gain": 1.63,
+   "seconds": 1.05
+  }
+ ],
+ "MonsterAcidSplash": [
+  {
+   "file": "MonsterAcidSplash_v1.ogg",
+   "from": "MonsterAcidSplash_2.mp3",
+   "gain": 2.1,
+   "seconds": 1.21
+  },
+  {
+   "file": "MonsterAcidSplash_v2.ogg",
+   "from": "MonsterAcidSplash_3.mp3",
+   "gain": 2.38,
+   "seconds": 1.28
+  },
+  {
+   "file": "MonsterAcidSplash_v3.ogg",
+   "from": "MonsterAcidSplash_6.mp3",
+   "gain": 2.63,
+   "seconds": 1.16
+  },
+  {
+   "file": "MonsterAcidSplash_v4.ogg",
+   "from": "MonsterAcidSplash_7.mp3",
+   "gain": 3.07,
+   "seconds": 1.12
+  }
+ ],
+ "MonsterLegCripple": [
+  {
+   "file": "MonsterLegCripple_v1.ogg",
+   "from": "MonsterLegCripple_1.mp3",
+   "gain": 0.74,
+   "seconds": 1.28
+  },
+  {
+   "file": "MonsterLegCripple_v2.ogg",
+   "from": "MonsterLegCripple_3.mp3",
+   "gain": 0.88,
+   "seconds": 1.28
+  },
+  {
+   "file": "MonsterLegCripple_v3.ogg",
+   "from": "MonsterLegCripple_5.mp3",
+   "gain": 1.09,
+   "seconds": 1.28
+  },
+  {
+   "file": "MonsterLegCripple_v4.ogg",
+   "from": "MonsterLegCripple_4.mp3",
+   "gain": 1.12,
+   "seconds": 1.28
+  }
+ ],
+ "MonsterCarve": [
+  {
+   "file": "MonsterCarve_v1.ogg",
+   "from": "MonsterCarve_1.mp3",
+   "gain": 4.35,
+   "seconds": 0.85
+  },
+  {
+   "file": "MonsterCarve_v2.ogg",
+   "from": "MonsterCarve_5.mp3",
+   "gain": 5.65,
+   "seconds": 1.04
+  },
+  {
+   "file": "MonsterCarve_v3.ogg",
+   "from": "MonsterCarve_3.mp3",
+   "gain": 6.02,
+   "seconds": 1.02
+  },
+  {
+   "file": "MonsterCarve_v4.ogg",
+   "from": "MonsterCarve_4.mp3",
+   "gain": 6.89,
+   "seconds": 1.02
+  }
+ ],
+ "MedGauzeTearA": [
+  {
+   "file": "MedGauzeTearA_v1.ogg",
+   "from": "MedGauzeTearA_3.mp3",
+   "gain": 1.76,
+   "seconds": 0.34
+  },
+  {
+   "file": "MedGauzeTearA_v2.ogg",
+   "from": "MedGauzeTearA_5.mp3",
+   "gain": 2.81,
+   "seconds": 0.55
+  },
+  {
+   "file": "MedGauzeTearA_v3.ogg",
+   "from": "MedGauzeTearA_2.mp3",
+   "gain": 4.59,
+   "seconds": 0.47
+  },
+  {
+   "file": "MedGauzeTearA_v4.ogg",
+   "from": "MedGauzeTearA_4.mp3",
+   "gain": 3.43,
+   "seconds": 0.85
+  }
+ ],
+ "MedGauzeTearB": [
+  {
+   "file": "MedGauzeTearB_v1.ogg",
+   "from": "MedGauzeTearB_1.mp3",
+   "gain": 4.27,
+   "seconds": 0.82
+  },
+  {
+   "file": "MedGauzeTearB_v2.ogg",
+   "from": "MedGauzeTearB_4.mp3",
+   "gain": 8.93,
+   "seconds": 1.11
+  },
+  {
+   "file": "MedGauzeTearB_v3.ogg",
+   "from": "MedGauzeTearB_2.mp3",
+   "gain": 9.19,
+   "seconds": 0.87
+  },
+  {
+   "file": "MedGauzeTearB_v4.ogg",
+   "from": "MedGauzeTearB_5.mp3",
+   "gain": 11.57,
+   "seconds": 0.98
+  }
+ ],
+ "MedVelcroStrapA": [
+  {
+   "file": "MedVelcroStrapA_v1.ogg",
+   "from": "MedVelcroStrapA_4.mp3",
+   "gain": 3.15,
+   "seconds": 0.65
+  },
+  {
+   "file": "MedVelcroStrapA_v2.ogg",
+   "from": "MedVelcroStrapA_3.mp3",
+   "gain": 3.36,
+   "seconds": 0.54
+  },
+  {
+   "file": "MedVelcroStrapA_v3.ogg",
+   "from": "MedVelcroStrapA_1.mp3",
+   "gain": 3.54,
+   "seconds": 0.75
+  },
+  {
+   "file": "MedVelcroStrapA_v4.ogg",
+   "from": "MedVelcroStrapA_2.mp3",
+   "gain": 3.71,
+   "seconds": 0.62
+  }
+ ],
+ "MedVelcroStrapB": [
+  {
+   "file": "MedVelcroStrapB_v1.ogg",
+   "from": "MedVelcroStrapB_4.mp3",
+   "gain": 4.42,
+   "seconds": 0.58
+  },
+  {
+   "file": "MedVelcroStrapB_v2.ogg",
+   "from": "MedVelcroStrapB_1.mp3",
+   "gain": 5.15,
+   "seconds": 0.83
+  },
+  {
+   "file": "MedVelcroStrapB_v3.ogg",
+   "from": "MedVelcroStrapB_5.mp3",
+   "gain": 6.79,
+   "seconds": 0.8
+  },
+  {
+   "file": "MedVelcroStrapB_v4.ogg",
+   "from": "MedVelcroStrapB_3.mp3",
+   "gain": 7.01,
+   "seconds": 0.56
+  }
+ ],
+ "MedSplintWood": [
+  {
+   "file": "MedSplintWood_v1.ogg",
+   "from": "MedSplintWood_6.mp3",
+   "gain": 4.17,
+   "seconds": 0.87
+  },
+  {
+   "file": "MedSplintWood_v2.ogg",
+   "from": "MedSplintWood_8.mp3",
+   "gain": 11.0,
+   "seconds": 0.87
+  },
+  {
+   "file": "MedSplintWood_v3.ogg",
+   "from": "MedSplintWood_7.mp3",
+   "gain": 14.98,
+   "seconds": 0.7
+  },
+  {
+   "file": "MedSplintWood_v4.ogg",
+   "from": "MedSplintWood_1.mp3",
+   "gain": 19.47,
+   "seconds": 1.04
+  }
+ ],
+ "MedCaseLatch": [
+  {
+   "file": "MedCaseLatch_v1.ogg",
+   "from": "MedCaseLatch_5.mp3",
+   "gain": 2.34,
+   "seconds": 0.95
+  },
+  {
+   "file": "MedCaseLatch_v2.ogg",
+   "from": "MedCaseLatch_4.mp3",
+   "gain": 2.92,
+   "seconds": 1.0
+  },
+  {
+   "file": "MedCaseLatch_v3.ogg",
+   "from": "MedCaseLatch_3.mp3",
+   "gain": 3.19,
+   "seconds": 0.64
+  },
+  {
+   "file": "MedCaseLatch_v4.ogg",
+   "from": "MedCaseLatch_2.mp3",
+   "gain": 3.5,
+   "seconds": 0.79
+  }
+ ],
+ "MedZipperFast": [
+  {
+   "file": "MedZipperFast_v1.ogg",
+   "from": "MedZipperFast_4.mp3",
+   "gain": 1.38,
+   "seconds": 1.23
+  },
+  {
+   "file": "MedZipperFast_v2.ogg",
+   "from": "MedZipperFast_3.mp3",
+   "gain": 4.71,
+   "seconds": 0.98
+  },
+  {
+   "file": "MedZipperFast_v3.ogg",
+   "from": "MedZipperFast_5.mp3",
+   "gain": 7.98,
+   "seconds": 0.9
+  },
+  {
+   "file": "MedZipperFast_v4.ogg",
+   "from": "MedZipperFast_1.mp3",
+   "gain": 8.65,
+   "seconds": 1.1
+  }
+ ],
+ "MedAutoinjectStim": [
+  {
+   "file": "MedAutoinjectStim_v1.ogg",
+   "from": "MedAutoinjectStim_3.mp3",
+   "gain": 4.61,
+   "seconds": 0.41
+  },
+  {
+   "file": "MedAutoinjectStim_v2.ogg",
+   "from": "MedAutoinjectStim_5.mp3",
+   "gain": 5.19,
+   "seconds": 1.05
+  },
+  {
+   "file": "MedAutoinjectStim_v3.ogg",
+   "from": "MedAutoinjectStim_1.mp3",
+   "gain": 7.1,
+   "seconds": 0.71
+  }
+ ],
+ "TraumaBoneFracture": [
+  {
+   "file": "TraumaBoneFracture_v1.ogg",
+   "from": "TraumaBoneFracture_3.mp3",
+   "gain": 1.89,
+   "seconds": 0.88
+  },
+  {
+   "file": "TraumaBoneFracture_v2.ogg",
+   "from": "TraumaBoneFracture_4.mp3",
+   "gain": 2.36,
+   "seconds": 0.66
+  },
+  {
+   "file": "TraumaBoneFracture_v3.ogg",
+   "from": "TraumaBoneFracture_1.mp3",
+   "gain": 2.62,
+   "seconds": 0.45
+  },
+  {
+   "file": "TraumaBoneFracture_v4.ogg",
+   "from": "TraumaBoneFracture_2.mp3",
+   "gain": 3.74,
+   "seconds": 0.69
+  }
+ ],
+ "TraumaCartilageRip": [
+  {
+   "file": "TraumaCartilageRip_v1.ogg",
+   "from": "TraumaCartilageRip_3.mp3",
+   "gain": 2.68,
+   "seconds": 0.62
+  },
+  {
+   "file": "TraumaCartilageRip_v2.ogg",
+   "from": "TraumaCartilageRip_1.mp3",
+   "gain": 4.23,
+   "seconds": 0.75
+  },
+  {
+   "file": "TraumaCartilageRip_v3.ogg",
+   "from": "TraumaCartilageRip_2.mp3",
+   "gain": 5.66,
+   "seconds": 0.81
+  },
+  {
+   "file": "TraumaCartilageRip_v4.ogg",
+   "from": "TraumaCartilageRip_4.mp3",
+   "gain": 10.58,
+   "seconds": 0.89
+  }
+ ],
+ "FoleySatchelRummageA": [
+  {
+   "file": "FoleySatchelRummageA_v1.ogg",
+   "from": "FoleySatchelRummageA_4.mp3",
+   "gain": 10.68,
+   "seconds": 1.1
+  },
+  {
+   "file": "FoleySatchelRummageA_v2.ogg",
+   "from": "FoleySatchelRummageA_1.mp3",
+   "gain": 10.79,
+   "seconds": 1.01
+  },
+  {
+   "file": "FoleySatchelRummageA_v3.ogg",
+   "from": "FoleySatchelRummageA_3.mp3",
+   "gain": 10.87,
+   "seconds": 1.03
+  },
+  {
+   "file": "FoleySatchelRummageA_v4.ogg",
+   "from": "FoleySatchelRummageA_5.mp3",
+   "gain": 11.46,
+   "seconds": 1.07
+  }
+ ],
+ "FoleySatchelRummageB": [
+  {
+   "file": "FoleySatchelRummageB_v1.ogg",
+   "from": "FoleySatchelRummageB_8.mp3",
+   "gain": 2.94,
+   "seconds": 1.0
+  },
+  {
+   "file": "FoleySatchelRummageB_v2.ogg",
+   "from": "FoleySatchelRummageB_6.mp3",
+   "gain": 4.83,
+   "seconds": 0.92
+  },
+  {
+   "file": "FoleySatchelRummageB_v3.ogg",
+   "from": "FoleySatchelRummageB_7.mp3",
+   "gain": 9.1,
+   "seconds": 0.89
+  },
+  {
+   "file": "FoleySatchelRummageB_v4.ogg",
+   "from": "FoleySatchelRummageB_1.mp3",
+   "gain": 18.6,
+   "seconds": 0.87
+  }
+ ],
+ "LootScrapDropA": [
+  {
+   "file": "LootScrapDropA_v1.ogg",
+   "from": "LootScrapDropA_3.mp3",
+   "gain": 0.81,
+   "seconds": 0.51
+  },
+  {
+   "file": "LootScrapDropA_v2.ogg",
+   "from": "LootScrapDropA_4.mp3",
+   "gain": 0.88,
+   "seconds": 0.4
+  },
+  {
+   "file": "LootScrapDropA_v3.ogg",
+   "from": "LootScrapDropA_1.mp3",
+   "gain": 0.91,
+   "seconds": 0.51
+  },
+  {
+   "file": "LootScrapDropA_v4.ogg",
+   "from": "LootScrapDropA_2.mp3",
+   "gain": 0.92,
+   "seconds": 0.4
+  }
+ ],
+ "LootScrapDropB": [
+  {
+   "file": "LootScrapDropB_v1.ogg",
+   "from": "LootScrapDropB_5.mp3",
+   "gain": 2.08,
+   "seconds": 1.03
+  },
+  {
+   "file": "LootScrapDropB_v2.ogg",
+   "from": "LootScrapDropB_3.mp3",
+   "gain": 2.35,
+   "seconds": 1.12
+  },
+  {
+   "file": "LootScrapDropB_v3.ogg",
+   "from": "LootScrapDropB_1.mp3",
+   "gain": 2.84,
+   "seconds": 0.91
+  },
+  {
+   "file": "LootScrapDropB_v4.ogg",
+   "from": "LootScrapDropB_4.mp3",
+   "gain": 3.42,
+   "seconds": 1.01
+  }
+ ],
+ "Swish": [
+  {
+   "file": "Swish_v1.ogg",
+   "from": "Swish_9.mp3",
+   "gain": 0.82,
+   "seconds": 0.68
+  },
+  {
+   "file": "Swish_v2.ogg",
+   "from": "Swish_3.mp3",
+   "gain": 1.04,
+   "seconds": 0.55
+  },
+  {
+   "file": "Swish_v3.ogg",
+   "from": "Swish_7.mp3",
+   "gain": 1.69,
+   "seconds": 0.56
+  },
+  {
+   "file": "Swish_v4.ogg",
+   "from": "Swish_6.mp3",
+   "gain": 2.26,
+   "seconds": 0.46
+  }
+ ],
+ "SteelShift": [
+  {
+   "file": "SteelShift_v1.ogg",
+   "from": "SteelShift_7.mp3",
+   "gain": 0.78,
+   "seconds": 0.71
+  },
+  {
+   "file": "SteelShift_v2.ogg",
+   "from": "SteelShift_8.mp3",
+   "gain": 1.02,
+   "seconds": 0.98
+  },
+  {
+   "file": "SteelShift_v3.ogg",
+   "from": "SteelShift_6.mp3",
+   "gain": 1.07,
+   "seconds": 1.11
+  },
+  {
+   "file": "SteelShift_v4.ogg",
+   "from": "SteelShift_2.mp3",
+   "gain": 3.47,
+   "seconds": 0.68
+  }
+ ],
+ "GunMechSnap": [
+  {
+   "file": "GunMechSnap_v1.ogg",
+   "from": "GunMechSnap_1.mp3",
+   "gain": 1.64,
+   "seconds": 0.47
+  },
+  {
+   "file": "GunMechSnap_v2.ogg",
+   "from": "GunMechSnap_3.mp3",
+   "gain": 1.71,
+   "seconds": 0.6
+  },
+  {
+   "file": "GunMechSnap_v3.ogg",
+   "from": "GunMechSnap_5.mp3",
+   "gain": 2.36,
+   "seconds": 0.68
+  },
+  {
+   "file": "GunMechSnap_v4.ogg",
+   "from": "GunMechSnap_2.mp3",
+   "gain": 3.39,
+   "seconds": 0.61
+  }
+ ],
+ "GunDryFire": [
+  {
+   "file": "GunDryFire_v1.ogg",
+   "from": "GunDryFire_7.mp3",
+   "gain": 1.75,
+   "seconds": 0.27
+  },
+  {
+   "file": "GunDryFire_v2.ogg",
+   "from": "GunDryFire_6.mp3",
+   "gain": 2.06,
+   "seconds": 0.31
+  },
+  {
+   "file": "GunDryFire_v3.ogg",
+   "from": "GunDryFire_8.mp3",
+   "gain": 2.29,
+   "seconds": 0.78
+  },
+  {
+   "file": "GunDryFire_v4.ogg",
+   "from": "GunDryFire_3.mp3",
+   "gain": 3.09,
+   "seconds": 0.49
+  }
+ ],
+ "GunEquip": [
+  {
+   "file": "GunEquip_v1.ogg",
+   "from": "GunEquip_1.mp3",
+   "gain": 3.14,
+   "seconds": 0.49
+  },
+  {
+   "file": "GunEquip_v2.ogg",
+   "from": "GunEquip_4.mp3",
+   "gain": 4.36,
+   "seconds": 0.38
+  },
+  {
+   "file": "GunEquip_v3.ogg",
+   "from": "GunEquip_5.mp3",
+   "gain": 4.53,
+   "seconds": 0.42
+  },
+  {
+   "file": "GunEquip_v4.ogg",
+   "from": "GunEquip_2.mp3",
+   "gain": 6.79,
+   "seconds": 0.38
+  }
+ ],
+ "GunLatchClick": [
+  {
+   "file": "GunLatchClick_v1.ogg",
+   "from": "GunLatchClick_5.mp3",
+   "gain": 3.01,
+   "seconds": 0.14
+  },
+  {
+   "file": "GunLatchClick_v2.ogg",
+   "from": "GunLatchClick_3.mp3",
+   "gain": 3.61,
+   "seconds": 0.07
+  },
+  {
+   "file": "GunLatchClick_v3.ogg",
+   "from": "GunLatchClick_1.mp3",
+   "gain": 5.34,
+   "seconds": 0.23
+  },
+  {
+   "file": "GunLatchClick_v4.ogg",
+   "from": "GunLatchClick_4.mp3",
+   "gain": 6.77,
+   "seconds": 0.56
+  }
+ ],
+ "GunMagOut": [
+  {
+   "file": "GunMagOut_v1.ogg",
+   "from": "GunMagOut_2.mp3",
+   "gain": 1.94,
+   "seconds": 0.18
+  },
+  {
+   "file": "GunMagOut_v2.ogg",
+   "from": "GunMagOut_3.mp3",
+   "gain": 2.68,
+   "seconds": 0.14
+  },
+  {
+   "file": "GunMagOut_v3.ogg",
+   "from": "GunMagOut_4.mp3",
+   "gain": 6.24,
+   "seconds": 0.35
+  },
+  {
+   "file": "GunMagOut_v4.ogg",
+   "from": "GunMagOut_5.mp3",
+   "gain": 7.34,
+   "seconds": 0.33
+  }
+ ],
+ "GunMagIn": [
+  {
+   "file": "GunMagIn_v1.ogg",
+   "from": "GunMagIn_3.mp3",
+   "gain": 1.72,
+   "seconds": 0.19
+  },
+  {
+   "file": "GunMagIn_v2.ogg",
+   "from": "GunMagIn_4.mp3",
+   "gain": 2.39,
+   "seconds": 0.28
+  },
+  {
+   "file": "GunMagIn_v3.ogg",
+   "from": "GunMagIn_1.mp3",
+   "gain": 2.67,
+   "seconds": 0.63
+  },
+  {
+   "file": "GunMagIn_v4.ogg",
+   "from": "GunMagIn_2.mp3",
+   "gain": 4.6,
+   "seconds": 0.38
+  }
+ ],
+ "GunMagSlap": [
+  {
+   "file": "GunMagSlap_v1.ogg",
+   "from": "GunMagSlap_5.mp3",
+   "gain": 1.42,
+   "seconds": 0.18
+  },
+  {
+   "file": "GunMagSlap_v2.ogg",
+   "from": "GunMagSlap_2.mp3",
+   "gain": 2.64,
+   "seconds": 0.41
+  },
+  {
+   "file": "GunMagSlap_v3.ogg",
+   "from": "GunMagSlap_1.mp3",
+   "gain": 2.58,
+   "seconds": 0.53
+  }
+ ],
+ "GunShellInsert": [
+  {
+   "file": "GunShellInsert_v1.ogg",
+   "from": "GunShellInsert_2.mp3",
+   "gain": 1.98,
+   "seconds": 0.52
+  },
+  {
+   "file": "GunShellInsert_v2.ogg",
+   "from": "GunShellInsert_1.mp3",
+   "gain": 2.6,
+   "seconds": 0.15
+  },
+  {
+   "file": "GunShellInsert_v3.ogg",
+   "from": "GunShellInsert_5.mp3",
+   "gain": 3.02,
+   "seconds": 0.48
+  },
+  {
+   "file": "GunShellInsert_v4.ogg",
+   "from": "GunShellInsert_4.mp3",
+   "gain": 5.68,
+   "seconds": 0.54
+  }
+ ],
+ "GunSlideRack": [
+  {
+   "file": "GunSlideRack_v1.ogg",
+   "from": "GunSlideRack_3.mp3",
+   "gain": 1.17,
+   "seconds": 0.68
+  },
+  {
+   "file": "GunSlideRack_v2.ogg",
+   "from": "GunSlideRack_4.mp3",
+   "gain": 1.27,
+   "seconds": 0.34
+  },
+  {
+   "file": "GunSlideRack_v3.ogg",
+   "from": "GunSlideRack_2.mp3",
+   "gain": 1.46,
+   "seconds": 0.16
+  },
+  {
+   "file": "GunSlideRack_v4.ogg",
+   "from": "GunSlideRack_1.mp3",
+   "gain": 1.47,
+   "seconds": 0.33
+  }
+ ],
+ "GunBoltSlap": [
+  {
+   "file": "GunBoltSlap_v1.ogg",
+   "from": "GunBoltSlap_1.mp3",
+   "gain": 1.03,
+   "seconds": 0.57
+  },
+  {
+   "file": "GunBoltSlap_v2.ogg",
+   "from": "GunBoltSlap_6.mp3",
+   "gain": 1.05,
+   "seconds": 0.75
+  },
+  {
+   "file": "GunBoltSlap_v3.ogg",
+   "from": "GunBoltSlap_8.mp3",
+   "gain": 1.28,
+   "seconds": 0.12
+  },
+  {
+   "file": "GunBoltSlap_v4.ogg",
+   "from": "GunBoltSlap_7.mp3",
+   "gain": 1.55,
+   "seconds": 0.77
+  }
+ ],
+ "ShotgunPumpBack": [
+  {
+   "file": "ShotgunPumpBack_v1.ogg",
+   "from": "ShotgunPumpBack_3.mp3",
+   "gain": 1.64,
+   "seconds": 0.34
+  },
+  {
+   "file": "ShotgunPumpBack_v2.ogg",
+   "from": "ShotgunPumpBack_4.mp3",
+   "gain": 1.76,
+   "seconds": 0.35
+  },
+  {
+   "file": "ShotgunPumpBack_v3.ogg",
+   "from": "ShotgunPumpBack_5.mp3",
+   "gain": 1.89,
+   "seconds": 0.34
+  },
+  {
+   "file": "ShotgunPumpBack_v4.ogg",
+   "from": "ShotgunPumpBack_1.mp3",
+   "gain": 2.02,
+   "seconds": 0.34
+  }
+ ],
+ "ShotgunPumpForward": [
+  {
+   "file": "ShotgunPumpForward_v1.ogg",
+   "from": "ShotgunPumpForward_4.mp3",
+   "gain": 1.45,
+   "seconds": 0.62
+  },
+  {
+   "file": "ShotgunPumpForward_v2.ogg",
+   "from": "ShotgunPumpForward_5.mp3",
+   "gain": 1.46,
+   "seconds": 0.4
+  },
+  {
+   "file": "ShotgunPumpForward_v3.ogg",
+   "from": "ShotgunPumpForward_1.mp3",
+   "gain": 1.87,
+   "seconds": 0.32
+  },
+  {
+   "file": "ShotgunPumpForward_v4.ogg",
+   "from": "ShotgunPumpForward_2.mp3",
+   "gain": 2.05,
+   "seconds": 0.48
+  }
+ ],
+ "GunTacticalTopUp": [
+  {
+   "file": "GunTacticalTopUp_v1.ogg",
+   "from": "GunTacticalTopUp_3.mp3",
+   "gain": 2.53,
+   "seconds": 0.29
+  },
+  {
+   "file": "GunTacticalTopUp_v2.ogg",
+   "from": "GunTacticalTopUp_4.mp3",
+   "gain": 3.38,
+   "seconds": 0.42
+  },
+  {
+   "file": "GunTacticalTopUp_v3.ogg",
+   "from": "GunTacticalTopUp_2.mp3",
+   "gain": 4.32,
+   "seconds": 0.36
+  },
+  {
+   "file": "GunTacticalTopUp_v4.ogg",
+   "from": "GunTacticalTopUp_5.mp3",
+   "gain": 5.65,
+   "seconds": 0.49
+  }
+ ],
+ "BulletHitFleshA": [
+  {
+   "file": "BulletHitFleshA_v1.ogg",
+   "from": "BulletHitFleshA_2.mp3",
+   "gain": 2.11,
+   "seconds": 0.68
+  },
+  {
+   "file": "BulletHitFleshA_v2.ogg",
+   "from": "BulletHitFleshA_1.mp3",
+   "gain": 2.63,
+   "seconds": 0.58
+  },
+  {
+   "file": "BulletHitFleshA_v3.ogg",
+   "from": "BulletHitFleshA_3.mp3",
+   "gain": 6.08,
+   "seconds": 0.68
+  },
+  {
+   "file": "BulletHitFleshA_v4.ogg",
+   "from": "BulletHitFleshA_5.mp3",
+   "gain": 19.31,
+   "seconds": 0.68
+  }
+ ],
+ "BulletHitFleshB": [
+  {
+   "file": "BulletHitFleshB_v1.ogg",
+   "from": "BulletHitFleshB_5.mp3",
+   "gain": 1.29,
+   "seconds": 0.49
+  },
+  {
+   "file": "BulletHitFleshB_v2.ogg",
+   "from": "BulletHitFleshB_4.mp3",
+   "gain": 1.54,
+   "seconds": 0.55
+  },
+  {
+   "file": "BulletHitFleshB_v3.ogg",
+   "from": "BulletHitFleshB_2.mp3",
+   "gain": 2.68,
+   "seconds": 0.68
+  },
+  {
+   "file": "BulletHitFleshB_v4.ogg",
+   "from": "BulletHitFleshB_3.mp3",
+   "gain": 4.8,
+   "seconds": 0.68
+  }
+ ],
+ "BulletHitFleshC": [
+  {
+   "file": "BulletHitFleshC_v1.ogg",
+   "from": "BulletHitFleshC_3.mp3",
+   "gain": 4.95,
+   "seconds": 0.68
+  },
+  {
+   "file": "BulletHitFleshC_v2.ogg",
+   "from": "BulletHitFleshC_1.mp3",
+   "gain": 7.24,
+   "seconds": 0.68
+  },
+  {
+   "file": "BulletHitFleshC_v3.ogg",
+   "from": "BulletHitFleshC_2.mp3",
+   "gain": 7.32,
+   "seconds": 0.68
+  },
+  {
+   "file": "BulletHitFleshC_v4.ogg",
+   "from": "BulletHitFleshC_4.mp3",
+   "gain": 7.64,
+   "seconds": 0.68
+  }
+ ],
+ "BulletClothTapA": [
+  {
+   "file": "BulletClothTapA_v1.ogg",
+   "from": "BulletClothTapA_3.mp3",
+   "gain": 1.65,
+   "seconds": 0.12
+  },
+  {
+   "file": "BulletClothTapA_v2.ogg",
+   "from": "BulletClothTapA_2.mp3",
+   "gain": 1.7,
+   "seconds": 0.13
+  },
+  {
+   "file": "BulletClothTapA_v3.ogg",
+   "from": "BulletClothTapA_5.mp3",
+   "gain": 2.07,
+   "seconds": 0.15
+  },
+  {
+   "file": "BulletClothTapA_v4.ogg",
+   "from": "BulletClothTapA_4.mp3",
+   "gain": 2.09,
+   "seconds": 0.63
+  }
+ ],
+ "BulletClothTapB": [
+  {
+   "file": "BulletClothTapB_v1.ogg",
+   "from": "BulletClothTapB_5.mp3",
+   "gain": 1.79,
+   "seconds": 0.58
+  },
+  {
+   "file": "BulletClothTapB_v2.ogg",
+   "from": "BulletClothTapB_1.mp3",
+   "gain": 2.12,
+   "seconds": 0.35
+  },
+  {
+   "file": "BulletClothTapB_v3.ogg",
+   "from": "BulletClothTapB_4.mp3",
+   "gain": 2.52,
+   "seconds": 0.21
+  },
+  {
+   "file": "BulletClothTapB_v4.ogg",
+   "from": "BulletClothTapB_3.mp3",
+   "gain": 23.96,
+   "seconds": 0.68
+  }
+ ],
+ "BulletClothTapC": [
+  {
+   "file": "BulletClothTapC_v1.ogg",
+   "from": "BulletClothTapC_6.mp3",
+   "gain": 1.35,
+   "seconds": 1.0
+  },
+  {
+   "file": "BulletClothTapC_v2.ogg",
+   "from": "BulletClothTapC_8.mp3",
+   "gain": 1.71,
+   "seconds": 0.78
+  },
+  {
+   "file": "BulletClothTapC_v3.ogg",
+   "from": "BulletClothTapC_7.mp3",
+   "gain": 2.69,
+   "seconds": 0.91
+  },
+  {
+   "file": "BulletClothTapC_v4.ogg",
+   "from": "BulletClothTapC_5.mp3",
+   "gain": 8.36,
+   "seconds": 0.68
+  }
+ ],
+ "BulletVestCoat": [
+  {
+   "file": "BulletVestCoat_v1.ogg",
+   "from": "BulletVestCoat_2.mp3",
+   "gain": 1.82,
+   "seconds": 0.15
+  },
+  {
+   "file": "BulletVestCoat_v2.ogg",
+   "from": "BulletVestCoat_3.mp3",
+   "gain": 2.62,
+   "seconds": 0.44
+  }
+ ],
+ "BulletHitHeadshotLatch": [
+  {
+   "file": "BulletHitHeadshotLatch_v1.ogg",
+   "from": "BulletHitHeadshotLatch_2.mp3",
+   "gain": 2.32,
+   "seconds": 0.53
+  },
+  {
+   "file": "BulletHitHeadshotLatch_v2.ogg",
+   "from": "BulletHitHeadshotLatch_5.mp3",
+   "gain": 2.86,
+   "seconds": 0.68
+  },
+  {
+   "file": "BulletHitHeadshotLatch_v3.ogg",
+   "from": "BulletHitHeadshotLatch_3.mp3",
+   "gain": 3.59,
+   "seconds": 0.68
+  },
+  {
+   "file": "BulletHitHeadshotLatch_v4.ogg",
+   "from": "BulletHitHeadshotLatch_4.mp3",
+   "gain": 7.17,
+   "seconds": 0.67
+  }
+ ],
+ "BulletDirtCrispA": [
+  {
+   "file": "BulletDirtCrispA_v1.ogg",
+   "from": "BulletDirtCrispA_5.mp3",
+   "gain": 1.43,
+   "seconds": 0.68
+  },
+  {
+   "file": "BulletDirtCrispA_v2.ogg",
+   "from": "BulletDirtCrispA_2.mp3",
+   "gain": 3.71,
+   "seconds": 0.68
+  },
+  {
+   "file": "BulletDirtCrispA_v3.ogg",
+   "from": "BulletDirtCrispA_1.mp3",
+   "gain": 6.97,
+   "seconds": 0.68
+  },
+  {
+   "file": "BulletDirtCrispA_v4.ogg",
+   "from": "BulletDirtCrispA_4.mp3",
+   "gain": 8.86,
+   "seconds": 0.68
+  }
+ ],
+ "BulletDirtCrispB": [
+  {
+   "file": "BulletDirtCrispB_v1.ogg",
+   "from": "BulletDirtCrispB_1.mp3",
+   "gain": 1.62,
+   "seconds": 0.68
+  },
+  {
+   "file": "BulletDirtCrispB_v2.ogg",
+   "from": "BulletDirtCrispB_5.mp3",
+   "gain": 2.49,
+   "seconds": 0.68
+  },
+  {
+   "file": "BulletDirtCrispB_v3.ogg",
+   "from": "BulletDirtCrispB_3.mp3",
+   "gain": 9.91,
+   "seconds": 0.68
+  },
+  {
+   "file": "BulletDirtCrispB_v4.ogg",
+   "from": "BulletDirtCrispB_4.mp3",
+   "gain": 11.1,
+   "seconds": 0.68
+  }
+ ],
+ "BulletHitPlaster": [
+  {
+   "file": "BulletHitPlaster_v1.ogg",
+   "from": "BulletHitPlaster_7.mp3",
+   "gain": 0.77,
+   "seconds": 1.2
+  },
+  {
+   "file": "BulletHitPlaster_v2.ogg",
+   "from": "BulletHitPlaster_6.mp3",
+   "gain": 0.96,
+   "seconds": 1.28
+  },
+  {
+   "file": "BulletHitPlaster_v3.ogg",
+   "from": "BulletHitPlaster_8.mp3",
+   "gain": 1.18,
+   "seconds": 1.28
+  },
+  {
+   "file": "BulletHitPlaster_v4.ogg",
+   "from": "BulletHitPlaster_4.mp3",
+   "gain": 10.15,
+   "seconds": 0.68
+  }
+ ],
+ "BulletWoodSnap": [
+  {
+   "file": "BulletWoodSnap_v1.ogg",
+   "from": "BulletWoodSnap_1.mp3",
+   "gain": 1.05,
+   "seconds": 0.47
+  },
+  {
+   "file": "BulletWoodSnap_v2.ogg",
+   "from": "BulletWoodSnap_3.mp3",
+   "gain": 1.03,
+   "seconds": 0.66
+  },
+  {
+   "file": "BulletWoodSnap_v3.ogg",
+   "from": "BulletWoodSnap_4.mp3",
+   "gain": 1.16,
+   "seconds": 0.5
+  },
+  {
+   "file": "BulletWoodSnap_v4.ogg",
+   "from": "BulletWoodSnap_5.mp3",
+   "gain": 1.38,
+   "seconds": 0.68
+  }
+ ],
+ "HitTorsoRibcage": [
+  {
+   "file": "HitTorsoRibcage_v1.ogg",
+   "from": "HitTorsoRibcage_1.mp3",
+   "gain": 1.3,
+   "seconds": 0.68
+  },
+  {
+   "file": "HitTorsoRibcage_v2.ogg",
+   "from": "HitTorsoRibcage_2.mp3",
+   "gain": 1.73,
+   "seconds": 0.42
+  },
+  {
+   "file": "HitTorsoRibcage_v3.ogg",
+   "from": "HitTorsoRibcage_3.mp3",
+   "gain": 1.82,
+   "seconds": 0.68
+  },
+  {
+   "file": "HitTorsoRibcage_v4.ogg",
+   "from": "HitTorsoRibcage_5.mp3",
+   "gain": 2.34,
+   "seconds": 0.42
+  }
+ ],
+ "HitTorsoGutA": [
+  {
+   "file": "HitTorsoGutA_v1.ogg",
+   "from": "HitTorsoGutA_8.mp3",
+   "gain": 1.85,
+   "seconds": 0.95
+  },
+  {
+   "file": "HitTorsoGutA_v2.ogg",
+   "from": "HitTorsoGutA_7.mp3",
+   "gain": 2.12,
+   "seconds": 0.73
+  },
+  {
+   "file": "HitTorsoGutA_v3.ogg",
+   "from": "HitTorsoGutA_6.mp3",
+   "gain": 2.26,
+   "seconds": 1.03
+  },
+  {
+   "file": "HitTorsoGutA_v4.ogg",
+   "from": "HitTorsoGutA_5.mp3",
+   "gain": 19.5,
+   "seconds": 0.68
+  }
+ ],
+ "HitTorsoGutB": [
+  {
+   "file": "HitTorsoGutB_v1.ogg",
+   "from": "HitTorsoGutB_5.mp3",
+   "gain": 1.98,
+   "seconds": 0.64
+  },
+  {
+   "file": "HitTorsoGutB_v2.ogg",
+   "from": "HitTorsoGutB_4.mp3",
+   "gain": 4.6,
+   "seconds": 0.62
+  },
+  {
+   "file": "HitTorsoGutB_v3.ogg",
+   "from": "HitTorsoGutB_1.mp3",
+   "gain": 7.86,
+   "seconds": 0.64
+  },
+  {
+   "file": "HitTorsoGutB_v4.ogg",
+   "from": "HitTorsoGutB_3.mp3",
+   "gain": 9.36,
+   "seconds": 0.68
+  }
+ ],
+ "HitTorsoForceful": [
+  {
+   "file": "HitTorsoForceful_v1.ogg",
+   "from": "HitTorsoForceful_2.mp3",
+   "gain": 1.26,
+   "seconds": 0.16
+  },
+  {
+   "file": "HitTorsoForceful_v2.ogg",
+   "from": "HitTorsoForceful_4.mp3",
+   "gain": 1.48,
+   "seconds": 0.19
+  },
+  {
+   "file": "HitTorsoForceful_v3.ogg",
+   "from": "HitTorsoForceful_1.mp3",
+   "gain": 2.68,
+   "seconds": 0.68
+  }
+ ],
+ "HitLimbNarrowA": [
+  {
+   "file": "HitLimbNarrowA_v1.ogg",
+   "from": "HitLimbNarrowA_1.mp3",
+   "gain": 2.7,
+   "seconds": 0.31
+  },
+  {
+   "file": "HitLimbNarrowA_v2.ogg",
+   "from": "HitLimbNarrowA_5.mp3",
+   "gain": 3.05,
+   "seconds": 0.32
+  },
+  {
+   "file": "HitLimbNarrowA_v3.ogg",
+   "from": "HitLimbNarrowA_4.mp3",
+   "gain": 4.18,
+   "seconds": 0.41
+  },
+  {
+   "file": "HitLimbNarrowA_v4.ogg",
+   "from": "HitLimbNarrowA_2.mp3",
+   "gain": 6.25,
+   "seconds": 0.43
+  }
+ ],
+ "HitLimbNarrowB": [
+  {
+   "file": "HitLimbNarrowB_v1.ogg",
+   "from": "HitLimbNarrowB_6.mp3",
+   "gain": 1.72,
+   "seconds": 0.45
+  },
+  {
+   "file": "HitLimbNarrowB_v2.ogg",
+   "from": "HitLimbNarrowB_8.mp3",
+   "gain": 2.21,
+   "seconds": 0.53
+  },
+  {
+   "file": "HitLimbNarrowB_v3.ogg",
+   "from": "HitLimbNarrowB_7.mp3",
+   "gain": 2.5,
+   "seconds": 0.52
+  },
+  {
+   "file": "HitLimbNarrowB_v4.ogg",
+   "from": "HitLimbNarrowB_1.mp3",
+   "gain": 5.03,
+   "seconds": 0.68
+  }
+ ],
+ "HitLimbMetalFlesh": [
+  {
+   "file": "HitLimbMetalFlesh_v1.ogg",
+   "from": "HitLimbMetalFlesh_3.mp3",
+   "gain": 1.32,
+   "seconds": 0.58
+  },
+  {
+   "file": "HitLimbMetalFlesh_v2.ogg",
+   "from": "HitLimbMetalFlesh_4.mp3",
+   "gain": 1.52,
+   "seconds": 0.4
+  },
+  {
+   "file": "HitLimbMetalFlesh_v3.ogg",
+   "from": "HitLimbMetalFlesh_2.mp3",
+   "gain": 2.6,
+   "seconds": 0.51
+  },
+  {
+   "file": "HitLimbMetalFlesh_v4.ogg",
+   "from": "HitLimbMetalFlesh_5.mp3",
+   "gain": 2.7,
+   "seconds": 0.68
+  }
+ ],
+ "ShotgunConcussSubA": [
+  {
+   "file": "ShotgunConcussSubA_v1.ogg",
+   "from": "ShotgunConcussSubA_3.mp3",
+   "gain": 2.55,
+   "seconds": 0.48
+  },
+  {
+   "file": "ShotgunConcussSubA_v2.ogg",
+   "from": "ShotgunConcussSubA_4.mp3",
+   "gain": 3.15,
+   "seconds": 0.59
+  },
+  {
+   "file": "ShotgunConcussSubA_v3.ogg",
+   "from": "ShotgunConcussSubA_1.mp3",
+   "gain": 4.75,
+   "seconds": 0.46
+  },
+  {
+   "file": "ShotgunConcussSubA_v4.ogg",
+   "from": "ShotgunConcussSubA_5.mp3",
+   "gain": 4.86,
+   "seconds": 0.5
+  }
+ ],
+ "ShotgunConcussSubB": [
+  {
+   "file": "ShotgunConcussSubB_v1.ogg",
+   "from": "ShotgunConcussSubB_3.mp3",
+   "gain": 0.86,
+   "seconds": 0.39
+  },
+  {
+   "file": "ShotgunConcussSubB_v2.ogg",
+   "from": "ShotgunConcussSubB_4.mp3",
+   "gain": 1.31,
+   "seconds": 0.52
+  },
+  {
+   "file": "ShotgunConcussSubB_v3.ogg",
+   "from": "ShotgunConcussSubB_2.mp3",
+   "gain": 1.6,
+   "seconds": 0.43
+  },
+  {
+   "file": "ShotgunConcussSubB_v4.ogg",
+   "from": "ShotgunConcussSubB_5.mp3",
+   "gain": 4.76,
+   "seconds": 0.4
+  }
+ ],
+ "MonsterFocusScan": [
+  {
+   "file": "MonsterFocusScan_v1.ogg",
+   "from": "MonsterFocusScan_2.mp3",
+   "gain": 3.16,
+   "seconds": 0.61
+  },
+  {
+   "file": "MonsterFocusScan_v2.ogg",
+   "from": "MonsterFocusScan_3.mp3",
+   "gain": 4.09,
+   "seconds": 0.68
+  }
+ ],
+ "MonsterDodgeFlash": [
+  {
+   "file": "MonsterDodgeFlash_v1.ogg",
+   "from": "MonsterDodgeFlash_2.mp3",
+   "gain": 0.93,
+   "seconds": 0.52
+  },
+  {
+   "file": "MonsterDodgeFlash_v2.ogg",
+   "from": "MonsterDodgeFlash_4.mp3",
+   "gain": 1.49,
+   "seconds": 0.56
+  },
+  {
+   "file": "MonsterDodgeFlash_v3.ogg",
+   "from": "MonsterDodgeFlash_3.mp3",
+   "gain": 1.91,
+   "seconds": 0.48
+  },
+  {
+   "file": "MonsterDodgeFlash_v4.ogg",
+   "from": "MonsterDodgeFlash_1.mp3",
+   "gain": 2.13,
+   "seconds": 0.53
+  }
+ ],
+ "MonsterPerfectDodge": [
+  {
+   "file": "MonsterPerfectDodge_v1.ogg",
+   "from": "MonsterPerfectDodge_3.mp3",
+   "gain": 0.88,
+   "seconds": 0.5
+  },
+  {
+   "file": "MonsterPerfectDodge_v2.ogg",
+   "from": "MonsterPerfectDodge_5.mp3",
+   "gain": 1.35,
+   "seconds": 0.51
+  },
+  {
+   "file": "MonsterPerfectDodge_v3.ogg",
+   "from": "MonsterPerfectDodge_2.mp3",
+   "gain": 1.7,
+   "seconds": 0.46
+  },
+  {
+   "file": "MonsterPerfectDodge_v4.ogg",
+   "from": "MonsterPerfectDodge_4.mp3",
+   "gain": 2.23,
+   "seconds": 0.68
+  }
+ ],
+ "MonsterWeaponArmClunk": [
+  {
+   "file": "MonsterWeaponArmClunk_v1.ogg",
+   "from": "MonsterWeaponArmClunk_3.mp3",
+   "gain": 1.17,
+   "seconds": 0.59
+  },
+  {
+   "file": "MonsterWeaponArmClunk_v2.ogg",
+   "from": "MonsterWeaponArmClunk_5.mp3",
+   "gain": 1.37,
+   "seconds": 0.64
+  },
+  {
+   "file": "MonsterWeaponArmClunk_v3.ogg",
+   "from": "MonsterWeaponArmClunk_2.mp3",
+   "gain": 1.42,
+   "seconds": 0.63
+  },
+  {
+   "file": "MonsterWeaponArmClunk_v4.ogg",
+   "from": "MonsterWeaponArmClunk_4.mp3",
+   "gain": 1.89,
+   "seconds": 0.62
+  }
+ ],
+ "HoundBiteSnap": [
+  {
+   "file": "HoundBiteSnap_v1.ogg",
+   "from": "HoundBiteSnap_1.mp3",
+   "gain": 2.76,
+   "seconds": 0.19
+  },
+  {
+   "file": "HoundBiteSnap_v2.ogg",
+   "from": "HoundBiteSnap_4.mp3",
+   "gain": 3.13,
+   "seconds": 0.6
+  },
+  {
+   "file": "HoundBiteSnap_v3.ogg",
+   "from": "HoundBiteSnap_2.mp3",
+   "gain": 7.39,
+   "seconds": 0.64
+  },
+  {
+   "file": "HoundBiteSnap_v4.ogg",
+   "from": "HoundBiteSnap_5.mp3",
+   "gain": 8.36,
+   "seconds": 0.62
+  }
+ ],
+ "MedClothCinch": [
+  {
+   "file": "MedClothCinch_v1.ogg",
+   "from": "MedClothCinch_1.mp3",
+   "gain": 1.59,
+   "seconds": 0.5
+  },
+  {
+   "file": "MedClothCinch_v2.ogg",
+   "from": "MedClothCinch_3.mp3",
+   "gain": 5.3,
+   "seconds": 0.68
+  },
+  {
+   "file": "MedClothCinch_v3.ogg",
+   "from": "MedClothCinch_2.mp3",
+   "gain": 5.96,
+   "seconds": 0.68
+  },
+  {
+   "file": "MedClothCinch_v4.ogg",
+   "from": "MedClothCinch_4.mp3",
+   "gain": 7.98,
+   "seconds": 0.56
+  }
+ ],
+ "MedAirBurstShort": [
+  {
+   "file": "MedAirBurstShort_v1.ogg",
+   "from": "MedAirBurstShort_2.mp3",
+   "gain": 0.81,
+   "seconds": 0.62
+  },
+  {
+   "file": "MedAirBurstShort_v2.ogg",
+   "from": "MedAirBurstShort_5.mp3",
+   "gain": 1.23,
+   "seconds": 0.68
+  },
+  {
+   "file": "MedAirBurstShort_v3.ogg",
+   "from": "MedAirBurstShort_1.mp3",
+   "gain": 14.63,
+   "seconds": 0.68
+  }
+ ],
+ "MedSurgicalStapler": [
+  {
+   "file": "MedSurgicalStapler_v1.ogg",
+   "from": "MedSurgicalStapler_5.mp3",
+   "gain": 0.92,
+   "seconds": 0.68
+  },
+  {
+   "file": "MedSurgicalStapler_v2.ogg",
+   "from": "MedSurgicalStapler_1.mp3",
+   "gain": 1.14,
+   "seconds": 0.23
+  },
+  {
+   "file": "MedSurgicalStapler_v3.ogg",
+   "from": "MedSurgicalStapler_2.mp3",
+   "gain": 1.38,
+   "seconds": 0.14
+  },
+  {
+   "file": "MedSurgicalStapler_v4.ogg",
+   "from": "MedSurgicalStapler_4.mp3",
+   "gain": 1.4,
+   "seconds": 0.49
+  }
+ ],
+ "MedPneumaticSnap": [
+  {
+   "file": "MedPneumaticSnap_v1.ogg",
+   "from": "MedPneumaticSnap_3.mp3",
+   "gain": 1.84,
+   "seconds": 0.09
+  },
+  {
+   "file": "MedPneumaticSnap_v2.ogg",
+   "from": "MedPneumaticSnap_2.mp3",
+   "gain": 2.17,
+   "seconds": 0.32
+  },
+  {
+   "file": "MedPneumaticSnap_v3.ogg",
+   "from": "MedPneumaticSnap_4.mp3",
+   "gain": 2.32,
+   "seconds": 0.38
+  },
+  {
+   "file": "MedPneumaticSnap_v4.ogg",
+   "from": "MedPneumaticSnap_5.mp3",
+   "gain": 2.54,
+   "seconds": 0.21
+  }
+ ],
+ "FoleyCoinsPouch": [
+  {
+   "file": "FoleyCoinsPouch_v1.ogg",
+   "from": "FoleyCoinsPouch_4.mp3",
+   "gain": 1.75,
+   "seconds": 0.28
+  },
+  {
+   "file": "FoleyCoinsPouch_v2.ogg",
+   "from": "FoleyCoinsPouch_1.mp3",
+   "gain": 2.05,
+   "seconds": 0.34
+  },
+  {
+   "file": "FoleyCoinsPouch_v3.ogg",
+   "from": "FoleyCoinsPouch_2.mp3",
+   "gain": 3.97,
+   "seconds": 0.4
+  },
+  {
+   "file": "FoleyCoinsPouch_v4.ogg",
+   "from": "FoleyCoinsPouch_5.mp3",
+   "gain": 4.55,
+   "seconds": 0.68
+  }
+ ],
+ "FoleyChainRattle": [
+  {
+   "file": "FoleyChainRattle_v1.ogg",
+   "from": "FoleyChainRattle_3.mp3",
+   "gain": 1.77,
+   "seconds": 0.68
+  },
+  {
+   "file": "FoleyChainRattle_v2.ogg",
+   "from": "FoleyChainRattle_4.mp3",
+   "gain": 2.52,
+   "seconds": 0.68
+  },
+  {
+   "file": "FoleyChainRattle_v3.ogg",
+   "from": "FoleyChainRattle_5.mp3",
+   "gain": 4.78,
+   "seconds": 0.54
+  },
+  {
+   "file": "FoleyChainRattle_v4.ogg",
+   "from": "FoleyChainRattle_1.mp3",
+   "gain": 5.32,
+   "seconds": 0.68
+  }
+ ],
+ "FoleyGearBuckles": [
+  {
+   "file": "FoleyGearBuckles_v1.ogg",
+   "from": "FoleyGearBuckles_4.mp3",
+   "gain": 6.44,
+   "seconds": 0.49
+  },
+  {
+   "file": "FoleyGearBuckles_v2.ogg",
+   "from": "FoleyGearBuckles_3.mp3",
+   "gain": 7.09,
+   "seconds": 0.48
+  },
+  {
+   "file": "FoleyGearBuckles_v3.ogg",
+   "from": "FoleyGearBuckles_2.mp3",
+   "gain": 9.0,
+   "seconds": 0.51
+  },
+  {
+   "file": "FoleyGearBuckles_v4.ogg",
+   "from": "FoleyGearBuckles_5.mp3",
+   "gain": 11.34,
+   "seconds": 0.5
+  }
+ ],
+ "LootScrapGrab": [
+  {
+   "file": "LootScrapGrab_v1.ogg",
+   "from": "LootScrapGrab_6.mp3",
+   "gain": 3.32,
+   "seconds": 0.63
+  },
+  {
+   "file": "LootScrapGrab_v2.ogg",
+   "from": "LootScrapGrab_8.mp3",
+   "gain": 4.33,
+   "seconds": 0.58
+  },
+  {
+   "file": "LootScrapGrab_v3.ogg",
+   "from": "LootScrapGrab_7.mp3",
+   "gain": 6.94,
+   "seconds": 0.66
+  },
+  {
+   "file": "LootScrapGrab_v4.ogg",
+   "from": "LootScrapGrab_5.mp3",
+   "gain": 21.45,
+   "seconds": 0.56
+  }
+ ],
+ "UiClick": [
+  {
+   "file": "UiClick_v1.ogg",
+   "from": "UiClick_6.mp3",
+   "gain": 2.49,
+   "seconds": 0.1
+  },
+  {
+   "file": "UiClick_v2.ogg",
+   "from": "UiClick_8.mp3",
+   "gain": 2.72,
+   "seconds": 0.18
+  },
+  {
+   "file": "UiClick_v3.ogg",
+   "from": "UiClick_7.mp3",
+   "gain": 2.83,
+   "seconds": 0.09
+  },
+  {
+   "file": "UiClick_v4.ogg",
+   "from": "UiClick_4.mp3",
+   "gain": 8.51,
+   "seconds": 0.54
+  }
+ ],
+ "ThrowableBeacon": [
+  {
+   "file": "ThrowableBeacon_v1.ogg",
+   "from": "ThrowableBeacon_1.mp3",
+   "gain": 1.73,
+   "seconds": 0.68
+  },
+  {
+   "file": "ThrowableBeacon_v2.ogg",
+   "from": "ThrowableBeacon_2.mp3",
+   "gain": 2.73,
+   "seconds": 0.68
+  },
+  {
+   "file": "ThrowableBeacon_v3.ogg",
+   "from": "ThrowableBeacon_5.mp3",
+   "gain": 2.84,
+   "seconds": 0.68
+  },
+  {
+   "file": "ThrowableBeacon_v4.ogg",
+   "from": "ThrowableBeacon_4.mp3",
+   "gain": 5.8,
+   "seconds": 0.68
+  }
+ ],
+ "StepConcrete": [
+  {
+   "file": "StepConcrete_v1.ogg",
+   "from": "StepConcrete_3.mp3",
+   "gain": 2.76,
+   "seconds": 0.2
+  },
+  {
+   "file": "StepConcrete_v2.ogg",
+   "from": "StepConcrete_5.mp3",
+   "gain": 2.93,
+   "seconds": 0.52
+  },
+  {
+   "file": "StepConcrete_v3.ogg",
+   "from": "StepConcrete_4.mp3",
+   "gain": 3.01,
+   "seconds": 0.21
+  },
+  {
+   "file": "StepConcrete_v4.ogg",
+   "from": "StepConcrete_2.mp3",
+   "gain": 3.17,
+   "seconds": 0.47
+  }
+ ],
+ "StepGravel": [
+  {
+   "file": "StepGravel_v1.ogg",
+   "from": "StepGravel_2.mp3",
+   "gain": 1.56,
+   "seconds": 0.58
+  },
+  {
+   "file": "StepGravel_v2.ogg",
+   "from": "StepGravel_1.mp3",
+   "gain": 2.62,
+   "seconds": 0.64
+  },
+  {
+   "file": "StepGravel_v3.ogg",
+   "from": "StepGravel_4.mp3",
+   "gain": 3.64,
+   "seconds": 0.68
+  },
+  {
+   "file": "StepGravel_v4.ogg",
+   "from": "StepGravel_5.mp3",
+   "gain": 6.07,
+   "seconds": 0.68
+  }
+ ],
+ "StepFoliage": [
+  {
+   "file": "StepFoliage_v1.ogg",
+   "from": "StepFoliage_3.mp3",
+   "gain": 6.46,
+   "seconds": 0.54
+  },
+  {
+   "file": "StepFoliage_v2.ogg",
+   "from": "StepFoliage_5.mp3",
+   "gain": 11.69,
+   "seconds": 0.47
+  },
+  {
+   "file": "StepFoliage_v3.ogg",
+   "from": "StepFoliage_4.mp3",
+   "gain": 11.05,
+   "seconds": 0.41
+  },
+  {
+   "file": "StepFoliage_v4.ogg",
+   "from": "StepFoliage_1.mp3",
+   "gain": 13.45,
+   "seconds": 0.52
+  }
+ ],
+ "StepSand": [
+  {
+   "file": "StepSand_v1.ogg",
+   "from": "StepSand_4.mp3",
+   "gain": 8.71,
+   "seconds": 0.56
+  },
+  {
+   "file": "StepSand_v2.ogg",
+   "from": "StepSand_3.mp3",
+   "gain": 11.21,
+   "seconds": 0.54
+  },
+  {
+   "file": "StepSand_v3.ogg",
+   "from": "StepSand_5.mp3",
+   "gain": 11.28,
+   "seconds": 0.57
+  },
+  {
+   "file": "StepSand_v4.ogg",
+   "from": "StepSand_1.mp3",
+   "gain": 12.48,
+   "seconds": 0.58
+  }
+ ],
+ "StepWood": [
+  {
+   "file": "StepWood_v1.ogg",
+   "from": "StepWood_5.mp3",
+   "gain": 2.2,
+   "seconds": 0.59
+  },
+  {
+   "file": "StepWood_v2.ogg",
+   "from": "StepWood_2.mp3",
+   "gain": 2.83,
+   "seconds": 0.59
+  },
+  {
+   "file": "StepWood_v3.ogg",
+   "from": "StepWood_3.mp3",
+   "gain": 4.2,
+   "seconds": 0.62
+  },
+  {
+   "file": "StepWood_v4.ogg",
+   "from": "StepWood_1.mp3",
+   "gain": 4.16,
+   "seconds": 0.63
+  }
+ ],
+ "StepMetal": [
+  {
+   "file": "StepMetal_v1.ogg",
+   "from": "StepMetal_4.mp3",
+   "gain": 5.21,
+   "seconds": 0.68
+  },
+  {
+   "file": "StepMetal_v2.ogg",
+   "from": "StepMetal_1.mp3",
+   "gain": 5.76,
+   "seconds": 0.68
+  },
+  {
+   "file": "StepMetal_v3.ogg",
+   "from": "StepMetal_3.mp3",
+   "gain": 10.81,
+   "seconds": 0.68
+  },
+  {
+   "file": "StepMetal_v4.ogg",
+   "from": "StepMetal_2.mp3",
+   "gain": 11.24,
+   "seconds": 0.68
+  }
+ ],
+ "StepWater": [
+  {
+   "file": "StepWater_v1.ogg",
+   "from": "StepWater_2.mp3",
+   "gain": 2.0,
+   "seconds": 0.53
+  },
+  {
+   "file": "StepWater_v2.ogg",
+   "from": "StepWater_1.mp3",
+   "gain": 4.85,
+   "seconds": 0.68
+  },
+  {
+   "file": "StepWater_v3.ogg",
+   "from": "StepWater_3.mp3",
+   "gain": 5.16,
+   "seconds": 0.46
+  },
+  {
+   "file": "StepWater_v4.ogg",
+   "from": "StepWater_4.mp3",
+   "gain": 5.86,
+   "seconds": 0.66
+  }
+ ],
+ "ImpactLow": [
+  {
+   "file": "ImpactLow_v1.ogg",
+   "from": "ImpactLow_1.mp3",
+   "gain": 1.39,
+   "seconds": 0.6
+  },
+  {
+   "file": "ImpactLow_v2.ogg",
+   "from": "ImpactLow_4.mp3",
+   "gain": 2.4,
+   "seconds": 0.59
+  },
+  {
+   "file": "ImpactLow_v3.ogg",
+   "from": "ImpactLow_2.mp3",
+   "gain": 8.46,
+   "seconds": 0.68
+  },
+  {
+   "file": "ImpactLow_v4.ogg",
+   "from": "ImpactLow_3.mp3",
+   "gain": 13.22,
+   "seconds": 0.68
+  }
+ ],
+ "GlassShatter": [
+  {
+   "file": "GlassShatter_v1.ogg",
+   "from": "GlassShatter_2.mp3",
+   "gain": 1.39,
+   "seconds": 0.82
+  },
+  {
+   "file": "GlassShatter_v2.ogg",
+   "from": "GlassShatter_3.mp3",
+   "gain": 1.51,
+   "seconds": 0.65
+  },
+  {
+   "file": "GlassShatter_v3.ogg",
+   "from": "GlassShatter_1.mp3",
+   "gain": 4.24,
+   "seconds": 1.28
+  },
+  {
+   "file": "GlassShatter_v4.ogg",
+   "from": "GlassShatter_4.mp3",
+   "gain": 5.25,
+   "seconds": 1.28
+  }
+ ],
+ "AlertTone": [
+  {
+   "file": "AlertTone_v1.ogg",
+   "from": "AlertTone_1.mp3",
+   "gain": 0.47,
+   "seconds": 1.06
+  },
+  {
+   "file": "AlertTone_v2.ogg",
+   "from": "AlertTone_3.mp3",
+   "gain": 0.46,
+   "seconds": 0.8
+  },
+  {
+   "file": "AlertTone_v3.ogg",
+   "from": "AlertTone_2.mp3",
+   "gain": 0.59,
+   "seconds": 1.14
+  },
+  {
+   "file": "AlertTone_v4.ogg",
+   "from": "AlertTone_4.mp3",
+   "gain": 0.73,
+   "seconds": 1.06
+  }
+ ],
+ "sfx.swing.light": [
+  {
+   "file": "sfx_swing_light_v1.ogg",
+   "from": "sfx_swing_light_4.mp3",
+   "gain": 1.9,
+   "seconds": 0.93
+  },
+  {
+   "file": "sfx_swing_light_v2.ogg",
+   "from": "sfx_swing_light_2.mp3",
+   "gain": 2.91,
+   "seconds": 1.28
+  },
+  {
+   "file": "sfx_swing_light_v3.ogg",
+   "from": "sfx_swing_light_1.mp3",
+   "gain": 3.5,
+   "seconds": 1.28
+  },
+  {
+   "file": "sfx_swing_light_v4.ogg",
+   "from": "sfx_swing_light_3.mp3",
+   "gain": 5.64,
+   "seconds": 1.28
+  }
+ ],
+ "sfx.swing.heavy": [
+  {
+   "file": "sfx_swing_heavy_v1.ogg",
+   "from": "sfx_swing_heavy_3.mp3",
+   "gain": 0.88,
+   "seconds": 1.01
+  },
+  {
+   "file": "sfx_swing_heavy_v2.ogg",
+   "from": "sfx_swing_heavy_2.mp3",
+   "gain": 1.19,
+   "seconds": 1.02
+  },
+  {
+   "file": "sfx_swing_heavy_v3.ogg",
+   "from": "sfx_swing_heavy_1.mp3",
+   "gain": 1.21,
+   "seconds": 1.06
+  },
+  {
+   "file": "sfx_swing_heavy_v4.ogg",
+   "from": "sfx_swing_heavy_4.mp3",
+   "gain": 1.3,
+   "seconds": 0.98
+  }
+ ],
+ "sfx.charge.pulse": [
+  {
+   "file": "sfx_charge_pulse_v1.ogg",
+   "from": "sfx_charge_pulse_4.mp3",
+   "gain": 3.02,
+   "seconds": 0.89
+  },
+  {
+   "file": "sfx_charge_pulse_v2.ogg",
+   "from": "sfx_charge_pulse_1.mp3",
+   "gain": 4.67,
+   "seconds": 1.05
+  },
+  {
+   "file": "sfx_charge_pulse_v3.ogg",
+   "from": "sfx_charge_pulse_3.mp3",
+   "gain": 5.01,
+   "seconds": 0.86
+  },
+  {
+   "file": "sfx_charge_pulse_v4.ogg",
+   "from": "sfx_charge_pulse_2.mp3",
+   "gain": 6.44,
+   "seconds": 1.01
+  }
+ ],
+ "sfx.equip": [
+  {
+   "file": "sfx_equip_v1.ogg",
+   "from": "sfx_equip_4.mp3",
+   "gain": 1.45,
+   "seconds": 1.11
+  },
+  {
+   "file": "sfx_equip_v2.ogg",
+   "from": "sfx_equip_1.mp3",
+   "gain": 1.65,
+   "seconds": 1.03
+  },
+  {
+   "file": "sfx_equip_v3.ogg",
+   "from": "sfx_equip_2.mp3",
+   "gain": 1.75,
+   "seconds": 1.03
+  },
+  {
+   "file": "sfx_equip_v4.ogg",
+   "from": "sfx_equip_3.mp3",
+   "gain": 2.18,
+   "seconds": 1.15
+  }
+ ],
+ "HeartbeatLoop": [
+  {
+   "file": "HeartbeatLoop_v1.ogg",
+   "from": "HeartbeatLoop_3.wav",
+   "gain": 0.46,
+   "seconds": 10.0
+  }
+ ],
+ "AcidSizzle": [
+  {
+   "file": "AcidSizzle_v1.ogg",
+   "from": "AcidSizzle_2.mp3",
+   "gain": 8.16,
+   "seconds": 8.0
+  },
+  {
+   "file": "AcidSizzle_v2.ogg",
+   "from": "AcidSizzle_1.mp3",
+   "gain": 26.11,
+   "seconds": 8.0
+  }
+ ],
+ "HubCampfire": [
+  {
+   "file": "HubCampfire_v1.ogg",
+   "from": "HubCampfire_3.wav",
+   "gain": 0.84,
+   "seconds": 14.0
+  }
+ ],
+ "HubWind": [
+  {
+   "file": "HubWind_v1.ogg",
+   "from": "HubWind_3.wav",
+   "gain": 2.68,
+   "seconds": 14.0
+  }
+ ],
+ "BehemothGroundSlam": [
+  {
+   "file": "BehemothGroundSlam_v1.ogg",
+   "from": "BehemothGroundSlam_3.wav",
+   "gain": 0.48,
+   "seconds": 1.93
+  },
+  {
+   "file": "BehemothGroundSlam_v2.ogg",
+   "from": "BehemothGroundSlam_4.wav",
+   "gain": 0.4,
+   "seconds": 1.95
+  },
+  {
+   "file": "BehemothGroundSlam_v3.ogg",
+   "from": "BehemothGroundSlam_5.wav",
+   "gain": 0.43,
+   "seconds": 1.93
+  },
+  {
+   "file": "BehemothGroundSlam_v4.ogg",
+   "from": "BehemothGroundSlam_6.wav",
+   "gain": 0.43,
+   "seconds": 1.96
+  }
+ ],
+ "StalkerHoundRoar": [
+  {
+   "file": "StalkerHoundRoar_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.3
+  },
+  {
+   "file": "StalkerHoundRoar_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.3
+  },
+  {
+   "file": "StalkerHoundRoar_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.3
+  },
+  {
+   "file": "StalkerHoundRoar_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.3
+  }
+ ],
+ "StalkerHoundAttack": [
+  {
+   "file": "StalkerHoundAttack_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "StalkerHoundAttack_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "StalkerHoundAttack_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "StalkerHoundAttack_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  }
+ ],
+ "StalkerHoundCharge": [
+  {
+   "file": "StalkerHoundCharge_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "StalkerHoundCharge_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "StalkerHoundCharge_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "StalkerHoundCharge_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  }
+ ],
+ "StalkerHoundSpit": [
+  {
+   "file": "StalkerHoundSpit_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "StalkerHoundSpit_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "StalkerHoundSpit_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "StalkerHoundSpit_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  }
+ ],
+ "StalkerHoundStrike": [
+  {
+   "file": "StalkerHoundStrike_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "StalkerHoundStrike_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "StalkerHoundStrike_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "StalkerHoundStrike_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  }
+ ],
+ "StalkerHoundHurt": [
+  {
+   "file": "StalkerHoundHurt_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.9
+  },
+  {
+   "file": "StalkerHoundHurt_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.9
+  },
+  {
+   "file": "StalkerHoundHurt_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.9
+  },
+  {
+   "file": "StalkerHoundHurt_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.9
+  }
+ ],
+ "StalkerHoundDeath": [
+  {
+   "file": "StalkerHoundDeath_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "StalkerHoundDeath_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "StalkerHoundDeath_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "StalkerHoundDeath_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  }
+ ],
+ "StalkerHoundIdle": [
+  {
+   "file": "StalkerHoundIdle_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "StalkerHoundIdle_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "StalkerHoundIdle_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "StalkerHoundIdle_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  }
+ ],
+ "StalkerHoundStep": [
+  {
+   "file": "StalkerHoundStep_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "StalkerHoundStep_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "StalkerHoundStep_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "StalkerHoundStep_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  }
+ ],
+ "NocturnalAlphaHoundRoar": [
+  {
+   "file": "NocturnalAlphaHoundRoar_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 3.2
+  },
+  {
+   "file": "NocturnalAlphaHoundRoar_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 3.2
+  },
+  {
+   "file": "NocturnalAlphaHoundRoar_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 3.2
+  },
+  {
+   "file": "NocturnalAlphaHoundRoar_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 3.2
+  }
+ ],
+ "NocturnalAlphaHoundAttack": [
+  {
+   "file": "NocturnalAlphaHoundAttack_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "NocturnalAlphaHoundAttack_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "NocturnalAlphaHoundAttack_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "NocturnalAlphaHoundAttack_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  }
+ ],
+ "NocturnalAlphaHoundCharge": [
+  {
+   "file": "NocturnalAlphaHoundCharge_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "NocturnalAlphaHoundCharge_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "NocturnalAlphaHoundCharge_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "NocturnalAlphaHoundCharge_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  }
+ ],
+ "NocturnalAlphaHoundSpit": [
+  {
+   "file": "NocturnalAlphaHoundSpit_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "NocturnalAlphaHoundSpit_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "NocturnalAlphaHoundSpit_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "NocturnalAlphaHoundSpit_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  }
+ ],
+ "NocturnalAlphaHoundStrike": [
+  {
+   "file": "NocturnalAlphaHoundStrike_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "NocturnalAlphaHoundStrike_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "NocturnalAlphaHoundStrike_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "NocturnalAlphaHoundStrike_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  }
+ ],
+ "NocturnalAlphaHoundHurt": [
+  {
+   "file": "NocturnalAlphaHoundHurt_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.9
+  },
+  {
+   "file": "NocturnalAlphaHoundHurt_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.9
+  },
+  {
+   "file": "NocturnalAlphaHoundHurt_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.9
+  },
+  {
+   "file": "NocturnalAlphaHoundHurt_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.9
+  }
+ ],
+ "NocturnalAlphaHoundDeath": [
+  {
+   "file": "NocturnalAlphaHoundDeath_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "NocturnalAlphaHoundDeath_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "NocturnalAlphaHoundDeath_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "NocturnalAlphaHoundDeath_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  }
+ ],
+ "NocturnalAlphaHoundIdle": [
+  {
+   "file": "NocturnalAlphaHoundIdle_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "NocturnalAlphaHoundIdle_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "NocturnalAlphaHoundIdle_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "NocturnalAlphaHoundIdle_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  }
+ ],
+ "NocturnalAlphaHoundStep": [
+  {
+   "file": "NocturnalAlphaHoundStep_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "NocturnalAlphaHoundStep_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "NocturnalAlphaHoundStep_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "NocturnalAlphaHoundStep_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  }
+ ],
+ "RukoLurkerRoar": [
+  {
+   "file": "RukoLurkerRoar_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  },
+  {
+   "file": "RukoLurkerRoar_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  },
+  {
+   "file": "RukoLurkerRoar_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  },
+  {
+   "file": "RukoLurkerRoar_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  }
+ ],
+ "RukoLurkerAttack": [
+  {
+   "file": "RukoLurkerAttack_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "RukoLurkerAttack_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "RukoLurkerAttack_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "RukoLurkerAttack_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  }
+ ],
+ "RukoLurkerCharge": [
+  {
+   "file": "RukoLurkerCharge_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "RukoLurkerCharge_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "RukoLurkerCharge_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "RukoLurkerCharge_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  }
+ ],
+ "RukoLurkerSpit": [
+  {
+   "file": "RukoLurkerSpit_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.05
+  },
+  {
+   "file": "RukoLurkerSpit_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.05
+  },
+  {
+   "file": "RukoLurkerSpit_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.05
+  },
+  {
+   "file": "RukoLurkerSpit_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.05
+  }
+ ],
+ "RukoLurkerStrike": [
+  {
+   "file": "RukoLurkerStrike_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "RukoLurkerStrike_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "RukoLurkerStrike_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "RukoLurkerStrike_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  }
+ ],
+ "RukoLurkerHurt": [
+  {
+   "file": "RukoLurkerHurt_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.95
+  },
+  {
+   "file": "RukoLurkerHurt_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.95
+  },
+  {
+   "file": "RukoLurkerHurt_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.95
+  },
+  {
+   "file": "RukoLurkerHurt_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.95
+  }
+ ],
+ "RukoLurkerDeath": [
+  {
+   "file": "RukoLurkerDeath_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "RukoLurkerDeath_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "RukoLurkerDeath_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "RukoLurkerDeath_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  }
+ ],
+ "RukoLurkerIdle": [
+  {
+   "file": "RukoLurkerIdle_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "RukoLurkerIdle_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "RukoLurkerIdle_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "RukoLurkerIdle_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  }
+ ],
+ "RukoLurkerStep": [
+  {
+   "file": "RukoLurkerStep_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "RukoLurkerStep_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "RukoLurkerStep_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "RukoLurkerStep_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  }
+ ],
+ "ArmoredBehemothRoar": [
+  {
+   "file": "ArmoredBehemothRoar_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  },
+  {
+   "file": "ArmoredBehemothRoar_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  },
+  {
+   "file": "ArmoredBehemothRoar_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  },
+  {
+   "file": "ArmoredBehemothRoar_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  }
+ ],
+ "ArmoredBehemothAttack": [
+  {
+   "file": "ArmoredBehemothAttack_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "ArmoredBehemothAttack_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "ArmoredBehemothAttack_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "ArmoredBehemothAttack_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  }
+ ],
+ "ArmoredBehemothCharge": [
+  {
+   "file": "ArmoredBehemothCharge_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "ArmoredBehemothCharge_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "ArmoredBehemothCharge_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "ArmoredBehemothCharge_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  }
+ ],
+ "ArmoredBehemothSpit": [
+  {
+   "file": "ArmoredBehemothSpit_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "ArmoredBehemothSpit_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "ArmoredBehemothSpit_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "ArmoredBehemothSpit_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  }
+ ],
+ "ArmoredBehemothStrike": [
+  {
+   "file": "ArmoredBehemothStrike_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "ArmoredBehemothStrike_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "ArmoredBehemothStrike_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "ArmoredBehemothStrike_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  }
+ ],
+ "ArmoredBehemothHurt": [
+  {
+   "file": "ArmoredBehemothHurt_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  },
+  {
+   "file": "ArmoredBehemothHurt_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  },
+  {
+   "file": "ArmoredBehemothHurt_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  },
+  {
+   "file": "ArmoredBehemothHurt_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  }
+ ],
+ "ArmoredBehemothDeath": [
+  {
+   "file": "ArmoredBehemothDeath_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "ArmoredBehemothDeath_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "ArmoredBehemothDeath_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "ArmoredBehemothDeath_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  }
+ ],
+ "ArmoredBehemothIdle": [
+  {
+   "file": "ArmoredBehemothIdle_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "ArmoredBehemothIdle_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "ArmoredBehemothIdle_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "ArmoredBehemothIdle_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  }
+ ],
+ "ArmoredBehemothStep": [
+  {
+   "file": "ArmoredBehemothStep_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "ArmoredBehemothStep_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "ArmoredBehemothStep_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "ArmoredBehemothStep_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  }
+ ],
+ "CiliwungCrawlerRoar": [
+  {
+   "file": "CiliwungCrawlerRoar_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  },
+  {
+   "file": "CiliwungCrawlerRoar_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  },
+  {
+   "file": "CiliwungCrawlerRoar_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  },
+  {
+   "file": "CiliwungCrawlerRoar_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  }
+ ],
+ "CiliwungCrawlerAttack": [
+  {
+   "file": "CiliwungCrawlerAttack_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "CiliwungCrawlerAttack_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "CiliwungCrawlerAttack_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "CiliwungCrawlerAttack_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  }
+ ],
+ "CiliwungCrawlerCharge": [
+  {
+   "file": "CiliwungCrawlerCharge_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "CiliwungCrawlerCharge_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "CiliwungCrawlerCharge_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "CiliwungCrawlerCharge_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  }
+ ],
+ "CiliwungCrawlerSpit": [
+  {
+   "file": "CiliwungCrawlerSpit_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "CiliwungCrawlerSpit_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "CiliwungCrawlerSpit_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "CiliwungCrawlerSpit_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  }
+ ],
+ "CiliwungCrawlerStrike": [
+  {
+   "file": "CiliwungCrawlerStrike_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "CiliwungCrawlerStrike_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "CiliwungCrawlerStrike_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "CiliwungCrawlerStrike_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  }
+ ],
+ "CiliwungCrawlerHurt": [
+  {
+   "file": "CiliwungCrawlerHurt_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  },
+  {
+   "file": "CiliwungCrawlerHurt_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  },
+  {
+   "file": "CiliwungCrawlerHurt_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  },
+  {
+   "file": "CiliwungCrawlerHurt_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  }
+ ],
+ "CiliwungCrawlerDeath": [
+  {
+   "file": "CiliwungCrawlerDeath_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "CiliwungCrawlerDeath_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "CiliwungCrawlerDeath_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "CiliwungCrawlerDeath_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  }
+ ],
+ "CiliwungCrawlerIdle": [
+  {
+   "file": "CiliwungCrawlerIdle_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "CiliwungCrawlerIdle_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "CiliwungCrawlerIdle_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "CiliwungCrawlerIdle_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  }
+ ],
+ "CiliwungCrawlerStep": [
+  {
+   "file": "CiliwungCrawlerStep_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "CiliwungCrawlerStep_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "CiliwungCrawlerStep_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "CiliwungCrawlerStep_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  }
+ ],
+ "WendigoWalkerRoar": [
+  {
+   "file": "WendigoWalkerRoar_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  },
+  {
+   "file": "WendigoWalkerRoar_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  },
+  {
+   "file": "WendigoWalkerRoar_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  },
+  {
+   "file": "WendigoWalkerRoar_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  }
+ ],
+ "WendigoWalkerAttack": [
+  {
+   "file": "WendigoWalkerAttack_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "WendigoWalkerAttack_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "WendigoWalkerAttack_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "WendigoWalkerAttack_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  }
+ ],
+ "WendigoWalkerCharge": [
+  {
+   "file": "WendigoWalkerCharge_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "WendigoWalkerCharge_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "WendigoWalkerCharge_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "WendigoWalkerCharge_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  }
+ ],
+ "WendigoWalkerSpit": [
+  {
+   "file": "WendigoWalkerSpit_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "WendigoWalkerSpit_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "WendigoWalkerSpit_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "WendigoWalkerSpit_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  }
+ ],
+ "WendigoWalkerStrike": [
+  {
+   "file": "WendigoWalkerStrike_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "WendigoWalkerStrike_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "WendigoWalkerStrike_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "WendigoWalkerStrike_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  }
+ ],
+ "WendigoWalkerHurt": [
+  {
+   "file": "WendigoWalkerHurt_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  },
+  {
+   "file": "WendigoWalkerHurt_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  },
+  {
+   "file": "WendigoWalkerHurt_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  },
+  {
+   "file": "WendigoWalkerHurt_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  }
+ ],
+ "WendigoWalkerDeath": [
+  {
+   "file": "WendigoWalkerDeath_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "WendigoWalkerDeath_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "WendigoWalkerDeath_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "WendigoWalkerDeath_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  }
+ ],
+ "WendigoWalkerIdle": [
+  {
+   "file": "WendigoWalkerIdle_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "WendigoWalkerIdle_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "WendigoWalkerIdle_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "WendigoWalkerIdle_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  }
+ ],
+ "WendigoWalkerStep": [
+  {
+   "file": "WendigoWalkerStep_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "WendigoWalkerStep_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "WendigoWalkerStep_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "WendigoWalkerStep_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  }
+ ],
+ "CinderGoliathRoar": [
+  {
+   "file": "CinderGoliathRoar_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  },
+  {
+   "file": "CinderGoliathRoar_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  },
+  {
+   "file": "CinderGoliathRoar_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  },
+  {
+   "file": "CinderGoliathRoar_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.5
+  }
+ ],
+ "CinderGoliathAttack": [
+  {
+   "file": "CinderGoliathAttack_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "CinderGoliathAttack_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "CinderGoliathAttack_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  },
+  {
+   "file": "CinderGoliathAttack_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.4
+  }
+ ],
+ "CinderGoliathCharge": [
+  {
+   "file": "CinderGoliathCharge_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "CinderGoliathCharge_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "CinderGoliathCharge_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  },
+  {
+   "file": "CinderGoliathCharge_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.7
+  }
+ ],
+ "CinderGoliathSpit": [
+  {
+   "file": "CinderGoliathSpit_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "CinderGoliathSpit_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "CinderGoliathSpit_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  },
+  {
+   "file": "CinderGoliathSpit_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.5
+  }
+ ],
+ "CinderGoliathStrike": [
+  {
+   "file": "CinderGoliathStrike_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "CinderGoliathStrike_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "CinderGoliathStrike_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  },
+  {
+   "file": "CinderGoliathStrike_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.2
+  }
+ ],
+ "CinderGoliathHurt": [
+  {
+   "file": "CinderGoliathHurt_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  },
+  {
+   "file": "CinderGoliathHurt_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  },
+  {
+   "file": "CinderGoliathHurt_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  },
+  {
+   "file": "CinderGoliathHurt_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.0
+  }
+ ],
+ "CinderGoliathDeath": [
+  {
+   "file": "CinderGoliathDeath_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "CinderGoliathDeath_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "CinderGoliathDeath_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  },
+  {
+   "file": "CinderGoliathDeath_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.9
+  }
+ ],
+ "CinderGoliathIdle": [
+  {
+   "file": "CinderGoliathIdle_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "CinderGoliathIdle_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "CinderGoliathIdle_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  },
+  {
+   "file": "CinderGoliathIdle_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.6
+  }
+ ],
+ "CinderGoliathStep": [
+  {
+   "file": "CinderGoliathStep_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "CinderGoliathStep_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "CinderGoliathStep_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  },
+  {
+   "file": "CinderGoliathStep_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 0.8
+  }
+ ],
+ "RukoLurkerSonar": [
+  {
+   "file": "RukoLurkerSonar_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.95
+  },
+  {
+   "file": "RukoLurkerSonar_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.95
+  },
+  {
+   "file": "RukoLurkerSonar_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.95
+  },
+  {
+   "file": "RukoLurkerSonar_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 1.95
+  }
+ ]
+}

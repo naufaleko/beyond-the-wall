@@ -1,0 +1,25 @@
+{
+  "model": "eleven_text_to_sound_v3",
+  "flow_id": "m9qaeo219FmbCe739fsG",
+  "sounds": [
+    {"key": "MetalHitA", "label": "Sword block", "style": "realistic", "prompt": "Heavy steel sword clashing against steel blade, hard sharp transient, short gritty metallic ring, close-mic, dry"},
+    {"key": "Swish", "label": "Light sword swing", "skip_first": 2, "style": "realistic", "prompt": "Thin sword blade slicing fast through the air, sharp airy swish, bright and crisp, one pass, close-mic", "rejected_prompt": "Single fast sword swing through air, tight low-mid whoosh, no metal ring, close-mic, dry"},
+    {"key": "FleshSlashA", "label": "Sword cut on a body", "style": "realistic", "prompt": "Blade slicing into thick meat, wet tearing cut with a dull body thump, single hit, close-mic, dry"},
+    {"key": "PistolFireA", "label": "Pistol shot", "skip_first": 2, "style": "realistic", "prompt": "One loud handgun shot fired right next to the microphone, explosive sharp crack, bright snap, punchy low thump, quick decay", "rejected_prompt": "Single 9mm pistol gunshot outdoors, hard punchy crack, short natural tail"},
+    {"key": "ShotgunFireCore", "label": "Shotgun shot", "style": "realistic", "prompt": "Single 12 gauge shotgun blast outdoors, deep heavy boom, strong low end, short rolling tail"},
+    {"key": "BulletHitMetal", "label": "Bullet on metal", "skip_first": 2, "style": "realistic", "prompt": "Loud bullet impact on a heavy steel plate, hard metallic clang with a sharp ping, solid body, short ring, close-mic", "rejected_prompt": "Single bullet striking a thick rusty steel plate, sharp metallic ping with a dull clank, close-mic, dry"},
+    {"key": "HoundAggro", "label": "Stalker Hound spots you", "skip_first": 2, "new": true, "mixed_by": "mix_layers.py", "style": "realistic", "rejected_prompt": "Large mutant hound aggressive snarl rising into one vicious bark, raspy wet throat, faint metallic rattle, dry"},
+    {"key": "BehemothGroundSlam", "label": "Behemoth ground slam", "boost": 1.7, "skip_first": 2, "new": true, "mixed_by": "mix_layers.py", "style": "realistic", "rejected_prompt": "Giant beast slamming the ground, massive low sub impact, concrete cracking, short debris scatter"},
+    {"key": "MonsterAcidSplash", "label": "Acid splash", "style": "realistic", "prompt": "Glob of acid splattering on concrete, thick wet splat followed by corrosive sizzling hiss, close-mic"},
+    {"key": "sfx.swing.energy", "label": "Solaris Blade energy swing", "style": "stylized", "prompt": "Stylized fantasy energy greatsword swing, fiery roaring whoosh with a bright searing tail, powerful, clean"},
+    {"key": "sfx.charge.full", "label": "Special weapon parry", "style": "stylized", "prompt": "Stylized perfect parry, bright crystalline metal chime with a punchy impact, clear ringing tail, action game"},
+    {"key": "sfx.hit.shock", "label": "Electric hit", "style": "stylized", "prompt": "Stylized electric shock impact, punchy zap burst with crackling arcs, tight low thump, action game"}
+  ],
+  "layers": [
+    {"key": "HoundMech.roar", "prompt": "Mechanical beast roar, deep distorted robotic growl, grinding metal throat, menacing, rising into a harsh metallic screech"},
+    {"key": "HoundMech.servo", "prompt": "Heavy robot servo motors revving up fast, hydraulic hiss, gears grinding and metal jaw plates clacking, close-mic"},
+    {"key": "Slam.sub", "prompt": "Enormous deep sub bass boom, earth-shaking single impact, instant hard attack, long low rumble tail"},
+    {"key": "Slam.concrete", "prompt": "Concrete slab smashed by a huge weight, violent crunching crack, heavy chunks and rubble falling, loud"},
+    {"key": "Slam.steel", "prompt": "Multi-ton steel machine dropped on the ground, massive dull metal slam, heavy armor plates rattling, deep"}
+  ]
+}

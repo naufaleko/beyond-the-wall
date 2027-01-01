@@ -1,0 +1,22 @@
+{
+ "lengths": {
+  "hips": 0.085,
+  "waist": 0.2101,
+  "chest": 0.2101,
+  "neck": 0.2208,
+  "shoulder": 0.1785,
+  "elbow": 0.2912,
+  "wrist": 0.2583,
+  "hand": 0.0827,
+  "hip": 0.1031,
+  "knee": 0.4305,
+  "ankle": 0.4259,
+  "toe": 0.1547
+ },
+ "view": {
+  "az": -90.0,
+  "el": 5
+ },
+ "near": {},
+ "scale": null
+}

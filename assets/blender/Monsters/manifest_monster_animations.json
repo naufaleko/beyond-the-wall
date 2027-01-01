@@ -137,7 +137,7 @@
       "FadeOutSec": 0.18
     },
     "StalkerHound_Idle": {
-      "AssetId": 83821775457598,
+      "AssetId": 106164373405778,
       "BaseDurationSec": 3.2,
       "Looped": true,
       "Priority": "Movement",
@@ -145,191 +145,191 @@
       "FadeOutSec": 0.24
     },
     "StalkerHound_Walk": {
-      "AssetId": 88128690787639,
-      "BaseDurationSec": 1.067,
+      "AssetId": 80852253018801,
+      "BaseDurationSec": 0.7667,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.2,
       "FadeOutSec": 0.2
     },
     "StalkerHound_Run": {
-      "AssetId": 73839594144501,
-      "BaseDurationSec": 0.667,
+      "AssetId": 97570724450372,
+      "BaseDurationSec": 0.4667,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.16,
       "FadeOutSec": 0.18
     },
     "StalkerHound_TurnL": {
-      "AssetId": 86474352744417,
-      "BaseDurationSec": 1.067,
+      "AssetId": 130461812899085,
+      "BaseDurationSec": 0.2667,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.14,
       "FadeOutSec": 0.16
     },
     "StalkerHound_TurnR": {
-      "AssetId": 100649065707687,
-      "BaseDurationSec": 1.067,
+      "AssetId": 74490714607302,
+      "BaseDurationSec": 0.2667,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.14,
       "FadeOutSec": 0.16
     },
     "StalkerHound_Attack1": {
-      "AssetId": 114454133882117,
-      "BaseDurationSec": 1.133,
+      "AssetId": 81291830183909,
+      "BaseDurationSec": 1.65,
       "Looped": false,
       "Priority": "Action3",
       "FadeInSec": 0.06,
       "FadeOutSec": 0.16
     },
     "StalkerHound_Attack2": {
-      "AssetId": 78800452323904,
-      "BaseDurationSec": 1.367,
+      "AssetId": 73764090198248,
+      "BaseDurationSec": 1.8,
       "Looped": false,
       "Priority": "Action3",
       "FadeInSec": 0.08,
       "FadeOutSec": 0.18
     },
     "StalkerHound_Stagger": {
-      "AssetId": 88012880570338,
-      "BaseDurationSec": 1.3,
+      "AssetId": 99176890424461,
+      "BaseDurationSec": 0.6333,
       "Looped": false,
       "Priority": "Action4",
       "FadeInSec": 0.06,
       "FadeOutSec": 0.18
     },
     "NocturnalAlphaHound_Idle": {
-      "AssetId": 128403073094923,
-      "BaseDurationSec": 4.0,
+      "AssetId": 102821907837156,
+      "BaseDurationSec": 3.6,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.24,
       "FadeOutSec": 0.24
     },
     "NocturnalAlphaHound_Walk": {
-      "AssetId": 78796797058347,
-      "BaseDurationSec": 1.333,
+      "AssetId": 102750016958302,
+      "BaseDurationSec": 0.7667,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.2,
       "FadeOutSec": 0.2
     },
     "NocturnalAlphaHound_Run": {
-      "AssetId": 137549989886291,
-      "BaseDurationSec": 0.8,
+      "AssetId": 83591021213983,
+      "BaseDurationSec": 0.4333,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.16,
       "FadeOutSec": 0.18
     },
     "NocturnalAlphaHound_TurnL": {
-      "AssetId": 127150597475375,
-      "BaseDurationSec": 1.333,
+      "AssetId": 110808691977066,
+      "BaseDurationSec": 0.2667,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.14,
       "FadeOutSec": 0.16
     },
     "NocturnalAlphaHound_TurnR": {
-      "AssetId": 95684428651634,
-      "BaseDurationSec": 1.333,
+      "AssetId": 88193756150156,
+      "BaseDurationSec": 0.2667,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.14,
       "FadeOutSec": 0.16
     },
     "NocturnalAlphaHound_Attack1": {
-      "AssetId": 92330915384036,
-      "BaseDurationSec": 1.367,
+      "AssetId": 92926661874555,
+      "BaseDurationSec": 2.5,
       "Looped": false,
       "Priority": "Action3",
       "FadeInSec": 0.06,
       "FadeOutSec": 0.16
     },
     "NocturnalAlphaHound_Attack2": {
-      "AssetId": 74873302750389,
-      "BaseDurationSec": 1.633,
+      "AssetId": 92818002744709,
+      "BaseDurationSec": 2.0,
       "Looped": false,
       "Priority": "Action3",
       "FadeInSec": 0.08,
       "FadeOutSec": 0.18
     },
     "NocturnalAlphaHound_Stagger": {
-      "AssetId": 76896580453216,
-      "BaseDurationSec": 1.5,
+      "AssetId": 127381704647133,
+      "BaseDurationSec": 0.6833,
       "Looped": false,
       "Priority": "Action4",
       "FadeInSec": 0.06,
       "FadeOutSec": 0.18
     },
     "RukoLurker_Idle": {
-      "AssetId": 83083370476858,
-      "BaseDurationSec": 4.0,
+      "AssetId": 110710989163316,
+      "BaseDurationSec": 3.6,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.24,
       "FadeOutSec": 0.24
     },
     "RukoLurker_Walk": {
-      "AssetId": 83863561644134,
-      "BaseDurationSec": 2.0,
+      "AssetId": 111067557522840,
+      "BaseDurationSec": 0.7333,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.2,
       "FadeOutSec": 0.2
     },
     "RukoLurker_Run": {
-      "AssetId": 96192172429519,
-      "BaseDurationSec": 0.6,
+      "AssetId": 109886984672362,
+      "BaseDurationSec": 0.3667,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.16,
       "FadeOutSec": 0.18
     },
     "RukoLurker_TurnL": {
-      "AssetId": 112526047298238,
-      "BaseDurationSec": 2.0,
+      "AssetId": 135120401986278,
+      "BaseDurationSec": 0.2667,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.14,
       "FadeOutSec": 0.16
     },
     "RukoLurker_TurnR": {
-      "AssetId": 120382158869244,
-      "BaseDurationSec": 2.0,
+      "AssetId": 125878518284925,
+      "BaseDurationSec": 0.2667,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.14,
       "FadeOutSec": 0.16
     },
     "RukoLurker_Attack1": {
-      "AssetId": 138249026217614,
-      "BaseDurationSec": 1.633,
+      "AssetId": 116439375692743,
+      "BaseDurationSec": 1.7833,
       "Looped": false,
       "Priority": "Action3",
       "FadeInSec": 0.06,
       "FadeOutSec": 0.16
     },
     "RukoLurker_Attack2": {
-      "AssetId": 74101988798750,
-      "BaseDurationSec": 1.367,
+      "AssetId": 103015239056571,
+      "BaseDurationSec": 1.65,
       "Looped": false,
       "Priority": "Action3",
       "FadeInSec": 0.08,
       "FadeOutSec": 0.18
     },
     "RukoLurker_Stagger": {
-      "AssetId": 98148129799823,
-      "BaseDurationSec": 1.3,
+      "AssetId": 97060004885156,
+      "BaseDurationSec": 0.6833,
       "Looped": false,
       "Priority": "Action4",
       "FadeInSec": 0.06,
       "FadeOutSec": 0.18
     },
     "CiliwungCrawler_Idle": {
-      "AssetId": 135615906227232,
+      "AssetId": 122628572949552,
       "BaseDurationSec": 4.0,
       "Looped": true,
       "Priority": "Movement",
@@ -337,56 +337,56 @@
       "FadeOutSec": 0.24
     },
     "CiliwungCrawler_Walk": {
-      "AssetId": 81704592595853,
-      "BaseDurationSec": 1.333,
+      "AssetId": 86743880616309,
+      "BaseDurationSec": 0.5333,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.2,
       "FadeOutSec": 0.2
     },
     "CiliwungCrawler_Run": {
-      "AssetId": 94572556799933,
-      "BaseDurationSec": 0.8,
+      "AssetId": 78412619921339,
+      "BaseDurationSec": 0.3,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.16,
       "FadeOutSec": 0.18
     },
     "CiliwungCrawler_TurnL": {
-      "AssetId": 74078116781160,
-      "BaseDurationSec": 1.333,
+      "AssetId": 79181750970926,
+      "BaseDurationSec": 0.2333,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.14,
       "FadeOutSec": 0.16
     },
     "CiliwungCrawler_TurnR": {
-      "AssetId": 112699858700733,
-      "BaseDurationSec": 1.333,
+      "AssetId": 121670697377367,
+      "BaseDurationSec": 0.2333,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.14,
       "FadeOutSec": 0.16
     },
     "CiliwungCrawler_Attack1": {
-      "AssetId": 110081270195158,
-      "BaseDurationSec": 1.233,
+      "AssetId": 98697352526222,
+      "BaseDurationSec": 1.65,
       "Looped": false,
       "Priority": "Action3",
       "FadeInSec": 0.06,
       "FadeOutSec": 0.16
     },
     "CiliwungCrawler_Attack2": {
-      "AssetId": 90793756915313,
-      "BaseDurationSec": 2.0,
+      "AssetId": 117853636571766,
+      "BaseDurationSec": 1.6,
       "Looped": false,
       "Priority": "Action3",
       "FadeInSec": 0.08,
       "FadeOutSec": 0.18
     },
     "CiliwungCrawler_Stagger": {
-      "AssetId": 115815921948385,
-      "BaseDurationSec": 1.433,
+      "AssetId": 139874322403966,
+      "BaseDurationSec": 0.7667,
       "Looped": false,
       "Priority": "Action4",
       "FadeInSec": 0.06,
@@ -585,32 +585,32 @@
       "FadeOutSec": 0.18
     },
     "StalkerHound_Attack3": {
-      "AssetId": 88274535941484,
-      "BaseDurationSec": 1.633,
+      "AssetId": 82025804409397,
+      "BaseDurationSec": 1.1,
       "Looped": false,
       "Priority": "Action3",
       "FadeInSec": 0.06,
       "FadeOutSec": 0.16
     },
     "NocturnalAlphaHound_Attack3": {
-      "AssetId": 80457443731826,
-      "BaseDurationSec": 2.067,
+      "AssetId": 100704702703425,
+      "BaseDurationSec": 2.5,
       "Looped": false,
       "Priority": "Action3",
       "FadeInSec": 0.06,
       "FadeOutSec": 0.16
     },
     "RukoLurker_Attack3": {
-      "AssetId": 116492210527477,
-      "BaseDurationSec": 1.633,
+      "AssetId": 104827838509023,
+      "BaseDurationSec": 2.15,
       "Looped": false,
       "Priority": "Action3",
       "FadeInSec": 0.06,
       "FadeOutSec": 0.16
     },
     "CiliwungCrawler_Attack3": {
-      "AssetId": 133498133903071,
-      "BaseDurationSec": 1.467,
+      "AssetId": 108645591614785,
+      "BaseDurationSec": 1.95,
       "Looped": false,
       "Priority": "Action3",
       "FadeInSec": 0.06,
@@ -639,6 +639,110 @@
       "Priority": "Action3",
       "FadeInSec": 0.06,
       "FadeOutSec": 0.16
+    },
+    "StalkerHound_ProwlL": {
+      "AssetId": 106608812308754,
+      "BaseDurationSec": 0.5333,
+      "Looped": true,
+      "Priority": "Movement",
+      "FadeInSec": 0.18,
+      "FadeOutSec": 0.18
+    },
+    "StalkerHound_ProwlR": {
+      "AssetId": 126263499389324,
+      "BaseDurationSec": 0.5333,
+      "Looped": true,
+      "Priority": "Movement",
+      "FadeInSec": 0.18,
+      "FadeOutSec": 0.18
+    },
+    "StalkerHound_Drag": {
+      "AssetId": 75772606161020,
+      "BaseDurationSec": 0.5333,
+      "Looped": true,
+      "Priority": "Action2",
+      "FadeInSec": 0.1,
+      "FadeOutSec": 0.18
+    },
+    "NocturnalAlphaHound_ProwlL": {
+      "AssetId": 138273569286039,
+      "BaseDurationSec": 0.6,
+      "Looped": true,
+      "Priority": "Movement",
+      "FadeInSec": 0.18,
+      "FadeOutSec": 0.18
+    },
+    "NocturnalAlphaHound_ProwlR": {
+      "AssetId": 79156211246685,
+      "BaseDurationSec": 0.6,
+      "Looped": true,
+      "Priority": "Movement",
+      "FadeInSec": 0.18,
+      "FadeOutSec": 0.18
+    },
+    "NocturnalAlphaHound_Pin": {
+      "AssetId": 88390461921209,
+      "BaseDurationSec": 1.2,
+      "Looped": true,
+      "Priority": "Action2",
+      "FadeInSec": 0.08,
+      "FadeOutSec": 0.18
+    },
+    "RukoLurker_ProwlL": {
+      "AssetId": 105076399515245,
+      "BaseDurationSec": 0.6667,
+      "Looped": true,
+      "Priority": "Movement",
+      "FadeInSec": 0.18,
+      "FadeOutSec": 0.18
+    },
+    "RukoLurker_ProwlR": {
+      "AssetId": 125991018509432,
+      "BaseDurationSec": 0.6667,
+      "Looped": true,
+      "Priority": "Movement",
+      "FadeInSec": 0.18,
+      "FadeOutSec": 0.18
+    },
+    "RukoLurker_Pin": {
+      "AssetId": 138564875241462,
+      "BaseDurationSec": 1.0,
+      "Looped": true,
+      "Priority": "Action2",
+      "FadeInSec": 0.08,
+      "FadeOutSec": 0.18
+    },
+    "RukoLurker_Sonar": {
+      "AssetId": 93394648998836,
+      "BaseDurationSec": 1.95,
+      "Looped": false,
+      "Priority": "Action3",
+      "FadeInSec": 0.1,
+      "FadeOutSec": 0.18
+    },
+    "CiliwungCrawler_ProwlL": {
+      "AssetId": 77017945972333,
+      "BaseDurationSec": 0.4667,
+      "Looped": true,
+      "Priority": "Movement",
+      "FadeInSec": 0.18,
+      "FadeOutSec": 0.18
+    },
+    "CiliwungCrawler_ProwlR": {
+      "AssetId": 139511135683300,
+      "BaseDurationSec": 0.4667,
+      "Looped": true,
+      "Priority": "Movement",
+      "FadeInSec": 0.18,
+      "FadeOutSec": 0.18
+    },
+    "CiliwungCrawler_Pin": {
+      "AssetId": 106977994355171,
+      "BaseDurationSec": 0.7,
+      "Looped": true,
+      "Priority": "Action2",
+      "FadeInSec": 0.08,
+      "FadeOutSec": 0.18
     }
   }
 }

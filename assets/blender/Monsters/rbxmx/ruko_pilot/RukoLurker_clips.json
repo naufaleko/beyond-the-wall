@@ -1,0 +1,71 @@
+{
+  "monster": "RukoLurker",
+  "fps": 60,
+  "clips": {
+    "RukoLurker_Idle": {
+      "frames": 216,
+      "seconds": 3.6,
+      "loop": true
+    },
+    "RukoLurker_Walk": {
+      "frames": 44,
+      "seconds": 0.7333,
+      "loop": true
+    },
+    "RukoLurker_Run": {
+      "frames": 22,
+      "seconds": 0.3667,
+      "loop": true
+    },
+    "RukoLurker_TurnL": {
+      "frames": 16,
+      "seconds": 0.2667,
+      "loop": true
+    },
+    "RukoLurker_TurnR": {
+      "frames": 16,
+      "seconds": 0.2667,
+      "loop": true
+    },
+    "RukoLurker_Attack1": {
+      "frames": 107,
+      "seconds": 1.7833,
+      "loop": false
+    },
+    "RukoLurker_Attack2": {
+      "frames": 99,
+      "seconds": 1.65,
+      "loop": false
+    },
+    "RukoLurker_Attack3": {
+      "frames": 129,
+      "seconds": 2.15,
+      "loop": false
+    },
+    "RukoLurker_Stagger": {
+      "frames": 41,
+      "seconds": 0.6833,
+      "loop": false
+    },
+    "RukoLurker_ProwlL": {
+      "frames": 40,
+      "seconds": 0.6667,
+      "loop": true
+    },
+    "RukoLurker_ProwlR": {
+      "frames": 40,
+      "seconds": 0.6667,
+      "loop": true
+    },
+    "RukoLurker_Pin": {
+      "frames": 60,
+      "seconds": 1.0,
+      "loop": true
+    },
+    "RukoLurker_Sonar": {
+      "frames": 117,
+      "seconds": 1.95,
+      "loop": false
+    }
+  }
+}

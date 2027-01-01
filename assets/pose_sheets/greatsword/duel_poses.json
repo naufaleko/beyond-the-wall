@@ -1,0 +1,29 @@
+{
+ "source": "duel.jpg, cells 1-12, then moved to the nearest pose the R15 arms can hold. pass_* and recover_* are not drawn.",
+ "space": "Rig studs. x = body right, y = forward, z = up, floor = 0. grip = center of the right fist on the handle. blade = grip to tip. edge = the sword's own +X side.",
+ "poses": {
+  "guard_left": {"cell": 1, "torso": {"RootY": -0.1, "RootPitch": -4, "RootYaw": 10.8, "WaistPitch": -9.2, "WaistYaw": 11.4, "NeckYaw": -18}, "grip": [-0.494, 0.961, 3.372], "blade": [-0.477, 0.184, 0.86], "edge": [-0.65, -0.732, -0.204]},
+  "wind_left": {"cell": 2, "torso": {"RootY": -0.14, "RootZ": 0.16, "RootPitch": -2, "RootYaw": 28.4, "WaistPitch": -3.4, "WaistYaw": 32.5, "NeckYaw": -42}, "grip": [-0.882, 0.169, 3.897], "blade": [-0.305, -0.817, 0.49], "edge": [0.289, -0.569, -0.77]},
+  "pass_left": {"cell": null, "torso": {"RootY": -0.18, "RootZ": -0.06, "RootPitch": -7, "RootYaw": 9.9, "WaistPitch": -8.4, "WaistYaw": 6.3, "NeckYaw": -20}, "grip": [-0.539, 1.324, 3.55], "blade": [-0.851, 0.261, 0.455], "edge": [-0.483, -0.73, -0.484]},
+  "hit_left": {"cell": 3, "torso": {"RootY": -0.2, "RootZ": -0.22, "RootPitch": -8, "RootYaw": -12.4, "WaistPitch": -7.6, "WaistYaw": -24.3, "NeckYaw": 8}, "grip": [0.675, 1.699, 3.325], "blade": [-0.055, 0.997, 0.057], "edge": [-0.987, -0.045, -0.155]},
+  "follow_left": {"cell": 4, "torso": {"RootY": -0.24, "RootZ": -0.24, "RootPitch": -10, "RootYaw": -53.6, "WaistPitch": -24.1, "WaistYaw": -32.4, "NeckYaw": 44}, "grip": [1.703, 0.865, 2.925], "blade": [0.858, 0.413, -0.306], "edge": [-0.455, 0.887, -0.079]},
+  "guard_right": {"cell": 5, "torso": {"RootY": -0.1, "RootPitch": -4, "RootYaw": -17.0, "WaistPitch": -5.9, "WaistYaw": -17.9, "NeckYaw": 18}, "grip": [0.731, 1.029, 3.465], "blade": [0.199, 0.349, 0.915], "edge": [-0.525, 0.827, -0.201]},
+  "wind_right": {"cell": 6, "torso": {"RootY": -0.14, "RootZ": 0.16, "RootPitch": -2, "RootYaw": -21.4, "WaistPitch": 6.0, "WaistYaw": -27.6, "NeckYaw": 42}, "grip": [0.755, 0.259, 4.196], "blade": [-0.1, -0.521, 0.847], "edge": [-0.19, 0.846, 0.498]},
+  "pass_right": {"cell": null, "torso": {"RootY": -0.18, "RootZ": -0.06, "RootPitch": -7, "RootYaw": -25.1, "WaistPitch": -6.9, "WaistYaw": -16.3, "NeckYaw": 20}, "grip": [0.792, 1.333, 3.539], "blade": [0.401, 0.672, 0.623], "edge": [-0.638, 0.692, -0.337]},
+  "hit_right": {"cell": 7, "torso": {"RootY": -0.2, "RootZ": -0.22, "RootPitch": -8, "RootYaw": -3.9, "WaistPitch": -9.6, "WaistYaw": -4.4, "NeckYaw": -8}, "grip": [0.005, 1.938, 3.282], "blade": [-0.186, 0.96, 0.207], "edge": [-0.982, -0.185, -0.025]},
+  "follow_right": {"cell": 8, "torso": {"RootY": -0.24, "RootZ": -0.24, "RootPitch": -10, "RootYaw": 24.4, "WaistPitch": -10.8, "WaistYaw": 17.7, "NeckYaw": -44}, "grip": [-1.0, 1.199, 3.003], "blade": [-0.959, -0.239, -0.152], "edge": [0.281, -0.725, -0.629]},
+  "guard_top": {"cell": 9, "torso": {"RootY": -0.04, "RootPitch": -1, "RootYaw": -2.5, "WaistPitch": -0.8, "WaistYaw": -7.4, "NeckYaw": 8}, "grip": [0.245, 1.131, 4.388], "blade": [-0.183, -0.068, 0.981], "edge": [-0.527, 0.849, -0.039]},
+  "wind_top": {"cell": 10, "torso": {"RootY": -0.06, "RootZ": 0.18, "RootPitch": 8, "RootYaw": -3.1, "WaistPitch": 11.9, "WaistYaw": -4.6, "NeckPitch": -12, "NeckYaw": 8}, "grip": [0.162, 0.243, 4.72], "blade": [-0.115, -0.566, 0.816], "edge": [-0.585, 0.702, 0.405]},
+  "pass_top": {"cell": null, "torso": {"RootY": -0.12, "RootZ": -0.06, "RootPitch": -4, "RootYaw": -6.2, "WaistPitch": -3.2, "WaistYaw": -5.5, "NeckPitch": 4}, "grip": [0.188, 1.372, 4.363], "blade": [-0.35, 0.01, 0.937], "edge": [-0.471, 0.862, -0.185]},
+  "hit_top": {"cell": 11, "torso": {"RootY": -0.22, "RootZ": -0.22, "RootPitch": -14, "RootYaw": -9.5, "WaistPitch": -17.2, "WaistYaw": -12.4, "NeckPitch": 14}, "grip": [0.399, 1.951, 2.809], "blade": [-0.118, 0.987, -0.107], "edge": [-0.391, -0.145, -0.909]},
+  "follow_top": {"cell": 12, "torso": {"RootY": -0.28, "RootZ": -0.24, "RootPitch": -18, "RootYaw": -9.7, "WaistPitch": -23.9, "WaistYaw": -11.8, "NeckPitch": 22}, "grip": [0.304, 1.814, 2.28], "blade": [-0.191, 0.953, -0.236], "edge": [-0.475, -0.3, -0.827]},
+  "recover_left": {"cell": null, "torso": {"RootY": -0.12, "RootZ": -0.06, "RootPitch": -5, "RootYaw": -22.8, "WaistPitch": -11.3, "WaistYaw": -10.5, "NeckYaw": 8}, "grip": [0.594, 1.407, 3.251], "blade": [-0.165, 0.721, 0.673], "edge": [-0.686, 0.407, -0.603]},
+  "recover_right": {"cell": null, "torso": {"RootY": -0.12, "RootZ": -0.06, "RootPitch": -5, "RootYaw": 5.6, "WaistPitch": -13.1, "WaistYaw": 6.7, "NeckYaw": -8}, "grip": [-0.271, 1.279, 3.26], "blade": [-0.372, 0.471, 0.8], "edge": [-0.803, -0.596, -0.022]},
+  "recover_top": {"cell": null, "torso": {"RootY": -0.12, "RootZ": -0.06, "RootPitch": -6, "RootYaw": 1.5, "WaistPitch": -10.3, "WaistYaw": 6.2, "NeckPitch": 6}, "grip": [-0.061, 1.449, 3.517], "blade": [-0.179, 0.497, 0.849], "edge": [-0.822, -0.549, 0.148]}
+ },
+ "timing": {
+  "light": {"duration": 0.9, "wind": 0.2, "windHold": 0.37, "pass": 0.44, "hit": 0.5, "follow": 0.58, "followHold": 0.66, "end": 0.9, "recover": 0.78},
+  "heavy": {"duration": 1.26, "wind": 0.28, "windHold": 0.58, "pass": 0.68, "hit": 0.75, "follow": 0.88, "followHold": 1.0, "end": 1.26, "recover": 1.12},
+  "guard": {"duration": 1.6}
+ }
+}

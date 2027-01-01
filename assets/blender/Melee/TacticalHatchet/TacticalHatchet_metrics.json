@@ -1,0 +1,31 @@
+{
+  "weaponId": "TacticalHatchet",
+  "verts": 3362,
+  "tris": 6500,
+  "sizeStuds": [
+    0.338,
+    2.999,
+    2.68346
+  ],
+  "robloxMeshOffsetFromHandle": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "attachments": {
+    "BladeBaseAttachment": [
+      0.0,
+      1.35,
+      0.0
+    ],
+    "BladeTipAttachment": [
+      0.0,
+      2.15,
+      -0.45
+    ]
+  },
+  "coordinateConvention": {
+    "blenderToRoblox": "(X, Y, Z) -> (X, Z, -Y)",
+    "handleOrigin": "center of lower one-handed primary grip"
+  }
+}
