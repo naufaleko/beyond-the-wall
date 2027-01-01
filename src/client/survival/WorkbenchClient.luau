@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
+local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
@@ -15,6 +16,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local SurvivalShared = Shared:WaitForChild("survival")
 local BackpackConfig = require(SurvivalShared:WaitForChild("BackpackConfig"))
+local MasteryConfig = require(SurvivalShared:WaitForChild("MasteryConfig"))
 local MedicalConfig = require(SurvivalShared:WaitForChild("MedicalConfig"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 local WorkbenchConfig = require(SurvivalShared:WaitForChild("WorkbenchConfig"))
@@ -187,6 +189,17 @@ local function computeCrosshairAimPoint(localPlayer: Player): Vector3
 end
 
 local function isOtherModalOpen(playerGui: PlayerGui): boolean
+	local lp = Players.LocalPlayer
+	if lp then
+		local isOwnWorkbench = lp:GetAttribute("ShdWorkbenchOpen") == true
+		if
+			(lp:GetAttribute("ShdTerminalOpen") == true and not isOwnWorkbench)
+			or lp:GetAttribute("ShdMapOpen") == true
+			or lp:GetAttribute("ShdModalOpen") == true
+		then
+			return true
+		end
+	end
 	local limbHud = playerGui:FindFirstChild("LimbHealthHUD")
 	if limbHud and limbHud:IsA("ScreenGui") and limbHud.Enabled then
 		for _, child in limbHud:GetChildren() do
@@ -229,6 +242,7 @@ function WorkbenchClient.Start()
 		BlockPistol = true,
 	}
 	local latestUpgrades: { [string]: number } = {}
+	local latestCalibrations: { [string]: string } = {}
 	local latestOwnedMods: { [string]: boolean } = {}
 	local latestWeaponMods: { [string]: SurvivalTypes.WeaponModLoadout } = {}
 
@@ -657,6 +671,9 @@ function WorkbenchClient.Start()
 
 	setThrowableArmed = function(armed: boolean)
 		if armed then
+			if localPlayer:GetAttribute("IsDrivingVehicle") == true then
+				return
+			end
 			local decoyCnt = getIntAttr(localPlayer, ATTR.ThrowableDecoyCount, 1)
 			local acidCnt = getIntAttr(localPlayer, ATTR.ThrowableAcidCount, 0)
 			if (decoyCnt + acidCnt + getIntAttr(localPlayer, WorkbenchConfig.ShockCountAttribute, 0)) <= 0 then
@@ -676,6 +693,12 @@ function WorkbenchClient.Start()
 			localPlayer:SetAttribute("ShdThrowableMobileHold", false)
 			ContextActionService:UnbindAction(THROW_AIM_ACTION)
 		else
+			-- Holster any currently equipped weapon (including special weapons & offhand katana) before arming throwable.
+			local char = localPlayer.Character
+			local hum = if char then char:FindFirstChildOfClass("Humanoid") else nil
+			if hum then
+				hum:UnequipTools()
+			end
 			ensureTrajectoryVisuals()
 			local rawKind = localPlayer:GetAttribute(ATTR.ActiveThrowableKind)
 			ensureHeldProp(toKind(rawKind))
@@ -716,13 +739,17 @@ function WorkbenchClient.Start()
 			)
 		end
 		localPlayer:SetAttribute("ShdThrowableArmed", armed)
+		local curChar = localPlayer.Character
+		if curChar then
+			curChar:SetAttribute("ShdThrowableArmed", armed)
+		end
 		if refreshGadgetHud then
 			refreshGadgetHud()
 		end
 	end
 
 	local function toggleThrowableArmed()
-		if workbenchOpen then
+		if workbenchOpen or localPlayer:GetAttribute("IsDrivingVehicle") == true then
 			return
 		end
 		playUiClickSfx(if throwableArmed then 0.9 else 1.25, 0.20)
@@ -743,6 +770,19 @@ function WorkbenchClient.Start()
 			setThrowableArmed(false)
 		end
 	end)
+
+	-- Disarm throwable automatically if the player draws any weapon while holding a grenade.
+	local function watchCharToolsForDisarm(char: Model)
+		char.ChildAdded:Connect(function(child: Instance)
+			if child:IsA("Tool") and throwableArmed then
+				setThrowableArmed(false)
+			end
+		end)
+	end
+	if localPlayer.Character then
+		watchCharToolsForDisarm(localPlayer.Character)
+	end
+	localPlayer.CharacterAdded:Connect(watchCharToolsForDisarm)
 
 	-- Mobile THROW button hold/release bridge
 	localPlayer:GetAttributeChangedSignal("ShdThrowableMobileHold"):Connect(function()
@@ -941,6 +981,8 @@ function WorkbenchClient.Start()
 		stripFrame.Position = stripSpec.GetPosition(UiPlatform.GetSafeTopInsetY())
 
 		local unsec = getIntAttr(localPlayer, ATTR.UnsecuredSalvageCount, 0)
+		local bagUsed = getIntAttr(localPlayer, BackpackConfig.BagUsedAttribute, 0)
+		local bagCapacity = getIntAttr(localPlayer, BackpackConfig.BagCapacityAttribute, BackpackConfig.BagSlots)
 		local char = localPlayer.Character
 		local clank = if char then char:GetAttribute(ATTR.SprintGearClank) == true else false
 		salvagePill.Visible = unsec > 0
@@ -949,33 +991,26 @@ function WorkbenchClient.Start()
 				salvagePill.BackgroundColor3 = COLORS.CriticalBg
 				salvagePillStroke.Color = COLORS.CriticalRed
 				salvagePillLbl.TextColor3 = COLORS.TextPrimary
-				salvagePillLbl.Text = string.format("Unsecured Bag: %d/%d | Clank LOUD", unsec, WorkbenchConfig.MaxUnsecuredItems)
+				salvagePillLbl.Text = string.format("Bag %d/%d slots. Sprinting is loud", bagUsed, bagCapacity)
 			else
 				salvagePill.BackgroundColor3 = COLORS.SmokeGlass
-				salvagePillStroke.Color = if unsec >= WorkbenchConfig.GearClankItemThreshold then COLORS.AmberWarning else ECHO_AMBER
+				salvagePillStroke.Color = if bagUsed >= BackpackConfig.LoudBagSlots then COLORS.AmberWarning else ECHO_AMBER
 				salvagePillLbl.TextColor3 = COLORS.TextPrimary
 				salvagePillLbl.Text = string.format(
-					"Unsecured Bag: %d/%d | %s",
-					unsec,
-					WorkbenchConfig.MaxUnsecuredItems,
-					if unsec >= WorkbenchConfig.GearClankItemThreshold then "Heavy Load" else "Quiet Pack"
+					"Bag %d/%d slots%s",
+					bagUsed,
+					bagCapacity,
+					if bagUsed >= bagCapacity then ". Full" elseif bagUsed >= BackpackConfig.LoudBagSlots then ". Heavy" else ""
 				)
 			end
 		end
 
 		if unsec > 0 and stripSpec.Compact then
-			salvagePillLbl.Text = string.format("BAG %d/%d%s", unsec, WorkbenchConfig.MaxUnsecuredItems, if clank then " LOUD" else "")
+			salvagePillLbl.Text = string.format("BAG %d/%d%s", bagUsed, bagCapacity, if clank then " LOUD" else "")
 		end
 
-		local supShots = getIntAttr(localPlayer, ATTR.SuppressorShots, 0)
-		suppressorPill.Visible = supShots > 0
-		if supShots > 0 then
-			suppressorLbl.Text = string.format(if stripSpec.Compact then "SUP %d/%d" else "Suppressor: %d/%d", supShots, WorkbenchConfig.SuppressorMaxShots)
-			for i, seg in suppressorSegs do
-				seg.BackgroundColor3 = if i <= supShots then COLORS.PostureCyan else COLORS.TrackDark
-				seg.BackgroundTransparency = if i <= supShots then 0.05 else 0.55
-			end
-		end
+		-- Keep Suppressor durability pill hidden from the HUD.
+		suppressorPill.Visible = false
 
 		local decoyCnt = getIntAttr(localPlayer, ATTR.ThrowableDecoyCount, 1)
 		local acidCnt = getIntAttr(localPlayer, ATTR.ThrowableAcidCount, 0)
@@ -1223,22 +1258,36 @@ function WorkbenchClient.Start()
 	closeBtn.Font = FONTS.Bold
 	closeBtn.TextSize = 14
 	closeBtn.TextColor3 = COLORS.TextPrimary
-	closeBtn.Text = "Close [X]"
 	closeBtn.Parent = headerBar
 	ShdUiTheme.AddCorner(closeBtn, 5)
 	ShdUiTheme.AddStroke(closeBtn, COLORS.HairlineBright, 1.2, 0.25)
 
-	local tabStrip = Instance.new("Frame")
+	-- Match the real close key (E); X belongs to prone which lives outside this module.
+	local function updateCloseBtnLabel()
+		closeBtn.Text = if UserInputService.PreferredInput == Enum.PreferredInput.Touch then "Close" else "Close [E]"
+	end
+	updateCloseBtnLabel()
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateCloseBtnLabel)
+
+	local tabStrip = Instance.new("ScrollingFrame")
 	tabStrip.Name = "CategoryTabs"
 	tabStrip.AnchorPoint = Vector2.new(1, 0)
-	tabStrip.Position = UDim2.new(1, -114, 0, 4)
+	tabStrip.Position = UDim2.new(1, -202, 0, 4)
 	tabStrip.Size = UDim2.fromOffset(472, 44)
 	tabStrip.BackgroundTransparency = 1
+	tabStrip.BorderSizePixel = 0
+	tabStrip.ScrollingDirection = Enum.ScrollingDirection.X
+	tabStrip.AutomaticCanvasSize = Enum.AutomaticSize.X
+	tabStrip.CanvasSize = UDim2.fromOffset(0, 0)
+	tabStrip.ScrollBarThickness = 2
+	tabStrip.ClipsDescendants = true
 	tabStrip.Parent = headerBar
 
 	local tabLayout = Instance.new("UIListLayout")
 	tabLayout.FillDirection = Enum.FillDirection.Horizontal
-	tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+	tabLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+	tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	tabLayout.Padding = UDim.new(0, 6)
 	tabLayout.Parent = tabStrip
 
@@ -1260,8 +1309,139 @@ function WorkbenchClient.Start()
 	bodyLayout.Padding = UDim.new(0, 12)
 	bodyLayout.Parent = bodyScroll
 
+	-- Floating hover tooltip showing where each crafting material drops (no Scale-Y child inside AutomaticSize+UIListLayout)
+	local matTooltip = Instance.new("Frame")
+	matTooltip.Name = "MaterialSourceTooltip"
+	matTooltip.Size = UDim2.fromOffset(324, 0)
+	matTooltip.AutomaticSize = Enum.AutomaticSize.Y
+	matTooltip.BackgroundColor3 = Color3.fromRGB(10, 16, 25)
+	matTooltip.BackgroundTransparency = 0.03
+	matTooltip.BorderSizePixel = 0
+	matTooltip.Visible = false
+	matTooltip.ZIndex = 90
+	matTooltip.Parent = benchGui
+	ShdUiTheme.AddCorner(matTooltip, 6)
+	local matTooltipStroke = ShdUiTheme.AddStroke(matTooltip, COLORS.SignalOrange, 1.6, 0.12)
+
+	local tipPad = Instance.new("UIPadding")
+	tipPad.PaddingTop = UDim.new(0, 10)
+	tipPad.PaddingBottom = UDim.new(0, 12)
+	tipPad.PaddingLeft = UDim.new(0, 12)
+	tipPad.PaddingRight = UDim.new(0, 12)
+	tipPad.Parent = matTooltip
+
+	local tipList = Instance.new("UIListLayout")
+	tipList.FillDirection = Enum.FillDirection.Vertical
+	tipList.SortOrder = Enum.SortOrder.LayoutOrder
+	tipList.Padding = UDim.new(0, 6)
+	tipList.Parent = matTooltip
+
+	local tipTitleLbl = Instance.new("TextLabel")
+	tipTitleLbl.LayoutOrder = 1
+	tipTitleLbl.Size = UDim2.new(1, 0, 0, 20)
+	tipTitleLbl.BackgroundTransparency = 1
+	tipTitleLbl.Font = FONTS.Heavy
+	tipTitleLbl.TextSize = 14
+	tipTitleLbl.TextXAlignment = Enum.TextXAlignment.Left
+	tipTitleLbl.TextColor3 = COLORS.TextPrimary
+	tipTitleLbl.Text = ""
+	tipTitleLbl.ZIndex = 91
+	tipTitleLbl.Parent = matTooltip
+
+	local tipTagLbl = Instance.new("TextLabel")
+	tipTagLbl.LayoutOrder = 2
+	tipTagLbl.Size = UDim2.new(1, 0, 0, 16)
+	tipTagLbl.BackgroundTransparency = 1
+	tipTagLbl.Font = FONTS.Mono
+	tipTagLbl.TextSize = 11
+	tipTagLbl.TextXAlignment = Enum.TextXAlignment.Left
+	tipTagLbl.TextColor3 = COLORS.SignalOrange
+	tipTagLbl.Text = ""
+	tipTagLbl.ZIndex = 91
+	tipTagLbl.Parent = matTooltip
+
+	local tipSourceLbl = Instance.new("TextLabel")
+	tipSourceLbl.LayoutOrder = 3
+	tipSourceLbl.Size = UDim2.new(1, 0, 0, 0)
+	tipSourceLbl.AutomaticSize = Enum.AutomaticSize.Y
+	tipSourceLbl.BackgroundTransparency = 1
+	tipSourceLbl.Font = FONTS.Body
+	tipSourceLbl.TextSize = 14
+	tipSourceLbl.TextWrapped = true
+	tipSourceLbl.TextXAlignment = Enum.TextXAlignment.Left
+	tipSourceLbl.TextColor3 = COLORS.TextPrimary
+	tipSourceLbl.Text = ""
+	tipSourceLbl.ZIndex = 91
+	tipSourceLbl.Parent = matTooltip
+
+	local tipDescLbl = Instance.new("TextLabel")
+	tipDescLbl.LayoutOrder = 4
+	tipDescLbl.Size = UDim2.new(1, 0, 0, 0)
+	tipDescLbl.AutomaticSize = Enum.AutomaticSize.Y
+	tipDescLbl.BackgroundTransparency = 1
+	tipDescLbl.Font = FONTS.Body
+	tipDescLbl.TextSize = 12
+	tipDescLbl.TextWrapped = true
+	tipDescLbl.TextXAlignment = Enum.TextXAlignment.Left
+	tipDescLbl.TextColor3 = COLORS.TextMuted
+	tipDescLbl.Text = ""
+	tipDescLbl.ZIndex = 91
+	tipDescLbl.Parent = matTooltip
+
+	local function positionMaterialTooltip(screenX: number, screenY: number)
+		local cam = Workspace.CurrentCamera
+		local vp = if cam then cam.ViewportSize else Vector2.new(1280, 720)
+		local tipW = 310
+		local tipH = math.max(118, matTooltip.AbsoluteSize.Y)
+		local px = screenX + 18
+		if px + tipW > vp.X - 12 then
+			px = screenX - tipW - 18
+		end
+		local py = math.clamp(screenY - 12, 12, math.max(12, vp.Y - tipH - 12))
+		matTooltip.Position = UDim2.fromOffset(math.max(12, px), py)
+	end
+
+	local function showMaterialTooltip(matId: string, have: number, need: number, accentColor: Color3, x: number, y: number)
+		local def = BackpackConfig.GetMaterialDef(matId)
+		local name = if def then def.DisplayName else matId
+		local tier = if def then def.Tier else 1
+		local kind = if def and def.OriginKind == "City" then "SCRAP / CITY SALVAGE" else "MONSTER / BIO MATERIAL"
+		local hint = if def and def.OriginHint and def.OriginHint ~= ""
+			then def.OriginHint
+			else "Search scattered Scrap Metal Piles or harvest monster weakpoints."
+		local desc = if def then def.Description else ""
+		local sellG = if def then def.SellGold else 0
+
+		tipTitleLbl.Text = string.format("%s  (T%d)", name, tier)
+		tipTagLbl.Text = string.format("%s  |  OWNED: %d / %d  |  SELL: %dG", kind, have, need, sellG)
+		tipTagLbl.TextColor3 = accentColor
+		matTooltipStroke.Color = accentColor
+		tipSourceLbl.Text = "Where to get: " .. hint
+		tipDescLbl.Text = desc
+		matTooltip.Visible = true
+		positionMaterialTooltip(x, y)
+	end
+
+	local function hideMaterialTooltip()
+		matTooltip.Visible = false
+	end
+
 	local cancelHoldForge: () -> ()
 	local renderWorkbench: () -> ()
+
+	-- Rails are rebuilt on every click. The canvas has no height until layout runs, so an early CanvasPosition would clamp to 0.
+	local function restoreScroll(frame: ScrollingFrame, scrollY: number)
+		if scrollY <= 0 then
+			return
+		end
+		local conn = frame:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(function()
+			frame.CanvasPosition = Vector2.new(0, scrollY)
+		end)
+		frame.CanvasPosition = Vector2.new(0, scrollY)
+		task.delay(0.2, function()
+			conn:Disconnect()
+		end)
+	end
 
 	cancelHoldForge = function()
 		holdToken += 1
@@ -1356,6 +1536,7 @@ function WorkbenchClient.Start()
 		workbenchOpen = false
 		activeBenchPart = nil
 		benchGui.Enabled = false
+		localPlayer:SetAttribute("ShdWorkbenchOpen", false)
 	end
 
 	closeBtn.Activated:Connect(closeWorkbench)
@@ -1480,7 +1661,7 @@ function WorkbenchClient.Start()
 			ShdUiTheme.AddCorner(sideStripe, 2)
 
 			local nameLbl = Instance.new("TextLabel")
-			nameLbl.Size = UDim2.new(1, -118, 1, 0)
+			nameLbl.Size = UDim2.new(1, -148, 1, 0)
 			nameLbl.Position = UDim2.fromOffset(14, 0)
 			nameLbl.BackgroundTransparency = 1
 			nameLbl.Font = FONTS.Bold
@@ -1490,9 +1671,22 @@ function WorkbenchClient.Start()
 			nameLbl.Text = matName
 			nameLbl.Parent = rowBtn
 
+			local infoBadge = Instance.new("TextLabel")
+			infoBadge.Size = UDim2.fromOffset(22, 22)
+			infoBadge.Position = UDim2.new(1, -126, 0.5, -11)
+			infoBadge.BackgroundColor3 = COLORS.Obsidian
+			infoBadge.BorderSizePixel = 0
+			infoBadge.Font = FONTS.Mono
+			infoBadge.TextSize = 12
+			infoBadge.TextColor3 = accentColor
+			infoBadge.Text = "?"
+			infoBadge.Parent = rowBtn
+			ShdUiTheme.AddCorner(infoBadge, 11)
+			ShdUiTheme.AddStroke(infoBadge, accentColor, 1, 0.35)
+
 			local qtyLbl = Instance.new("TextLabel")
 			qtyLbl.Size = UDim2.fromOffset(96, 48)
-			qtyLbl.Position = UDim2.new(1, -104, 0, 0)
+			qtyLbl.Position = UDim2.new(1, -100, 0, 0)
 			qtyLbl.BackgroundTransparency = 1
 			qtyLbl.Font = FONTS.Bold
 			qtyLbl.TextSize = 14
@@ -1501,8 +1695,21 @@ function WorkbenchClient.Start()
 			qtyLbl.Text = string.format("%d / %d %s", have, item.Need, if ok then "OK" else "LOW")
 			qtyLbl.Parent = rowBtn
 
+			rowBtn.MouseEnter:Connect(function(x: number, y: number)
+				showMaterialTooltip(item.Id, have, item.Need, accentColor, x, y)
+			end)
+			rowBtn.MouseMoved:Connect(function(x: number, y: number)
+				if matTooltip.Visible then
+					positionMaterialTooltip(x, y)
+				end
+			end)
+			rowBtn.MouseLeave:Connect(function()
+				hideMaterialTooltip()
+			end)
+
 			rowBtn.Activated:Connect(function()
 				playUiClickSfx(1.25, 0.16)
+				hideMaterialTooltip()
 				expandedHintMatId = if expandedHintMatId == item.Id then nil else item.Id
 				renderWorkbench()
 			end)
@@ -1545,6 +1752,7 @@ function WorkbenchClient.Start()
 	local stationMode: string = "workbench" -- "workbench" | "smelt" | "mold"
 
 	renderWorkbench = function()
+		hideMaterialTooltip()
 		if not workbenchOpen then
 			return
 		end
@@ -1560,27 +1768,41 @@ function WorkbenchClient.Start()
 		mainCard.BackgroundTransparency = 1
 		subBlock.Visible = false
 
-		-- Clean full-width top bar (zero tab overlap!)
-		headerBar.Position = UDim2.fromOffset(14, 10)
+		-- On compact screens push header below Roblox's topbar dead zone so every tab and button is tappable.
+		local headerTopY = if isCompact then ShdUiTheme.GetSafeTopInsetY(4) else 10
+		local railTopY = headerTopY + 58
+
+		headerBar.Position = UDim2.fromOffset(14, headerTopY)
 		headerBar.Size = UDim2.new(1, -28, 0, 50)
 		headerBar.BackgroundColor3 = COLORS.SmokeGlass
 		headerBar.BackgroundTransparency = 0.14
 		titleBlock.Position = UDim2.fromOffset(12, 10)
-		titleBlock.Size = UDim2.fromOffset(if isCompact then 148 else 224, 30)
-		titleBlock.Text = if stationMode == "smelt"
-			then "SMELTER & DISTILLERY"
-			elseif stationMode == "mold" then "MOLDING PRESS"
-			else "ARTISAN WORKBENCH"
+		titleBlock.Size = UDim2.fromOffset(if isCompact then 134 else 224, 30)
+		titleBlock.TextSize = if isCompact then 18 else 24
+		titleBlock.TextTruncate = Enum.TextTruncate.None
+		if isCompact then
+			titleBlock.Text = if stationMode == "smelt"
+				then "Smelter"
+				elseif stationMode == "mold" then "Molding Press"
+				else "Workbench"
+		else
+			titleBlock.Text = if stationMode == "smelt"
+				then "SMELTER & DISTILLERY"
+				elseif stationMode == "mold" then "MOLDING PRESS"
+				else "ARTISAN WORKBENCH"
+		end
 
 		for _, child in tabStrip:GetChildren() do
 			if child:IsA("GuiObject") then
 				child:Destroy()
 			end
 		end
+		-- Reserve right header space for both Guide (84px) and Close (104px) so tabs never collide.
 		tabStrip.AnchorPoint = Vector2.new(0, 0.5)
-		tabStrip.Position = UDim2.new(0, if isCompact then 160 else 240, 0.5, 0)
-		tabStrip.Size = UDim2.new(1, -(if isCompact then 264 else 360), 0, 38)
+		tabStrip.Position = UDim2.new(0, if isCompact then 152 else 240, 0.5, 0)
+		tabStrip.Size = UDim2.new(1, -(if isCompact then 352 else 448), 0, 42)
 		tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+		tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
 		tabLayout.Padding = UDim.new(0, 6)
 
 		local tabMeta: { { Id: string, Label: string } }
@@ -1606,10 +1828,12 @@ function WorkbenchClient.Start()
 				activeCategory = "special"
 			end
 		end
+		localPlayer:SetAttribute("SelectedWorkbenchCategory", activeCategory)
 
 		for idx, meta in tabMeta do
 			local isAct = meta.Id == activeCategory
 			local tBtn = Instance.new("TextButton")
+			tBtn.Name = "WorkbenchTabBtn_" .. meta.Id
 			tBtn.LayoutOrder = idx
 			tBtn.Size = UDim2.fromOffset(if isCompact then 84 else 112, 36)
 			tBtn.BackgroundColor3 = if isAct then COLORS.SignalOrange else COLORS.Surface
@@ -1645,9 +1869,22 @@ function WorkbenchClient.Start()
 			end)
 		end
 
-		-- Hide legacy center scroll container and render transparent Left + Right Floating Rails (Center = 100% open 3D Armory Room!)
+		-- Clear previous rails and 3D AR callout elements before rebuilding so lines and dots never linger across tabs.
 		bodyScroll.Visible = false
-		for _, oldName in { "WbLeftRail", "WbRightCard", "ArSlotPin", "ArFloatStats", "WbCenterHint" } do
+		local leftScrollKey = activeCategory
+		local rightScrollKey = if activeCategory == "upgrades"
+			then `upgrades/{ShdWeapon3dStage.GetSelectedWeaponId()}/{ShdWeapon3dStage.GetOpenSlotKey()}`
+			else `{activeCategory}/{selectedRecipeId}`
+		local function readOldScroll(railName: string, scrollKey: string): number
+			local old = mainCard:FindFirstChild(railName)
+			if old and old:IsA("ScrollingFrame") and old:GetAttribute("ScrollKey") == scrollKey then
+				return old.CanvasPosition.Y
+			end
+			return 0
+		end
+		local leftScrollY = readOldScroll("WbLeftRail", leftScrollKey)
+		local rightScrollY = readOldScroll("WbRightCard", rightScrollKey)
+		for _, oldName in { "WbLeftRail", "WbRightCard", "ArSlotPin", "ArLeaderLine", "ArAnchorDot", "ArFloatStats", "WbCenterHint" } do
 			for _, ch in mainCard:GetChildren() do
 				if ch.Name == oldName then
 					ch:Destroy()
@@ -1660,15 +1897,17 @@ function WorkbenchClient.Start()
 
 		local leftRail = Instance.new("ScrollingFrame")
 		leftRail.Name = "WbLeftRail"
-		leftRail.Position = UDim2.fromOffset(14, 72)
-		leftRail.Size = UDim2.new(0, railW, 1, -88)
+		leftRail.Position = UDim2.fromOffset(14, railTopY)
+		leftRail.Size = UDim2.new(0, railW, 1, -(railTopY + 14))
 		leftRail.BackgroundColor3 = COLORS.SmokeGlass
 		leftRail.BackgroundTransparency = 0.16
 		leftRail.BorderSizePixel = 0
 		leftRail.ScrollBarThickness = 3
 		leftRail.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		leftRail.CanvasSize = UDim2.fromOffset(0, 0)
+		leftRail:SetAttribute("ScrollKey", leftScrollKey)
 		leftRail.Parent = mainCard
+		restoreScroll(leftRail, leftScrollY)
 		ShdUiTheme.AddCorner(leftRail, 5)
 		ShdUiTheme.AddStroke(leftRail, COLORS.Hairline, 1, 0.35)
 		local lPad = Instance.new("UIPadding")
@@ -1685,15 +1924,17 @@ function WorkbenchClient.Start()
 		local rightCard = Instance.new("ScrollingFrame")
 		rightCard.Name = "WbRightCard"
 		rightCard.AnchorPoint = Vector2.new(1, 0)
-		rightCard.Position = UDim2.new(1, -14, 0, 72)
-		rightCard.Size = UDim2.new(0, rightW, 1, -88)
+		rightCard.Position = UDim2.new(1, -14, 0, railTopY)
+		rightCard.Size = UDim2.new(0, rightW, 1, -(railTopY + 14))
 		rightCard.BackgroundColor3 = COLORS.SmokeGlass
 		rightCard.BackgroundTransparency = 0.14
 		rightCard.BorderSizePixel = 0
 		rightCard.ScrollBarThickness = 3
 		rightCard.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		rightCard.CanvasSize = UDim2.fromOffset(0, 0)
+		rightCard:SetAttribute("ScrollKey", rightScrollKey)
 		rightCard.Parent = mainCard
+		restoreScroll(rightCard, rightScrollY)
 		ShdUiTheme.AddCorner(rightCard, 5)
 		ShdUiTheme.AddStroke(rightCard, COLORS.SignalOrange, 1.2, 0.25)
 		local rPad = Instance.new("UIPadding")
@@ -1711,7 +1952,7 @@ function WorkbenchClient.Start()
 		if activeCategory == "upgrades" then
 			local orderedWeapons = {
 				"BlockPistol", "BlockSMG", "BlockShotgun", "FrontierRifle", "HeavySniper",
-				"ScrapCleaverBlade", "TacticalHatchet", "TwinKatanas", "Halberd", "Greatsword", "Warhammer",
+				"ScrapCleaverBlade", "TacticalCombatKnife", "TacticalHatchet", "ScrapGreatHammer", "TwinKatanas", "Halberd", "Greatsword", "Warhammer",
 			}
 			local curSel = ShdWeapon3dStage.GetSelectedWeaponId()
 			local rowOrder = 0
@@ -1786,7 +2027,8 @@ function WorkbenchClient.Start()
 				workbenchAction,
 				function()
 					renderWorkbench()
-				end
+				end,
+				latestCalibrations
 			)
 			return
 		end
@@ -1860,21 +2102,40 @@ function WorkbenchClient.Start()
 			local wEntry = if r.TargetWeaponId then BackpackConfig.GetWeaponEntry(r.TargetWeaponId) else nil
 			local isMelee = if wEntry then wEntry.IsMelee else false
 			local isOwned = r.TargetWeaponId ~= nil and latestOwnedWeapons[r.TargetWeaponId] == true
-			ShdWeapon3dStage.ShowCraftPreview(previewKey, isMelee, isMat, not isMat and not isOwned)
+			ShdWeapon3dStage.ShowCraftPreview(previewKey, isMelee, isMat, not isMat and not isOwned, mainCard)
 
+			local freeLeft = 14 + railW
+			local freeRight = vp.X - 14 - rightW
+			local freeCenterX = math.round((freeLeft + freeRight) * 0.5)
+			local hintW = math.clamp(math.floor(freeRight - freeLeft - 8), 200, 420)
+			local isBlueprint = (not isMat) and (not isOwned)
+			local hintText = if isCompact
+				then (if isBlueprint then "BLUEPRINT  |  DRAG TO ROTATE" else "DRAG TO ROTATE")
+				else (if isBlueprint then "HOLOGRAM BLUEPRINT  |  DRAG TO ROTATE 360" else "3D ARMORY PREVIEW  |  DRAG TO ROTATE 360")
 			local hintLbl = Instance.new("TextLabel")
 			hintLbl.Name = "WbCenterHint"
 			hintLbl.AnchorPoint = Vector2.new(0.5, 1)
-			hintLbl.Position = UDim2.new(0.5, 0, 1, -22)
-			hintLbl.Size = UDim2.fromOffset(310, 32)
+			hintLbl.Position = UDim2.new(0, freeCenterX, 1, -14)
+			hintLbl.Size = UDim2.fromOffset(hintW, 0)
+			hintLbl.AutomaticSize = Enum.AutomaticSize.Y
 			hintLbl.BackgroundColor3 = COLORS.SmokeGlass
 			hintLbl.BackgroundTransparency = 0.16
 			hintLbl.BorderSizePixel = 0
 			hintLbl.Font = FONTS.Mono
-			hintLbl.TextSize = 12
+			hintLbl.TextSize = 14
+			hintLbl.TextWrapped = true
 			hintLbl.TextColor3 = COLORS.TextSecondary
-			hintLbl.Text = if not isMat and not isOwned then "HOLOGRAM BLUEPRINT  |  DRAG TO ROTATE 360" else "3D ARMORY PREVIEW  |  DRAG TO ROTATE 360"
+			hintLbl.Text = hintText
 			hintLbl.Parent = mainCard
+			local hintPad = Instance.new("UIPadding")
+			hintPad.PaddingTop = UDim.new(0, 6)
+			hintPad.PaddingBottom = UDim.new(0, 6)
+			hintPad.PaddingLeft = UDim.new(0, 10)
+			hintPad.PaddingRight = UDim.new(0, 10)
+			hintPad.Parent = hintLbl
+			local hintLimit = Instance.new("UISizeConstraint")
+			hintLimit.MinSize = Vector2.new(hintW, 32)
+			hintLimit.Parent = hintLbl
 			ShdUiTheme.AddCorner(hintLbl, 4)
 
 			local title = Instance.new("TextLabel")
@@ -1890,10 +2151,12 @@ function WorkbenchClient.Start()
 
 			local role = Instance.new("TextLabel")
 			role.LayoutOrder = 2
-			role.Size = UDim2.new(1, 0, 0, 18)
+			role.Size = UDim2.new(1, 0, 0, 0)
+			role.AutomaticSize = Enum.AutomaticSize.Y
 			role.BackgroundTransparency = 1
 			role.Font = FONTS.Mono
-			role.TextSize = 11
+			role.TextSize = 14
+			role.TextWrapped = true
 			role.TextXAlignment = Enum.TextXAlignment.Left
 			role.TextColor3 = COLORS.SignalOrange
 			role.Text = r.RoleTag
@@ -1913,15 +2176,20 @@ function WorkbenchClient.Start()
 			desc.Parent = rightCard
 
 			if r.RequiredPerkId then
+				local perkDef = (MasteryConfig.Perks :: { [string]: any })[r.RequiredPerkId]
+				local perkLabel = if perkDef and typeof(perkDef.DisplayName) == "string" then perkDef.DisplayName else r.RequiredPerkId
 				local gateLbl = Instance.new("TextLabel")
 				gateLbl.LayoutOrder = 4
-				gateLbl.Size = UDim2.new(1, 0, 0, 22)
+				gateLbl.Size = UDim2.new(1, 0, 0, 0)
+				gateLbl.AutomaticSize = Enum.AutomaticSize.Y
 				gateLbl.BackgroundColor3 = COLORS.Surface
 				gateLbl.BorderSizePixel = 0
 				gateLbl.Font = FONTS.Mono
-				gateLbl.TextSize = 11
+				gateLbl.TextSize = 12
+				gateLbl.TextWrapped = true
+				gateLbl.TextXAlignment = Enum.TextXAlignment.Left
 				gateLbl.TextColor3 = COLORS.AmberWarning
-				gateLbl.Text = "ARTISAN GATE: " .. r.RequiredPerkId
+				gateLbl.Text = "Requires Artisan skill: " .. perkLabel
 				gateLbl.Parent = rightCard
 			end
 
@@ -1964,35 +2232,112 @@ function WorkbenchClient.Start()
 					allMatsOk = false
 				end
 				local mDef = BackpackConfig.GetMaterialDef(matId)
-				local mRow = Instance.new("Frame")
+				local mAccent = if have >= need then COLORS.SafeEmerald else COLORS.SignalOrange
+				local matDisplayName = if mDef then mDef.DisplayName else matId
+				-- Compute explicit row height from the real column width so one-line names stay compact and centered.
+				local matNameW = math.max(88, rightW - 24 - 20 - 84)
+				local estTextH = 18
+				local okSz, sz = pcall(function()
+					return TextService:GetTextSize(matDisplayName, 14, FONTS.Body, Vector2.new(matNameW, 200))
+				end)
+				if okSz and typeof(sz) == "Vector2" then
+					estTextH = math.max(18, math.ceil(sz.Y))
+				else
+					local lines = math.max(1, math.ceil((#matDisplayName * 7.6) / matNameW))
+					estTextH = lines * 18
+				end
+				local initialRowH = math.max(36, estTextH + 14)
+
+				local mRow = Instance.new("TextButton")
+				mRow.Name = "WbMatRow_" .. matId
 				mRow.LayoutOrder = matOrder
-				mRow.Size = UDim2.new(1, 0, 0, 32)
+				mRow.Size = UDim2.new(1, 0, 0, initialRowH)
 				mRow.BackgroundColor3 = COLORS.Surface
 				mRow.BorderSizePixel = 0
+				mRow.Text = ""
+				mRow.AutoButtonColor = false
 				mRow.Parent = rightCard
 				ShdUiTheme.AddCorner(mRow, 4)
+				local mStroke = ShdUiTheme.AddStroke(mRow, COLORS.Hairline, 1, 0.55)
+				local mPad = Instance.new("UIPadding")
+				mPad.PaddingTop = UDim.new(0, 6)
+				mPad.PaddingBottom = UDim.new(0, 6)
+				mPad.PaddingLeft = UDim.new(0, 10)
+				mPad.PaddingRight = UDim.new(0, 10)
+				mPad.Parent = mRow
+
 				local ml = Instance.new("TextLabel")
-				ml.Position = UDim2.fromOffset(10, 0)
-				ml.Size = UDim2.new(1, -86, 1, 0)
+				ml.AnchorPoint = Vector2.new(0, 0.5)
+				ml.Position = UDim2.fromScale(0, 0.5)
+				ml.Size = UDim2.new(1, -84, 1, 0)
 				ml.BackgroundTransparency = 1
 				ml.Font = FONTS.Body
-				ml.TextSize = 13
+				ml.TextSize = 14
+				ml.TextWrapped = true
 				ml.TextXAlignment = Enum.TextXAlignment.Left
+				ml.TextYAlignment = Enum.TextYAlignment.Center
 				ml.TextColor3 = COLORS.TextPrimary
-				ml.Text = if mDef then mDef.DisplayName else matId
-				ml.TextTruncate = Enum.TextTruncate.AtEnd
+				ml.Text = matDisplayName
 				ml.Parent = mRow
+
+				-- Refine row height from actual rendered TextBounds once layout resolves.
+				task.defer(function()
+					if mRow.Parent and ml.Parent and ml.TextBounds.Y > 0 then
+						local exactH = math.max(36, math.ceil(ml.TextBounds.Y) + 14)
+						if math.abs(exactH - mRow.Size.Y.Offset) >= 2 then
+							mRow.Size = UDim2.new(1, 0, 0, exactH)
+						end
+					end
+				end)
+
+				local qBadge = Instance.new("TextLabel")
+				qBadge.AnchorPoint = Vector2.new(1, 0.5)
+				qBadge.Position = UDim2.new(1, -58, 0.5, 0)
+				qBadge.Size = UDim2.fromOffset(22, 20)
+				qBadge.BackgroundColor3 = COLORS.SurfaceAlt
+				qBadge.BorderSizePixel = 0
+				qBadge.Font = FONTS.Mono
+				qBadge.TextSize = 11
+				qBadge.TextColor3 = COLORS.PostureCyan
+				qBadge.Text = "?"
+				qBadge.Parent = mRow
+				ShdUiTheme.AddCorner(qBadge, 3)
+
 				local mq = Instance.new("TextLabel")
-				mq.AnchorPoint = Vector2.new(1, 0)
-				mq.Position = UDim2.new(1, -10, 0, 0)
-				mq.Size = UDim2.fromOffset(72, 32)
+				mq.AnchorPoint = Vector2.new(1, 0.5)
+				mq.Position = UDim2.new(1, 0, 0.5, 0)
+				mq.Size = UDim2.fromOffset(54, 22)
 				mq.BackgroundTransparency = 1
 				mq.Font = FONTS.Mono
 				mq.TextSize = 12
 				mq.TextXAlignment = Enum.TextXAlignment.Right
+				mq.TextYAlignment = Enum.TextYAlignment.Center
 				mq.TextColor3 = if have >= need then COLORS.SafeEmerald else COLORS.CriticalRed
 				mq.Text = string.format("%d / %d", have, need)
 				mq.Parent = mRow
+
+				local capturedMatId = matId
+				local capturedHave = have
+				local capturedNeed = need
+				mRow.MouseEnter:Connect(function(x: number, y: number)
+					mRow.BackgroundColor3 = COLORS.SurfaceAlt
+					mStroke.Color = COLORS.SignalOrange
+					mStroke.Transparency = 0.15
+					showMaterialTooltip(capturedMatId, capturedHave, capturedNeed, mAccent, x, y)
+				end)
+				mRow.MouseMoved:Connect(function(x: number, y: number)
+					showMaterialTooltip(capturedMatId, capturedHave, capturedNeed, mAccent, x, y)
+				end)
+				mRow.MouseLeave:Connect(function()
+					mRow.BackgroundColor3 = COLORS.Surface
+					mStroke.Color = COLORS.Hairline
+					mStroke.Transparency = 0.55
+					hideMaterialTooltip()
+				end)
+				mRow.Activated:Connect(function()
+					local absPos = mRow.AbsolutePosition
+					showMaterialTooltip(capturedMatId, capturedHave, capturedNeed, mAccent, absPos.X, absPos.Y)
+				end)
 			end
 
 			local progTrack = Instance.new("Frame")
@@ -2014,6 +2359,7 @@ function WorkbenchClient.Start()
 			local _, statusBadge, canAct = getRecipeStockAndStatus(r)
 			local canForge = allMatsOk and canAct and not isCraftingNow
 			local forgeBtn = Instance.new("TextButton")
+			forgeBtn.Name = "PrimaryForgeActionBtn"
 			forgeBtn.LayoutOrder = 99
 			forgeBtn.Size = UDim2.new(1, 0, 0, 46)
 			forgeBtn.BackgroundColor3 = if canForge then COLORS.SignalOrange else COLORS.SurfaceAlt
@@ -2480,6 +2826,9 @@ function WorkbenchClient.Start()
 		if typeof(snap.WeaponUpgrades) == "table" then
 			latestUpgrades = table.clone(snap.WeaponUpgrades)
 		end
+		if typeof(snap.WeaponCalibrations) == "table" then
+			latestCalibrations = table.clone(snap.WeaponCalibrations :: { [string]: string })
+		end
 		if typeof(snap.OwnedWeaponMods) == "table" then
 			latestOwnedMods = table.clone(snap.OwnedWeaponMods)
 		end
@@ -2502,8 +2851,10 @@ function WorkbenchClient.Start()
 				activeCategory = "mold"
 			else
 				stationMode = "workbench"
-				if activeCategory == "smelt" or activeCategory == "mold" then
-					activeCategory = "special"
+				if localPlayer:GetAttribute("TutorialWantedGuide") == "Bench.weapons" then
+					activeCategory = "weapons"
+				elseif activeCategory == "smelt" or activeCategory == "mold" then
+					activeCategory = "weapons"
 				end
 			end
 			for _, rId in WorkbenchConfig.RecipesOrder do
@@ -2517,6 +2868,8 @@ function WorkbenchClient.Start()
 			openedAtClock = os.clock()
 			setBottomDockHidden(true)
 			setWorkbenchInputLock(true)
+			localPlayer:SetAttribute("SelectedWorkbenchCategory", activeCategory)
+			localPlayer:SetAttribute("ShdWorkbenchOpen", true)
 			benchGui.Enabled = true
 			backpackAction:FireServer("RequestSync")
 			renderWorkbench()
@@ -2602,8 +2955,14 @@ function WorkbenchClient.Start()
 		end
 
 		if input.KeyCode == Enum.KeyCode.C then
+			if localPlayer:GetAttribute("IsInVehicle") == true then
+				return
+			end
 			triggerSalvageFocusEcho()
 		elseif input.KeyCode == Enum.KeyCode.G then
+			if localPlayer:GetAttribute("IsDrivingVehicle") == true then
+				return
+			end
 			toggleThrowableArmed()
 		elseif input.KeyCode == Enum.KeyCode.Y then
 			triggerCycleThrowable()
@@ -2614,6 +2973,8 @@ function WorkbenchClient.Start()
 
 	for _, attrName in {
 		ATTR.UnsecuredSalvageCount,
+		BackpackConfig.BagUsedAttribute,
+		BackpackConfig.BagCapacityAttribute,
 		ATTR.SuppressorShots,
 		ATTR.ThrowableDecoyCount,
 		ATTR.ThrowableAcidCount,
@@ -2632,6 +2993,18 @@ function WorkbenchClient.Start()
 			end
 		end)
 	end
+
+	localPlayer:GetAttributeChangedSignal("IsDrivingVehicle"):Connect(function()
+		if localPlayer:GetAttribute("IsDrivingVehicle") == true and throwableArmed then
+			setThrowableArmed(false)
+		end
+	end)
+
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(function()
+		if workbenchOpen then
+			renderWorkbench()
+		end
+	end)
 
 	local function bindChar(char: Model)
 		char:GetAttributeChangedSignal(ATTR.SprintGearClank):Connect(refreshGadgetHud)
@@ -2667,6 +3040,32 @@ function WorkbenchClient.Start()
 					closeWorkbench()
 				end
 			end
+		end
+	end)
+
+	localPlayer:GetAttributeChangedSignal("TutorialRequestWorkbenchCategory"):Connect(function()
+		if not workbenchOpen or stationMode ~= "workbench" then
+			return
+		end
+		local rawReq = localPlayer:GetAttribute("TutorialRequestWorkbenchCategory")
+		if typeof(rawReq) ~= "string" or rawReq == "" then
+			return
+		end
+		local reqCat = string.split(rawReq, ":")[1]
+		if reqCat and reqCat ~= "" and reqCat ~= activeCategory then
+			activeCategory = reqCat
+			batchCraftQty = 1
+			expandedHintMatId = nil
+			if reqCat ~= "upgrades" then
+				for _, rId in WorkbenchConfig.RecipesOrder do
+					local r = WorkbenchConfig.GetRecipe(rId)
+					if r and r.Category == reqCat then
+						selectedRecipeId = r.Id
+						break
+					end
+				end
+			end
+			renderWorkbench()
 		end
 	end)
 

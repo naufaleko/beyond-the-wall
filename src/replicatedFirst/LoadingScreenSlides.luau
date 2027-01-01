@@ -21,7 +21,7 @@ LoadingScreenSlides.CrossfadeSec = 0.95
 LoadingScreenSlides.Slides = table.freeze({
 	table.freeze({
 		Id = "SafeShelter",
-		SectorTag = "SECTOR 01 // RING 0",
+		SectorTag = "RING 0 - SAFE SHELTER",
 		Title = "SAFE SHELTER CITADEL",
 		Subtitle = "Fortified perimeter walls, medical triage stations, and artisan workbenches.",
 		ImageId = "rbxassetid://126875334459363",
@@ -32,7 +32,7 @@ LoadingScreenSlides.Slides = table.freeze({
 
 	table.freeze({
 		Id = "JakartaTollway",
-		SectorTag = "SECTOR 02 // TRANSIT CORRIDOR",
+		SectorTag = "TRANSIT CORRIDOR",
 		Title = "SOUTH JAKARTA CORRIDOR",
 		Subtitle = "Abandoned towers and overgrown transit arteries beyond the fortified walls.",
 		ImageId = "rbxassetid://72543034347697",
@@ -43,7 +43,7 @@ LoadingScreenSlides.Slides = table.freeze({
 
 	table.freeze({
 		Id = "Ring1Perimeter",
-		SectorTag = "SECTOR 03 // RING 1",
+		SectorTag = "RING 1 - PERIMETER",
 		Title = "WALL PERIMETER",
 		Subtitle = "Watchtower-monitored frontier where stalker packs prowl the road shoulders.",
 		ImageId = "rbxassetid://94700728477651",
@@ -54,7 +54,7 @@ LoadingScreenSlides.Slides = table.freeze({
 
 	table.freeze({
 		Id = "Ring2Villages",
-		SectorTag = "SECTOR 04 // RING 2",
+		SectorTag = "RING 2 - LAWLESS DISTRICT",
 		Title = "CILIWUNG OUTER VILLAGES",
 		Subtitle = "Flooded riverbanks, overgrown kampung alleys, and lawless salvage zones.",
 		ImageId = "rbxassetid://84117327090698",
@@ -65,7 +65,7 @@ LoadingScreenSlides.Slides = table.freeze({
 
 	table.freeze({
 		Id = "SmugglerCamp",
-		SectorTag = "SECTOR 05 // OUTLAW ENCLAVE",
+		SectorTag = "RING 2 - OUTLAW ENCLAVE",
 		Title = "SMUGGLER CAMP",
 		Subtitle = "Black-market staging ground deep in the valley. Expect hostile scavengers.",
 		ImageId = "rbxassetid://132882394690642",
@@ -76,7 +76,7 @@ LoadingScreenSlides.Slides = table.freeze({
 
 	table.freeze({
 		Id = "Ring3GroundZero",
-		SectorTag = "SECTOR 06 // RING 3",
+		SectorTag = "RING 3 - GROUND ZERO",
 		Title = "GROUND ZERO CRATER",
 		Subtitle = "Basalt spires and ash vents haunted by apex armored beasts.",
 		ImageId = "rbxassetid://80202476136642",

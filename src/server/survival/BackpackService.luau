@@ -24,6 +24,7 @@ type SurvivalRemoteBundle = SurvivalTypes.SurvivalRemoteBundle
 
 type WeaponModSlot = SurvivalTypes.WeaponModSlot
 type WeaponModLoadout = SurvivalTypes.WeaponModLoadout
+type WeaponCalibrationId = SurvivalTypes.WeaponCalibrationId
 
 type PlayerBackpackState = {
 	HotbarWeapons: { string },
@@ -36,6 +37,7 @@ type PlayerBackpackState = {
 	EquippedArmor: { [ArmorSlotId]: string },
 	OwnedArmor: { [string]: boolean },
 	WeaponUpgrades: { [string]: number },
+	WeaponCalibrations: { [string]: WeaponCalibrationId },
 	OwnedWeaponMods: { [string]: boolean },
 	WeaponMods: { [string]: WeaponModLoadout },
 }
@@ -115,6 +117,7 @@ local function createDefaultState(): PlayerBackpackState
 		EquippedArmor = eqArmor,
 		OwnedArmor = owned,
 		WeaponUpgrades = {},
+		WeaponCalibrations = {},
 		OwnedWeaponMods = {},
 		WeaponMods = {},
 	}
@@ -130,6 +133,25 @@ local function countUnsecuredTotal(state: PlayerBackpackState): number
 	return total
 end
 
+local function getBagCapacity(player: Player): number
+	return BackpackConfig.BagSlots + MasteryService.GetBonuses(player).UnsecuredBagBonus
+end
+
+local function countUsedSlots(player: Player, state: PlayerBackpackState): number
+	return #BackpackConfig.BuildBagStacks(state.ReserveWeapons, state.UnsecuredLoot, function(attribute: string): number
+		local value = player:GetAttribute(attribute)
+		return if typeof(value) == "number" then value else 0
+	end)
+end
+
+-- Room for one material: space left in its last stack, plus every free slot
+local function getFieldRoom(player: Player, state: PlayerBackpackState, materialId: string): number
+	local stackSize = BackpackConfig.MaterialStackSize
+	local freeSlots = math.max(0, getBagCapacity(player) - countUsedSlots(player, state))
+	local inLastStack = (state.UnsecuredLoot[materialId] or 0) % stackSize
+	return freeSlots * stackSize + (if inLastStack > 0 then stackSize - inLastStack else 0)
+end
+
 local function syncUnsecuredAttributes(player: Player, state: PlayerBackpackState)
 	if not player.Parent then
 		return
@@ -138,11 +160,15 @@ local function syncUnsecuredAttributes(player: Player, state: PlayerBackpackStat
 	if player:GetAttribute(ATTR.UnsecuredSalvageCount) ~= count then
 		player:SetAttribute(ATTR.UnsecuredSalvageCount, count)
 	end
+	local usedSlots = countUsedSlots(player, state)
+	player:SetAttribute(BackpackConfig.BagUsedAttribute, usedSlots)
+	player:SetAttribute(BackpackConfig.BagCapacityAttribute, getBagCapacity(player))
+	local isLoud = usedSlots >= BackpackConfig.LoudBagSlots
 	local char = player.Character
 	if char and char.Parent then
 		local isSprinting = char:GetAttribute(ATTR.IsSprinting) == true
 		local inShelter = ZoneService.IsInSafeShelter(char)
-		local clank = (not inShelter) and isSprinting and count >= WorkbenchConfig.GearClankItemThreshold
+		local clank = (not inShelter) and isSprinting and isLoud
 		if char:GetAttribute(ATTR.SprintGearClank) ~= clank then
 			char:SetAttribute(ATTR.SprintGearClank, clank)
 		end
@@ -152,7 +178,7 @@ local function syncUnsecuredAttributes(player: Player, state: PlayerBackpackStat
 			local satchelBag = pack:FindFirstChild("ExpeditionSatchelBag")
 			local satchelTag = pack:FindFirstChild("ExpeditionSatchelBeacon")
 			local hasLoot = count > 0
-			local heavyLoot = count >= WorkbenchConfig.GearClankItemThreshold
+			local heavyLoot = hasLoot and isLoud
 			if satchelBag and satchelBag:IsA("BasePart") then
 				satchelBag.Transparency = if hasLoot then 0 else 1
 				satchelBag.Color = if heavyLoot then Color3.fromRGB(168, 108, 44) else Color3.fromRGB(78, 86, 68)
@@ -416,11 +442,13 @@ local function ensureHotbarToolsOnPlayer(player: Player)
 
 	for slotIdx, wId in state.HotbarWeapons do
 		local tier = math.clamp(math.floor(state.WeaponUpgrades[wId] or 0), 0, WorkbenchConfig.MaxWeaponUpgradeTier)
+		local calId = state.WeaponCalibrations[wId] or "Standard"
 		local mods = state.WeaponMods[wId]
 		local existing = findLiveTool(player, wId)
 		if existing then
 			existing:SetAttribute(SLOT_ATTR, slotIdx)
 			existing:SetAttribute("WeaponUpgradeTier", tier)
+			existing:SetAttribute("WeaponCalibration", calId)
 			existing:SetAttribute("WeaponMod_Muzzle", if mods and mods.Muzzle then mods.Muzzle else "")
 			existing:SetAttribute("WeaponMod_Optic", if mods and mods.Optic then mods.Optic else "")
 			existing:SetAttribute("WeaponMod_Core", if mods and mods.Core then mods.Core else "")
@@ -429,6 +457,7 @@ local function ensureHotbarToolsOnPlayer(player: Player)
 			local created = buildToolForWeapon(wId, state.SavedAmmoByWeapon[wId])
 			created:SetAttribute(SLOT_ATTR, slotIdx)
 			created:SetAttribute("WeaponUpgradeTier", tier)
+			created:SetAttribute("WeaponCalibration", calId)
 			created:SetAttribute("WeaponMod_Muzzle", if mods and mods.Muzzle then mods.Muzzle else "")
 			created:SetAttribute("WeaponMod_Optic", if mods and mods.Optic then mods.Optic else "")
 			created:SetAttribute("WeaponMod_Core", if mods and mods.Core then mods.Core else "")
@@ -528,6 +557,39 @@ function BackpackService.SetWeaponUpgradeTier(player: Player, weaponId: string, 
 	return true
 end
 
+function BackpackService.GetWeaponCalibration(player: Player, weaponId: string): WeaponCalibrationId
+	if not player.Parent or weaponId == "" then
+		return "Standard"
+	end
+	local state = getState(player)
+	local cal = state.WeaponCalibrations[weaponId]
+	if cal and WorkbenchConfig.IsValidCalibration(cal) then
+		return cal
+	end
+	return "Standard"
+end
+
+function BackpackService.SetWeaponCalibration(player: Player, weaponId: string, calId: WeaponCalibrationId): boolean
+	if not player.Parent or BackpackConfig.GetWeaponEntry(weaponId) == nil then
+		return false
+	end
+	if not WorkbenchConfig.IsValidCalibration(calId) then
+		return false
+	end
+	local state = getState(player)
+	if calId == "Standard" then
+		state.WeaponCalibrations[weaponId] = nil
+	else
+		state.WeaponCalibrations[weaponId] = calId
+	end
+	local live = findLiveTool(player, weaponId)
+	if live then
+		live:SetAttribute("WeaponCalibration", calId)
+	end
+	syncPlayer(player)
+	return true
+end
+
 function BackpackService.GetSnapshot(player: Player): BackpackSnapshot
 	local state = getState(player)
 	local modsCopy: { [string]: WeaponModLoadout } = {}
@@ -544,6 +606,7 @@ function BackpackService.GetSnapshot(player: Player): BackpackSnapshot
 		EquippedArmor = table.clone(state.EquippedArmor),
 		OwnedArmor = table.clone(state.OwnedArmor),
 		WeaponUpgrades = table.clone(state.WeaponUpgrades),
+		WeaponCalibrations = table.clone(state.WeaponCalibrations),
 		OwnedWeaponMods = table.clone(state.OwnedWeaponMods),
 		WeaponMods = modsCopy,
 	}
@@ -742,6 +805,19 @@ function BackpackService.AddSecuredMaterial(player: Player, materialId: string, 
 	return gained
 end
 
+-- Callers check this before destroying a pickup, so loot is never lost to a full bag
+function BackpackService.GetMaterialRoom(player: Player, materialId: string): number
+	if not player.Parent or not BackpackConfig.GetMaterialDef(materialId) then
+		return 0
+	end
+	local state = getState(player)
+	local char = player.Character
+	if char and ZoneService.IsInSafeShelter(char) then
+		return math.max(0, 999 - (state.MonsterLoot[materialId] or 0))
+	end
+	return getFieldRoom(player, state, materialId)
+end
+
 function BackpackService.AddUnsecuredMaterial(player: Player, materialId: string, count: number): number
 	if not player.Parent or count <= 0 then
 		return 0
@@ -751,17 +827,18 @@ function BackpackService.AddUnsecuredMaterial(player: Player, materialId: string
 		return 0
 	end
 	local state = getState(player)
-	local curTotal = countUnsecuredTotal(state)
-	local room = math.max(0, WorkbenchConfig.MaxUnsecuredItems - curTotal)
+	local capacity = getBagCapacity(player)
+	local usedBefore = countUsedSlots(player, state)
+	local room = getFieldRoom(player, state, materialId)
 	if room <= 0 then
-		toast(player, "Danger", string.format("Expedition bag full (%d/%d)! Return to Safe Shelter to bank salvage.", curTotal, WorkbenchConfig.MaxUnsecuredItems))
+		toast(player, "Danger", string.format("Bag full (%d/%d slots). Drop an item or return to Safe Shelter.", usedBefore, capacity))
 		return 0
 	end
 	local addCount = math.min(room, math.max(1, math.floor(count)))
 	state.UnsecuredLoot[materialId] = (state.UnsecuredLoot[materialId] or 0) + addCount
-	local newTotal = curTotal + addCount
-	if newTotal >= WorkbenchConfig.GearClankItemThreshold and curTotal < WorkbenchConfig.GearClankItemThreshold then
-		toast(player, "Danger", string.format("Heavy salvage load (%d/%d): sprinting now emits metallic Gear Clank!", newTotal, WorkbenchConfig.MaxUnsecuredItems))
+	local usedAfter = countUsedSlots(player, state)
+	if usedAfter >= BackpackConfig.LoudBagSlots and usedBefore < BackpackConfig.LoudBagSlots then
+		toast(player, "Danger", string.format("Heavy bag (%d/%d slots). Monsters now hear you sprint.", usedAfter, capacity))
 	end
 	syncPlayer(player)
 	return addCount
@@ -972,6 +1049,64 @@ local function buildDroppedVisual(tool: Tool, drop: Part, char: Model)
 	drop.Transparency = 1
 end
 
+local DROPPED_MATERIAL_LIFETIME_SEC = 180
+
+local function dropMaterial(player: Player, state: PlayerBackpackState, char: Model, materialId: string, requested: number)
+	local def = BackpackConfig.GetMaterialDef(materialId)
+	local have = state.UnsecuredLoot[materialId] or 0
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if not def or have <= 0 or requested < 1 or not root or not root:IsA("BasePart") then
+		return
+	end
+	local count = math.min(requested, have, BackpackConfig.MaterialStackSize)
+	state.UnsecuredLoot[materialId] = if have > count then have - count else nil
+	syncPlayer(player)
+
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { char }
+	local aim = root.Position + root.CFrame.LookVector * 3
+	local hit = workspace:Raycast(aim + Vector3.new(0, 3, 0), Vector3.new(0, -20, 0), params)
+	local pouch = Instance.new("Part")
+	pouch.Name = "DroppedMaterial_" .. materialId
+	pouch.Size = Vector3.new(1.1, 0.8, 0.9)
+	pouch.Color = Color3.fromRGB(116, 92, 58)
+	pouch.Material = Enum.Material.Fabric
+	pouch.Anchored = true
+	pouch.CanCollide = false
+	pouch.Position = (if hit then hit.Position else aim - Vector3.new(0, 2.8, 0)) + Vector3.new(0, 0.4, 0)
+	pouch.Parent = workspace
+
+	local left = count
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "DroppedMaterialPickup"
+	prompt.ActionText = "Pick up"
+	prompt.ObjectText = string.format("%s x%d", def.DisplayName, left)
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = pouch
+	prompt.Triggered:Connect(function(who: Player)
+		local whoChar = who.Character
+		if left <= 0 or not whoChar or isCharacterBusyWithCombatAction(whoChar) then
+			return
+		end
+		local added = BackpackService.AddUnsecuredMaterial(who, materialId, left)
+		left -= added
+		if added > 0 then
+			toast(who, "Loot", string.format("Picked up %dx %s.", added, def.DisplayName))
+		end
+		if left <= 0 then
+			pouch:Destroy()
+		else
+			prompt.ObjectText = string.format("%s x%d", def.DisplayName, left)
+		end
+	end)
+	task.delay(DROPPED_MATERIAL_LIFETIME_SEC, function()
+		pouch:Destroy()
+	end)
+end
+
 local function handleBackpackAction(player: Player, rawAction: unknown, arg1: unknown, arg2: unknown)
 	if typeof(rawAction) ~= "string" then
 		return
@@ -985,6 +1120,23 @@ local function handleBackpackAction(player: Player, rawAction: unknown, arg1: un
 			return
 		end
 		lastBackpackSyncReq[player] = now
+		-- Recover any weapon orphaned by the earlier MaxHotbarWeapons nil bug without forcing a rejoin
+		local recoveredAny = false
+		for wId, isOwned in state.OwnedWeapons do
+			if isOwned == true and BackpackConfig.GetWeaponEntry(wId) ~= nil then
+				if table.find(state.HotbarWeapons, wId) == nil and table.find(state.ReserveWeapons, wId) == nil then
+					if #state.HotbarWeapons < BackpackConfig.MaxHotbarSlots then
+						table.insert(state.HotbarWeapons, wId)
+					else
+						table.insert(state.ReserveWeapons, wId)
+					end
+					recoveredAny = true
+				end
+			end
+		end
+		if recoveredAny then
+			ensureHotbarToolsOnPlayer(player)
+		end
 		syncPlayer(player)
 		return
 	elseif rawAction == "MoveHotbarSlot" then
@@ -1090,6 +1242,10 @@ local function handleBackpackAction(player: Player, rawAction: unknown, arg1: un
 		if not pos then
 			return
 		end
+		if countUsedSlots(player, state) >= getBagCapacity(player) then
+			toast(player, "Info", "Bag full. Drop an item before you stow this weapon.")
+			return
+		end
 		table.remove(state.HotbarWeapons, pos)
 		table.insert(state.ReserveWeapons, arg1)
 		ensureHotbarToolsOnPlayer(player)
@@ -1114,12 +1270,23 @@ local function handleBackpackAction(player: Player, rawAction: unknown, arg1: un
 		end
 		-- Dropped weapons are lost unless picked up again (starter weapons come back on rejoin)
 		state.OwnedWeapons[wid] = nil
+		local droppedMods = if state.WeaponMods and state.WeaponMods[wid] then table.clone(state.WeaponMods[wid]) else nil
+		local droppedCal = if state.WeaponCalibrations then state.WeaponCalibrations[wid] else nil
+		local droppedUpgrade = if state.WeaponUpgrades then state.WeaponUpgrades[wid] else nil
 		local live = findLiveTool(player, wid)
-		local visual = if live then live:Clone() else buildToolForWeapon(wid, nil)
+		local droppedMag: number? = state.SavedAmmoByWeapon[wid]
+		if live and WeaponConfig.IsBallisticGun(live) then
+			local rawMag = live:GetAttribute(ATTR.AmmoInMag)
+			if typeof(rawMag) == "number" and rawMag == rawMag then
+				droppedMag = math.max(0, math.floor(rawMag))
+			end
+		end
+		local visual = if live then live:Clone() else buildToolForWeapon(wid, droppedMag)
 		ensureHotbarToolsOnPlayer(player)
 		syncPlayer(player)
 
 		local entry = BackpackConfig.GetWeaponEntry(wid)
+		local displayName = if entry then entry.DisplayName else wid
 		local drop = Instance.new("Part")
 		drop.Name = "DroppedWeapon_" .. wid
 		drop.Size = Vector3.new(2.4, 0.5, 0.8)
@@ -1129,28 +1296,73 @@ local function handleBackpackAction(player: Player, rawAction: unknown, arg1: un
 		drop.CanCollide = false
 		drop.Position = root.Position + root.CFrame.LookVector * 4 - Vector3.new(0, 2, 0)
 		drop.Parent = workspace
-		buildDroppedVisual(visual, drop, char)
+		pcall(buildDroppedVisual, visual, drop, char)
 		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "DroppedWeaponPickup"
 		prompt.ActionText = "Pick up"
-		prompt.ObjectText = if entry then entry.DisplayName else wid
+		prompt.ObjectText = displayName
+		prompt.KeyboardKeyCode = Enum.KeyCode.E
+		prompt.HoldDuration = 0.0
+		prompt.MaxActivationDistance = 10.0
 		prompt.RequiresLineOfSight = false
 		prompt.Parent = drop
+		local pickedUp = false
 		prompt.Triggered:Connect(function(who: Player)
-			if who ~= player or not drop.Parent or profiles[player] ~= state then
+			if pickedUp or not drop.Parent then
 				return
 			end
-			drop:Destroy()
-			state.OwnedWeapons[wid] = true
-			if not table.find(state.HotbarWeapons, wid) and not table.find(state.ReserveWeapons, wid) then
-				table.insert(state.ReserveWeapons, wid)
-				syncPlayer(player)
+			local whoChar = who.Character
+			local whoHum = if whoChar then whoChar:FindFirstChildOfClass("Humanoid") else nil
+			if not whoHum or whoHum.Health <= 0 then
+				return
 			end
+			local pickerState = getState(who)
+			local alreadyHas = pickerState.OwnedWeapons[wid] == true
+				or table.find(pickerState.HotbarWeapons, wid) ~= nil
+				or table.find(pickerState.ReserveWeapons, wid) ~= nil
+			if alreadyHas then
+				toast(who, "Info", string.format("You already own %s.", displayName))
+				return
+			end
+			if #pickerState.HotbarWeapons >= BackpackConfig.MaxHotbarSlots and countUsedSlots(who, pickerState) >= getBagCapacity(who) then
+				toast(who, "Info", string.format("Bag full. Drop an item to pick up %s.", displayName))
+				return
+			end
+			pickerState.OwnedWeapons[wid] = true
+			if droppedMag ~= nil then
+				pickerState.SavedAmmoByWeapon[wid] = droppedMag
+			end
+			if droppedUpgrade and droppedUpgrade > 0 and pickerState.WeaponUpgrades and (pickerState.WeaponUpgrades[wid] or 0) < droppedUpgrade then
+				pickerState.WeaponUpgrades[wid] = droppedUpgrade
+			end
+			if droppedMods and pickerState.WeaponMods and not pickerState.WeaponMods[wid] then
+				pickerState.WeaponMods[wid] = droppedMods
+			end
+			if droppedCal and pickerState.WeaponCalibrations and not pickerState.WeaponCalibrations[wid] then
+				pickerState.WeaponCalibrations[wid] = droppedCal
+			end
+			if #pickerState.HotbarWeapons < BackpackConfig.MaxHotbarSlots then
+				table.insert(pickerState.HotbarWeapons, wid)
+				ensureHotbarToolsOnPlayer(who)
+			else
+				table.insert(pickerState.ReserveWeapons, wid)
+			end
+			pickedUp = true
+			drop:Destroy()
+			syncPlayer(who)
+			toast(who, "Loot", string.format("Picked up %s.", displayName))
 		end)
-		player.AncestryChanged:Connect(function()
-			if not player.Parent then
+		-- Keep dropped weapon in world for 3 minutes even if the dropper leaves.
+		task.delay(180, function()
+			if drop.Parent then
 				drop:Destroy()
 			end
 		end)
+	elseif rawAction == "DropMaterial" then
+		if typeof(arg1) ~= "string" or not isFiniteNumber(arg2) or not char or isCharacterBusyWithCombatAction(char) then
+			return
+		end
+		dropMaterial(player, state, char, arg1, math.floor(arg2 :: number))
 	elseif rawAction == "SellLoot" then
 		if typeof(arg1) ~= "string" then
 			return
@@ -1215,6 +1427,7 @@ local function handleBackpackAction(player: Player, rawAction: unknown, arg1: un
 		state.OwnedArmor[armorDef.Id] = true
 		state.EquippedArmor[armorDef.Slot] = armorDef.Id
 		MasteryService.AddXp(player, "Artisan", 45)
+		MasteryService.ReportActivity(player, "Craft")
 		toast(player, "Mastery", string.format("Crafted & Equipped %s (+45 Artisan XP)!", armorDef.DisplayName))
 		syncPlayer(player)
 	end
@@ -1247,6 +1460,7 @@ function BackpackService.ExportProfileData(player: Player): { [string]: any }
 		EquippedArmor = table.clone(state.EquippedArmor),
 		OwnedArmor = table.clone(state.OwnedArmor),
 		WeaponUpgrades = table.clone(state.WeaponUpgrades),
+		WeaponCalibrations = table.clone(state.WeaponCalibrations),
 		OwnedWeaponMods = table.clone(state.OwnedWeaponMods),
 		WeaponMods = modsExport,
 	}
@@ -1346,9 +1560,11 @@ function BackpackService.ApplyProfileData(player: Player, rawData: unknown)
 
 		if type(data.UnsecuredLoot) == "table" then
 			table.clear(state.UnsecuredLoot)
+			-- Medical and throwable counts load after this, so only the material stacks are limited here
+			local maxCap = getBagCapacity(player) * BackpackConfig.MaterialStackSize
 			local running = 0
 			for matId, rawQty in data.UnsecuredLoot :: { [string]: any } do
-				local room = WorkbenchConfig.MaxUnsecuredItems - running
+				local room = maxCap - running
 				if room <= 0 then
 					break
 				end
@@ -1390,6 +1606,14 @@ function BackpackService.ApplyProfileData(player: Player, rawData: unknown)
 					if clamped > 0 then
 						state.WeaponUpgrades[wId] = clamped
 					end
+				end
+			end
+		end
+
+		if type(data.WeaponCalibrations) == "table" then
+			for wId, rawCal in data.WeaponCalibrations :: { [string]: any } do
+				if BackpackConfig.GetWeaponEntry(wId) ~= nil and WorkbenchConfig.IsValidCalibration(rawCal) and rawCal ~= "Standard" then
+					state.WeaponCalibrations[wId] = rawCal :: WeaponCalibrationId
 				end
 			end
 		end
@@ -1457,6 +1681,11 @@ function BackpackService.Start(survivalRemotes: SurvivalRemoteBundle)
 
 	local function bindPlayer(player: Player)
 		getState(player)
+		for _, item in BackpackConfig.BagConsumables do
+			player:GetAttributeChangedSignal(item.Attribute):Connect(function()
+				BackpackService.RefreshGearClankState(player)
+			end)
+		end
 		local function onSpawn()
 			task.delay(0.45, function()
 				if player.Parent then

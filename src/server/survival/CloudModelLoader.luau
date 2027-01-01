@@ -18,9 +18,13 @@ export type PbrFamilySpec = {
 
 local PBR_SPEC_BY_KEY: { [string]: PbrFamilySpec } = table.freeze({
 	ScrapCleaverBlade = { Family = "ScrapCleaverBlade", DefaultMaterial = Enum.Material.Metal },
+	TacticalHatchet = { Family = "TacticalHatchet", DefaultMaterial = Enum.Material.Metal },
+	TacticalCombatKnife = { Family = "TacticalCombatKnife", DefaultMaterial = Enum.Material.Metal },
+	ScrapGreatHammer = { Family = "ScrapGreatHammer", DefaultMaterial = Enum.Material.Metal },
 	Firearms = { Family = "Firearms", DefaultMaterial = Enum.Material.Metal },
 	Firearms_AlbedoDecal = { Family = "Firearms", DefaultMaterial = Enum.Material.Metal },
-	BlockPistol = { Family = "Firearms", DefaultMaterial = Enum.Material.Metal },
+	ServicePistol9mm = { Family = "ServicePistol9mm", DefaultMaterial = Enum.Material.Metal },
+	BlockPistol = { Family = "ServicePistol9mm", DefaultMaterial = Enum.Material.Metal },
 	BlockShotgun = { Family = "Firearms", DefaultMaterial = Enum.Material.Metal },
 	BlockSMG = { Family = "Firearms", DefaultMaterial = Enum.Material.Metal },
 	FrontierRifle = { Family = "Firearms", DefaultMaterial = Enum.Material.Metal },
@@ -81,6 +85,14 @@ local PBR_SPEC_BY_KEY: { [string]: PbrFamilySpec } = table.freeze({
 	SimatupangMidOffice_V3 = { Family = "JakartaHighrise", DefaultMaterial = Enum.Material.Concrete },
 
 	JakartaInfrastructure = { Family = "JakartaInfrastructure", DefaultMaterial = Enum.Material.Concrete },
+	Pickup4x4_Hilux = { Family = "Pickup4x4_Hilux", DefaultMaterial = Enum.Material.Metal },
+	Pickup4x4_Body = { Family = "Pickup4x4_Hilux", DefaultMaterial = Enum.Material.Metal },
+	Pickup4x4_Wheel = { Family = "Pickup4x4_Hilux", DefaultMaterial = Enum.Material.Rubber },
+	Pickup4x4_AlbedoDecal = { Family = "Pickup4x4_Hilux", DefaultMaterial = Enum.Material.Metal },
+	LootTrailer = { Family = "LootTrailer", DefaultMaterial = Enum.Material.Metal },
+	LootTrailer_Body = { Family = "LootTrailer", DefaultMaterial = Enum.Material.Metal },
+	LootTrailer_Wheel = { Family = "LootTrailer", DefaultMaterial = Enum.Material.Rubber },
+	LootTrailer_AlbedoDecal = { Family = "LootTrailer", DefaultMaterial = Enum.Material.Metal },
 	JakartaInfrastructure_AlbedoDecal = { Family = "JakartaInfrastructure", DefaultMaterial = Enum.Material.Concrete },
 	CiliwungHighwayBridge = { Family = "JakartaInfrastructure", DefaultMaterial = Enum.Material.Asphalt },
 	CondetSuspensionFootbridge = { Family = "JakartaInfrastructure", DefaultMaterial = Enum.Material.WoodPlanks },
@@ -417,7 +429,7 @@ function CloudModelLoader.ApplyPartPbr(part: BasePart, assetKey: string): boolea
 			clonedSa.Parent = part
 		elseif spec.Template and not warnedMissingFamily[spec.Template] then
 			warnedMissingFamily[spec.Template] = true
-			warn(string.format("[CloudModelLoader] SurfaceAppearance '%s' belum ada di ReplicatedStorage.Shared.PbrSurfaceAppearances!", spec.Template))
+			warn(string.format("[CloudModelLoader] SurfaceAppearance '%s' is missing in ReplicatedStorage.Shared.PbrSurfaceAppearances!", spec.Template))
 		end
 	end
 	return true
@@ -453,7 +465,7 @@ function CloudModelLoader.ApplyPbrToPart(
 		warnedMissingFamily[spec.Family] = true
 		warn(
 			string.format(
-				"[CloudModelLoader] SurfaceAppearance '%s' belum ada di ReplicatedStorage.Shared.PbrSurfaceAppearances!",
+				"[CloudModelLoader] SurfaceAppearance '%s' is missing in ReplicatedStorage.Shared.PbrSurfaceAppearances!",
 				spec.Family
 			)
 		)

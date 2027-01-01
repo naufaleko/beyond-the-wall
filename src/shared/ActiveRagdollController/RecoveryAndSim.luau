@@ -27,6 +27,7 @@ local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 
 local Types = require(script.Parent.Types)
 local Helpers = require(script.Parent.Helpers)
+local StumbleBalance = require(script.Parent.StumbleBalance)
 
 type RagdollMode = Types.RagdollMode
 type InternalState = Types.InternalState
@@ -83,6 +84,10 @@ function ActiveRagdollController:_applyImmediatePreset(mode: RagdollMode)
 	self.IsActiveWalkLimpTuned = false
 	self:_setCrawlState(false)
 
+	if mode ~= "FullRagdoll" then
+		self:_exitSoftLimitRagdoll()
+	end
+
 	if mode ~= "ActiveWalk" or RagdollConfig.SoftRootSwayEnabled then
 		self:_ensureRootNoCollision()
 	end
@@ -129,19 +134,25 @@ function ActiveRagdollController:_applyImmediatePreset(mode: RagdollMode)
 		self.FatigueLevel = 0.0
 		self.BuckleTimer = 0.0
 		self.BreathPhase = 0.0
+		self.Balance = StumbleBalance.NewState()
+		self.StumbleIntent = Vector3.zero
+		self.WindmillPhase = math.random() * math.pi * 2.0
+		if rootPart and rootPart.Parent then
+			-- Momentum carries over: a runner who loses footing keeps falling forward
+			StumbleBalance.Push(self.Balance, rootPart.AssemblyLinearVelocity * (0.40 / self:_getAvatarLegScale()))
+		end
 		if os.clock() <= self.PendingStumbleKickUntil then
+			StumbleBalance.Push(self.Balance, self.PendingStumblePush)
 			self.SpringRollVel = math.clamp(self.PendingStumbleRollKick, -4.5, 4.5)
 			self.SpringPitchVel = math.clamp(self.PendingStumblePitchKick, -4.5, 4.5)
 		end
 		self.PendingStumbleRollKick = 0.0
 		self.PendingStumblePitchKick = 0.0
+		self.PendingStumblePush = Vector3.zero
 		self.PendingStumbleKickUntil = 0.0
 		self.PelvisBouncePos = 0.0
 		self.PelvisBounceVel = 0.0
 		self.SmoothedHipTwist = 0.0
-		-- Trigger an immediate initial drunk shift on entering Stumble
-		self.WeightShiftTimer = 0.0
-		self.WeightShiftAngle = math.random() * math.pi * 2.0
 		self.CatchStepCooldown = 0.12
 	end
 
@@ -160,9 +171,18 @@ function ActiveRagdollController:_applyImmediatePreset(mode: RagdollMode)
 		end
 	end
 
+	local useSoftLimitRagdoll = mode == "FullRagdoll" and self.IsLocalOwner
+	if useSoftLimitRagdoll then
+		local muscleMode = self:_resolveSoftLimitMuscleMode(self.PendingSoftLimitMode)
+		self.PendingSoftLimitMode = nil
+		self:_enterSoftLimitRagdoll(muscleMode)
+	end
+
 	for _, joint in self.Joints do
-		local isKin, maxTorque, maxForce, angStr, angDamp, linStr, linDamp = self:_resolveJointParams(mode, joint)
-		self:_writeConstraintTuning(joint, isKin, maxTorque, maxForce, angStr, angDamp, linStr, linDamp)
+		if not useSoftLimitRagdoll then
+			local isKin, maxTorque, maxForce, angStr, angDamp, linStr, linDamp = self:_resolveJointParams(mode, joint)
+			self:_writeConstraintTuning(joint, isKin, maxTorque, maxForce, angStr, angDamp, linStr, linDamp)
+		end
 
 		if self.IsLocalOwner and joint.Part.Parent then
 			if joint.Part:GetAttribute("LimbSevered") == true then
@@ -180,7 +200,7 @@ function ActiveRagdollController:_applyImmediatePreset(mode: RagdollMode)
 		self:_applyHumanoidPhysicsState(true)
 	end
 
-	if mode == "FullRagdoll" and isDeadOrDying then
+	if mode == "FullRagdoll" and isDeadOrDying and not useSoftLimitRagdoll then
 		local deadScale = if self.Character:GetAttribute(LimbConfig.IsDeadAttribute) == true then 0.0 else 1.0
 		self:_holdCurrentDeadPose(deadScale)
 	end
@@ -239,6 +259,38 @@ function ActiveRagdollController:_sanitizeVelocities()
 	end
 end
 
+-- Someone standing over a body (the rescuer after a drag) is not a floor; waking up on top of them launches the body
+local function castWakeupFloor(origin: Vector3, baseParams: RaycastParams): RaycastResult?
+	local castParams = baseParams
+	for _ = 1, 5 do
+		local hit = Workspace:Raycast(origin, Vector3.new(0.0, -10.0, 0.0), castParams)
+		if not hit then
+			return nil
+		end
+		local owner: Model? = nil
+		local model = hit.Instance:FindFirstAncestorOfClass("Model")
+		while model do
+			if model:FindFirstChildOfClass("Humanoid") then
+				owner = model
+				break
+			end
+			model = model:FindFirstAncestorOfClass("Model")
+		end
+		if not owner then
+			return hit
+		end
+		local nextParams = RaycastParams.new()
+		nextParams.FilterType = Enum.RaycastFilterType.Exclude
+		nextParams.FilterDescendantsInstances = castParams.FilterDescendantsInstances
+		nextParams.CollisionGroup = baseParams.CollisionGroup
+		nextParams.RespectCanCollide = baseParams.RespectCanCollide
+		nextParams.IgnoreWater = baseParams.IgnoreWater
+		nextParams:AddToFilter(owner)
+		castParams = nextParams
+	end
+	return nil
+end
+
 function ActiveRagdollController:_stepRecovery(dt: number)
 	self.RecoveryElapsed += dt
 	local targetMode = self.RecoveryTargetMode
@@ -255,6 +307,9 @@ function ActiveRagdollController:_stepRecovery(dt: number)
 			self.InternalState = targetMode
 			self.RecoveryAlpha = 1.0
 			self.RecoveryElapsed = 0.0
+			if self.IsLocalOwner and self.Character:GetAttribute("ActiveRagdollRecovering") == true then
+				self.Character:SetAttribute("ActiveRagdollRecovering", false)
+			end
 			self.OverLeanElapsed = 0.0
 			self.SupportFailureElapsed = 0.0
 			self.PostRecoveryGraceTimer = 0.65
@@ -323,14 +378,10 @@ function ActiveRagdollController:_stepRecovery(dt: number)
 	local targetHipHeight = if bothBroken then RagdollConfig.Crawl.HipHeight else self.OriginalHipHeight
 	local standHeight = targetHipHeight + rootHalfY
 
-	local floorY = if rootPart and rootPart.Parent then rootPart.Position.Y - standHeight * 0.4 else 0.0
+	local floorY = if rootPart and rootPart.Parent then self.WakeupStartY - standHeight * 0.4 else 0.0
 	local floorNormal = Vector3.yAxis
 	if rootPart and rootPart.Parent then
-		local floorHit = Workspace:Raycast(
-			rootPart.Position + Vector3.new(0.0, 3.0, 0.0),
-			Vector3.new(0.0, -10.0, 0.0),
-			self.FloorRayParams
-		)
+		local floorHit = castWakeupFloor(rootPart.Position + Vector3.new(0.0, 3.0, 0.0), self.FloorRayParams)
 		if floorHit then
 			floorY = floorHit.Position.Y
 			floorNormal = floorHit.Normal
@@ -419,6 +470,7 @@ function ActiveRagdollController:_stepRecovery(dt: number)
 		end
 	end
 
+	local finishThreshold = if self.IsLocalPlayer and not bothBroken and targetMode == "ActiveWalk" then 0.76 else 1.0
 	if self.IsLocalOwner and humanoid and humanoid.Health > 0 then
 		if t < 0.76 then
 			humanoid.WalkSpeed = 0.0
@@ -519,7 +571,7 @@ function ActiveRagdollController:_stepRecovery(dt: number)
 		end
 	end
 
-	if t >= 1.0 then
+	if t >= finishThreshold then
 		self:_clearWakeupAligners()
 		self.IsRecoveringFromRagdoll = false
 		self.WakeupJointsKinematic = false
@@ -527,6 +579,9 @@ function ActiveRagdollController:_stepRecovery(dt: number)
 		self.InternalState = targetMode
 		self.RecoveryAlpha = 1.0
 		self.RecoveryElapsed = 0.0
+		if self.IsLocalOwner and self.Character:GetAttribute("ActiveRagdollRecovering") == true then
+			self.Character:SetAttribute("ActiveRagdollRecovering", false)
+		end
 		self.OverLeanElapsed = 0.0
 		self.SupportFailureElapsed = 0.0
 		self.SpringRollPos = 0.0
@@ -543,6 +598,8 @@ function ActiveRagdollController:_stepRecovery(dt: number)
 			if rootPart and rootPart.Parent then
 				rootPart.Anchored = false
 				rootPart.CanCollide = self.OriginalRootCanCollide
+				rootPart.AssemblyLinearVelocity = Vector3.zero
+				rootPart.AssemblyAngularVelocity = Vector3.zero
 			end
 			if humanoid and humanoid.Health > 0 then
 				if not bothBroken then
@@ -568,9 +625,6 @@ function ActiveRagdollController:_stepRecovery(dt: number)
 		self.IsCatchStepping = false
 		self.CatchStepHoldTimer = 0.0
 		self:_applyImmediatePreset(targetMode)
-		if targetMode == "Stumble" then
-			self.WeightShiftTimer = 0.65
-		end
 		return
 	end
 
@@ -975,6 +1029,17 @@ function ActiveRagdollController:_evaluateOverLean(dt: number): boolean
 		return false
 	end
 
+	-- Exempt seated/driving characters so vehicle tilt or bumps never trigger Over-lean FullRagdoll
+	local hum = self.Humanoid
+	if
+		(hum ~= nil and (hum.Sit or hum.SeatPart ~= nil))
+		or self.Character:GetAttribute("IsDrivingVehicle") == true
+	then
+		self.OverLeanElapsed = 0.0
+		self.SupportFailureElapsed = 0.0
+		return false
+	end
+
 	-- Exempt active finishers, grounded crouches/kneels, body carries, special weapon attacks/dives, and Stage 2 dive-rolls
 	local overLeanAction = self.Character:GetAttribute(SURVIVAL_ATTR.DownedActorAction)
 	local weaponOverrideW = self.Character:GetAttribute("WeaponOverrideWeight")
@@ -1097,11 +1162,11 @@ function ActiveRagdollController:_evaluateOverLean(dt: number): boolean
 		and isGrounded
 		and self.LandingGraceTimer <= 0.0
 		and not torsoShielded
-		and (inStumble or inLimp or hasCriticalWeakLegInActiveWalk)
+		and (not inStumble)
+		and (inLimp or hasCriticalWeakLegInActiveWalk)
 	then
-		local minTiltNeeded = if inStumble
-			then cfg.SupportMinTiltDeg
-			elseif hasCriticalWeakLegInActiveWalk then cfg.CriticalActiveWalkMinTiltDeg
+		local minTiltNeeded = if hasCriticalWeakLegInActiveWalk
+			then cfg.CriticalActiveWalkMinTiltDeg
 			else cfg.LimpSupportMinTiltDeg
 		if tiltAngleDeg >= minTiltNeeded then
 			local leftFoot = self.LeftFoot
@@ -1164,10 +1229,7 @@ function ActiveRagdollController:_evaluateOverLean(dt: number): boolean
 				local sustainLimit: number? = nil
 				local instantLimit: number? = nil
 
-				if inStumble then
-					sustainLimit = cfg.StumbleSupportRadius * capFactor
-					instantLimit = cfg.StumbleInstantSupportRadius * capFactor
-				elseif loadedStrength <= cfg.CriticalSupportStrengthThreshold then
+				if loadedStrength <= cfg.CriticalSupportStrengthThreshold then
 					sustainLimit = cfg.CriticalActiveWalkSupportRadius
 					instantLimit = cfg.CriticalActiveWalkSupportRadius * 1.38
 				elseif inLimp then
@@ -1197,6 +1259,13 @@ function ActiveRagdollController:_evaluateOverLean(dt: number): boolean
 		self.SupportFailureElapsed = math.max(0.0, self.SupportFailureElapsed - dt * 4.0)
 	end
 
+	-- Stumble falls when its own balancer says the legs lost the race, not on foot distance (catch steps overshoot it)
+	local balanceCollapse = inStumble and isGrounded and not torsoShielded and self.Balance.IsLost
+	if balanceCollapse and self.Balance.Capture.Magnitude > 0.05 then
+		supportCollapse = true
+		supportFallDir = self.Balance.Capture.Unit
+	end
+
 	if not angleCollapse and not supportCollapse then
 		return false
 	end
@@ -1207,8 +1276,9 @@ function ActiveRagdollController:_evaluateOverLean(dt: number): boolean
 		elseif leanHoriz.Magnitude > 0.05 then leanHoriz.Unit
 		else Vector3.zero
 
-	local reason = if supportCollapse and not angleCollapse
-		then string.format("Leg strength %.0f%% buckled (%.2f st)", loadedStrength * 100.0, unsupportedDist)
+	local reason = if balanceCollapse
+		then "Lost balance"
+		elseif supportCollapse and not angleCollapse then string.format("Leg strength %.0f%% buckled (%.2f st)", loadedStrength * 100.0, unsupportedDist)
 		else string.format("Over-lean %.0f deg", tiltAngleDeg)
 
 	self:_triggerBalanceCollapse(reason, fallDir, supportCollapse)
@@ -1217,48 +1287,94 @@ end
 
 function ActiveRagdollController:_stepAutoFallRecovery(dt: number)
 	local cfg = RagdollConfig.OverLean
-	if self.HitReaction and not self.HitReaction:CanAutoRecover() then
+	if not cfg.AutoRecoverEnabled then
 		return
 	end
-	if not self.IsAutoFallRagdoll or not cfg.AutoRecoverEnabled then
+
+	local humanoid = self.Humanoid
+	if not humanoid or humanoid.Health <= 0 then
+		self.RagdollElapsed = 0.0
+		self.RagdollSettledElapsed = 0.0
 		return
+	end
+
+	local char = self.Character
+	local carriedBy = char:GetAttribute(SURVIVAL_ATTR.BeingCarriedBy)
+	local treatedBy = char:GetAttribute(SURVIVAL_ATTR.BeingTreatedBy)
+	local isBlockedBySurvival = char:GetAttribute(LimbConfig.IsDeadAttribute) == true
+		or char:GetAttribute(LimbConfig.IsMortallyDyingAttribute) == true
+		or char:GetAttribute(LimbConfig.IsAgonyCurlAttribute) == true
+		or (typeof(carriedBy) == "string" and carriedBy ~= "")
+		or (typeof(treatedBy) == "string" and treatedBy ~= "")
+	if isBlockedBySurvival or (self.HitReaction and not self.HitReaction:CanAutoRecover()) then
+		self.RagdollElapsed = 0.0
+		self.RagdollSettledElapsed = 0.0
+		return
+	end
+
+	local bodyRef = self.LowerTorso or self.UpperTorso or self.RootPart
+	local vel = if bodyRef and bodyRef.Parent then bodyRef.AssemblyLinearVelocity else Vector3.zero
+	local speed = vel.Magnitude
+
+	self.RagdollElapsed += dt
+	if self.IsAutoFallRagdoll then
+		self.AutoFallElapsed += dt
+	end
+
+	if speed <= RagdollConfig.RecoverySettleSpeed then
+		self.RagdollSettledElapsed += dt
+	else
+		self.RagdollSettledElapsed = 0.0
 	end
 
 	local bothBroken = self:_requiresCrawl()
-	local recoverDelay = if bothBroken then RagdollConfig.Crawl.CollapseRecoverDelay else cfg.AutoRecoverDelay
+	local isManualRagdoll = self.SoftLimitState ~= nil and self.SoftLimitState.mode == "Manual"
+	local recoverDelay = if bothBroken
+		then RagdollConfig.Crawl.CollapseRecoverDelay
+		elseif isManualRagdoll then cfg.ManualAutoRecoverDelay
+		else cfg.AutoRecoverDelay
 
-	self.AutoFallElapsed += dt
-	if self.AutoFallElapsed < recoverDelay then
+	local settledReady = self.RagdollSettledElapsed >= recoverDelay
+	-- Anti-stuck fallback if slope micro-jitter keeps speed slightly above settle threshold while grounded.
+	local maxTimeReady = self.RagdollElapsed >= cfg.MaxRagdollDuration
+		and speed <= 10.0
+		and math.abs(vel.Y) <= 4.0
+	if not settledReady and not maxTimeReady then
 		return
 	end
 
-	local rootPart = self.RootPart
-	local speed = if rootPart and rootPart.Parent then rootPart.AssemblyLinearVelocity.Magnitude else 0.0
-	if speed > RagdollConfig.RecoverySettleSpeed then
-		return
-	end
+	local vitRatio = char:GetAttribute(LimbConfig.VitalityRatioAttribute)
+	local isLowHp = typeof(vitRatio) == "number" and vitRatio <= LimbConfig.LowHpStumbleThresholdRatio
+	local nowSrv = Workspace:GetServerTimeNow()
+	local painAttr = char:GetAttribute(SURVIVAL_ATTR.PainStumbleUntil)
+	local inPain = typeof(painAttr) == "number" and nowSrv < painAttr
+	local exhAttr = char:GetAttribute(SURVIVAL_ATTR.DuelExhaustUntil)
+	local inExhaust = typeof(exhAttr) == "number" and nowSrv < exhAttr
+	local hasLegLimp = self.EffectiveLimpSide ~= "None"
+		or self.HealthLeftBroken
+		or self.HealthRightBroken
+		or self.HealthLeftSevered
+		or self.HealthRightSevered
 
-	local targetMode = self.AutoFallReturnMode
-	-- Promote AutoFall recovery from Stumble -> ActiveWalk if the character is healthy and no longer in Exhaust Shield Break
-	if targetMode == "Stumble" and not bothBroken then
-		local vitRatio = self.Character:GetAttribute(LimbConfig.VitalityRatioAttribute)
-		local isLowHp = typeof(vitRatio) == "number" and vitRatio <= LimbConfig.LowHpStumbleThresholdRatio
-		local nowSrv = Workspace:GetServerTimeNow()
-		local painAttr = self.Character:GetAttribute(SURVIVAL_ATTR.PainStumbleUntil)
-		local inPain = typeof(painAttr) == "number" and nowSrv < painAttr
-		local exhAttr = self.Character:GetAttribute(SURVIVAL_ATTR.DuelExhaustUntil)
-		local inExhaust = typeof(exhAttr) == "number" and nowSrv < exhAttr
-		local hasLegLimp = self.EffectiveLimpSide ~= "None"
-			or self.HealthLeftBroken
-			or self.HealthRightBroken
-			or self.HealthLeftSevered
-			or self.HealthRightSevered
-		if not isLowHp and not inPain and not inExhaust and not hasLegLimp then
+	local targetMode: RagdollMode
+	if bothBroken then
+		targetMode = "ActiveWalk"
+	elseif self.IsAutoFallRagdoll then
+		targetMode = self.AutoFallReturnMode
+		-- Promote AutoFall recovery from Stumble -> ActiveWalk if the character is healthy and no longer in Exhaust Shield Break
+		if targetMode == "Stumble" and not isLowHp and not inPain and not inExhaust and not hasLegLimp then
 			targetMode = "ActiveWalk"
 		end
+	elseif isLowHp or inPain or inExhaust then
+		targetMode = "Stumble"
+	else
+		targetMode = "ActiveWalk"
 	end
+
 	self.IsAutoFallRagdoll = false
 	self.AutoFallElapsed = 0.0
+	self.RagdollElapsed = 0.0
+	self.RagdollSettledElapsed = 0.0
 	self:SetMode(targetMode)
 
 	local callback = self.OnAutoModeChanged
@@ -1282,6 +1398,26 @@ function ActiveRagdollController:_stepPreSimulation(dt: number)
 	end
 
 	self.StepFrameId += 1
+
+	-- Pause balance/ragdoll/locomotion forces while seated in a vehicle so the driver never fights vehicle physics
+	local seatedHum = self.Humanoid
+	local isSeated = (seatedHum ~= nil and (seatedHum.Sit or seatedHum.SeatPart ~= nil))
+		or self.Character:GetAttribute("IsDrivingVehicle") == true
+	self:_updateStumbleUpright(
+		self.InternalState == "Stumble"
+			and not isSeated
+			and not self.IsCrawling
+			and seatedHum ~= nil
+			and seatedHum.Health > 0
+	)
+	if isSeated then
+		self.IsFreefalling = false
+		self.FreefallElapsed = 0.0
+		self.FreefallPeakDownSpeed = 0.0
+		self.OverLeanElapsed = 0.0
+		self.SupportFailureElapsed = 0.0
+		return
+	end
 
 	self.EnvProbeTimer -= dt
 	local runProbe = self.EnvProbeTimer <= 0.0
@@ -1443,9 +1579,15 @@ function ActiveRagdollController:_stepPreSimulation(dt: number)
 		self.HitReaction:Step(dt)
 	end
 	self:_releaseBulletOnlyJoints()
+	if self.InternalState == "FullRagdoll" and self.SoftLimitState ~= nil then
+		self:_stepSoftLimitRagdoll(dt)
+	end
 end
 
 function ActiveRagdollController:_beginFloorRecovery(mode: RagdollMode, fromCrawl: boolean)
+	-- Restore original BallSocket friction, constraint properties, and HRP alignment before sampling wakeup start pose.
+	self:_exitSoftLimitRagdoll()
+
 	local bothBroken = (not fromCrawl) and self:_requiresCrawl()
 	local torsoRef = self.UpperTorso or self.RootPart
 	local rootPart = self.RootPart
@@ -1551,11 +1693,7 @@ function ActiveRagdollController:_beginFloorRecovery(mode: RagdollMode, fromCraw
 			self.WakeupStartWorldRot = self.WakeupUprightRot * CFrame.Angles(-1.12, 0.0, 0.0)
 			local crawlFloorY = if rootPart and rootPart.Parent then rootPart.Position.Y - 1.0 else 0.0
 			if rootPart and rootPart.Parent then
-				local floorHit = Workspace:Raycast(
-					rootPart.Position + Vector3.new(0.0, 3.0, 0.0),
-					Vector3.new(0.0, -10.0, 0.0),
-					self.FloorRayParams
-				)
+				local floorHit = castWakeupFloor(rootPart.Position + Vector3.new(0.0, 3.0, 0.0), self.FloorRayParams)
 				if floorHit then
 					crawlFloorY = floorHit.Position.Y
 				end
@@ -1625,6 +1763,9 @@ function ActiveRagdollController:_beginFloorRecovery(mode: RagdollMode, fromCraw
 	self.InternalState = "Recovering"
 	self.RecoveryAlpha = 0.0
 	self.RecoveryElapsed = 0.0
+	if self.IsLocalOwner and self.Character:GetAttribute("ActiveRagdollRecovering") ~= true then
+		self.Character:SetAttribute("ActiveRagdollRecovering", true)
+	end
 	if self.OnStatusChanged then
 		self.OnStatusChanged()
 	end

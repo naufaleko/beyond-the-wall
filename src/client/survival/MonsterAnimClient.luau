@@ -15,6 +15,7 @@ local SurvivalShared = Shared:WaitForChild("survival")
 local MonsterConfig = require(SurvivalShared:WaitForChild("MonsterConfig"))
 local ProceduralMonsterAnim = require(SurvivalShared:WaitForChild("ProceduralMonsterAnim"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
+local PawPlanter = require(script.Parent:WaitForChild("PawPlanter"))
 local SwordAudioClient = require(script.Parent:WaitForChild("SwordAudioClient"))
 local PerformanceTierClient = require(script.Parent.Parent:WaitForChild("ui"):WaitForChild("PerformanceTierClient"))
 
@@ -54,6 +55,7 @@ type LegPinTracker = {
 	IkControl: IKControl?,
 	IkTarget: Attachment?,
 	IkInitAttempted: boolean,
+	OnGround: boolean,
 }
 
 type TrackedMonster = {
@@ -64,6 +66,18 @@ type TrackedMonster = {
 	LeftTendonPart: BasePart?,
 	RightTendonPart: BasePart?,
 	SpeciesId: string,
+	PlantedClips: boolean,
+	TurnRadius: number,
+	PawRests: { Vector3 },
+	StepLock: boolean,
+	StepLockUntil: number,
+	Paws: { PawPlanter.Paw },
+	LockPos: Vector3,
+	LockYaw: number,
+	LockVelocity: Vector3,
+	LockYawRate: number,
+	LockSampledAt: number,
+	LockShownRoot: CFrame,
 	Scale: number,
 	WalkSpeedRef: number,
 	RunSpeedRef: number,
@@ -103,6 +117,9 @@ local TAU = math.pi * 2.0
 local DUST_POOL_SIZE = 14
 local BEHEMOTH_TREMOR_RADIUS = 28.0
 local FOOTSTEP_AUDIO_MAX_DIST = 74.0
+local IDLE_VOICE_MAX_DIST = 65.0
+-- A pack must not growl in chorus
+local IDLE_VOICE_SHARED_GAP_SEC = 1.6
 local DUST_MAX_DIST = 82.0
 
 local MonsterAnimClient = {}
@@ -174,8 +191,42 @@ local function makeLegTracker(
 		IkControl = nil,
 		IkTarget = nil,
 		IkInitAttempted = false,
+		OnGround = true,
 	}
 end
+
+-- X and Z from the root, Y is the paw centre over the ground. Order FL FR RL RR
+-- Measured on the built Hound rig, which the Alpha shares
+local HOUND_PAW_RESTS = {
+	Vector3.new(-1.22, 0.307, -1.83),
+	Vector3.new(1.22, 0.307, -1.83),
+	Vector3.new(-1.16, 0.337, 1.34),
+	Vector3.new(1.16, 0.337, 1.34),
+}
+local PAW_RESTS: { [string]: { Vector3 } } = {
+	StalkerHound = HOUND_PAW_RESTS,
+	NocturnalAlphaHound = HOUND_PAW_RESTS,
+	RukoLurker = {
+		Vector3.new(-1.35, 0.15, -2.06),
+		Vector3.new(1.35, 0.15, -2.06),
+		Vector3.new(-1.167, 0.267, 1.476),
+		Vector3.new(1.167, 0.267, 1.476),
+	},
+	CiliwungCrawler = {
+		Vector3.new(-1.825, 0.224, -1.655),
+		Vector3.new(1.825, 0.224, -1.655),
+		Vector3.new(-1.763, 0.229, 1.528),
+		Vector3.new(1.763, 0.229, 1.528),
+	},
+	ArmoredBehemoth = {
+		Vector3.new(-1.78, 0.23, -1.66),
+		Vector3.new(1.78, 0.23, -1.66),
+		Vector3.new(-1.68, 0.23, 1.74),
+		Vector3.new(1.68, 0.23, 1.74),
+	},
+}
+local RIG_ROOT_HEIGHTS: { [string]: number } = { CiliwungCrawler = 1.9 }
+local RIG_ROOT_HEIGHT = 2.6
 
 local function ensureLegIkControl(rec: TrackedMonster, leg: LegPinTracker)
 	if leg.IkInitAttempted then
@@ -322,10 +373,14 @@ local function stepNativeFootIKBlending(
 			return
 		end
 		-- Track XZ without lerping behind the Blender ALS stride; honor pin weight directly.
-		att.WorldPosition = pin.AnkleWorldPos
-		ik.SmoothTime = 0.03
-		local targetWeight = math.clamp(pin.PinWeight, 0.0, 0.72)
-		ik.Weight = ik.Weight + (targetWeight - ik.Weight) * blendAlpha
+		if rec.StepLock then
+			att.Position = rec.LockShownRoot:PointToObjectSpace(pin.AnkleWorldPos)
+		else
+			att.WorldPosition = pin.AnkleWorldPos
+		end
+		ik.SmoothTime = if rec.StepLock then 0.0 else 0.03
+		local targetWeight = math.clamp(pin.PinWeight, 0.0, if rec.StepLock then 1.0 else 0.72)
+		ik.Weight = ik.Weight + (targetWeight - ik.Weight) * (if rec.StepLock then math.min(1.0, dt * 30.0) else blendAlpha)
 	end
 
 	local function updateQuadLeg(leg: LegPinTracker, pin: WorldFootPin?, allowed: boolean)
@@ -349,6 +404,11 @@ local function stepNativeFootIKBlending(
 	if isBipedal then
 		updateQuadLeg(rec.Legs.FL, pinFL, false)
 		updateQuadLeg(rec.Legs.FR, pinFR, false)
+		updateBipedLeg(rec.Legs.RL, pinRL)
+		updateBipedLeg(rec.Legs.RR, pinRR)
+	elseif rec.PlantedClips and rec.Model:GetAttribute("MonsterAlsActive") == true then
+		updateBipedLeg(rec.Legs.FL, pinFL)
+		updateBipedLeg(rec.Legs.FR, pinFR)
 		updateBipedLeg(rec.Legs.RL, pinRL)
 		updateBipedLeg(rec.Legs.RR, pinRR)
 	else
@@ -415,6 +475,18 @@ local function tryBuildTrackedMonster(model: Model): TrackedMonster?
 		LeftTendonPart = if leftTendon and leftTendon:IsA("BasePart") then leftTendon else nil,
 		RightTendonPart = if rightTendon and rightTendon:IsA("BasePart") then rightTendon else nil,
 		SpeciesId = speciesId,
+		PlantedClips = speciesDef ~= nil and speciesDef.PlantedClips == true,
+		TurnRadius = if speciesDef and speciesDef.TurnRadiusStuds then speciesDef.TurnRadiusStuds else 2.0,
+		PawRests = PAW_RESTS[speciesId] or HOUND_PAW_RESTS,
+		StepLock = false,
+		StepLockUntil = 0.0,
+		Paws = {},
+		LockPos = rootPart.Position,
+		LockYaw = extractYawFromLook(rootPart.CFrame.LookVector),
+		LockVelocity = Vector3.zero,
+		LockYawRate = 0.0,
+		LockSampledAt = os.clock(),
+		LockShownRoot = rootPart.CFrame,
 		Scale = scale,
 		WalkSpeedRef = math.max(4.0, walkRef),
 		RunSpeedRef = math.max(8.0, runRef),
@@ -596,7 +668,6 @@ function MonsterAnimClient.new(options: MonsterAnimClientOptions?): MonsterAnimC
 		local dist = (cam.CFrame.Position - worldPos).Magnitude
 		local isBehemoth = rec.SpeciesId == "ArmoredBehemoth" or rec.SpeciesId == "CinderGoliath"
 		local isFront = not leg.IsRear
-		local ids = SwordAudioClient.SoundIds
 
 		if dist <= DUST_MAX_DIST then
 			if isBehemoth then
@@ -610,19 +681,13 @@ function MonsterAnimClient.new(options: MonsterAnimClientOptions?): MonsterAnimC
 
 		if dist <= FOOTSTEP_AUDIO_MAX_DIST then
 			local jitter = (math.random() - 0.5) * 0.10
+			local stepId = SwordAudioClient.GetMonsterSound(rec.SpeciesId, "Step")
 			if isBehemoth then
-				local vol = if gaitTier == "Gallop" then 0.42 elseif gaitTier == "Trot" then 0.30 else 0.22
-				if not isFront then
-					vol *= 0.80
-				end
-				playSpatialStepSound(ids.BehemothFootstepHeavy, worldPos, vol, 0.72 + jitter, 72.0, 0.85)
-				if isFront then
-					playSpatialStepSound(ids.BehemothArmorClank, worldPos, vol * 0.40, 0.94 + jitter, 48.0, 0.42)
-				end
+				local vol = if gaitTier == "Gallop" then 0.62 elseif gaitTier == "Trot" then 0.46 else 0.34
+				playSpatialStepSound(stepId, worldPos, if isFront then vol else vol * 0.80, 0.96 + jitter, 72.0, 0.85)
 			else
-				local padId = if isFront then ids.HoundFootstepFront else ids.HoundFootstepRear
-				local vol = if gaitTier == "Gallop" then 0.26 elseif gaitTier == "Trot" then 0.18 else 0.12
-				playSpatialStepSound(padId, worldPos, vol, 0.98 + jitter, 46.0, 0.45)
+				local vol = if gaitTier == "Gallop" then 0.34 elseif gaitTier == "Trot" then 0.25 else 0.17
+				playSpatialStepSound(stepId, worldPos, vol, (if isFront then 1.02 else 0.94) + jitter, 46.0, 0.6)
 			end
 		end
 
@@ -635,6 +700,27 @@ function MonsterAnimClient.new(options: MonsterAnimClientOptions?): MonsterAnimC
 				opts.OnCameraTremor(Vector3.new(0, -1, 0), kick)
 			end
 		end
+	end
+
+	local nextIdleVoiceAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+	local idleVoiceFreeAt = 0.0
+
+	local function stepIdleVoice(rec: TrackedMonster, pos: Vector3, teleState: string, now: number)
+		local due = nextIdleVoiceAt[rec.Model]
+		if not due then
+			nextIdleVoiceAt[rec.Model] = now + 1.0 + math.random() * 6.0
+			return
+		end
+		local cam = Workspace.CurrentCamera
+		if now < due or now < idleVoiceFreeAt or teleState ~= "None" or not cam then
+			return
+		end
+		if (cam.CFrame.Position - pos).Magnitude > IDLE_VOICE_MAX_DIST then
+			return
+		end
+		nextIdleVoiceAt[rec.Model] = now + 6.0 + math.random() * 7.0
+		idleVoiceFreeAt = now + IDLE_VOICE_SHARED_GAP_SEC
+		SwordAudioClient.PlayMonsterIdle(pos, rec.SpeciesId)
 	end
 
 	local function refreshFolderMonsters()
@@ -771,6 +857,8 @@ function MonsterAnimClient.new(options: MonsterAnimClientOptions?): MonsterAnimC
 					rec.TelegraphStartClock = now
 				end
 
+				stepIdleVoice(rec, curPos, teleState, now)
+
 				local habitAttr = model:GetAttribute(ATTR.MonsterPatrolHabit)
 				local idleHabit = if typeof(habitAttr) == "string" then habitAttr else "None"
 
@@ -802,7 +890,7 @@ function MonsterAnimClient.new(options: MonsterAnimClientOptions?): MonsterAnimC
 						or actionPose == "FurnaceVentEruption"
 						or actionPose == "TailWhip"
 					)
-				local isStationaryTele = teleState == "Melee" or teleState == "Charge" or teleState == "Spit" or goliathPoseHold
+				local isStationaryTele = teleState == "Melee" or teleState == "Charge" or teleState == "Spit" or teleState == "Howl" or teleState == "Sonar" or teleState == "Scream" or teleState == "Sweep" or teleState == "Gore" or teleState == "Stomp" or teleState == "Skidding" or teleState == "Stunned" or goliathPoseHold
 				local isBehemoth = rec.SpeciesId == "ArmoredBehemoth" or rec.SpeciesId == "CinderGoliath"
 				local refGroundY = curPos.Y - rec.Anatomy.HipHeight
 				local levelRootCF = CFrame.new(curPos) * CFrame.Angles(0, curYaw, 0)
@@ -815,6 +903,7 @@ function MonsterAnimClient.new(options: MonsterAnimClientOptions?): MonsterAnimC
 
 				local isBipedalModel = model:GetAttribute("MonsterIsBipedal") == true
 				local isAlsActive = model:GetAttribute("MonsterAlsActive") == true
+				local plantedClips = isAlsActive and rec.PlantedClips
 
 				local function stepLegPin(
 					leg: LegPinTracker,
@@ -982,6 +1071,54 @@ function MonsterAnimClient.new(options: MonsterAnimClientOptions?): MonsterAnimC
 					end
 				end
 
+				local function stepPlantedClipPin(leg: LegPinTracker): WorldFootPin?
+					local pin = stepBipedFootPin(leg, rec.Scale, effectiveStepSpeed, sampleGround, refGroundY, fwdXZ, useHalfRate)
+					local onGround = pin ~= nil and pin.PinWeight > 0.05
+					if onGround and not leg.OnGround and pin and effectiveStepSpeed > 0.25 then
+						emitFootfallFx(rec, leg, pin.AnkleWorldPos - Vector3.new(0, leg.SoleHeight, 0), gait.GaitTier, now)
+					end
+					leg.OnGround = onGround
+					return pin
+				end
+
+				local lockLegs = { rec.Legs.FL, rec.Legs.FR, rec.Legs.RL, rec.Legs.RR }
+				-- Real time, because the physics step is shorter than the frame when the game runs slowly
+				local realDt = math.clamp(now - rec.LockSampledAt, 1 / 240, 0.25)
+				if plantedClips and not isBipedalModel then
+					local moved = curPos - rec.LockPos
+					local follow = math.min(1.0, realDt * 25.0)
+					if moved.Magnitude < 8.0 then
+						rec.LockVelocity = rec.LockVelocity:Lerp(Vector3.new(moved.X, 0.0, moved.Z) / realDt, follow)
+						rec.LockYawRate += (angleDiffRad(curYaw, rec.LockYaw) / realDt - rec.LockYawRate) * follow
+					else
+						rec.LockVelocity, rec.LockYawRate = Vector3.zero, 0.0
+						rec.StepLock = false
+					end
+					rec.LockPos, rec.LockYaw, rec.LockSampledAt = curPos, curYaw, now
+					-- Running and turning at once mixes clips that step in a different order, and their average slides
+					local turnTravel = math.abs(rec.LockYawRate) * rec.TurnRadius
+					local free = teleState == "None" and not legCollapsed and not anyCrippled and actionPose == "None"
+					if not free then
+						rec.StepLock = false
+					elseif turnTravel > 1.4 and rec.SmoothedSpeed > 1.2 and turnTravel > rec.SmoothedSpeed * 0.15 then
+						if not rec.StepLock then
+							rec.StepLock = true
+							rec.Paws = {}
+							for index, leg in lockLegs do
+								-- Takes over from wherever the clip left the paw, so nothing snaps
+								local foot = leg.FootPart
+								local at = if foot then foot.Position else curPos
+								local low = at.Y - (curPos.Y - (RIG_ROOT_HEIGHTS[rec.SpeciesId] or RIG_ROOT_HEIGHT)) - rec.PawRests[index].Y < 0.2
+								rec.Paws[index] = PawPlanter.newPaw(rec.PawRests[index], if index == 1 or index == 4 then 1 else 2, at, low)
+								leg.OnGround = low
+							end
+						end
+						rec.StepLockUntil = now + 0.15
+					elseif rec.StepLock and now > rec.StepLockUntil and turnTravel < 1.0 then
+						rec.StepLock = false
+					end
+				end
+
 				local pinFL: WorldFootPin? = nil
 				local pinFR: WorldFootPin? = nil
 				local pinRL: WorldFootPin?
@@ -1005,6 +1142,43 @@ function MonsterAnimClient.new(options: MonsterAnimClientOptions?): MonsterAnimC
 						fwdXZ,
 						useHalfRate
 					)
+				elseif plantedClips and rec.StepLock then
+					-- The IK solves one frame from now and the body then moves once more before anything is drawn
+					local ahead = if useHalfRate then realDt else realDt * 2.0
+					local turnAhead = rec.LockYawRate * ahead
+					rec.LockShownRoot = CFrame.new(rec.LockVelocity * ahead)
+						* CFrame.new(curPos)
+						* CFrame.Angles(0, turnAhead, 0)
+						* rec.RootPart.CFrame.Rotation
+					local motion = {
+						Root = rec.LockShownRoot.Position,
+						Yaw = curYaw + turnAhead,
+						Velocity = rec.LockVelocity,
+						YawRate = rec.LockYawRate,
+						Scale = 1.0,
+					}
+					PawPlanter.step(rec.Paws, motion, realDt)
+					local pins: { WorldFootPin } = {}
+					for index, leg in lockLegs do
+						local paw = rec.Paws[index]
+						local gy = sampleGround(paw.Pos, refGroundY, fwdXZ, useHalfRate)
+						if paw.Planted and not leg.OnGround then
+							emitFootfallFx(rec, leg, Vector3.new(paw.Pos.X, gy, paw.Pos.Z), gait.GaitTier, now)
+						end
+						leg.OnGround = paw.Planted
+						pins[index] = {
+							AnkleWorldPos = Vector3.new(paw.Pos.X, gy + rec.PawRests[index].Y + paw.Lift, paw.Pos.Z),
+							SwingAlpha = 0.0,
+							GroundSlopePitchRad = 0.0,
+							PinWeight = 1.0,
+						}
+					end
+					pinFL, pinFR, pinRL, pinRR = pins[1], pins[2], pins[3], pins[4]
+				elseif plantedClips then
+					pinFL = stepPlantedClipPin(rec.Legs.FL)
+					pinFR = stepPlantedClipPin(rec.Legs.FR)
+					pinRL = stepPlantedClipPin(rec.Legs.RL)
+					pinRR = stepPlantedClipPin(rec.Legs.RR)
 				else
 					pinFL = stepLegPin(rec.Legs.FL, rec.Anatomy.FL, gait.LegOffsets.FL, false)
 					pinFR = stepLegPin(rec.Legs.FR, rec.Anatomy.FR, gait.LegOffsets.FR, false)

@@ -128,6 +128,17 @@ function BountyCrimeService.IsWanted(player: Player): boolean
 	return getRecord(player).WantedLevel > 0
 end
 
+function BountyCrimeService.ClearWantedBounty(player: Player): boolean
+	local rec = getRecord(player)
+	if rec.WantedLevel <= 0 and rec.BountyGold <= 0 then
+		return false
+	end
+	rec.WantedLevel = 0
+	rec.BountyGold = 0
+	syncPlayer(player)
+	return true
+end
+
 function BountyCrimeService.GetGold(player: Player): number
 	return getRecord(player).GoldBalance
 end
@@ -136,6 +147,20 @@ function BountyCrimeService.AddGold(player: Player, amount: number)
 	local rec = getRecord(player)
 	rec.GoldBalance = math.max(0, rec.GoldBalance + math.floor(amount))
 	syncPlayer(player)
+end
+
+function BountyCrimeService.SpendGold(player: Player, amount: number): boolean
+	local cost = math.floor(amount)
+	if cost <= 0 then
+		return true
+	end
+	local rec = getRecord(player)
+	if rec.GoldBalance < cost then
+		return false
+	end
+	rec.GoldBalance -= cost
+	syncPlayer(player)
+	return true
 end
 
 -- Moves gold from a downed player to the robber; returns how much changed hands
@@ -188,7 +213,13 @@ local function hasLineOfSight(fromPos: Vector3, toPos: Vector3, ignore: { Instan
 	return hit == nil or not hit.Instance.CanCollide
 end
 
--- Unlawful = not hunting a Wanted bandit and not answering an attack within the self-defense window
+local function hasSelfDefenseRight(defender: Player, aggressor: Player): boolean
+	local rights = selfDefenseRights[defender]
+	local expiresAt = if rights then rights[aggressor] else nil
+	return expiresAt ~= nil and expiresAt > os.clock()
+end
+
+-- Unlawful = not hunting an Outlaw and not answering an attack within the self-defense window
 local function isUnlawful(attacker: Player, victim: Player): boolean
 	if attacker == victim then
 		return false
@@ -196,15 +227,14 @@ local function isUnlawful(attacker: Player, victim: Player): boolean
 	if getRecord(victim).WantedLevel > 0 then
 		return false
 	end
-	local rights = selfDefenseRights[attacker]
-	local expiresAt = if rights then rights[victim] else nil
-	if expiresAt and expiresAt > os.clock() then
-		return false
-	end
-	return true
+	return not hasSelfDefenseRight(attacker, victim)
 end
 
+-- Only the first victim of a fight earns the right, so an aggressor cannot kill lawfully after being hit back
 local function grantSelfDefense(defender: Player, aggressor: Player)
+	if hasSelfDefenseRight(aggressor, defender) then
+		return
+	end
 	local rights = selfDefenseRights[defender]
 	if not rights then
 		rights = {}
@@ -234,7 +264,7 @@ local function applyPenalty(suspect: Player, kind: CrimeKind, reason: string)
 			toast(
 				other,
 				"Crime",
-				string.format("%s is Wanted (level %d). Bounty: %d Gold.", suspect.DisplayName, rec.WantedLevel, rec.BountyGold)
+				string.format("%s is an Outlaw (Wanted level %d). Bounty: %d Gold.", suspect.DisplayName, rec.WantedLevel, rec.BountyGold)
 			)
 		end
 	end
@@ -425,6 +455,9 @@ function BountyCrimeService.OnAttackLanded(attacker: Player, victimChar: Model, 
 	if not victim or victim == attacker then
 		return
 	end
+	if attacker.Character and ZoneService.AreInSameDuelRing(attacker.Character, victimChar) then
+		return
+	end
 	local unlawful = isUnlawful(attacker, victim)
 	grantSelfDefense(victim, attacker)
 	if not unlawful then
@@ -492,12 +525,18 @@ function BountyCrimeService.HandleCharacterDeath(victimChar: Model, lastAttacker
 			syncPlayer(killer)
 			MasteryService.AddXp(killer, "Warden", CrimeConfig.BountyKillWardenXp)
 			toast(killer, "Mastery", string.format("Bounty claimed on %s: +%d Gold.", victim.DisplayName, payout))
+			victimRec.WantedLevel = 0
+			victimRec.BountyGold = 0
+			victimRec.DecayElapsed = 0.0
+			syncPlayer(victim)
+			toast(victim, "Info", string.format("%s claimed your bounty. You are no longer an Outlaw.", killer.DisplayName))
+		else
+			toast(
+				victim,
+				"Crime",
+				string.format("You are still an Outlaw (Wanted level %d, bounty %d Gold). You respawn at Smuggler Camp.", victimRec.WantedLevel, victimRec.BountyGold)
+			)
 		end
-		victimRec.WantedLevel = 0
-		victimRec.BountyGold = 0
-		victimRec.DecayElapsed = 0.0
-		syncPlayer(victim)
-		toast(victim, "Info", "Your Wanted status was cleared on death.")
 		return
 	end
 
@@ -559,7 +598,7 @@ local function stepWantedDecay(elapsed: number)
 		if rec.WantedLevel <= 0 then
 			rec.WantedLevel = 0
 			rec.BountyGold = 0
-			toast(player, "Safe", "The law lost your trail. You are no longer Wanted.")
+			toast(player, "Safe", "The law lost your trail. You are no longer an Outlaw.")
 		else
 			toast(player, "Info", string.format("Wanted level dropped to %d.", rec.WantedLevel))
 		end
@@ -631,11 +670,39 @@ function BountyCrimeService.ResolveCombatLogBounty(victim: Player, lastAttacker:
 				"Mastery",
 				string.format("Combat-log bounty claimed on %s: +%d Gold.", victim.DisplayName, payout)
 			)
+			victimRec.WantedLevel = 0
+			victimRec.BountyGold = 0
+			victimRec.DecayElapsed = 0.0
 		end
 	end
-	victimRec.WantedLevel = 0
-	victimRec.BountyGold = 0
-	victimRec.DecayElapsed = 0.0
+end
+
+export type ActiveBountyEntry = {
+	UserId: number,
+	PlayerName: string,
+	WantedLevel: number,
+	BountyGold: number,
+}
+
+function BountyCrimeService.GetActiveBounties(): { ActiveBountyEntry }
+	local list: { ActiveBountyEntry } = {}
+	for player, rec in records do
+		if player.Parent and (rec.WantedLevel > 0 or rec.BountyGold > 0) then
+			table.insert(list, {
+				UserId = player.UserId,
+				PlayerName = player.DisplayName ~= "" and player.DisplayName or player.Name,
+				WantedLevel = rec.WantedLevel,
+				BountyGold = math.floor(rec.BountyGold),
+			})
+		end
+	end
+	table.sort(list, function(a, b)
+		if a.BountyGold ~= b.BountyGold then
+			return a.BountyGold > b.BountyGold
+		end
+		return a.WantedLevel > b.WantedLevel
+	end)
+	return list
 end
 
 function BountyCrimeService.CleanupPlayer(player: Player)
@@ -659,6 +726,7 @@ function BountyCrimeService.Start(survivalRemotes: SurvivalRemoteBundle)
 
 	survivalRemotes.ReportBandit.OnServerEvent:Connect(handleReport)
 	LimbHealthService.RegisterDeathObserver(BountyCrimeService.HandleCharacterDeath)
+	MasteryService.SetGoldSpender(BountyCrimeService.SpendGold)
 
 	local function bindPlayer(player: Player)
 		getRecord(player)

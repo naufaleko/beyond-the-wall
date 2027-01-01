@@ -19,6 +19,7 @@ local ServerRoot = script.Parent.Parent
 local LimbHealthService = require(ServerRoot:WaitForChild("LimbHealthService"))
 
 local BackpackService = require(script.Parent:WaitForChild("BackpackService"))
+local BountyCrimeService = require(script.Parent:WaitForChild("BountyCrimeService"))
 local CloudModelLoader = require(script.Parent:WaitForChild("CloudModelLoader"))
 local MasteryService = require(script.Parent:WaitForChild("MasteryService"))
 local MedicalService = require(script.Parent:WaitForChild("MedicalService"))
@@ -179,7 +180,7 @@ local function createBenchSign(parent: BasePart, title: string, subtitle: string
 	tag.TextScaled = true
 	tag.TextXAlignment = Enum.TextXAlignment.Left
 	tag.TextColor3 = shdOrange
-	tag.Text = "// SHD FABRICATION STATION"
+	tag.Text = "CRAFTING STATION"
 	tag.Parent = card
 
 	local h = Instance.new("TextLabel")
@@ -365,6 +366,7 @@ function WorkbenchService.UpgradeWeapon(player: Player, weaponId: string): (bool
 	end
 
 	BackpackService.SetWeaponUpgradeTier(player, weaponId, nextTier)
+	MasteryService.ReportActivity(player, "Craft")
 	if tierDef.ArtisanXp > 0 then
 		MasteryService.AddXp(player, "Artisan", tierDef.ArtisanXp)
 	end
@@ -373,6 +375,68 @@ function WorkbenchService.UpgradeWeapon(player: Player, weaponId: string): (bool
 	toast(player, "Mastery", string.format("Upgraded %s to %s!", label, tierDef.Title))
 	if syncRemote and player.Parent then
 		syncRemote:FireClient(player, "UpgradeSuccess", weaponId, tostring(nextTier))
+	end
+	return true, "OK"
+end
+
+function WorkbenchService.CalibrateWeapon(player: Player, weaponId: string, calibrationId: string): (boolean, string)
+	if not player.Parent or weaponId == "" or calibrationId == "" then
+		return false, "InvalidArgs"
+	end
+	if not BackpackService.HasWeaponUnlocked(player, weaponId) then
+		toast(player, "Danger", "Craft or unlock this weapon before calibrating it.")
+		return false, "WeaponNotOwned"
+	end
+	if not WorkbenchConfig.IsValidCalibration(calibrationId) then
+		return false, "InvalidCalibration"
+	end
+	local char = player.Character
+	if not char or not char.Parent then
+		return false, "NoCharacter"
+	end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if not hum or hum.Health <= 0 or char:GetAttribute(LimbConfig.IsDeadAttribute) == true or LimbHealthService.IsDowned(char) then
+		return false, "Incapacitated"
+	end
+	if not isNearAnyWorkbench(char) then
+		toast(player, "Danger", "Move closer to an Artisan Workbench to calibrate weapons.")
+		return false, "TooFarFromBench"
+	end
+	if ZoneService.IsInSafeShelter(char) then
+		BackpackService.BankUnsecuredSalvage(player, true)
+	end
+
+	local curCal = BackpackService.GetWeaponCalibration(player, weaponId)
+	if curCal == calibrationId then
+		toast(player, "Info", "Weapon is already calibrated to this profile.")
+		return false, "AlreadyCalibrated"
+	end
+
+	local calDef = WorkbenchConfig.GetWeaponCalibration(calibrationId)
+	local bonuses = MasteryService.GetBonuses(player)
+	local scaledCosts = scaleCosts(calDef.Costs, bonuses.ForgeCostMult, 1)
+	if calDef.GoldCost > 0 and BountyCrimeService.GetGold(player) < calDef.GoldCost then
+		toast(player, "Danger", string.format("Need %d Gold to apply %s calibration.", calDef.GoldCost, calDef.DisplayName))
+		return false, "InsufficientGold"
+	end
+	if next(scaledCosts) ~= nil and not BackpackService.ConsumeMaterials(player, scaledCosts) then
+		toast(player, "Danger", "Missing salvage materials for " .. calDef.DisplayName .. ".")
+		return false, "MissingMaterials"
+	end
+	if calDef.GoldCost > 0 and not BountyCrimeService.SpendGold(player, calDef.GoldCost) then
+		return false, "InsufficientGold"
+	end
+
+	BackpackService.SetWeaponCalibration(player, weaponId, calDef.Id)
+	MasteryService.ReportActivity(player, "Craft")
+	if calDef.ArtisanXp > 0 then
+		MasteryService.AddXp(player, "Artisan", calDef.ArtisanXp)
+	end
+	local cat = BackpackConfig.GetWeaponEntry(weaponId)
+	local label = if cat then cat.DisplayName else weaponId
+	toast(player, "Mastery", string.format("Calibrated %s -> %s.", label, calDef.DisplayName))
+	if syncRemote and player.Parent then
+		syncRemote:FireClient(player, "CalibrateSuccess", weaponId, calDef.Id)
 	end
 	return true, "OK"
 end
@@ -414,6 +478,7 @@ function WorkbenchService.CraftWeaponMod(player: Player, modId: string, autoInst
 	if autoInstallWeaponId and autoInstallWeaponId ~= "" and BackpackService.HasWeaponUnlocked(player, autoInstallWeaponId) then
 		BackpackService.SetWeaponMod(player, autoInstallWeaponId, modDef.Slot, modId)
 	end
+	MasteryService.ReportActivity(player, "Craft")
 	if modDef.ArtisanXp > 0 then
 		MasteryService.AddXp(player, "Artisan", modDef.ArtisanXp)
 	end
@@ -583,6 +648,7 @@ function WorkbenchService.CraftRecipe(player: Player, recipeId: string, rawBatch
 	if freeRefund then
 		toast(player, "Mastery", "Master Armorsmith triggered: 100% material refund!")
 	end
+	MasteryService.ReportActivity(player, "Craft")
 	if recipe.ArtisanXp > 0 then
 		MasteryService.AddXp(player, "Artisan", recipe.ArtisanXp * batch)
 	end
@@ -842,6 +908,12 @@ function WorkbenchService.Start(survivalRemotes: SurvivalRemoteBundle)
 			end
 			lastCraftAt[player] = now
 			WorkbenchService.UpgradeWeapon(player, arg1)
+		elseif rawAction == "CalibrateWeapon" and typeof(arg1) == "string" and typeof(arg2) == "string" then
+			if (now - (lastCraftAt[player] or 0.0)) < 0.20 then
+				return
+			end
+			lastCraftAt[player] = now
+			WorkbenchService.CalibrateWeapon(player, arg1, arg2)
 		elseif rawAction == "CraftWeaponMod" and typeof(arg1) == "string" then
 			if (now - (lastCraftAt[player] or 0.0)) < 0.20 then
 				return

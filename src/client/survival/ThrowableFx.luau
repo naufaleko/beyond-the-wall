@@ -4,11 +4,16 @@
 local Debris = game:GetService("Debris")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local SoundAssets = require(Shared:WaitForChild("SoundAssets"))
+local SoundVariants = require(Shared:WaitForChild("SoundVariants"))
 local AcidPoolFx = require(script.Parent.AcidPoolFx)
+local SwordAudioClient = require(script.Parent:WaitForChild("SwordAudioClient"))
 
 local ThrowableFx = {}
 
@@ -241,6 +246,7 @@ local function humanoidTorsos(pos: Vector3, radius: number): { BasePart }
 end
 
 function ThrowableFx.shockBlast(pos: Vector3, radius: number)
+	SwordAudioClient.PlayShockBlast(pos)
 	local f = fxFolder(4)
 	local center = pos + Vector3.new(0, 1, 0)
 
@@ -317,6 +323,7 @@ local function groundBelow(pos: Vector3): Vector3
 end
 
 function ThrowableFx.acidImpact(pos: Vector3, poolRadius: number, poolSec: number)
+	SwordAudioClient.PlayAcidShatter(pos)
 	local f = fxFolder(poolSec + 2)
 
 	-- Flying glass shards and droplets
@@ -361,6 +368,43 @@ function ThrowableFx.acidImpact(pos: Vector3, poolRadius: number, poolSec: numbe
 	local glow = part(f, "Glow", Enum.PartType.Ball, Vector3.one * 0.2, CFrame.new(pos + Vector3.new(0, 1.5, 0)), ACID, Enum.Material.Neon, 1)
 	tween(light(glow, ACID, 1.4, poolRadius * 1.8), poolSec, { Brightness = 0 }, Enum.EasingStyle.Linear)
 
+	local sizzleVar = SoundVariants.Pick(SoundAssets.Ids.AcidSizzle)
+	local sizzle = Instance.new("Sound")
+	sizzle.Name = "AcidPoolSizzle"
+	sizzle.SoundId = if sizzleVar then sizzleVar.Id else SoundAssets.Ids.AcidSizzle
+	sizzle.Volume = 0.35 * (if sizzleVar then sizzleVar.Gain else 1.0)
+	sizzle.Looped = true
+	sizzle.RollOffMode = Enum.RollOffMode.InverseTapered
+	sizzle.RollOffMinDistance = 6
+	sizzle.RollOffMaxDistance = 45
+	sizzle.SoundGroup = SwordAudioClient.GetBus("SG_Weapons")
+	sizzle.Parent = glow
+	local sizzleSeek = if sizzleVar then sizzleVar.Seek else 0.0
+	if sizzleSeek > 0.0 and not sizzle.IsLoaded then
+		sizzle.TimePosition = 0.0
+		sizzle.Loaded:Once(function()
+			if sizzle.Parent then
+				sizzle.TimePosition = sizzleSeek
+			end
+		end)
+	else
+		sizzle.TimePosition = sizzleSeek
+	end
+	sizzle:Play()
+	local fadeStart = math.max(0.0, poolSec - 1.0)
+	local fadeDur = math.min(1.0, math.max(0.05, poolSec))
+	task.delay(fadeStart, function()
+		if sizzle.Parent then
+			local tw = TweenService:Create(sizzle, TweenInfo.new(fadeDur, Enum.EasingStyle.Linear, Enum.EasingDirection.Out), { Volume = 0 })
+			tw.Completed:Connect(function()
+				if sizzle.Parent and sizzle.IsPlaying then
+					sizzle:Stop()
+				end
+			end)
+			tw:Play()
+		end
+	end)
+
 	-- Bubbles that swell on the liquid and pop, plus rising fumes
 	task.spawn(function()
 		local stopAt = os.clock() + poolSec - 1.2
@@ -391,20 +435,12 @@ function ThrowableFx.decoyBeacon(pos: Vector3)
 	local tip = can:FindFirstChild("AntennaTip") :: BasePart
 	local glow = light(tip, AMBER, 0, 14)
 
-	local beep = Instance.new("Sound")
-	beep.SoundId = "rbxasset://sounds/electronicpingshort.wav"
-	beep.RollOffMinDistance = 8
-	beep.RollOffMaxDistance = 90
-	beep.Volume = 0.8
-	beep.Parent = can.PrimaryPart
-
 	task.spawn(function()
 		local pulse = 0
 		local stopAt = os.clock() + durationSec
 		while f.Parent and os.clock() < stopAt do
 			pulse += 1
-			beep.PlaybackSpeed = if pulse % 2 == 0 then 0.8 else 1.35
-			beep:Play()
+			SwordAudioClient.PlayDecoyPing(tip.Position, (pulse % 2) == 1)
 			led.Color = AMBER
 			tip.Color = AMBER
 			glow.Brightness = 4

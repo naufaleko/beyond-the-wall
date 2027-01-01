@@ -586,7 +586,7 @@ function SmoothCameraController:_stepShoulderCamera(camera: Camera, dt: number, 
 	local allowRotate = if self.CanRotateCharacterProvider then self.CanRotateCharacterProvider() else true
 	local rootPart = self.RootPart
 	local humanoid = self.Humanoid
-	if allowRotate and rootPart and rootPart.Parent and humanoid and humanoid.Health > 0 then
+	if allowRotate and rootPart and rootPart.Parent and humanoid and humanoid.Health > 0 and not humanoid.Sit and humanoid.SeatPart == nil then
 		if rootPart.CFrame.UpVector:Dot(Vector3.yAxis) > 0.85 then
 			humanoid.AutoRotate = false
 			self.OverrodeAutoRotate = true
@@ -601,10 +601,38 @@ function SmoothCameraController:_stepShoulderCamera(camera: Camera, dt: number, 
 		end
 	end
 
+	local isVehPassenger = lp ~= nil and lp:GetAttribute("IsVehiclePassenger") == true
+	local vehSideSign = 1.0
+	local vehDistBonus = 0.0
 	local rightOffset = SHOULDER_RIGHT_HIP + (SHOULDER_RIGHT_ADS - SHOULDER_RIGHT_HIP) * self.AdsBlend
 	local upOffset = SHOULDER_UP_HIP + (SHOULDER_UP_ADS - SHOULDER_UP_HIP) * self.AdsBlend
-	local desiredDist = self.ShoulderDistance + (SHOULDER_ADS_DIST - self.ShoulderDistance) * self.AdsBlend
+	if isVehPassenger then
+		local seatIdxRaw = lp:GetAttribute("VehicleSeatIndex")
+		vehSideSign = if seatIdxRaw == 3 then -1.0 else 1.0
+		-- Push camera clear outside the fender and above the roof luggage rack so aiming is unobstructed
+		rightOffset = vehSideSign * (4.25 + (3.85 - 4.25) * self.AdsBlend)
+		upOffset = 1.65 + (1.75 - 1.65) * self.AdsBlend
+		vehDistBonus = 2.0 + (1.4 - 2.0) * self.AdsBlend
+	end
+	local desiredDist = self.ShoulderDistance + (SHOULDER_ADS_DIST - self.ShoulderDistance) * self.AdsBlend + vehDistBonus
 	self.CurrentDistance += (desiredDist - self.CurrentDistance) * (1.0 - math.exp(-14.0 * dt))
+
+	local activeRayParams = self.CameraRayParams
+	if isVehPassenger and humanoid and humanoid.SeatPart then
+		local vehModel = humanoid.SeatPart:FindFirstAncestorOfClass("Model")
+		if vehModel and vehModel.Parent and vehModel.Parent:IsA("Model") then
+			vehModel = vehModel.Parent
+		end
+		if vehModel then
+			local tempParams = RaycastParams.new()
+			tempParams.FilterType = self.CameraRayParams.FilterType
+			tempParams.IgnoreWater = self.CameraRayParams.IgnoreWater
+			local list = table.clone(self.CameraRayParams.FilterDescendantsInstances)
+			table.insert(list, vehModel)
+			tempParams.FilterDescendantsInstances = list
+			activeRayParams = tempParams
+		end
+	end
 
 	local rawScopeFov = if lp then lp:GetAttribute("ShdScopeTargetFov") else nil
 	local scopeFov = if typeof(rawScopeFov) == "number" and rawScopeFov == rawScopeFov
@@ -616,12 +644,12 @@ function SmoothCameraController:_stepShoulderCamera(camera: Camera, dt: number, 
 	self.CurrentFov += (desiredFov - self.CurrentFov) * (1.0 - math.exp(-fovSpeed * dt))
 	camera.FieldOfView = self.CurrentFov + self.FovPunch * (1.0 - 0.55 * self.ScopeBlend)
 
-	-- Prevent the right-shoulder pivot itself from clipping into an adjacent wall
+	-- Prevent the shoulder pivot itself from clipping into an adjacent wall
 	local desiredPivot = basePos + rotCF.RightVector * rightOffset + Vector3.new(0.0, upOffset, 0.0)
 	local pivotVec = desiredPivot - basePos
 	local safePivot = desiredPivot
 	if pivotVec.Magnitude > 0.05 then
-		local sideHit = Workspace:Raycast(basePos, pivotVec, self.CameraRayParams)
+		local sideHit = Workspace:Raycast(basePos, pivotVec, activeRayParams)
 		if sideHit and sideHit.Instance.CanCollide then
 			safePivot = sideHit.Position - pivotVec.Unit * math.min(WALL_CLIP_MARGIN, pivotVec.Magnitude * 0.5)
 		end
@@ -630,7 +658,7 @@ function SmoothCameraController:_stepShoulderCamera(camera: Camera, dt: number, 
 	-- Pull camera cleanly forward if walls or terrain sit behind the player
 	local backVec = -rotCF.LookVector * self.CurrentDistance
 	local shoulderCamPos = safePivot + backVec
-	local backHit = Workspace:Raycast(safePivot, backVec, self.CameraRayParams)
+	local backHit = Workspace:Raycast(safePivot, backVec, activeRayParams)
 	if backHit and backHit.Instance.CanCollide then
 		local hitDist = (backHit.Position - safePivot).Magnitude
 		shoulderCamPos = safePivot - rotCF.LookVector * math.max(0.55, hitDist - WALL_CLIP_MARGIN)
@@ -683,7 +711,7 @@ function SmoothCameraController:_stepDuelCamera(camera: Camera, dt: number, base
 	local allowRotate = if self.CanRotateCharacterProvider then self.CanRotateCharacterProvider() else true
 	local rootPart = self.RootPart
 	local humanoid = self.Humanoid
-	if allowRotate and rootPart and rootPart.Parent and humanoid and humanoid.Health > 0 then
+	if allowRotate and rootPart and rootPart.Parent and humanoid and humanoid.Health > 0 and not humanoid.Sit and humanoid.SeatPart == nil then
 		if rootPart.CFrame.UpVector:Dot(Vector3.yAxis) > 0.85 then
 			humanoid.AutoRotate = false
 			self.OverrodeAutoRotate = true

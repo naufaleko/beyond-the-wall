@@ -3,6 +3,7 @@
 local UserInputService = game:GetService('UserInputService')
 local Config = require(script.Parent:WaitForChild('Config'))
 local AnimationRig = require(script.Parent:WaitForChild('AnimationRig'))
+local MonsterConfig = require(script.Parent.Parent:WaitForChild('survival'):WaitForChild('MonsterConfig'))
 
 local LocomotionStep = {}
 
@@ -36,6 +37,10 @@ function LocomotionStep.updateSpeedAndMotion(self, stepDt, cam)
 				baseSpeed *= (clk.strafeSpeedScale or 0.92)
 			end
 		end
+	end
+	local slowUntil = self.character:GetAttribute('MonsterSlowUntil')
+	if typeof(slowUntil) == 'number' and slowUntil > workspace:GetServerTimeNow() then
+		baseSpeed *= MonsterConfig.HoundKit.Bite.SlowMult
 	end
 	local slopeScale = 1.0
 	local accelRate = sp.accelRate
@@ -89,6 +94,12 @@ function LocomotionStep.updateSpeedAndMotion(self, stepDt, cam)
 	-- Stop-plant, sprint-to-stop braking momentum carry-through, & sharp direction-reversal pivot plant.
 	local moveDir = self.humanoid.MoveDirection
 	local steering = moveDir.Magnitude > 0.1
+	-- Pushing against a wall or a body: the keys say run, but the character is not going anywhere
+	if steering and not airborne and not weaponAttacking and speed < 1.2 and self.curWalkSpeed > 3 then
+		self.blockedTime = (self.blockedTime or 0) + stepDt
+	else
+		self.blockedTime = 0
+	end
 	if weaponAttacking then
 		self.wasSteering = false
 		self.lastSteerSpeed = 0
@@ -122,6 +133,7 @@ function LocomotionStep.updateSpeedAndMotion(self, stepDt, cam)
 		if not weaponAttacking and self.wasSteering and not airborne and sbc and self.lastSteerDir.Magnitude > 0.5 and self.lastSteerSpeed >= 2.5 then
 			local fromSprint = (not self.crouching and not self.prone) and self.lastSteerSpeed >= (sbc.sprintMinSpeed or 12.0)
 			self.braking = true
+			self.brakeBlockedTime = 0
 			self.brakeDir = self.lastSteerDir
 			self.brakeSpeed = math.max(speed, self.lastSteerSpeed)
 			self.brakeDecelRate = if fromSprint then (sbc.sprintDecelRate or 5.6) else (sbc.walkDecelRate or 11.5)
@@ -148,6 +160,11 @@ function LocomotionStep.updateSpeedAndMotion(self, stepDt, cam)
 			self.brakeForceStopPlant = false
 			if self.brakeLV then self.brakeLV.Enabled = false end
 		else
+			-- Stopped by a wall: braking on would place the feet for a slide that never happens
+			self.brakeBlockedTime = if speed < self.brakeSpeed * 0.3 then (self.brakeBlockedTime or 0) + stepDt else 0
+			if self.brakeBlockedTime >= 0.1 then
+				self.brakeSpeed = speed
+			end
 			self.brakeSpeed = self.brakeSpeed * math.exp(-self.brakeDecelRate * stepDt)
 			if self.brakeSpeed <= 0.7 then
 				self.braking = false

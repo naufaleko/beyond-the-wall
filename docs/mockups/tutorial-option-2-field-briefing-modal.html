@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Option 2: Field Briefing Modal + Visual Callouts - Beyond the Wall</title>
+<style>
+  :root {
+    --bg: #070b11;
+    --surface: #101824;
+    --surface-2: #182436;
+    --accent: #38bdf8;
+    --warn: #ff8c24;
+    --text: #f5f9ff;
+    --muted: #a2b5cc;
+    --border: rgba(154, 184, 214, 0.24);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #04070c;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    background: #0b111a;
+    border-bottom: 1px solid var(--border);
+  }
+  .toolbar-title { font-weight: 700; font-size: 15px; }
+  .toolbar-title span { color: var(--accent); }
+  .btn-toggle {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-toggle.active { background: var(--accent); color: #071018; border-color: var(--accent); }
+  button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .stage-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .viewport {
+    position: relative;
+    width: 100%;
+    max-width: 1120px;
+    height: 640px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: radial-gradient(circle at 50% 40%, #1d2d40, #070b11 80%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: max-width 0.25s ease, height 0.25s ease;
+  }
+  .viewport.mobile { max-width: 412px; height: 760px; padding: 12px; }
+
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 8, 14, 0.72);
+    backdrop-filter: blur(4px);
+  }
+
+  .modal {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    max-width: 820px;
+    background: var(--surface);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 22px;
+    background: #0c131d;
+    border-bottom: 1px solid var(--border);
+  }
+  .head-label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); }
+  .head-sub { font-size: 13px; color: var(--muted); }
+
+  .modal-body {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 22px;
+    padding: 22px;
+  }
+  .viewport.mobile .modal-body {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  /* Annotated Screenshot Frame */
+  .screenshot-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #0a111a;
+    overflow: hidden;
+  }
+  .shot-callout {
+    position: absolute;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--warn);
+    color: #080d14;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    animation: floatBob 1.8s ease-in-out infinite;
+  }
+  .shot-ring {
+    position: absolute;
+    border: 3px solid var(--warn);
+    border-radius: 8px;
+    box-shadow: 0 0 18px rgba(255, 140, 36, 0.55);
+  }
+  @keyframes floatBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .info-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .info-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .info-desc { font-size: 15px; color: var(--muted); }
+
+  .checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .checklist li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .badge {
+    min-width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: Consolas, monospace;
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .modal-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 22px;
+    background: #0c131d;
+    border-top: 1px solid var(--border);
+  }
+  .step-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .step-tab {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .step-tab.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .btn-row { display: flex; gap: 8px; }
+  .btn-ghost, .btn-main {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn-main { background: var(--accent); border: none; color: #061018; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-title">OPTION 2: <span>FIELD BRIEFING MODAL</span> (Large Annotated Screenshot + Keycap Checklist)</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-toggle active" id="btnDesktop" type="button">Desktop View</button>
+      <button class="btn-toggle" id="btnMobile" type="button">Mobile View</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="viewport" id="viewport">
+      <div class="backdrop"></div>
+      <div class="modal" role="dialog" aria-labelledby="mTitle">
+        <div class="modal-head">
+          <div>
+            <div class="head-label">SHD FIELD MANUAL // INTERACTIVE GUIDE</div>
+            <div class="head-sub" id="mSub">Module 1 of 4: Combat & Guard Timing</div>
+          </div>
+          <button class="btn-ghost" id="closeBtn" type="button">Close</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="screenshot-frame" id="shotFrame"></div>
+          <div class="info-col">
+            <div>
+              <h2 class="info-title" id="mTitle"></h2>
+              <p class="info-desc" id="mDesc"></p>
+              <ul class="checklist" id="mList"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <div class="step-tabs" id="stepTabs"></div>
+          <div class="btn-row">
+            <button class="btn-ghost" id="prevBtn" type="button">Previous</button>
+            <button class="btn-main" id="nextBtn" type="button">Next guide</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const guides = [
+    {
+      tab: "01 Combat",
+      sub: "Module 1 of 4: Combat & Guard Timing",
+      title: "Guard, Parry, and Counter",
+      desc: "Watch the Raider weapon flash. Hold or tap Guard right before impact to stagger them open for a heavy strike.",
+      items: [
+        ["1", "Equip melee weapon from hotbar"],
+        ["LMB", "Perform 3-hit melee combo"],
+        ["RMB", "Guard / Parry incoming strike"]
+      ],
+      shotHtml: `
+        <svg viewBox="0 0 400 250" width="100%" height="100%">
+          <rect width="400" height="250" fill="#0c1521"/>
+          <rect x="20" y="190" width="360" height="44" rx="6" fill="#132030" stroke="#2c4159"/>
+          <text x="200" y="217" fill="#9fb2c8" font-size="13" text-anchor="middle" font-weight="700">[1] CLEAVER   |   [2] PISTOL   |   [RMB] GUARD</text>
+          <text x="200" y="95" fill="#4b6480" font-size="14" text-anchor="middle">SCREENSHOT AREA (16:10 IN-GAME CAPTURE)</text>
+        </svg>
+        <div class="shot-ring" style="left:60%;top:74%;width:34%;height:20%;"></div>
+        <div class="shot-callout" style="left:58%;top:56%;">CLICK / HOLD THIS TO PARRY</div>
+      `
+    },
+    {
+      tab: "02 Focus Scan",
+      sub: "Module 2 of 4: Monster Weakpoints",
+      title: "Scan & Strip Armor Parts",
+      desc: "Monsters carry armored canisters and cores. Pulse Focus Scan so weakpoints glow orange, then target them directly.",
+      items: [
+        ["C", "Trigger Focus Scan pulse"],
+        ["LMB", "Hit glowing orange weakpoints"],
+        ["E", "Loot detached monster components"]
+      ],
+      shotHtml: `
+        <svg viewBox="0 0 400 250" width="100%" height="100%">
+          <rect width="400" height="250" fill="#0c1521"/>
+          <ellipse cx="200" cy="128" rx="95" ry="52" fill="#162435" stroke="#38bdf8" stroke-dasharray="6 5"/>
+          <circle cx="220" cy="112" r="18" fill="#ff8c24"/>
+          <text x="200" y="230" fill="#9fb2c8" font-size="12" text-anchor="middle">SCREENSHOT: FOCUS SCAN ACTIVE ON BEHEMOTH</text>
+        </svg>
+        <div class="shot-ring" style="left:49%;top:36%;width:14%;height:20%;"></div>
+        <div class="shot-callout" style="left:52%;top:18%;">AIM AT GLOWING CORE</div>
+      `
+    },
+    {
+      tab: "03 Workbench",
+      sub: "Module 3 of 4: Crafting & Calibration",
+      title: "Craft Supplies at Safe Shelter",
+      desc: "Use salvaged scrap and monster parts at the Artisan Workbench to build medkits, ammo, and weapon upgrades.",
+      items: [
+        ["E", "Interact with Artisan Workbench"],
+        ["TAB", "Switch between Craft & Calibrate"],
+        ["BTN", "Click Craft Item to forge gear"]
+      ],
+      shotHtml: `
+        <svg viewBox="0 0 400 250" width="100%" height="100%">
+          <rect width="400" height="250" fill="#0c1521"/>
+          <rect x="28" y="32" width="140" height="186" rx="6" fill="#142233" stroke="#2c4159"/>
+          <rect x="184" y="32" width="188" height="120" rx="6" fill="#142233" stroke="#2c4159"/>
+          <rect x="184" y="168" width="188" height="50" rx="6" fill="#38bdf8"/>
+          <text x="278" y="198" fill="#071018" font-size="14" text-anchor="middle" font-weight="800">CRAFT ITEM</text>
+        </svg>
+        <div class="shot-ring" style="left:45%;top:66%;width:49%;height:22%;"></div>
+        <div class="shot-callout" style="left:50%;top:48%;">PRESS CRAFT HERE</div>
+      `
+    },
+    {
+      tab: "04 Map & Rings",
+      sub: "Module 4 of 4: Zone Progression",
+      title: "Unlock Outer Rings Safely",
+      desc: "Open the Tactical Map to track mission steps. Complete Ring 1 missions to clear Fog of War into Ring 2 and Ring 3.",
+      items: [
+        ["M", "Open Tactical Map & Missions"],
+        ["RING", "Follow cyan mission waypoint"],
+        ["GO", "Click Ready to begin deployment"]
+      ],
+      shotHtml: `
+        <svg viewBox="0 0 400 250" width="100%" height="100%">
+          <rect width="400" height="250" fill="#0c1521"/>
+          <circle cx="200" cy="125" r="88" fill="none" stroke="#ef4444" stroke-dasharray="5 5"/>
+          <circle cx="200" cy="125" r="46" fill="rgba(56,189,248,0.14)" stroke="#38bdf8"/>
+          <text x="200" y="130" fill="#f5f9ff" font-size="12" text-anchor="middle" font-weight="700">SAFE SHELTER</text>
+        </svg>
+        <div class="shot-ring" style="left:37%;top:30%;width:26%;height:40%;"></div>
+        <div class="shot-callout" style="left:34%;top:12%;">START MISSION HERE</div>
+      `
+    }
+  ];
+
+  let cur = 0;
+  const vp = document.getElementById("viewport");
+
+  function render() {
+    const g = guides[cur];
+    document.getElementById("mSub").textContent = g.sub;
+    document.getElementById("mTitle").textContent = g.title;
+    document.getElementById("mDesc").textContent = g.desc;
+    document.getElementById("shotFrame").innerHTML = g.shotHtml;
+
+    const list = document.getElementById("mList");
+    list.innerHTML = "";
+    g.items.forEach(([k, txt]) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="badge">${k}</span><span>${txt}</span>`;
+      list.appendChild(li);
+    });
+
+    const tabs = document.getElementById("stepTabs");
+    tabs.innerHTML = "";
+    guides.forEach((item, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "step-tab" + (i === cur ? " active" : "");
+      b.textContent = item.tab;
+      b.onclick = () => { cur = i; render(); };
+      tabs.appendChild(b);
+    });
+
+    document.getElementById("prevBtn").disabled = cur === 0;
+    document.getElementById("prevBtn").style.opacity = cur === 0 ? "0.45" : "1";
+    document.getElementById("nextBtn").textContent = cur === guides.length - 1 ? "Start Playing" : "Next guide";
+  }
+
+  document.getElementById("nextBtn").onclick = () => {
+    if (cur < guides.length - 1) { cur++; render(); }
+    else alert("Guide complete!");
+  };
+  document.getElementById("prevBtn").onclick = () => { if (cur > 0) { cur--; render(); } };
+  document.getElementById("closeBtn").onclick = () => alert("Popup closed.");
+
+  document.getElementById("btnDesktop").onclick = () => {
+    vp.classList.remove("mobile");
+    document.getElementById("btnDesktop").classList.add("active");
+    document.getElementById("btnMobile").classList.remove("active");
+  };
+  document.getElementById("btnMobile").onclick = () => {
+    vp.classList.add("mobile");
+    document.getElementById("btnMobile").classList.add("active");
+    document.getElementById("btnDesktop").classList.remove("active");
+  };
+  render();
+</script>
+</body>
+</html>

@@ -135,6 +135,7 @@ function WeaponController.new(character)
 	self.hitRemote, self.slamRemote, self.vfxRemote = getRemotes()
 	local remoteFolder = ReplicatedStorage:WaitForChild('WeaponRemotes', 10)
 	self.skillRemote = remoteFolder and remoteFolder:WaitForChild('WeaponSkill', 5)
+	self.actionRemote = remoteFolder and remoteFolder:WaitForChild('WeaponAction', 5)
 	self.inputCtx = nil
 	local inputs = ReplicatedStorage:FindFirstChild('Inputs')
 	if inputs then
@@ -289,6 +290,30 @@ function WeaponController:bindEvents()
 				WeaponSkills.release(self)
 			end))
 		end
+	end
+
+	-- Bridge mobile touch controls (MobileControlsClient) into special melee attack and skill actions.
+	if self.player then
+		local existing = self.player:FindFirstChild('ShdSpecialWeaponInput')
+		local bridge: BindableEvent
+		if existing and existing:IsA('BindableEvent') then
+			bridge = existing
+		else
+			local created = Instance.new('BindableEvent')
+			created.Name = 'ShdSpecialWeaponInput'
+			created.Parent = self.player
+			bridge = created
+		end
+		table.insert(self.conns, bridge.Event:Connect(function(action: string)
+			if self.destroyed or not self.equippedTool then return end
+			if action == 'PrimaryAttack' then
+				self:tryPrimaryAttack()
+			elseif action == 'SkillPress' then
+				self:tryGroundSlam()
+			elseif action == 'SkillRelease' then
+				WeaponSkills.release(self)
+			end
+		end))
 	end
 
 	table.insert(self.conns, RunService.PreSimulation:Connect(function(dt)

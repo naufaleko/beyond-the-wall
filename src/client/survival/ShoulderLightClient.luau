@@ -10,9 +10,12 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RagdollConfig = require(Shared:WaitForChild("RagdollConfig"))
+local SoundAssets = require(Shared:WaitForChild("SoundAssets"))
+local SoundVariants = require(Shared:WaitForChild("SoundVariants"))
 local SurvivalShared = Shared:WaitForChild("survival")
 local DayNightConfig = require(SurvivalShared:WaitForChild("DayNightConfig"))
 local DevAccessConfig = require(SurvivalShared:WaitForChild("DevAccessConfig"))
+local SwordAudioClient = require(script.Parent:WaitForChild("SwordAudioClient"))
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
 local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
@@ -23,12 +26,6 @@ type RigLightState = {
 	Hum: Humanoid,
 	Hrp: BasePart,
 	UpperTorso: BasePart,
-	Head: BasePart,
-	HeadTarget: Part,
-	HeadIK: IKControl,
-	HeadW: number,
-	CurrentPitch: number,
-	CurrentYaw: number,
 	CurrentLightDir: Vector3?,
 	SwayTime: number,
 	LampArmRoot: AnimationConstraint?,
@@ -42,13 +39,6 @@ type RigLightState = {
 
 local ShoulderLightClient = {}
 
-local UPPER_TORSO_YAW_LIMIT = math.rad(28)
-local UPPER_TORSO_PITCH_LIMIT = math.rad(36)
-local LOWER_TORSO_YAW_LIMIT = math.rad(20)
-local UPPER_TORSO_YAW_SPEED = 0.55
-local UPPER_TORSO_PITCH_SPEED = 0.45
-local LOWER_TORSO_ACTIVATION_THRESHOLD = 0.5
-local REF_HEAD_WEIGHT = 0.383
 local SHOULDER_LAMP_OPEN_ROOT = CFrame.Angles(math.rad(-18), math.rad(-78), math.rad(18))
 local SHOULDER_LAMP_OPEN_ELBOW = CFrame.Angles(math.rad(112), math.rad(18), math.rad(-24))
 local SHOULDER_LAMP_OPEN_HEAD = CFrame.Angles(math.rad(-72), 0, math.rad(8))
@@ -67,14 +57,30 @@ local lastSentDir: Vector3? = nil
 local lastSentAt = 0.0
 
 local function playSirenTone(isUrgent: boolean)
+	local primaryId = SoundAssets.Ids.AlertTone
+	local variant = SoundVariants.Pick(primaryId)
+	local baseVol = if isUrgent then 0.45 else 0.30
 	local s = Instance.new("Sound")
-	s.SoundId = "rbxasset://sounds/electronicpingshort.wav"
-	s.Volume = if isUrgent then 0.45 else 0.30
-	s.PlaybackSpeed = if isUrgent then 0.58 else 0.92
+	s.SoundId = if variant then variant.Id else primaryId
+	s.Volume = baseVol * (if variant then variant.Gain else 1.0)
+	s.PlaybackSpeed = if isUrgent then 0.90 else 1.0
+	s.SoundGroup = SwordAudioClient.GetBus("SG_UI")
 	s.Parent = SoundService
+	local seekSec = if variant then variant.Seek else 0.0
+	if seekSec > 0.0 and not s.IsLoaded then
+		s.TimePosition = 0.0
+		s.Loaded:Once(function()
+			if s.Parent then
+				s.TimePosition = seekSec
+			end
+		end)
+	else
+		s.TimePosition = seekSec
+	end
 	s:Play()
-	task.delay(2.5, function()
+	task.delay(1.2, function()
 		if s.Parent then
+			s:Stop()
 			s:Destroy()
 		end
 	end)
@@ -117,12 +123,6 @@ local function cleanupRigState(char: Model)
 		if st.LampArmPole then
 			st.LampArmPole:Destroy()
 		end
-		if st.HeadTarget.Parent then
-			st.HeadTarget:Destroy()
-		end
-		if st.HeadIK.Parent then
-			st.HeadIK:Destroy()
-		end
 		rigStates[char] = nil
 	end
 end
@@ -137,35 +137,12 @@ local function setupRigState(player: Player, char: Model)
 	local hum = char:WaitForChild("Humanoid", 8)
 	local hrp = char:WaitForChild("HumanoidRootPart", 8)
 	local upperTorso = char:WaitForChild("UpperTorso", 8)
-	local head = char:WaitForChild("Head", 8)
-	if not (hum and hum:IsA("Humanoid") and hrp and hrp:IsA("BasePart") and upperTorso and upperTorso:IsA("BasePart") and head and head:IsA("BasePart")) then
+	if not (hum and hum:IsA("Humanoid") and hrp and hrp:IsA("BasePart") and upperTorso and upperTorso:IsA("BasePart")) then
 		return
 	end
 	if not char:IsDescendantOf(Workspace) then
 		return
 	end
-
-	local target = Instance.new("Part")
-	target.Name = char.Name .. "_SHDLightHeadTarget"
-	target.Size = Vector3.new(0.1, 0.1, 0.1)
-	target.Transparency = 1
-	target.CanCollide = false
-	target.CanQuery = false
-	target.CanTouch = false
-	target.Anchored = true
-	target.Parent = Workspace
-
-	local headIK = Instance.new("IKControl")
-	headIK.Name = "SHDFlashlightHeadIK"
-	headIK.Type = Enum.IKControlType.LookAt
-	headIK.ChainRoot = upperTorso
-	headIK.EndEffector = head
-	headIK.Target = target
-	headIK.SmoothTime = 0.1
-	headIK.Weight = 0
-	headIK.Priority = 6
-	headIK.Enabled = false
-	headIK.Parent = hum
 
 	rigStates[char] = {
 		Char = char,
@@ -173,12 +150,6 @@ local function setupRigState(player: Player, char: Model)
 		Hum = hum,
 		Hrp = hrp,
 		UpperTorso = upperTorso,
-		Head = head,
-		HeadTarget = target,
-		HeadIK = headIK,
-		HeadW = 0,
-		CurrentPitch = 0,
-		CurrentYaw = 0,
 		CurrentLightDir = nil,
 		SwayTime = 0,
 		LampArmRoot = findShoulderLampJoint(char, "SHDShoulderLampArm_Root"),
@@ -305,20 +276,6 @@ local function isCharacterBlockedForAim(char: Model, hum: Humanoid): boolean
 	return false
 end
 
-local function hasActiveActionTrack(hum: Humanoid): boolean
-	local animator = hum:FindFirstChildOfClass("Animator")
-	if not animator then
-		return false
-	end
-	for _, track in animator:GetPlayingAnimationTracks() do
-		local prio = track.Priority
-		if track.IsPlaying and prio ~= Enum.AnimationPriority.Core and prio.Value >= Enum.AnimationPriority.Action.Value then
-			return true
-		end
-	end
-	return false
-end
-
 local function stepShoulderLightAim(dt: number)
 	local cam = Workspace.CurrentCamera
 	if not cam then
@@ -340,19 +297,17 @@ local function stepShoulderLightAim(dt: number)
 		local active = lightOn and not blocked
 
 		if not active then
-			st.HeadW = st.HeadW + (0 - st.HeadW) * math.clamp(dt * 10, 0, 1)
-			st.HeadIK.Weight = st.HeadW
-			st.HeadIK.Enabled = st.HeadW > 0.01
 			if not lightOn then
 				st.CurrentLightDir = nil
 				st.SwayTime = 0
+			end
+			if st.LampArmTarget and st.LampArmTarget.Parent then
+				st.LampArmTarget.CFrame = CFrame.new(SHD_LAMP_ARM_OPEN_TARGET)
 			end
 			continue
 		end
 
 		if player and player ~= localPlayer and (camPos - st.Hrp.Position).Magnitude > DayNightConfig.FlashlightCullDist then
-			st.HeadIK.Weight = 0
-			st.HeadIK.Enabled = false
 			continue
 		end
 
@@ -377,8 +332,6 @@ local function stepShoulderLightAim(dt: number)
 		local localLook = hrpCF:VectorToObjectSpace(rawDir)
 		local yaw = math.clamp(math.atan2(localLook.X, -localLook.Z), math.rad(-110), math.rad(110))
 		local pitch = math.clamp(math.asin(math.clamp(localLook.Y, -1, 1)), math.rad(-85), math.rad(85))
-		st.CurrentYaw = yaw
-		st.CurrentPitch = pitch
 
 		local cosP = math.cos(pitch)
 		local clampedDir = hrpCF:VectorToWorldSpace(Vector3.new(math.sin(yaw) * cosP, math.sin(pitch), -math.cos(yaw) * cosP))
@@ -405,56 +358,23 @@ local function stepShoulderLightAim(dt: number)
 		end
 
 		local smoothedDir = st.CurrentLightDir :: Vector3
+
+		-- Aim only the shoulder lamp IK target so the character's UpperTorso/Head stay independent
+		local lampTarget = st.LampArmTarget
+		if lampTarget and lampTarget.Parent then
+			local localDir = st.UpperTorso.CFrame:VectorToObjectSpace(smoothedDir)
+			if localDir.Magnitude > 1e-4 then
+				localDir = localDir.Unit
+				local upVec = if math.abs(localDir.Y) > 0.98 then Vector3.zAxis else Vector3.yAxis
+				lampTarget.CFrame = CFrame.lookAt(SHD_LAMP_ARM_OPEN_TARGET, SHD_LAMP_ARM_OPEN_TARGET + localDir, upVec)
+			end
+		end
+
 		local att = st.UpperTorso:FindFirstChild("SHDShoulderLightAttachment")
 		if att and att:IsA("Attachment") then
-			local attWorldPos = att.WorldPosition
-			att.WorldCFrame = CFrame.lookAt(attWorldPos, attWorldPos + smoothedDir)
-		end
-
-		local targetWeight = if hasActiveActionTrack(st.Hum) then 0.0 else REF_HEAD_WEIGHT
-		st.HeadW = st.HeadW + (targetWeight - st.HeadW) * math.clamp(dt * 10, 0, 1)
-		st.HeadIK.Weight = st.HeadW
-		st.HeadIK.Enabled = st.HeadW > 0.01
-		if st.HeadIK.Enabled then
-			st.HeadTarget.Position = st.Head.Position + smoothedDir * 10.0
-		end
-	end
-end
-
-local function stepTorsoAimPreSimulation()
-	for char, st in rigStates do
-		if not char.Parent or st.HeadW <= 0.01 then
-			continue
-		end
-		if hasActiveActionTrack(st.Hum) or isCharacterBlockedForAim(char, st.Hum) then
-			continue
-		end
-
-		local waist = st.UpperTorso:FindFirstChild("Waist")
-		local lowerTorso = char:FindFirstChild("LowerTorso")
-		local rootJoint = if lowerTorso then lowerTorso:FindFirstChild("Root") else nil
-
-		local rawWaistTwist = -st.CurrentYaw * UPPER_TORSO_YAW_SPEED * (st.HeadW / REF_HEAD_WEIGHT)
-		local clampedWaistTwist = math.clamp(rawWaistTwist, -UPPER_TORSO_YAW_LIMIT, UPPER_TORSO_YAW_LIMIT)
-		local rawWaistPitch = st.CurrentPitch * UPPER_TORSO_PITCH_SPEED * (st.HeadW / REF_HEAD_WEIGHT)
-		local clampedWaistPitch = math.clamp(rawWaistPitch, -UPPER_TORSO_PITCH_LIMIT, UPPER_TORSO_PITCH_LIMIT)
-
-		if waist and waist:IsA("AnimationConstraint") then
-			waist.Transform = waist.Transform * CFrame.Angles(clampedWaistPitch, clampedWaistTwist, 0)
-		end
-
-		if rootJoint and rootJoint:IsA("AnimationConstraint") then
-			local threshold = UPPER_TORSO_YAW_LIMIT * LOWER_TORSO_ACTIVATION_THRESHOLD
-			local excess = 0.0
-			if rawWaistTwist > threshold then
-				excess = rawWaistTwist - threshold
-			elseif rawWaistTwist < -threshold then
-				excess = rawWaistTwist + threshold
-			end
-			if math.abs(excess) > 0.001 then
-				local clampedRootTwist = math.clamp(excess, -LOWER_TORSO_YAW_LIMIT, LOWER_TORSO_YAW_LIMIT)
-				rootJoint.Transform = rootJoint.Transform * CFrame.Angles(0, clampedRootTwist, 0)
-			end
+			local lampLens = st.UpperTorso:FindFirstChild("LampLens")
+			local originPos = if lampLens and lampLens:IsA("BasePart") then lampLens.Position else att.WorldPosition
+			att.WorldCFrame = CFrame.lookAt(originPos, originPos + smoothedDir)
 		end
 	end
 end
@@ -580,7 +500,6 @@ function ShoulderLightClient.Start()
 
 	RunService:BindToRenderStep("SHDShoulderLightAim", Enum.RenderPriority.Last.Value, stepShoulderLightAim)
 	RunService.PreSimulation:Connect(stepShoulderLampArmPreSimulation)
-	RunService.PreSimulation:Connect(stepTorsoAimPreSimulation)
 
 	syncEv.OnClientEvent:Connect(function(rawPayload: unknown)
 		if type(rawPayload) ~= "table" then
@@ -604,6 +523,17 @@ function ShoulderLightClient.Start()
 			return
 		end
 		if input.KeyCode == Enum.KeyCode.F and actionRemote then
+			local lp = Players.LocalPlayer
+			-- Vehicles use their own lights key
+			if
+				lp
+				and (
+					lp:GetAttribute("IsInVehicle") == true
+					or lp:GetAttribute("IsDrivingVehicle") == true
+				)
+			then
+				return
+			end
 			actionRemote:FireServer({ Action = "ToggleFlashlight" })
 		end
 	end)

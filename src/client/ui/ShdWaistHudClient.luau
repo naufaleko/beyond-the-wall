@@ -144,7 +144,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	keybindsPanel.Name = "KeybindsHudPanel"
 	keybindsPanel.AnchorPoint = Vector2.new(0, 1)
 	keybindsPanel.Position = UDim2.new(0, 16, 1, -16)
-	keybindsPanel.Size = UDim2.fromOffset(204, 286)
+	keybindsPanel.Size = UDim2.fromOffset(204, 307)
 	keybindsPanel.ClipsDescendants = true
 	keybindsPanel.BackgroundColor3 = Color3.fromRGB(10, 13, 18)
 	keybindsPanel.BackgroundTransparency = 0.58
@@ -179,10 +179,10 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	kbHeader.Parent = keybindsPanel
 
 	local kbTitle = Instance.new("TextLabel")
-	kbTitle.Size = UDim2.new(1, -54, 1, 0)
+	kbTitle.Size = UDim2.new(1, -60, 1, 0)
 	kbTitle.BackgroundTransparency = 1
 	kbTitle.Font = ShdUiTheme.Fonts.Bold
-	kbTitle.TextSize = 11
+	kbTitle.TextSize = 13
 	kbTitle.TextXAlignment = Enum.TextXAlignment.Left
 	kbTitle.TextColor3 = Color3.fromRGB(230, 155, 46)
 	kbTitle.Text = "KEYBINDS"
@@ -192,13 +192,13 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	kbToggleBtn.Name = "ToggleBtn"
 	kbToggleBtn.AnchorPoint = Vector2.new(1, 0.5)
 	kbToggleBtn.Position = UDim2.new(1, 0, 0.5, 0)
-	kbToggleBtn.Size = UDim2.fromOffset(52, 18)
+	kbToggleBtn.Size = UDim2.fromOffset(58, 20)
 	kbToggleBtn.BackgroundColor3 = Color3.fromRGB(24, 29, 38)
 	kbToggleBtn.BackgroundTransparency = 0.25
 	kbToggleBtn.Font = ShdUiTheme.Fonts.Mono
-	kbToggleBtn.TextSize = 10
+	kbToggleBtn.TextSize = 11
 	kbToggleBtn.TextColor3 = Color3.fromRGB(205, 214, 226)
-	kbToggleBtn.Text = "[\\] HIDE"
+	kbToggleBtn.Text = "[U] HIDE"
 	kbToggleBtn.AutoButtonColor = true
 	kbToggleBtn.Parent = kbHeader
 
@@ -209,7 +209,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	local kbListFrame = Instance.new("Frame")
 	kbListFrame.Name = "Rows"
 	kbListFrame.Position = UDim2.fromOffset(10, 30)
-	kbListFrame.Size = UDim2.new(1, -18, 0, 250)
+	kbListFrame.Size = UDim2.new(1, -18, 0, 271)
 	kbListFrame.BackgroundTransparency = 1
 	kbListFrame.Parent = keybindsPanel
 
@@ -228,10 +228,11 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 		{ Key = "F", Desc = "Flashlight" },
 		{ Key = "C", Desc = "Focus Scan" },
 		{ Key = "E", Desc = "Interact / Carve" },
+		{ Key = "V", Desc = "Special Skill" },
 		{ Key = "R", Desc = "Reload" },
 		{ Key = "G", Desc = "Throwable (Aim)" },
-		{ Key = "Q", Desc = "Lock-On (Melee)" },
-		{ Key = "TAB", Desc = "SHD Terminal" },
+		{ Key = "ALT/MMB", Desc = "Lock-On (Melee)" },
+		{ Key = "TAB", Desc = "Character Menu" },
 		{ Key = "B", Desc = "Backpack" },
 		{ Key = "M", Desc = "Tactical Map" },
 	}
@@ -239,18 +240,18 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	for idx, item in KEYBIND_ITEMS do
 		local row = Instance.new("Frame")
 		row.Name = "Row_" .. item.Key
-		row.Size = UDim2.new(1, 0, 0, 18)
+		row.Size = UDim2.new(1, 0, 0, 19)
 		row.BackgroundTransparency = 1
 		row.LayoutOrder = idx
 		row.Parent = kbListFrame
 
 		local badge = Instance.new("TextLabel")
-		badge.Size = UDim2.fromOffset(48, 17)
+		badge.Size = UDim2.fromOffset(56, 18)
 		badge.Position = UDim2.fromOffset(0, 0)
 		badge.BackgroundColor3 = Color3.fromRGB(28, 34, 44)
 		badge.BackgroundTransparency = 0.42
 		badge.Font = ShdUiTheme.Fonts.Mono
-		badge.TextSize = 10
+		badge.TextSize = 11
 		badge.TextColor3 = Color3.fromRGB(240, 244, 250)
 		badge.Text = item.Key
 		badge.Parent = row
@@ -260,11 +261,11 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 		bc.Parent = badge
 
 		local descLbl = Instance.new("TextLabel")
-		descLbl.Size = UDim2.new(1, -56, 1, 0)
-		descLbl.Position = UDim2.fromOffset(56, 0)
+		descLbl.Size = UDim2.new(1, -64, 1, 0)
+		descLbl.Position = UDim2.fromOffset(64, 0)
 		descLbl.BackgroundTransparency = 1
 		descLbl.Font = ShdUiTheme.Fonts.Body
-		descLbl.TextSize = 11
+		descLbl.TextSize = 13
 		descLbl.TextXAlignment = Enum.TextXAlignment.Left
 		descLbl.TextColor3 = Color3.fromRGB(214, 222, 232)
 		descLbl.Text = item.Desc
@@ -274,8 +275,15 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	local function toggleKeybindsPanel()
 		keybindsExpanded = not keybindsExpanded
 		kbListFrame.Visible = keybindsExpanded
-		keybindsPanel.Size = if keybindsExpanded then UDim2.fromOffset(204, 286) else UDim2.fromOffset(204, 32)
-		kbToggleBtn.Text = if keybindsExpanded then "[\\] HIDE" else "[\\] SHOW"
+		keybindsPanel.Size = if keybindsExpanded then UDim2.fromOffset(220, 366) else UDim2.fromOffset(220, 34)
+		kbToggleBtn.Text = if keybindsExpanded then "[U] HIDE" else "[U] SHOW"
+	end
+
+	-- Prevent Roblox built-in BackSlash UI navigation box from hijacking PC keyboard controls.
+	if not isMobileLayout then
+		pcall(function()
+			GuiService.GuiNavigationEnabled = false
+		end)
 	end
 
 	table.insert(connections, kbToggleBtn.MouseButton1Click:Connect(toggleKeybindsPanel))
@@ -285,7 +293,12 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 			if gameProcessed or UserInputService:GetFocusedTextBox() ~= nil then
 				return
 			end
-			if input.KeyCode == Enum.KeyCode.BackSlash and localPlayer:GetAttribute("ShdTerminalOpen") ~= true then
+			if
+				input.KeyCode == Enum.KeyCode.U
+				and localPlayer:GetAttribute("ShdTerminalOpen") ~= true
+				and localPlayer:GetAttribute("ShdMapOpen") ~= true
+				and localPlayer:GetAttribute("ShdModalOpen") ~= true
+			then
 				toggleKeybindsPanel()
 			end
 		end)
@@ -436,7 +449,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	wantedLbl.TextXAlignment = Enum.TextXAlignment.Right
 	wantedLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	wantedLbl.ZIndex = 3
-	wantedLbl.Text = "ROGUE [*] // 0 G"
+	wantedLbl.Text = "ROGUE [*] | 0 G"
 	ShdUiTheme.StyleWorldText(wantedLbl)
 	wantedLbl.Parent = wantedCard
 
@@ -463,7 +476,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	combatTagLbl.TextXAlignment = Enum.TextXAlignment.Right
 	combatTagLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	combatTagLbl.ZIndex = 3
-	combatTagLbl.Text = "COMBAT TAG // 15s"
+	combatTagLbl.Text = "COMBAT TAG | 15s"
 	ShdUiTheme.StyleWorldText(combatTagLbl)
 	combatTagLbl.Parent = combatTagCard
 
@@ -555,7 +568,13 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 		end,
 		OnOpenTerminal = function()
 			if opts.OnRequestOpenTerminal then
-				opts.OnRequestOpenTerminal("Body")
+				if isMobileLayout then
+					-- Mobile BAG button opens the bag Items tab directly instead of Armor.
+					localPlayer:SetAttribute("ShdOpenBagItemsRequested", true)
+					opts.OnRequestOpenTerminal("Arsenal")
+				else
+					opts.OnRequestOpenTerminal("Body")
+				end
 			end
 		end,
 		OnDropCarry = function()
@@ -587,7 +606,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 
 	local vitalsCard = Instance.new("Frame")
 	vitalsCard.Name = "CompactVitalsRow"
-	vitalsCard.Size = UDim2.new(1, 0, 0, 58)
+	vitalsCard.Size = UDim2.new(1, 0, 0, 68)
 	vitalsCard.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
 	vitalsCard.BackgroundTransparency = 0.08
 	vitalsCard.BorderSizePixel = 0
@@ -597,7 +616,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 
 	local bodyBoxFrame = Instance.new("Frame")
 	bodyBoxFrame.Name = "BoxyR15InjuryIcon"
-	bodyBoxFrame.Position = UDim2.fromOffset(8, 6)
+	bodyBoxFrame.Position = UDim2.fromOffset(8, 10)
 	bodyBoxFrame.Size = UDim2.fromOffset(32, 46)
 	bodyBoxFrame.BackgroundColor3 = ShdUiTheme.Colors.Surface
 	bodyBoxFrame.BackgroundTransparency = 0.12
@@ -627,8 +646,8 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 
 	local ammoCol = Instance.new("Frame")
 	ammoCol.Name = "BoldAmmoCol"
-	ammoCol.Position = UDim2.fromOffset(44, 5)
-	ammoCol.Size = UDim2.fromOffset(62, 48)
+	ammoCol.Position = UDim2.fromOffset(44, 8)
+	ammoCol.Size = UDim2.fromOffset(66, 52)
 	ammoCol.BackgroundTransparency = 1
 	ammoCol.Parent = vitalsCard
 
@@ -657,8 +676,8 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	ammoSubLbl.Parent = ammoCol
 
 	local vDivider = Instance.new("Frame")
-	vDivider.Position = UDim2.fromOffset(107, 8)
-	vDivider.Size = UDim2.fromOffset(1, 42)
+	vDivider.Position = UDim2.fromOffset(112, 8)
+	vDivider.Size = UDim2.fromOffset(1, 52)
 	vDivider.BackgroundColor3 = ShdUiTheme.Colors.Hairline
 	vDivider.BackgroundTransparency = 0.35
 	vDivider.BorderSizePixel = 0
@@ -685,6 +704,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	local prevLimbHash = -1.0
 	local prevWeaponPulseAt = 0.0
 	local prevAmmoSnap = -1
+	local prevXpSnap = -1
 
 	local telemetryHideAt = os.clock() + TELEMETRY_HOLD_SEC
 	local fadeTween: Tween? = nil
@@ -766,6 +786,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 		local row = Instance.new("Frame")
 		row.Name = "ShdToast_" .. tostring(toastSeq)
 		row.Size = UDim2.new(1, 0, 0, alertRowHeight)
+		row.AutomaticSize = Enum.AutomaticSize.Y
 		row.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
 		row.BackgroundTransparency = if isMobileLayout then 0.12 else 0.08
 		row.BorderSizePixel = 0
@@ -775,11 +796,12 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 
 		local lbl = Instance.new("TextLabel")
 		lbl.Position = UDim2.fromOffset(6, 0)
-		lbl.Size = UDim2.new(1, -14, 1, 0)
+		lbl.Size = UDim2.new(1, -14, 0, alertRowHeight)
+		lbl.AutomaticSize = Enum.AutomaticSize.Y
 		lbl.BackgroundTransparency = 1
 		lbl.Font = ShdUiTheme.Fonts.Bold
 		lbl.TextSize = barFontSize
-		lbl.TextTruncate = Enum.TextTruncate.AtEnd
+		lbl.TextWrapped = true
 		lbl.TextXAlignment = Enum.TextXAlignment.Right
 		lbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 		lbl.Text = message
@@ -787,7 +809,8 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 		lbl.Parent = row
 
 		revealTopTelemetry()
-		task.delay(4.0, function()
+		-- Wrapped messages need longer to read than one-line ones
+		task.delay(if #message > 50 then 6.5 else 4.0, function()
 			if row.Parent then
 				row:Destroy()
 			end
@@ -861,7 +884,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 
 		if wanted > 0 then
 			wantedCard.Visible = true
-			wantedLbl.Text = string.format("WANTED [%s] // %d G", string.rep("*", wanted), bounty)
+			wantedLbl.Text = string.format("WANTED [%s] | %d G", string.rep("*", wanted), bounty)
 		else
 			wantedCard.Visible = false
 		end
@@ -877,7 +900,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 		end
 	end
 
-	-- PC Gameplay Hotkeys: [H] Bandage, [G] Splint, [J] Medkit, [K] Report Bandit, [B] Drop Carried
+	-- PC Gameplay Hotkeys: [H] Bandage, [T] Splint, [J] Medkit, [K] Report Bandit, [B] Drop Carried
 	table.insert(
 		connections,
 		UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
@@ -896,12 +919,21 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 			end
 			if input.KeyCode == Enum.KeyCode.K and activeWitnessId ~= nil then
 				submitWitnessReportNow()
-			elseif input.KeyCode == Enum.KeyCode.H then
-				remotes.MedicalUse:FireServer("Bandage")
-			elseif input.KeyCode == Enum.KeyCode.T then
-				remotes.MedicalUse:FireServer("Splint")
-			elseif input.KeyCode == Enum.KeyCode.J then
-				remotes.MedicalUse:FireServer("FieldMedkit")
+			elseif input.KeyCode == Enum.KeyCode.H or input.KeyCode == Enum.KeyCode.T or input.KeyCode == Enum.KeyCode.J then
+				-- Holster held weapon and disarm throwable immediately so medical prop/anim never overlaps weapons.
+				localPlayer:SetAttribute("ShdThrowableArmed", false)
+				local char = localPlayer.Character
+				local hum = if char then char:FindFirstChildOfClass("Humanoid") else nil
+				if hum then
+					hum:UnequipTools()
+				end
+				if input.KeyCode == Enum.KeyCode.H then
+					remotes.MedicalUse:FireServer("Bandage")
+				elseif input.KeyCode == Enum.KeyCode.T then
+					remotes.MedicalUse:FireServer("Splint")
+				else
+					remotes.MedicalUse:FireServer("FieldMedkit")
+				end
 			elseif input.KeyCode == Enum.KeyCode.B then
 				local char = localPlayer.Character
 				if char and char:GetAttribute(ATTR.IsCarrying) == true then
@@ -1072,11 +1104,11 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 					end
 				end
 				if charIsDowned then
-					combatTagLbl.Text = "DOWNED // UNSAFE EXIT"
+					combatTagLbl.Text = "DOWNED - UNSAFE EXIT"
 				elseif charIsBleeding then
-					combatTagLbl.Text = "BLEEDING // UNSAFE EXIT"
+					combatTagLbl.Text = "BLEEDING - UNSAFE EXIT"
 				else
-					combatTagLbl.Text = string.format("COMBAT TAG // %02ds", math.max(1, math.ceil(remSec)))
+					combatTagLbl.Text = string.format("COMBAT TAG | %02ds", math.max(1, math.ceil(remSec)))
 				end
 				if not combatTagShowing then
 					combatTagShowing = true
@@ -1254,6 +1286,15 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 		if prevLimbHash >= 0 and limbHash ~= prevLimbHash then
 			waistVisibleUntil = now + WAIST_UPDATE_HOLD_SEC
 		end
+		local xpValRaw = localPlayer:GetAttribute(ATTR.AgentXp)
+		local lvValRaw = localPlayer:GetAttribute(ATTR.AgentLevel)
+		local curXpSnap = (if typeof(lvValRaw) == "number" then lvValRaw else 1) * 100000
+			+ (if typeof(xpValRaw) == "number" then math.floor(xpValRaw) else 0)
+		if prevXpSnap ~= -1 and curXpSnap ~= prevXpSnap then
+			waistVisibleUntil = now + WAIST_UPDATE_HOLD_SEC
+		end
+		prevXpSnap = curXpSnap
+
 		if weaponPulseAt > prevWeaponPulseAt or (not isAiming and prevAmmoSnap ~= -1 and curAmmoSnap ~= prevAmmoSnap) then
 			waistVisibleUntil = now + 2.6
 		end
@@ -1272,10 +1313,17 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 
 		local isCrouching = char:GetAttribute(ATTR.IsWalkToggled) == true
 		local isProne = char:GetAttribute("SurvivalProneToggled") == true
+		local isVehPass = localPlayer:GetAttribute("IsVehiclePassenger") == true
 		stealthEyePill.Visible = isCrouching or isProne
 		stealthEyeLbl.Text = if isProne then "PRONE" else "HIDDEN"
 		local humNow = char:FindFirstChildOfClass("Humanoid")
-		if isProne then
+		if isVehPass and humNow then
+			local seatIdxRaw = localPlayer:GetAttribute("VehicleSeatIndex")
+			local sideSign = if seatIdxRaw == 3 then -1.0 else 1.0
+			local hasTool = char:FindFirstChildOfClass("Tool") ~= nil or localPlayer:GetAttribute("ShdThrowableArmed") == true
+			local targetOff = if hasTool then Vector3.new(sideSign * 4.1, 1.6, 0) else Vector3.new(sideSign * 2.2, 0.85, 0)
+			humNow.CameraOffset = humNow.CameraOffset:Lerp(targetOff, math.clamp(dt * 10, 0, 1))
+		elseif isProne then
 			if humNow then
 				humNow.CameraOffset = humNow.CameraOffset:Lerp(Vector3.new(0, -2.55, 0), math.clamp(dt * 10, 0, 1))
 				if humNow.WalkSpeed > 5.2 then
@@ -1346,7 +1394,10 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 		local halfW = halfH * aspect
 
 		local angularHeightFrac = layoutSpec.AngularHeightFrac
-		local planeH = halfH * angularHeightFrac
+		-- Scale down gently as camera zooms out and cap max screen height so Waist HUD never looks oversized
+		local zoomScale = math.clamp(9.2 / math.max(hipDepthZ, 6.2), 0.56, 1.0)
+		local maxPlaneH = halfH * math.min(angularHeightFrac, if isMobileLayout then 0.28 else 0.31)
+		local planeH = math.min(halfH * angularHeightFrac * zoomScale, maxPlaneH)
 		local planeW = planeH * (CANVAS_W / CANVAS_H)
 
 		local offsetRight = planeW * 0.64

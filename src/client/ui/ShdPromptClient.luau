@@ -34,6 +34,7 @@ local function label(parent: Instance, x: number, y: number, w: UDim, size: numb
 end
 
 local function show(prompt: ProximityPrompt, inputType: Enum.ProximityPromptInputType)
+	local localPlayer = Players.LocalPlayer
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "ShdPrompt"
 	gui.Adornee = prompt.Parent :: any
@@ -84,9 +85,29 @@ local function show(prompt: ProximityPrompt, inputType: Enum.ProximityPromptInpu
 	end
 	refresh()
 
+	local function isVehiclePrompt(): boolean
+		local pName = prompt.Name
+		return string.sub(pName, 1, 11) == "SeatPrompt_"
+			or pName == "PickupEnterPrompt"
+			or pName == "PickupPassengerPrompt"
+			or pName == "TrailerHitchPrompt"
+			or pName == "TrailerCargoPrompt"
+	end
+
+	local function syncPromptVisibility()
+		local storeOpen = localPlayer:GetAttribute("ShdStoreOpen") == true
+		local inVehBlocked = localPlayer:GetAttribute("IsInVehicle") == true and isVehiclePrompt()
+		local showPrompt = (not storeOpen) and (not inVehBlocked)
+		gui.Enabled = showPrompt
+		card.Active = showPrompt
+	end
+	syncPromptVisibility()
+
 	local tween: Tween? = nil
 	local conns = {
 		prompt.Changed:Connect(refresh),
+		localPlayer:GetAttributeChangedSignal("ShdStoreOpen"):Connect(syncPromptVisibility),
+		localPlayer:GetAttributeChangedSignal("IsInVehicle"):Connect(syncPromptVisibility),
 		prompt.PromptButtonHoldBegan:Connect(function()
 			if prompt.HoldDuration > 0 then
 				local t = TweenService:Create(fill, TweenInfo.new(prompt.HoldDuration, Enum.EasingStyle.Linear), { Size = UDim2.new(1, 0, 0, 3) })

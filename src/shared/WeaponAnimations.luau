@@ -1277,6 +1277,155 @@ local CLIPS: { [string]: BlenderAnimClipSpec } = table.freeze({
 		HasRecoveryTail = false,
 		DrivesLowerBody = false,
 	}),
+	GS_DuelAttack_Left = table.freeze({
+		Key = "GS_DuelAttack_Left",
+		RightAssetId = 88139576613904,
+		LeftAssetId = 88139576613904,
+		BaseDurationSec = 1.12,
+		Looped = false,
+		Priority = Enum.AnimationPriority.Action3,
+		FadeInSec = 0.06,
+		FadeOutSec = 0.18,
+		HasRecoveryTail = true,
+		DrivesLowerBody = true,
+	}),
+	GS_DuelAttack_Left_Heavy = table.freeze({
+		Key = "GS_DuelAttack_Left_Heavy",
+		RightAssetId = 83203865735661,
+		LeftAssetId = 83203865735661,
+		BaseDurationSec = 1.58,
+		Looped = false,
+		Priority = Enum.AnimationPriority.Action3,
+		FadeInSec = 0.06,
+		FadeOutSec = 0.18,
+		HasRecoveryTail = true,
+		DrivesLowerBody = true,
+	}),
+	GS_DuelAttack_Right = table.freeze({
+		Key = "GS_DuelAttack_Right",
+		RightAssetId = 132214021390615,
+		LeftAssetId = 132214021390615,
+		BaseDurationSec = 1.12,
+		Looped = false,
+		Priority = Enum.AnimationPriority.Action3,
+		FadeInSec = 0.06,
+		FadeOutSec = 0.18,
+		HasRecoveryTail = true,
+		DrivesLowerBody = true,
+	}),
+	GS_DuelAttack_Right_Heavy = table.freeze({
+		Key = "GS_DuelAttack_Right_Heavy",
+		RightAssetId = 91610011356785,
+		LeftAssetId = 91610011356785,
+		BaseDurationSec = 1.58,
+		Looped = false,
+		Priority = Enum.AnimationPriority.Action3,
+		FadeInSec = 0.06,
+		FadeOutSec = 0.18,
+		HasRecoveryTail = true,
+		DrivesLowerBody = true,
+	}),
+	GS_DuelAttack_Top = table.freeze({
+		Key = "GS_DuelAttack_Top",
+		RightAssetId = 96242384041804,
+		LeftAssetId = 96242384041804,
+		BaseDurationSec = 1.12,
+		Looped = false,
+		Priority = Enum.AnimationPriority.Action3,
+		FadeInSec = 0.06,
+		FadeOutSec = 0.18,
+		HasRecoveryTail = true,
+		DrivesLowerBody = true,
+	}),
+	GS_DuelAttack_Top_Heavy = table.freeze({
+		Key = "GS_DuelAttack_Top_Heavy",
+		RightAssetId = 87055102452294,
+		LeftAssetId = 87055102452294,
+		BaseDurationSec = 1.58,
+		Looped = false,
+		Priority = Enum.AnimationPriority.Action3,
+		FadeInSec = 0.06,
+		FadeOutSec = 0.18,
+		HasRecoveryTail = true,
+		DrivesLowerBody = true,
+	}),
+	GS_DuelGuard_Left = table.freeze({
+		Key = "GS_DuelGuard_Left",
+		RightAssetId = 104088637254706,
+		LeftAssetId = 104088637254706,
+		BaseDurationSec = 1.60,
+		Looped = true,
+		Priority = Enum.AnimationPriority.Action,
+		FadeInSec = 0.12,
+		FadeOutSec = 0.18,
+		HasRecoveryTail = false,
+		DrivesLowerBody = false,
+	}),
+	GS_DuelGuard_Right = table.freeze({
+		Key = "GS_DuelGuard_Right",
+		RightAssetId = 109494772231800,
+		LeftAssetId = 109494772231800,
+		BaseDurationSec = 1.60,
+		Looped = true,
+		Priority = Enum.AnimationPriority.Action,
+		FadeInSec = 0.12,
+		FadeOutSec = 0.18,
+		HasRecoveryTail = false,
+		DrivesLowerBody = false,
+	}),
+	GS_DuelGuard_Top = table.freeze({
+		Key = "GS_DuelGuard_Top",
+		RightAssetId = 140162955949267,
+		LeftAssetId = 140162955949267,
+		BaseDurationSec = 1.60,
+		Looped = true,
+		Priority = Enum.AnimationPriority.Action,
+		FadeInSec = 0.12,
+		FadeOutSec = 0.18,
+		HasRecoveryTail = false,
+		DrivesLowerBody = false,
+	}),
+	GS_DuelStance_Left = table.freeze({
+		Key = "GS_DuelStance_Left",
+		RightAssetId = 82982530393201,
+		LeftAssetId = 82982530393201,
+		BaseDurationSec = 1.60,
+		Looped = true,
+		Priority = Enum.AnimationPriority.Action,
+		FadeInSec = 0.12,
+		FadeOutSec = 0.18,
+		HasRecoveryTail = false,
+		DrivesLowerBody = false,
+	}),
+	GS_DuelStance_Right = table.freeze({
+		Key = "GS_DuelStance_Right",
+		RightAssetId = 136412950490662,
+		LeftAssetId = 136412950490662,
+		BaseDurationSec = 1.60,
+		Looped = true,
+		Priority = Enum.AnimationPriority.Action,
+		FadeInSec = 0.12,
+		FadeOutSec = 0.18,
+		HasRecoveryTail = false,
+		DrivesLowerBody = false,
+	}),
+	GS_DuelStance_Top = table.freeze({
+		Key = "GS_DuelStance_Top",
+		RightAssetId = 130789241095847,
+		LeftAssetId = 130789241095847,
+		BaseDurationSec = 1.60,
+		Looped = true,
+		Priority = Enum.AnimationPriority.Action,
+		FadeInSec = 0.12,
+		FadeOutSec = 0.18,
+		HasRecoveryTail = false,
+		DrivesLowerBody = false,
+	}),
+})
+
+-- Weapons with their own duel guards and attacks. The value is the clip key prefix.
+local DUEL_CLIP_PREFIX: { [string]: string } = table.freeze({
+	Greatsword = "GS_",
 })
 
 WeaponAnimations.Clips = CLIPS
@@ -1289,7 +1438,15 @@ function WeaponAnimations.GetFinisherClip(style: string): BlenderAnimClipSpec?
 	return CLIPS["Finisher_" .. style]
 end
 
-function WeaponAnimations.GetDuelGuardClip(dir: string): BlenderAnimClipSpec?
+function WeaponAnimations.HasOwnDuelClips(weaponId: string): boolean
+	return DUEL_CLIP_PREFIX[weaponId] ~= nil
+end
+
+function WeaponAnimations.GetDuelGuardClip(dir: string, weaponId: string?): BlenderAnimClipSpec?
+	local prefix = if weaponId then DUEL_CLIP_PREFIX[weaponId] else nil
+	if prefix then
+		return CLIPS[prefix .. "DuelGuard_" .. dir]
+	end
 	if dir == "Top" then
 		return CLIPS.DuelGuard_Top
 	elseif dir == "Left" then
@@ -1300,12 +1457,24 @@ function WeaponAnimations.GetDuelGuardClip(dir: string): BlenderAnimClipSpec?
 	return nil
 end
 
+-- Hips and legs of the guard, apart from it so walking can take them over. Only weapons with their own duel clips have one.
+function WeaponAnimations.GetDuelStanceClip(dir: string, weaponId: string?): BlenderAnimClipSpec?
+	local prefix = if weaponId then DUEL_CLIP_PREFIX[weaponId] else nil
+	return if prefix then CLIPS[prefix .. "DuelStance_" .. dir] else nil
+end
+
 function WeaponAnimations.GetDuelAttackClip(
 	dir: string,
 	isHeavy: boolean,
 	isRiposte: boolean,
-	comboStep: number
+	comboStep: number,
+	weaponId: string?
 ): BlenderAnimClipSpec?
+	local prefix = if weaponId then DUEL_CLIP_PREFIX[weaponId] else nil
+	if prefix then
+		local ownDir = if dir == "Left" or dir == "Right" then dir else "Top"
+		return CLIPS[prefix .. "DuelAttack_" .. ownDir .. (if isHeavy then "_Heavy" else "")]
+	end
 	if isRiposte then
 		return if isHeavy then CLIPS.DuelRiposte_Heavy else CLIPS.DuelRiposte_Light
 	end

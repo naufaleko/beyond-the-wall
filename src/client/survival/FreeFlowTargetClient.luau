@@ -53,6 +53,9 @@ local function getTargetRoot(model: Model): BasePart?
 end
 
 local function isSameParty(localChar: Model, candidate: Model): boolean
+	if RigUtils.AreInSameDuelRing(localChar, candidate) then
+		return false
+	end
 	return RigUtils.AreInSameParty(localChar, candidate)
 end
 

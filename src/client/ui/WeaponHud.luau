@@ -83,7 +83,7 @@ function WeaponHUD.new(character)
 	subLbl.TextSize = 12
 	subLbl.TextXAlignment = Enum.TextXAlignment.Left
 	subLbl.TextColor3 = C.TextMuted
-	subLbl.Text = 'GREATSWORD // SOLAR'
+	subLbl.Text = 'GREATSWORD - SOLAR'
 	subLbl.Parent = card
 	self.subLbl = subLbl
 

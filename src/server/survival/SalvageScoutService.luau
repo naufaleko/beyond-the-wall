@@ -31,7 +31,7 @@ type SurvivalRemoteBundle = SurvivalTypes.SurvivalRemoteBundle
 type CacheNode = {
 	Id: string,
 	Box: Part,
-	Visual: BasePart?,
+	Visual: Instance?,
 	Prompt: ProximityPrompt,
 	DangerRing: number,
 	DepletedUntil: number,
@@ -128,6 +128,166 @@ local function sampleIndoorFloorY(x: number, z: number, floorSurfaceY: number): 
 	return floorSurfaceY + 0.02
 end
 
+local function isForbiddenScrapPosition(x: number, z: number, groundY: number, groundMaterial: Enum.Material?): boolean
+	-- Rule 1: Never spawn inside Safe Shelter or its immediate perimeter buffer
+	if ZoneConfig.IsInsideSafeShelterPolygon(x, z) then
+		return true
+	end
+	local safeAnchor = JakartaTerrainData.Anchors.SafeShelter
+	local dxSafe = x - safeAnchor.X
+	local dzSafe = z - safeAnchor.Z
+	if (dxSafe * dxSafe + dzSafe * dzSafe) <= ((safeAnchor.Radius + 48.0) ^ 2) then
+		return true
+	end
+	local areaTag = ZoneConfig.ResolveAreaFolderForPosition(Vector3.new(x, groundY, z))
+	if areaTag == ZoneConfig.AreaFolders.SafeShelter then
+		return true
+	end
+
+	-- Rule 2: Never spawn in or near Ring 3 Volcanic Ground Zero / crater / lava / basalt
+	if areaTag == ZoneConfig.AreaFolders.Ring3GroundZero or z <= -1350.0 then
+		return true
+	end
+	if groundMaterial == Enum.Material.CrackedLava or groundMaterial == Enum.Material.Basalt then
+		return true
+	end
+	local rim = JakartaTerrainData.Anchors.Ring3CraterRim
+	local dxRim = x - rim.X
+	local dzRim = z - rim.Z
+	if (dxRim * dxRim + dzRim * dzRim) <= (520.0 ^ 2) then
+		return true
+	end
+	local crater = JakartaTerrainData.Anchors.Ring3CraterCenter
+	local dxCrater = x - crater.X
+	local dzCrater = z - crater.Z
+	if (dxCrater * dxCrater + dzCrater * dzCrater) <= (860.0 ^ 2) then
+		return true
+	end
+
+	-- Rule 3: Never spawn underwater, on water, or within 4.5 studs of water level
+	if groundMaterial == Enum.Material.Water or groundY <= (JakartaTerrainData.WaterLevelStuds + 4.5) then
+		return true
+	end
+	local waterParams = buildGroundRaycastParams()
+	waterParams.IgnoreWater = false
+	local waterHit = Workspace:Raycast(Vector3.new(x, math.max(groundY + 40.0, 260.0), z), Vector3.new(0, -340.0, 0), waterParams)
+	if waterHit and waterHit.Material == Enum.Material.Water then
+		return true
+	end
+
+	return false
+end
+
+local SCRAP_METAL_COLORS: { Color3 } = table.freeze({
+	Color3.fromRGB(68, 72, 78),
+	Color3.fromRGB(92, 68, 52),
+	Color3.fromRGB(112, 74, 48),
+	Color3.fromRGB(54, 58, 64),
+	Color3.fromRGB(84, 88, 94),
+	Color3.fromRGB(122, 82, 54),
+})
+
+local SCRAP_METAL_MATERIALS: { Enum.Material } = table.freeze({
+	Enum.Material.CorrodedMetal,
+	Enum.Material.Metal,
+	Enum.Material.DiamondPlate,
+})
+
+-- Builds a messy, scattered pile of rusted beams, pipes, bent sheets, and metal debris (no boxy crate shape)
+local function buildMessyScrapPileVisual(box: Part, groundCF: CFrame, seed: number): Model
+	local rng = Random.new(seed)
+	local pile = Instance.new("Model")
+	pile.Name = box.Name .. "_Visual3D"
+
+	local function addPiece(shape: Enum.PartType, size: Vector3, offset: Vector3, rotDeg: Vector3, mat: Enum.Material, col: Color3)
+		local p = Instance.new("Part")
+		p.Name = "ScrapPiece"
+		p.Shape = shape
+		p.Size = size
+		p.Color = col
+		p.Material = mat
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.CFrame = groundCF
+			* CFrame.new(offset)
+			* CFrame.Angles(math.rad(rotDeg.X), math.rad(rotDeg.Y), math.rad(rotDeg.Z))
+		p.Parent = pile
+	end
+
+	-- 2-3 bent rusted sheet-metal plates resting unevenly on the ground
+	local sheetCount = rng:NextInteger(2, 3)
+	for _ = 1, sheetCount do
+		local w = rng:NextNumber(1.3, 2.5)
+		local l = rng:NextNumber(1.1, 2.2)
+		local ox = rng:NextNumber(-1.35, 1.35)
+		local oz = rng:NextNumber(-1.35, 1.35)
+		local oy = rng:NextNumber(0.08, 0.36)
+		addPiece(
+			Enum.PartType.Block,
+			Vector3.new(w, rng:NextNumber(0.09, 0.16), l),
+			Vector3.new(ox, oy, oz),
+			Vector3.new(rng:NextNumber(-18, 18), rng:NextNumber(0, 360), rng:NextNumber(-18, 18)),
+			SCRAP_METAL_MATERIALS[rng:NextInteger(1, #SCRAP_METAL_MATERIALS)],
+			SCRAP_METAL_COLORS[rng:NextInteger(1, #SCRAP_METAL_COLORS)]
+		)
+	end
+
+	-- 2-3 broken steel girders / rebar beams jutting at messy angles
+	local beamCount = rng:NextInteger(2, 3)
+	for _ = 1, beamCount do
+		local len = rng:NextNumber(2.2, 3.8)
+		local thick = rng:NextNumber(0.22, 0.38)
+		addPiece(
+			Enum.PartType.Block,
+			Vector3.new(len, thick, thick),
+			Vector3.new(rng:NextNumber(-1.2, 1.2), rng:NextNumber(0.18, 0.52), rng:NextNumber(-1.2, 1.2)),
+			Vector3.new(rng:NextNumber(-24, 24), rng:NextNumber(0, 360), rng:NextNumber(-26, 26)),
+			Enum.Material.CorrodedMetal,
+			SCRAP_METAL_COLORS[rng:NextInteger(1, #SCRAP_METAL_COLORS)]
+		)
+	end
+
+	-- 2-3 scattered rusted pipes / cylinders
+	local pipeCount = rng:NextInteger(2, 3)
+	for _ = 1, pipeCount do
+		local len = rng:NextNumber(1.6, 3.1)
+		local diam = rng:NextNumber(0.22, 0.44)
+		addPiece(
+			Enum.PartType.Cylinder,
+			Vector3.new(len, diam, diam),
+			Vector3.new(rng:NextNumber(-1.45, 1.45), rng:NextNumber(0.16, 0.44), rng:NextNumber(-1.45, 1.45)),
+			Vector3.new(rng:NextNumber(-16, 16), rng:NextNumber(0, 360), rng:NextNumber(-22, 22)),
+			Enum.Material.Metal,
+			SCRAP_METAL_COLORS[rng:NextInteger(1, #SCRAP_METAL_COLORS)]
+		)
+	end
+
+	-- 2-3 smaller hardware scraps (gears, hubs, broken brackets)
+	local bitCount = rng:NextInteger(2, 3)
+	for _ = 1, bitCount do
+		local isCyl = rng:NextNumber() < 0.5
+		local sz = if isCyl
+			then Vector3.new(rng:NextNumber(0.24, 0.52), rng:NextNumber(0.5, 0.85), rng:NextNumber(0.5, 0.85))
+			else Vector3.new(rng:NextNumber(0.45, 0.9), rng:NextNumber(0.28, 0.55), rng:NextNumber(0.4, 0.8))
+		addPiece(
+			if isCyl then Enum.PartType.Cylinder else Enum.PartType.Block,
+			sz,
+			Vector3.new(rng:NextNumber(-1.6, 1.6), rng:NextNumber(0.14, 0.48), rng:NextNumber(-1.6, 1.6)),
+			Vector3.new(rng:NextNumber(-35, 35), rng:NextNumber(0, 360), rng:NextNumber(-35, 35)),
+			SCRAP_METAL_MATERIALS[rng:NextInteger(1, #SCRAP_METAL_MATERIALS)],
+			SCRAP_METAL_COLORS[rng:NextInteger(1, #SCRAP_METAL_COLORS)]
+		)
+	end
+
+	pile.Parent = box.Parent
+	box.Transparency = 1.0
+	box.CanCollide = false
+	return pile
+end
+
 local function attachCrateVisual(box: Part, groundCF: CFrame, scale: number): BasePart?
 	local tpl = CloudModelLoader.FindTemplate("SalvageCrate")
 	if not tpl or not box.Parent then
@@ -188,9 +348,18 @@ local function setCacheDepleted(node: CacheNode, depleted: boolean, untilServerT
 		node.Prompt.Enabled = not depleted
 	end
 	if node.Visual and node.Visual.Parent then
-		node.Visual.Transparency = if depleted then 0.55 else 0.0
+		local targetAlpha = if depleted then 0.72 else 0.0
+		if node.Visual:IsA("BasePart") then
+			node.Visual.Transparency = targetAlpha
+		else
+			for _, desc in node.Visual:GetDescendants() do
+				if desc:IsA("BasePart") then
+					desc.Transparency = targetAlpha
+				end
+			end
+		end
 	elseif node.Box.Parent then
-		node.Box.Transparency = if depleted then 0.65 else 0.0
+		node.Box.Transparency = if depleted then 0.75 else 1.0
 	end
 end
 
@@ -212,7 +381,61 @@ local function isPlayerCapableOfPrying(player: Player): (boolean, Model?)
 	return true, char
 end
 
-local function wireSalvageCacheNode(box: Part, visual: BasePart?, prompt: ProximityPrompt, cacheId: string, dangerRing: number, connectRuntime: boolean): CacheNode
+local function rollRandomizedScrapBundle(dangerRing: number): { { MaterialId: string, Qty: number } }
+	local ring = math.clamp(math.floor(dangerRing), 1, 2)
+	local pool: { { MaterialId: string, Weight: number, MinQty: number, MaxQty: number } } = if ring >= 2
+		then {
+			{ MaterialId = "ScrapReceiver_T1", Weight = 32, MinQty = 1, MaxQty = 3 },
+			{ MaterialId = "TemperedSpring_T1", Weight = 28, MinQty = 1, MaxQty = 3 },
+			{ MaterialId = "SalvagedPowder_T1", Weight = 26, MinQty = 1, MaxQty = 3 },
+			{ MaterialId = "HeavyAlloyBarrel_T2", Weight = 20, MinQty = 1, MaxQty = 2 },
+			{ MaterialId = "VocalSac_T1", Weight = 8, MinQty = 1, MaxQty = 1 },
+			{ MaterialId = "StalkerSinew_T1", Weight = 8, MinQty = 1, MaxQty = 2 },
+		}
+		else {
+			{ MaterialId = "ScrapReceiver_T1", Weight = 38, MinQty = 1, MaxQty = 2 },
+			{ MaterialId = "TemperedSpring_T1", Weight = 30, MinQty = 1, MaxQty = 2 },
+			{ MaterialId = "SalvagedPowder_T1", Weight = 28, MinQty = 1, MaxQty = 2 },
+			{ MaterialId = "HeavyAlloyBarrel_T2", Weight = 7, MinQty = 1, MaxQty = 1 },
+			{ MaterialId = "StalkerSinew_T1", Weight = 8, MinQty = 1, MaxQty = 1 },
+		}
+
+	local totalWeight = 0
+	for _, entry in pool do
+		totalWeight += entry.Weight
+	end
+
+	local function pickOne(): { MaterialId: string, Qty: number }
+		local r = math.random() * math.max(1, totalWeight)
+		local acc = 0.0
+		local chosen = pool[1]
+		for _, entry in pool do
+			acc += entry.Weight
+			if r <= acc then
+				chosen = entry
+				break
+			end
+		end
+		local qty = if chosen.MaxQty > chosen.MinQty then math.random(chosen.MinQty, chosen.MaxQty) else chosen.MinQty
+		return { MaterialId = chosen.MaterialId, Qty = qty }
+	end
+
+	local rollCount = 1
+	local extraRoll = math.random()
+	if ring >= 2 then
+		rollCount = if extraRoll < 0.35 then 3 elseif extraRoll < 0.80 then 2 else 1
+	else
+		rollCount = if extraRoll < 0.18 then 3 elseif extraRoll < 0.65 then 2 else 1
+	end
+
+	local out: { { MaterialId: string, Qty: number } } = {}
+	for _ = 1, rollCount do
+		table.insert(out, pickOne())
+	end
+	return out
+end
+
+local function wireSalvageCacheNode(box: Part, visual: Instance?, prompt: ProximityPrompt, cacheId: string, dangerRing: number, connectRuntime: boolean): CacheNode
 	local node: CacheNode = {
 		Id = cacheId,
 		Box = box,
@@ -255,24 +478,19 @@ local function wireSalvageCacheNode(box: Part, visual: BasePart?, prompt: Proxim
 				return
 			end
 
-			local mat1, qty1 = rollSalvageDrop(node.DangerRing)
-			local added1 = BackpackService.AddUnsecuredMaterial(player, mat1, qty1)
-			if added1 <= 0 then
-				return
-			end
-
+			local bundle = rollRandomizedScrapBundle(node.DangerRing)
 			local summaryParts: { string } = {}
-			local def1 = BackpackConfig.GetMaterialDef(mat1)
-			table.insert(summaryParts, string.format("+%dx %s", added1, if def1 then def1.DisplayName else mat1))
-
-			-- Higher-danger Ring 2/3 caches often hold a second mechanical component
-			if node.DangerRing >= 2 or math.random() < 0.40 then
-				local mat2, qty2 = rollSalvageDrop(node.DangerRing)
-				local added2 = BackpackService.AddUnsecuredMaterial(player, mat2, math.min(1, qty2))
-				if added2 > 0 then
-					local def2 = BackpackConfig.GetMaterialDef(mat2)
-					table.insert(summaryParts, string.format("+%dx %s", added2, if def2 then def2.DisplayName else mat2))
+			local totalAdded = 0
+			for _, drop in bundle do
+				local added = BackpackService.AddUnsecuredMaterial(player, drop.MaterialId, drop.Qty)
+				if added > 0 then
+					totalAdded += added
+					local def = BackpackConfig.GetMaterialDef(drop.MaterialId)
+					table.insert(summaryParts, string.format("+%dx %s", added, if def then def.DisplayName else drop.MaterialId))
 				end
+			end
+			if totalAdded <= 0 then
+				return
 			end
 
 			local bonuses = MasteryService.GetBonuses(player)
@@ -292,10 +510,10 @@ local function wireSalvageCacheNode(box: Part, visual: BasePart?, prompt: Proxim
 				player,
 				"Loot",
 				string.format(
-					"Salvaged (%s) [Unsecured %d/%d]. Extract to Safe Shelter!",
+					"Salvaged %s. Bag %d/%d slots. Return to Safe Shelter to store it.",
 					table.concat(summaryParts, ", "),
-					BackpackService.GetUnsecuredCount(player),
-					WorkbenchConfig.MaxUnsecuredItems
+					player:GetAttribute(BackpackConfig.BagUsedAttribute) or 0,
+					player:GetAttribute(BackpackConfig.BagCapacityAttribute) or BackpackConfig.BagSlots
 				)
 			)
 
@@ -321,37 +539,39 @@ local function spawnSalvageCache(cacheId: string, groundCF: CFrame, dangerRing: 
 	crateModel.Name = "SalvageCrate_" .. cacheId
 	crateModel.Parent = areaFolder
 
-	local size = WorkbenchConfig.CrateColliderSize
+	local size = Vector3.new(3.8, 1.3, 3.8)
 	local box = Instance.new("Part")
 	box.Name = "SalvageCache_" .. cacheId
 	box.Size = size
 	box.CFrame = groundCF * CFrame.new(0, size.Y * 0.5, 0)
-	box.Color = Color3.fromRGB(88, 66, 44)
-	box.Material = Enum.Material.WoodPlanks
+	box.Color = Color3.fromRGB(78, 72, 66)
+	box.Material = Enum.Material.CorrodedMetal
+	box.Transparency = 1.0
 	box.Anchored = true
-	box.CanCollide = true
+	box.CanCollide = false
 	box.CanQuery = true
 	box.CanTouch = false
 	box:SetAttribute(ATTR.IsSalvageCache, true)
 	box:SetAttribute(ATTR.SalvageCacheId, cacheId)
-	box:SetAttribute(ATTR.DangerRing, dangerRing)
+	box:SetAttribute(ATTR.DangerRing, math.clamp(dangerRing, 1, 2))
 	box:SetAttribute(ATTR.SalvageCacheDepletedUntil, 0.0)
 	box.Parent = crateModel
 	CollectionService:AddTag(box, WorkbenchConfig.SalvageCacheTag)
 
-	local visual = attachCrateVisual(box, groundCF, 1.0)
+	local seed = math.floor(math.abs(groundCF.Position.X * 13 + groundCF.Position.Z * 31)) + #caches * 97 + 17
+	local visual: Instance = buildMessyScrapPileVisual(box, groundCF, seed)
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "SalvageCachePryPrompt"
-	prompt.ObjectText = string.format("Sealed Salvage Crate (Ring %d)", math.clamp(dangerRing, 1, 3))
-	prompt.ActionText = "Pry Open Cache"
+	prompt.ObjectText = string.format("Scrap Metal Pile (Ring %d)", math.clamp(dangerRing, 1, 2))
+	prompt.ActionText = "Search Scrap Pile"
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.HoldDuration = WorkbenchConfig.CratePryHoldSec
 	prompt.MaxActivationDistance = 9.5
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = box
 
-	return wireSalvageCacheNode(box, visual, prompt, cacheId, dangerRing, connectRuntime ~= false)
+	return wireSalvageCacheNode(box, visual, prompt, cacheId, math.clamp(dangerRing, 1, 2), connectRuntime ~= false)
 end
 
 -- Drops a physical lootable satchel when a survivor carrying Unsecured Salvage falls Downed or Dies outside Shelter
@@ -509,15 +729,35 @@ local function bindPrebuiltEditorCaches(): number
 	local bound = 0
 	for _, inst in CollectionService:GetTagged(WorkbenchConfig.SalvageCacheTag) do
 		if inst:IsA("Part") and inst:IsDescendantOf(worldAreas) and inst:GetAttribute("IsDroppedSatchel") ~= true then
+			local pos = inst.Position
+			local groundY = pos.Y - inst.Size.Y * 0.5
+			-- Remove legacy prebuilt crates inside Safe Shelter, underwater, or Volcanic Ring 3
+			if isForbiddenScrapPosition(pos.X, pos.Z, groundY, nil) then
+				if inst.Parent and inst.Parent:IsA("Model") and string.find(inst.Parent.Name, "SalvageCrate_", 1, true) == 1 then
+					inst.Parent:Destroy()
+				else
+					inst:Destroy()
+				end
+				continue
+			end
+
 			local prompt = inst:FindFirstChild("SalvageCachePryPrompt")
 			if prompt and prompt:IsA("ProximityPrompt") then
-				local vis = if inst.Parent then inst.Parent:FindFirstChild(inst.Name .. "_Visual3D") else nil
-				local visPart: BasePart? = if vis and vis:IsA("BasePart") then vis else nil
+				-- Replace legacy box crate visual with messy scattered scrap metal pile
+				local oldVis = if inst.Parent then inst.Parent:FindFirstChild(inst.Name .. "_Visual3D") else nil
+				if oldVis then
+					oldVis:Destroy()
+				end
 				local rawId = inst:GetAttribute(ATTR.SalvageCacheId)
 				local cid = if typeof(rawId) == "string" then rawId else inst.Name
 				local rawRing = inst:GetAttribute(ATTR.DangerRing)
-				local ring = if typeof(rawRing) == "number" then rawRing else 1
-				wireSalvageCacheNode(inst, visPart, prompt, cid, ring, true)
+				local ring = math.clamp(if typeof(rawRing) == "number" then rawRing else 1, 1, 2)
+				local groundCF = CFrame.new(pos.X, groundY, pos.Z) * CFrame.Angles(0, math.random() * math.pi * 2.0, 0)
+				local seed = math.floor(math.abs(pos.X * 13 + pos.Z * 31)) + bound * 53 + 11
+				local newVis = buildMessyScrapPileVisual(inst, groundCF, seed)
+				prompt.ObjectText = string.format("Scrap Metal Pile (Ring %d)", ring)
+				prompt.ActionText = "Search Scrap Pile"
+				wireSalvageCacheNode(inst, newVis, prompt, cid, ring, true)
 				bound += 1
 			end
 		end
@@ -569,14 +809,10 @@ local function populateUrbanStructureCaches(worldAreas: Folder, connectRuntime: 
 							end
 						end
 						local areaTag = ZoneConfig.ResolveAreaFolderForPosition(candidateWorld)
-						if not tooClose and areaTag ~= ZoneConfig.AreaFolders.SafeShelter then
-							local floorTopY = inst.Position.Y + inst.Size.Y * 0.5
-							local gy = sampleIndoorFloorY(candidateWorld.X, candidateWorld.Z, floorTopY)
-							local ring = if areaTag == ZoneConfig.AreaFolders.Ring3GroundZero
-								then 3
-								elseif areaTag == ZoneConfig.AreaFolders.Ring1Perimeter
-								then 1
-								else 2
+						local floorTopY = inst.Position.Y + inst.Size.Y * 0.5
+						local gy = sampleIndoorFloorY(candidateWorld.X, candidateWorld.Z, floorTopY)
+						if not tooClose and not isForbiddenScrapPosition(candidateWorld.X, candidateWorld.Z, gy, nil) then
+							local ring = if areaTag == ZoneConfig.AreaFolders.Ring1Perimeter then 1 else 2
 							local yaw = math.atan2(-inst.CFrame.LookVector.X, -inst.CFrame.LookVector.Z)
 							countsByPattern[rule.Pattern] = curCount + 1
 							spawnedExtra += 1
@@ -598,23 +834,36 @@ end
 local function populateDynamicScatteredCaches(connectRuntime: boolean)
 	local rng = Random.new()
 	local params = buildGroundRaycastParams()
-	local scatteredTarget = 24
+	local scatteredTarget = 36
 	local spawned = 0
-	for _ = 1, 140 do
+	for _ = 1, 320 do
 		if spawned >= scatteredTarget then
 			break
 		end
-		-- Spread evenly across outer Ring 1/2/3 quadrants instead of clustering near one anchor.
-		local angle = (spawned / scatteredTarget) * math.pi * 2.0 + rng:NextNumber(-0.22, 0.22)
-		local radius = rng:NextNumber(520.0, 2550.0)
-		local x = math.cos(angle) * radius
-		local z = math.sin(angle) * radius
-		local probePos = Vector3.new(x, 0.0, z)
-		local areaTag = ZoneConfig.ResolveAreaFolderForPosition(probePos)
-		if areaTag == ZoneConfig.AreaFolders.SafeShelter then
+		-- Randomize across Ring 1 & Ring 2 dry zones (Z = -1320..+3250, X = -2600..+2600)
+		local x = rng:NextNumber(-2400.0, 2400.0)
+		local z = rng:NextNumber(-1320.0, 3150.0)
+		local roughY = if Workspace.Terrain:CountCells() > 1000 then JakartaTerrainData.SampleHeight(x, z) else 0.0
+		if isForbiddenScrapPosition(x, z, roughY, nil) then
 			continue
 		end
-		local gy = sampleGroundY(x, z, JakartaTerrainData.SampleHeight(x, z), true)
+
+		local downHit = Workspace:Raycast(Vector3.new(x, math.max(roughY + 140.0, 360.0), z), Vector3.new(0, -480.0, 0), params)
+		if not downHit then
+			continue
+		end
+		if downHit.Normal.Y < 0.65 then
+			continue
+		end
+		-- Skip elevated rooftops
+		if downHit.Instance ~= Workspace.Terrain and downHit.Position.Y > roughY + 8.0 then
+			continue
+		end
+		local gy = downHit.Position.Y + 0.02
+		if isForbiddenScrapPosition(x, z, gy, downHit.Material) then
+			continue
+		end
+
 		local hitCheck = Workspace:Raycast(Vector3.new(x, gy + 1.5, z), Vector3.new(0, 18.0, 0), params)
 		if hitCheck and hitCheck.Instance.CanCollide and hitCheck.Distance < 12.0 then
 			continue
@@ -622,7 +871,7 @@ local function populateDynamicScatteredCaches(connectRuntime: boolean)
 		local worldPos = Vector3.new(x, gy, z)
 		local tooClose = false
 		for _, existing in caches do
-			if existing.Box.Parent and (existing.Box.Position - worldPos).Magnitude < 95.0 then
+			if existing.Box.Parent and (existing.Box.Position - worldPos).Magnitude < 82.0 then
 				tooClose = true
 				break
 			end
@@ -630,11 +879,8 @@ local function populateDynamicScatteredCaches(connectRuntime: boolean)
 		if tooClose then
 			continue
 		end
-		local ring = if areaTag == ZoneConfig.AreaFolders.Ring3GroundZero
-			then 3
-			elseif areaTag == ZoneConfig.AreaFolders.Ring1Perimeter
-			then 1
-			else 2
+		local areaTag = ZoneConfig.ResolveAreaFolderForPosition(worldPos)
+		local ring = if areaTag == ZoneConfig.AreaFolders.Ring1Perimeter then 1 else 2
 		spawned += 1
 		spawnSalvageCache(
 			string.format("Dyn_%d", spawned),
@@ -678,8 +924,8 @@ local function populateBaselineAndDistrictCaches(connectRuntime: boolean?, syncB
 	for _, spec in baselineSpecs do
 		local gy = sampleGroundY(spec.Pos.X, spec.Pos.Z, spec.Pos.Y, true)
 		local cf = CFrame.new(spec.Pos.X, gy, spec.Pos.Z) * CFrame.Angles(0, math.rad(spec.YawDeg), 0)
-		if ZoneConfig.ResolveAreaFolderForPosition(cf.Position) ~= ZoneConfig.AreaFolders.SafeShelter then
-			spawnSalvageCache(spec.Id, cf, spec.Ring, isRuntime)
+		if not isForbiddenScrapPosition(spec.Pos.X, spec.Pos.Z, gy, nil) then
+			spawnSalvageCache(spec.Id, cf, math.clamp(spec.Ring, 1, 2), isRuntime)
 		end
 	end
 
@@ -763,10 +1009,11 @@ function SalvageScoutService.Start(survivalRemotes: SurvivalRemoteBundle)
 					local hrp = char:FindFirstChild("HumanoidRootPart")
 					if hrp and hrp:IsA("BasePart") then
 						lastClankAtByPlayer[player] = nowClock
+						local noiseMult = MasteryService.GetBonuses(player).NoiseRadiusMult
 						MonsterAiService.NotifyGunshotNoise(
 							player,
 							hrp.Position,
-							WorkbenchConfig.GearClankNoiseRadiusStuds,
+							WorkbenchConfig.GearClankNoiseRadiusStuds * noiseMult,
 							"GearClank"
 						)
 					end

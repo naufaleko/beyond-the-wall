@@ -42,7 +42,6 @@ type ActiveHold = {
 	Action: DownedAction,
 	Victim: Model,
 	StartedAt: number,
-	IsMobile: boolean,
 }
 
 type CarrySession = {
@@ -172,10 +171,11 @@ end
 
 local function isActionHealthEligible(action: DownedAction, character: Model): boolean
 	local ratio = getVictimHealthRatio(character)
-	if action == "Execute" then
-		return ratio < DOWNED.ExecuteMaxHealthRatio
-	elseif action == "Rob" then
-		return ratio < DOWNED.RobMaxHealthRatio
+	if action == "Execute" or action == "Rob" then
+		-- A plain ragdoll knockdown at low HP is not a Downed state
+		local downed = LimbHealthService.IsDowned(character)
+		local maxRatio = if action == "Execute" then DOWNED.ExecuteMaxHealthRatio else DOWNED.RobMaxHealthRatio
+		return downed and ratio < maxRatio
 	end
 	return ratio < DOWNED.CarryReviveMaxHealthRatio
 end
@@ -215,13 +215,19 @@ local function isActorIncapacitated(character: Model): boolean
 	return downed
 end
 
-local function isInShelter(character: Model): boolean
-	return ZoneService.IsInSafeShelter(character)
-end
-
 
 local removeSessionFn: (character: Model) -> () = function(_c: Model) end
+-- Shelter still blocks Rob and Execute on NPCs and between lawful players, including inside its sparring ring
+local function isShelterProtected(actor: Player, actorChar: Model, victim: Model): boolean
+	if not ZoneService.IsInSafeShelter(actorChar) and not ZoneService.IsInSafeShelter(victim) then
+		return false
+	end
+	local victimPlayer = Players:GetPlayerFromCharacter(victim)
+	return victimPlayer == nil or not (ZoneService.IsOutlaw(actor) or ZoneService.IsOutlaw(victimPlayer))
+end
+
 local helpers = {
+	isShelterProtected = isShelterProtected,
 	toast = toast,
 	displayName = displayName,
 	isAlive = isAlive,
@@ -234,18 +240,13 @@ local helpers = {
 	isActionHealthEligible = isActionHealthEligible,
 	isVictimEligible = isVictimEligible,
 	isActorIncapacitated = isActorIncapacitated,
-	isInShelter = isInShelter,
 	removeSession = function(character: Model)
 		removeSessionFn(character)
 	end,
 }
 local carryTriage = require(script.CarryAndTriage)(serviceState, helpers)
 local finisherExec = require(script.FinisherExecutor)(serviceState, helpers, carryTriage)
-local function requiredHoldSec(actor: Player, action: string, isMobile: boolean): number
-	if isMobile then
-		-- Short, reliable mobile hold duration so touch interactions never drop on shifting ragdolls
-		return DOWNED.MobileHoldSec
-	end
+local function requiredHoldSec(actor: Player, action: string): number
 	local base = HOLD_SEC_BY_ACTION[action] or 0.8
 	if action == "Revive" then
 		local mult = MasteryService.GetBonuses(actor).ReviveSpeedMult
@@ -404,9 +405,16 @@ function DownedInteractionService.Start(survivalRemotes: SurvivalRemoteBundle, c
 
 	-- Custom Opsi B Hybrid Radial Wheel protocol: Drop, HoldStart, HoldCancel, and Confirm
 	survivalRemotes.DownedInteract.OnServerEvent:Connect(
-		function(player: Player, rawCommand: unknown, rawAction: unknown, rawTarget: unknown, rawIsMobile: unknown)
+		function(player: Player, rawCommand: unknown, rawAction: unknown, rawTarget: unknown)
 			if rawCommand == "Drop" then
 				DownedInteractionService.DropCarry(player)
+				return
+			end
+			if rawCommand == "GiveUp" then
+				local char = player.Character
+				if char and char:GetAttribute(LimbConfig.IsAgonyCurlAttribute) == true and not serviceState.FinisherVictims[char] then
+					LimbHealthService.KillCharacterNaturally(char)
+				end
 				return
 			end
 			if rawCommand == "HoldCancel" then
@@ -421,7 +429,6 @@ function DownedInteractionService.Start(survivalRemotes: SurvivalRemoteBundle, c
 			end
 
 			local typedAction = rawAction :: DownedAction
-			local isMobile = rawIsMobile == true
 
 			if rawCommand == "HoldStart" then
 				local actorChar, victim = validateActionTarget(player, rawTarget)
@@ -431,15 +438,30 @@ function DownedInteractionService.Start(survivalRemotes: SurvivalRemoteBundle, c
 				if (typedAction == "Rob" or typedAction == "Execute") and not ZoneService.IsPvpAllowed(actorChar, victim) then
 					return
 				end
+				local prevHold = serviceState.ActiveHolds[player]
+				if
+					prevHold
+					and (prevHold.Victim ~= victim or typedAction ~= "Revive")
+					and prevHold.Victim.Parent
+					and prevHold.Victim:GetAttribute(ATTR.BeingTreatedBy) == tostring(player.UserId)
+				then
+					prevHold.Victim:SetAttribute(ATTR.BeingTreatedBy, "")
+				end
 				serviceState.ActiveHolds[player] = {
 					Action = typedAction,
 					Victim = victim,
 					StartedAt = os.clock(),
-					IsMobile = isMobile,
 				}
-				-- Replicate kneeling triage/rummage pose and freeze patient still while holding Revive
+				-- Set target ref before action attribute so clients and observers resolve the stand goal immediately
 				if typedAction == "Revive" or typedAction == "Rob" then
+					carryTriage.setDownedActionTarget(actorChar, victim)
 					actorChar:SetAttribute(ATTR.DownedActorAction, typedAction)
+				else
+					carryTriage.setDownedActionTarget(actorChar, nil)
+					local cur = actorChar:GetAttribute(ATTR.DownedActorAction)
+					if cur == "Revive" or cur == "Rob" then
+						actorChar:SetAttribute(ATTR.DownedActorAction, "")
+					end
 				end
 				if typedAction == "Revive" then
 					victim:SetAttribute(ATTR.BeingTreatedBy, tostring(player.UserId))
@@ -459,13 +481,12 @@ function DownedInteractionService.Start(survivalRemotes: SurvivalRemoteBundle, c
 				return
 			end
 
-			local reqSec = requiredHoldSec(player, typedAction, isMobile)
-			if hold and hold.Action == typedAction and hold.Victim == victim then
-				local elapsed = os.clock() - hold.StartedAt
-				if elapsed < reqSec * 0.65 then
-					return
-				end
-			elseif not isMobile then
+			local reqSec = requiredHoldSec(player, typedAction)
+			if not hold or hold.Action ~= typedAction or hold.Victim ~= victim then
+				return
+			end
+			-- Small slack absorbs network jitter between HoldStart and Confirm
+			if os.clock() - hold.StartedAt < reqSec * 0.85 then
 				return
 			end
 

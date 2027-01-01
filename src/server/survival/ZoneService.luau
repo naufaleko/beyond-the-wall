@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RigUtils = require(Shared:WaitForChild("RigUtils"))
 local SurvivalShared = Shared:WaitForChild("survival")
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
+local TutorialConfig = require(SurvivalShared:WaitForChild("TutorialConfig"))
 local ZoneConfig = require(SurvivalShared:WaitForChild("ZoneConfig"))
 
 local LimbHealthService = require(script.Parent.Parent:WaitForChild("LimbHealthService"))
@@ -31,11 +32,19 @@ export type ZoneChangedListener = (character: Model, newZoneId: ZoneId, previous
 
 local ATTR = SurvivalTypes.Attributes
 local SHELTER_HEAL_TICK_SEC = 1.0
+local SHELTER_HEAL_COMBAT_PAUSE_SEC = 10.0
 local NPC_RESCAN_SEC = 2.0
+
+export type DuelRingVolume = {
+	Id: string,
+	CFrame: CFrame,
+	HalfSize: Vector3,
+}
 
 local ZoneService = {}
 
 local zoneVolumes: { BasePart } = {}
+local duelRingVolumes: { [string]: DuelRingVolume } = {}
 local characterZones: { [Model]: ZoneId } = {}
 local trackedNpcs: { [Model]: boolean } = {}
 local listeners: { ZoneChangedListener } = {}
@@ -139,13 +148,61 @@ function ZoneService.GetCharacterZoneId(character: Model): ZoneId
 	return ZoneService.GetCharacterZone(character).Id
 end
 
+function ZoneService.RegisterDuelRing(def: DuelRingVolume)
+	duelRingVolumes[def.Id] = def
+end
+
+function ZoneService.GetDuelRingAt(position: Vector3): string?
+	for id, ring in duelRingVolumes do
+		local lp = ring.CFrame:PointToObjectSpace(position)
+		if math.abs(lp.X) <= ring.HalfSize.X and math.abs(lp.Y) <= ring.HalfSize.Y and math.abs(lp.Z) <= ring.HalfSize.Z then
+			return id
+		end
+	end
+	return nil
+end
+
+function ZoneService.GetCharacterDuelRingId(character: Model): string?
+	local pos = getCharacterPosition(character)
+	if not pos then
+		return nil
+	end
+	return ZoneService.GetDuelRingAt(pos)
+end
+
+function ZoneService.AreInSameDuelRing(charA: Model, charB: Model): boolean
+	if charA == charB then
+		return false
+	end
+	local ringA = ZoneService.GetCharacterDuelRingId(charA)
+	if not ringA then
+		return false
+	end
+	return ZoneService.GetCharacterDuelRingId(charB) == ringA
+end
+
 function ZoneService.IsInSafeShelter(character: Model): boolean
 	return ZoneService.GetCharacterZone(character).Id == "SafeShelter"
 end
 
--- Matches SurvivalTypes.CombatHooks.IsPvpAllowed; NPC victims stay hittable everywhere unless sharing a squad PartyId
+-- Reads the replicated attribute because BountyCrimeService already depends on this module
+function ZoneService.IsOutlaw(player: Player): boolean
+	local wanted = player:GetAttribute(ATTR.WantedLevel)
+	return typeof(wanted) == "number" and wanted > 0
+end
+
+-- Matches SurvivalTypes.CombatHooks.IsPvpAllowed; duel rings allow PvP even inside SafeShelter or same party
 function ZoneService.IsPvpAllowed(attackerChar: Model, victimChar: Model): boolean
+	if not attackerChar or not victimChar then
+		return false
+	end
 	if attackerChar == victimChar then
+		return true
+	end
+	if victimChar:GetAttribute("InvulnerableNpc") == true or victimChar:GetAttribute("ShelterNpcShopId") ~= nil then
+		return false
+	end
+	if ZoneService.AreInSameDuelRing(attackerChar, victimChar) then
 		return true
 	end
 	if RigUtils.AreInSameParty(attackerChar, victimChar) then
@@ -157,10 +214,12 @@ function ZoneService.IsPvpAllowed(attackerChar: Model, victimChar: Model): boole
 	end
 	local attackerZone = ZoneService.GetCharacterZone(attackerChar)
 	local victimZone = ZoneService.GetCharacterZone(victimChar)
-	if not attackerZone.PvpEnabled or not victimZone.PvpEnabled then
-		return false
+	if attackerZone.PvpEnabled and victimZone.PvpEnabled then
+		return true
 	end
-	return true
+	-- The Shelter protects lawful players from each other, but never an Outlaw or an Outlaw's targets
+	local attackerPlayer = Players:GetPlayerFromCharacter(attackerChar)
+	return attackerPlayer ~= nil and (ZoneService.IsOutlaw(attackerPlayer) or ZoneService.IsOutlaw(victimPlayer))
 end
 
 -- Players' characters plus tracked IsInjuryNPC models; other survival services use this as their character registry
@@ -238,11 +297,29 @@ end
 -- Players only: NPC dummies spawn beside the player inside the Shelter and must keep bleeding for trauma tests
 local function stepShelterHealing(elapsed: number)
 	for character, zoneId in characterZones do
-		if not character.Parent or Players:GetPlayerFromCharacter(character) == nil then
+		local player = Players:GetPlayerFromCharacter(character)
+		if not character.Parent or player == nil then
+			continue
+		end
+		-- Passive healing would undo every hit and every Downed state in a Shelter fight
+		if ZoneService.IsOutlaw(player) then
+			continue
+		end
+		local lastAttacker, lastAttackAt = LimbHealthService.GetLastAttacker(character)
+		if lastAttacker and ZoneService.IsOutlaw(lastAttacker) and (os.clock() - lastAttackAt) <= SHELTER_HEAL_COMBAT_PAUSE_SEC then
 			continue
 		end
 		local zone = ZoneConfig.GetZone(zoneId)
 		if zone.PassiveHealRate <= 0.0 or not LimbHealthService.IsTracked(character) then
+			continue
+		end
+		-- Pause Safe Shelter regen during Heal tutorial steps so practice wounds stay treatable
+		if player:GetAttribute(TutorialConfig.PauseShelterHealAttribute) == true then
+			LimbHealthService.StopBleeding(character)
+			continue
+		end
+		-- Pause Safe Shelter regen inside sparring pits so duels can resolve cleanly
+		if ZoneService.GetCharacterDuelRingId(character) ~= nil then
 			continue
 		end
 		local amount = zone.PassiveHealRate * elapsed

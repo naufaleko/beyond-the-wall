@@ -27,7 +27,7 @@ end)()
 local LEGACY_QUADRUPED_HOUND_SPEC: SpeciesJointSpec = {
 	IsBipedal = false,
 	HipHeight = 2.60,
-	UpperTorsoBlenderCenter = Vector3.new(0.0, 0.3429, 1.06),
+	UpperTorsoBlenderCenter = Vector3.new(0.0, 0.3075, 1.06),
 	Waist = Vector3.new(0.0, 0.05, 0.25),
 	Neck = Vector3.new(0.0, 0.32, -2.28),
 	TailJoint = Vector3.new(0.0, 0.08, 2.28),

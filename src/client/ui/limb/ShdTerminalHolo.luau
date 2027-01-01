@@ -8,9 +8,9 @@ local ShdHoloPlane3D = require(script.Parent.Parent:WaitForChild("ShdHoloPlane3D
 
 local BIND = "ShdTerminalHoloFollow"
 local DISTANCE = 6
-local CANVAS_HEIGHT = 900
--- Screen area the panel covers; the avatar owns the left third (TOP=0.145 keeps tilted top-right unclipped)
-local LEFT, RIGHT, TOP, BOTTOM = 0.38, 0.94, 0.145, 0.94
+local CANVAS_HEIGHT = 660
+-- Screen area the panel covers; avatar owns left third (TOP=0.105 keeps tilted top-right unclipped)
+local LEFT, RIGHT, TOP, BOTTOM = 0.34, 0.96, 0.105, 0.95
 
 local ShdTerminalHolo = {}
 
@@ -29,8 +29,9 @@ function ShdTerminalHolo.Attach(vigRoot: Frame, rail: Frame?, workspaceFrame: Fr
 
 	workspaceFrame.Parent = holo.Root
 	if rail then
+		-- Reserve 92px on the top-right header for the ScreenGuide button so it never covers pane controls.
 		rail.Position = UDim2.fromOffset(8, 8)
-		rail.Size = UDim2.new(1, -16, 0, 44)
+		rail.Size = UDim2.new(1, -108, 0, 44)
 		rail.Parent = holo.Root
 	end
 
@@ -54,8 +55,8 @@ function ShdTerminalHolo.Attach(vigRoot: Frame, rail: Frame?, workspaceFrame: Fr
 		local my = math.clamp(mouse.Y / math.max(view.Y, 1) - 0.5, -0.5, 0.5)
 		local open = math.clamp((os.clock() - shownAt) / 0.4, 0, 1)
 		local swing = (1 - open) ^ 3
-		-- Right edge leans toward the viewer and swings into place on open
-		local yaw = math.rad(-12 - 30 * swing + 4 * mx)
+		-- Right edge leans slightly toward the viewer while keeping the left side large and readable
+		local yaw = math.rad(-8 - 26 * swing + 3 * mx)
 		local offset = CFrame.new(((LEFT + RIGHT) / 2 - 0.5) * width, (0.5 - (TOP + BOTTOM) / 2) * height, -DISTANCE)
 		holo:SetTransform(camera.CFrame * offset * CFrame.Angles(math.rad(3 * my), yaw, 0) * CFrame.Angles(0, math.pi, 0), size)
 	end

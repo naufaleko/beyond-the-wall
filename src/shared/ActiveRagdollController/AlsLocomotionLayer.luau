@@ -16,6 +16,7 @@ local RagdollConfig = require(Shared:WaitForChild("RagdollConfig"))
 local RigUtils = require(Shared:WaitForChild("RigUtils"))
 local ProceduralArmIK = require(Shared:WaitForChild("ProceduralArmIK"))
 local ProceduralFootIK = require(Shared:WaitForChild("ProceduralFootIK"))
+local AlsObserver = require(Shared:WaitForChild("AlsController"):WaitForChild("AlsObserver"))
 local WeaponAnimations = require(Shared:WaitForChild("WeaponAnimations"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local SurvivalShared = Shared:WaitForChild("survival")
@@ -834,6 +835,9 @@ end
 function ActiveRagdollController:_stepAlsPostWeaponPass(dt: number, worldActionActive: boolean)
 	local alsCfg = RagdollConfig.AlsLocomotion
 	if not alsCfg.Enabled or self.IsLocalPlayer or self.Character:GetAttribute("ALSStance") ~= nil then
+		if self.AlsObserver then
+			self.AlsObserver:release()
+		end
 		if self.FootIK then
 			self.FootIK:ResetTerrainState()
 		end
@@ -844,10 +848,15 @@ function ActiveRagdollController:_stepAlsPostWeaponPass(dt: number, worldActionA
 	if
 		self.InternalState ~= "ActiveWalk"
 		or self.IsCrawling
+		or (self.Humanoid and (self.Humanoid.Sit or self.Humanoid.SeatPart ~= nil))
+		or self.Character:GetAttribute("IsDrivingVehicle") == true
 		or (self.IsActiveWalkLimpTuned and self.EffectiveLimpSide ~= "None")
 		or self:_hasLowerBodyWorldOverride()
 		or self:_hasLowerBodyCombatOverride()
 	then
+		if self.AlsObserver then
+			self.AlsObserver:release()
+		end
 		if self.FootIK then
 			self.FootIK:ResetTerrainState()
 		end
@@ -895,6 +904,14 @@ function ActiveRagdollController:_stepAlsPostWeaponPass(dt: number, worldActionA
 		if maxDist <= 0 or (cam and (cam.CFrame.Position - rootPart.Position).Magnitude > maxDist) then
 			runTerrainIk = false
 		end
+	end
+
+	-- Players solve their own legs on their client; repeat that solve here so their stops and steps look the same
+	local runAlsObserver = runTerrainIk and IS_CLIENT and not self.IsLocalPlayer and Players:GetPlayerFromCharacter(self.Character) ~= nil
+	if runAlsObserver then
+		runTerrainIk = false
+	elseif self.AlsObserver then
+		self.AlsObserver:release()
 	end
 
 	local rootExtraOffset = CFrame.Angles(leanPitch * 0.36, warpYaw, bankRoll * 0.50)
@@ -987,6 +1004,13 @@ function ActiveRagdollController:_stepAlsPostWeaponPass(dt: number, worldActionA
 			joints.Root,
 			rootExtraOffset * CFrame.new(localPelvisDelta)
 		)
+	end
+
+	if runAlsObserver then
+		if not self.AlsObserver then
+			self.AlsObserver = AlsObserver.new(self.Character)
+		end
+		self.AlsObserver:step(dt, not self:_isCharacterGrounded())
 	end
 
 	-- Unarmed upper-body counter-warp, acceleration lean, and subtle camera look gaze (skip when upper-body medical/world action animates torso)

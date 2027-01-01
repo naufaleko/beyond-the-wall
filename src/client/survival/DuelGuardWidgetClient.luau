@@ -224,8 +224,9 @@ local function buildRadialArcBillboard(): (
 		aCorner.CornerRadius = UDim.new(1, 0)
 		aCorner.Parent = arrow
 		local aStroke = Instance.new("UIStroke")
-		aStroke.Thickness = 1.6
+		aStroke.Thickness = 1.4
 		aStroke.Color = COLOR_BG
+		aStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		aStroke.Parent = arrow
 
 		threatArrows[dir] = arrow
@@ -349,9 +350,14 @@ local function buildRadialArcBillboard(): (
 	offHandTag.Visible = false
 	offHandTag.ZIndex = 7
 	offHandTag.Parent = root
+	local ohCorner = Instance.new("UICorner")
+	ohCorner.CornerRadius = UDim.new(0, 3)
+	ohCorner.Parent = offHandTag
 	local ohStroke = Instance.new("UIStroke")
 	ohStroke.Thickness = 1.0
 	ohStroke.Color = COLOR_AMBER
+	ohStroke.Transparency = 0.25
+	ohStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	ohStroke.Parent = offHandTag
 
 	local parryTag = Instance.new("TextLabel")
@@ -360,16 +366,22 @@ local function buildRadialArcBillboard(): (
 	parryTag.Position = UDim2.new(0.5, 0, 0, 6)
 	parryTag.Size = UDim2.fromOffset(108, 22)
 	parryTag.BackgroundColor3 = COLOR_PARRY
+	parryTag.BackgroundTransparency = 0.06
 	parryTag.TextColor3 = COLOR_BG
 	parryTag.Font = Enum.Font.RobotoMono
-	parryTag.TextSize = 12
+	parryTag.TextSize = 11
 	parryTag.Text = "PARRY"
 	parryTag.Visible = false
 	parryTag.ZIndex = 7
 	parryTag.Parent = root
+	local tagCorner = Instance.new("UICorner")
+	tagCorner.CornerRadius = UDim.new(0, 3)
+	tagCorner.Parent = parryTag
 	local tagStroke = Instance.new("UIStroke")
-	tagStroke.Thickness = 1.2
+	tagStroke.Thickness = 1.0
 	tagStroke.Color = COLOR_BG
+	tagStroke.Transparency = 0.2
+	tagStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	tagStroke.Parent = parryTag
 
 	-- Diegetic bottom Enemy Stamina Arc nestled cleanly beneath the Guard Wheel
@@ -412,9 +424,14 @@ local function buildRadialArcBillboard(): (
 	energyBadge.Visible = false
 	energyBadge.ZIndex = 9
 	energyBadge.Parent = root
+	local ebCorner = Instance.new("UICorner")
+	ebCorner.CornerRadius = UDim.new(0, 3)
+	ebCorner.Parent = energyBadge
 	local ebStroke = Instance.new("UIStroke")
-	ebStroke.Thickness = 1.2
+	ebStroke.Thickness = 1.1
 	ebStroke.Color = COLOR_THREAT
+	ebStroke.Transparency = 0.25
+	ebStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	ebStroke.Parent = energyBadge
 
 	return billboard, innerSectors, outerSectors, threatArrows, notch, contractRing, contractStroke, parryTag, shieldBreakBadge, shieldLabel, offHandTag, energyArcSegments, energyBadge, ebStroke
@@ -427,8 +444,10 @@ local function buildDuelHudScreenGui(): (
 	Frame,
 	TextLabel,
 	TextLabel,
+	Frame,
 	TextLabel,
-	UIStroke,
+	Frame,
+	Frame,
 	TextLabel,
 	Frame,
 	UIStroke
@@ -454,8 +473,10 @@ local function buildDuelHudScreenGui(): (
 	cardCorner.CornerRadius = UDim.new(0, 8)
 	cardCorner.Parent = stamCard
 	local cardStroke = Instance.new("UIStroke")
-	cardStroke.Thickness = 1.4
+	cardStroke.Thickness = 1.2
 	cardStroke.Color = Color3.fromRGB(64, 70, 78)
+	cardStroke.Transparency = 0.45
+	cardStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	cardStroke.Parent = stamCard
 
 	local stamLabel = Instance.new("TextLabel")
@@ -503,30 +524,98 @@ local function buildDuelHudScreenGui(): (
 	fillCorner.CornerRadius = UDim.new(0, 4)
 	fillCorner.Parent = fill
 
-	-- Top-center combat callout chip (Parry / Block / Combo / Shield Break) in sharp SHD FUI style
+	-- Top-center combat callout strip (Option 2 Diegetic Scrim: gradient scrim + hairline ticks + diamond pips)
+	local calloutWrap = Instance.new("Frame")
+	calloutWrap.Name = "DuelCallout"
+	calloutWrap.AnchorPoint = Vector2.new(0.5, 0)
+	calloutWrap.Position = UDim2.new(0.5, 0, 0, 74)
+	calloutWrap.Size = UDim2.fromOffset(0, 30)
+	calloutWrap.AutomaticSize = Enum.AutomaticSize.X
+	calloutWrap.BackgroundColor3 = COLOR_BG
+	calloutWrap.BackgroundTransparency = 0
+	calloutWrap.BorderSizePixel = 0
+	calloutWrap.Visible = false
+	calloutWrap.Parent = gui
+
+	local scrimGrad = Instance.new("UIGradient")
+	scrimGrad.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0.0, 1.0),
+		NumberSequenceKeypoint.new(0.18, 0.20),
+		NumberSequenceKeypoint.new(0.82, 0.20),
+		NumberSequenceKeypoint.new(1.0, 1.0),
+	})
+	scrimGrad.Parent = calloutWrap
+
+	local topHairline = Instance.new("Frame")
+	topHairline.Size = UDim2.new(1, 0, 0, 1)
+	topHairline.Position = UDim2.fromOffset(0, 0)
+	topHairline.BackgroundColor3 = COLOR_ACTIVE
+	topHairline.BackgroundTransparency = 0.84
+	topHairline.BorderSizePixel = 0
+	topHairline.Parent = calloutWrap
+	scrimGrad:Clone().Parent = topHairline
+
+	local botHairline = Instance.new("Frame")
+	botHairline.AnchorPoint = Vector2.new(0, 1)
+	botHairline.Size = UDim2.new(1, 0, 0, 1)
+	botHairline.Position = UDim2.fromScale(0, 1)
+	botHairline.BackgroundColor3 = COLOR_ACTIVE
+	botHairline.BackgroundTransparency = 0.84
+	botHairline.BorderSizePixel = 0
+	botHairline.Parent = calloutWrap
+	scrimGrad:Clone().Parent = botHairline
+
+	local callRow = Instance.new("Frame")
+	callRow.Name = "Row"
+	callRow.Size = UDim2.fromOffset(0, 30)
+	callRow.AutomaticSize = Enum.AutomaticSize.X
+	callRow.BackgroundTransparency = 1
+	callRow.Parent = calloutWrap
+
+	local callPad = Instance.new("UIPadding")
+	callPad.PaddingLeft = UDim.new(0, 26)
+	callPad.PaddingRight = UDim.new(0, 26)
+	callPad.Parent = callRow
+
+	local callLayout = Instance.new("UIListLayout")
+	callLayout.FillDirection = Enum.FillDirection.Horizontal
+	callLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	callLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+	callLayout.Padding = UDim.new(0, 10)
+	callLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	callLayout.Parent = callRow
+
+	local callDiaLeft = Instance.new("Frame")
+	callDiaLeft.Name = "DiamondLeft"
+	callDiaLeft.LayoutOrder = 1
+	callDiaLeft.Size = UDim2.fromOffset(6, 6)
+	callDiaLeft.Rotation = 45
+	callDiaLeft.BackgroundColor3 = COLOR_AMBER
+	callDiaLeft.BorderSizePixel = 0
+	callDiaLeft.Parent = callRow
+
 	local callout = Instance.new("TextLabel")
-	callout.Name = "DuelCallout"
-	callout.AnchorPoint = Vector2.new(0.5, 0)
-	callout.Position = UDim2.new(0.5, 0, 0, 76)
-	callout.Size = UDim2.fromOffset(0, 32)
+	callout.Name = "Text"
+	callout.LayoutOrder = 2
+	callout.Size = UDim2.fromOffset(0, 26)
 	callout.AutomaticSize = Enum.AutomaticSize.X
-	callout.BackgroundColor3 = COLOR_BG
-	callout.BackgroundTransparency = 0.08
+	callout.BackgroundTransparency = 1
 	callout.BorderSizePixel = 0
 	callout.Font = Enum.Font.RobotoMono
-	callout.TextSize = 14
+	callout.TextSize = 13
 	callout.TextColor3 = COLOR_ACTIVE
 	callout.Text = ""
-	callout.Visible = false
-	callout.Parent = gui
-	local callPad = Instance.new("UIPadding")
-	callPad.PaddingLeft = UDim.new(0, 14)
-	callPad.PaddingRight = UDim.new(0, 14)
-	callPad.Parent = callout
-	local callStroke = Instance.new("UIStroke")
-	callStroke.Thickness = 1.2
-	callStroke.Color = COLOR_AMBER
-	callStroke.Parent = callout
+	ShdUiTheme.StyleHoloText(callout, 0.58)
+	callout.Parent = callRow
+
+	local callDiaRight = Instance.new("Frame")
+	callDiaRight.Name = "DiamondRight"
+	callDiaRight.LayoutOrder = 3
+	callDiaRight.Size = UDim2.fromOffset(6, 6)
+	callDiaRight.Rotation = 45
+	callDiaRight.BackgroundColor3 = COLOR_AMBER
+	callDiaRight.BorderSizePixel = 0
+	callDiaRight.Parent = callRow
 
 	-- Desktop contextual keybind hint pill in sharp FUI style (hidden on Touch-only devices)
 	local hintPill = Instance.new("TextLabel")
@@ -535,17 +624,22 @@ local function buildDuelHudScreenGui(): (
 	hintPill.Position = UDim2.new(0.5, 0, 1, -56)
 	hintPill.Size = UDim2.fromOffset(454, 26)
 	hintPill.BackgroundColor3 = COLOR_BG
-	hintPill.BackgroundTransparency = 0.10
+	hintPill.BackgroundTransparency = 0.14
 	hintPill.BorderSizePixel = 0
 	hintPill.Font = Enum.Font.RobotoMono
 	hintPill.TextSize = 12
 	hintPill.TextColor3 = COLOR_ACTIVE
-	hintPill.Text = "[Tab / LeftAlt / MMB] DUEL LOCK-ON"
+	hintPill.Text = "[LeftAlt / MMB] DUEL LOCK-ON"
 	hintPill.Visible = false
 	hintPill.Parent = gui
+	local hintCorner = Instance.new("UICorner")
+	hintCorner.CornerRadius = UDim.new(0, 3)
+	hintCorner.Parent = hintPill
 	local hintStroke = Instance.new("UIStroke")
 	hintStroke.Thickness = 1.0
 	hintStroke.Color = Color3.fromRGB(54, 65, 82)
+	hintStroke.Transparency = 0.35
+	hintStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	hintStroke.Parent = hintPill
 
 	-- Brief golden screen-edge flash when enemy enters Shield Break
@@ -564,7 +658,7 @@ local function buildDuelHudScreenGui(): (
 	edgeStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	edgeStroke.Parent = edgeFlash
 
-	return gui, stamCard, cardStroke, fill, stamLabel, guardText, callout, callStroke, hintPill, edgeFlash, edgeStroke
+	return gui, stamCard, cardStroke, fill, stamLabel, guardText, calloutWrap, callout, callDiaLeft, callDiaRight, hintPill, edgeFlash, edgeStroke
 end
 
 local function buildLowEnergyVignetteGui(): (ScreenGui, { Frame })
@@ -616,7 +710,7 @@ end
 function DuelGuardWidgetClient.new(): DuelGuardWidgetClient
 	local billboard, innerSectors, outerSectors, threatArrows, notch, contractRing, contractStroke, parryTag, shieldBreakBadge, shieldLabel, offHandTag, energyArcSegments, energyBadge, ebStroke =
 		buildRadialArcBillboard()
-	local hudGui, stamCard, cardStroke, stamFill, stamLabel, guardText, calloutLabel, calloutStroke, hintPill, edgeFlash, edgeStroke =
+	local hudGui, stamCard, cardStroke, stamFill, stamLabel, guardText, calloutWrap, calloutLabel, callDiaLeft, callDiaRight, hintPill, edgeFlash, edgeStroke =
 		buildDuelHudScreenGui()
 	local vignetteGui, vignetteEdges = buildLowEnergyVignetteGui()
 
@@ -1110,21 +1204,21 @@ function DuelGuardWidgetClient.new(): DuelGuardWidgetClient
 			billboard.Enabled = true
 		end
 
-		if calloutLabel.Visible and now >= calloutHideAt then
-			calloutLabel.Visible = false
+		if calloutWrap.Visible and now >= calloutHideAt then
+			calloutWrap.Visible = false
 		end
 
 		if terminalOpen or not guardLayoutSpec.ShowKeyboardHintPill then
 			hintPill.Visible = false
 		elseif lockedTarget ~= nil then
 			hintPill.Visible = true
-			hintPill.Size = UDim2.fromOffset(454, 26)
-			hintPill.Text = "Mouse: Guard | LMB Light | RMB/Q Heavy & Parry | Space Dodge | Tab Unlock"
+			hintPill.Size = UDim2.fromOffset(472, 26)
+			hintPill.Text = "Mouse: Guard | LMB Light | RMB/Q Heavy & Parry | Space Dodge | Alt/MMB Unlock"
 			hintPill.TextColor3 = COLOR_PARRY
 		elseif holdingBladeFlag and hasNearbyTargetFlag then
 			hintPill.Visible = true
-			hintPill.Size = UDim2.fromOffset(296, 26)
-			hintPill.Text = "[Tab / LeftAlt / MMB] DUEL LOCK-ON"
+			hintPill.Size = UDim2.fromOffset(268, 26)
+			hintPill.Text = "[LeftAlt / MMB] DUEL LOCK-ON"
 			hintPill.TextColor3 = COLOR_AMBER
 		else
 			hintPill.Visible = false
@@ -1228,21 +1322,21 @@ function DuelGuardWidgetClient.new(): DuelGuardWidgetClient
 	end
 
 	function self:ShowCallout(text: string, tone: "Parry" | "Block" | "Hit" | "Feint", durationSec: number?)
-		calloutLabel.Text = text
+		calloutLabel.Text = string.upper(text)
+		local toneColor: Color3
 		if tone == "Parry" then
-			calloutStroke.Color = COLOR_PARRY
-			calloutLabel.TextColor3 = COLOR_PARRY
+			toneColor = COLOR_PARRY
 		elseif tone == "Block" then
-			calloutStroke.Color = COLOR_BLOCK
-			calloutLabel.TextColor3 = COLOR_BLOCK
+			toneColor = COLOR_BLOCK
 		elseif tone == "Hit" then
-			calloutStroke.Color = COLOR_THREAT
-			calloutLabel.TextColor3 = Color3.fromRGB(255, 166, 158)
+			toneColor = Color3.fromRGB(255, 138, 132)
 		else
-			calloutStroke.Color = COLOR_AMBER
-			calloutLabel.TextColor3 = COLOR_AMBER
+			toneColor = COLOR_AMBER
 		end
-		calloutLabel.Visible = true
+		calloutLabel.TextColor3 = toneColor
+		callDiaLeft.BackgroundColor3 = toneColor
+		callDiaRight.BackgroundColor3 = toneColor
+		calloutWrap.Visible = true
 		calloutHideAt = os.clock() + (if durationSec and durationSec > 0 then durationSec else 1.15)
 	end
 

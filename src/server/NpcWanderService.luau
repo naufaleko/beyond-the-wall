@@ -422,10 +422,12 @@ local function attachWanderRuntime(npcModel: Model, onRespawnRequested: () -> ()
 				or npcModel:GetAttribute(LimbConfig.IsMortallyDyingAttribute) == true
 			local isHealthyWalk = (internalState == "ActiveWalk") and (not isCrawling) and (limpSide == "None") and (not isAgonyOrDying)
 
-			-- Stay completely still while being Revived / Limb-Reattached, or during 1.0s gunshot pain stumble clutching wound
+			-- Stay still while being treated or clutching gunshot pain without calling MoveTo(self), which spins on knockback.
 			if beingTreated or inPainStumble then
-				npcHumanoid:MoveTo(rootPart.Position)
-				npcHumanoid.WalkSpeed = 0.0
+				if beingTreated or not controller:GetIsCatchStepping() then
+					npcHumanoid:Move(Vector3.zero, false)
+					npcHumanoid.WalkSpeed = 0.0
+				end
 				if inPainStumble and not wasPainOrTreatmentPaused then
 					showGroan("Argh!", 1.05)
 				end

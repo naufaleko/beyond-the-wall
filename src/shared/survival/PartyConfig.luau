@@ -5,6 +5,7 @@ export type PartyMemberInfo = {
 	Name: string,
 	DisplayName: string,
 	IsLeader: boolean,
+	IsOnline: boolean,
 }
 
 export type PartyStateSnapshot = {
@@ -22,10 +23,22 @@ export type PartyInvitePayload = {
 	ExpiresInSec: number,
 }
 
+export type PartyRejoinOfferPayload = {
+	PartyId: string,
+	LeaderDisplayName: string,
+	PlaceId: number,
+	JobId: string,
+	OnlineCount: number,
+	TotalCount: number,
+}
+
 local PartyConfig = {
 	MaxMembers = 4,
 	InviteExpirySec = 30.0,
 	InviteCooldownSec = 1.2,
+	OfflineRejoinTtlSec = 600,
+	EnemyWorldMarkerMaxDist = 135,
+	EnemyMapMarkerMaxDist = 360,
 	PartyIdAttribute = "PartyId",
 	PartyRoleAttribute = "PartyRole",
 	PartyActionRemoteName = "PartyAction",

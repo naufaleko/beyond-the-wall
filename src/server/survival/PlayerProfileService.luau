@@ -15,8 +15,10 @@ local PerformanceConfig = require(Shared:WaitForChild("PerformanceConfig"))
 local SurvivalShared = Shared:WaitForChild("survival")
 local BackpackConfig = require(SurvivalShared:WaitForChild("BackpackConfig"))
 local JakartaTerrainData = require(SurvivalShared:WaitForChild("JakartaTerrainData"))
+local OnboardingConfig = require(SurvivalShared:WaitForChild("OnboardingConfig"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 local WorkbenchConfig = require(SurvivalShared:WaitForChild("WorkbenchConfig"))
+local CrimeConfig = require(SurvivalShared:WaitForChild("CrimeConfig"))
 local ZoneConfig = require(SurvivalShared:WaitForChild("ZoneConfig"))
 
 local ServerRoot = script.Parent.Parent
@@ -27,6 +29,7 @@ local BountyCrimeService = require(script.Parent:WaitForChild("BountyCrimeServic
 local CloudModelLoader = require(script.Parent:WaitForChild("CloudModelLoader"))
 local MasteryService = require(script.Parent:WaitForChild("MasteryService"))
 local MedicalService = require(script.Parent:WaitForChild("MedicalService"))
+local MissionService = require(script.Parent:WaitForChild("MissionService"))
 local ThrowableService = require(script.Parent:WaitForChild("ThrowableService"))
 local WorkbenchService = require(script.Parent:WaitForChild("WorkbenchService"))
 local ZoneService = require(script.Parent:WaitForChild("ZoneService"))
@@ -47,10 +50,12 @@ type ProfileDocument = {
 	SchemaVersion: number,
 	Meta: ProfileMeta,
 	Mastery: { [string]: any }?,
+	Missions: { [string]: any }?,
 	Backpack: { [string]: any }?,
 	Crime: { [string]: any }?,
 	Medical: { [string]: any }?,
 	Throwables: { [string]: any }?,
+	Onboarding: { [string]: any }?,
 	SuppressorShots: number?,
 	Settings: SavedSettingsData?,
 	WorldResume: SavedWorldResume?,
@@ -76,11 +81,11 @@ type PlayerSession = {
 	LastTransform: CachedTransform?,
 }
 
-local SCHEMA_VERSION = 1
+local SCHEMA_VERSION = 3
 local STORE_NAME = "BeyondTheWall_Profiles"
-local STUDIO_SCOPE = "Studio_v1"
-local LIVE_SCOPE = "Live_v1"
-local MOCK_SCOPE = "Mock_v1"
+local STUDIO_SCOPE = "Studio_v4"
+local LIVE_SCOPE = "Live_v4"
+local MOCK_SCOPE = "Mock_v4"
 local LOCK_LEASE_SEC = 180
 local LOAD_LOCK_RETRIES = 5
 local LOAD_RETRY_WAIT_SEC = 1.25
@@ -192,7 +197,7 @@ local function switchToMockFallback(reason: string)
 	activeScopeLabel = MOCK_SCOPE
 	if not mockWarnedOnce then
 		mockWarnedOnce = true
-		warn("[PlayerProfileService] Studio DataStore unavailable (" .. reason .. "); using in-memory Mock_v1 store.")
+		warn("[PlayerProfileService] Studio DataStore unavailable (" .. reason .. "); using in-memory " .. MOCK_SCOPE .. " store.")
 	end
 	for plr in sessions do
 		if plr.Parent then
@@ -471,6 +476,40 @@ local function syncSettingsToClient(player: Player, settings: SavedSettingsData)
 	end
 end
 
+local ONBOARDING_SEEN_ATTR = "SurvivalOnboardingSeen"
+
+local function exportOnboardingData(player: Player): { Seen: { string } }
+	local seen: { string } = {}
+	local unique: { [string]: boolean } = {}
+	local raw = player:GetAttribute(ONBOARDING_SEEN_ATTR)
+	if typeof(raw) == "string" and raw ~= "" then
+		for id in string.gmatch(raw, "[^,]+") do
+			if OnboardingConfig.IsValidSeenId(id) and not unique[id] then
+				unique[id] = true
+				table.insert(seen, id)
+			end
+		end
+	end
+	return { Seen = seen }
+end
+
+local function applyOnboardingData(player: Player, rawData: unknown)
+	local valid: { string } = {}
+	local unique: { [string]: boolean } = {}
+	if type(rawData) == "table" then
+		local rawSeen = (rawData :: { [string]: any }).Seen
+		if type(rawSeen) == "table" then
+			for _, id in rawSeen :: { any } do
+				if type(id) == "string" and OnboardingConfig.IsValidSeenId(id) and not unique[id] then
+					unique[id] = true
+					table.insert(valid, id)
+				end
+			end
+		end
+	end
+	player:SetAttribute(ONBOARDING_SEEN_ATTR, table.concat(valid, ","))
+end
+
 local function buildLiveSnapshotDocument(
 	player: Player,
 	session: PlayerSession,
@@ -533,10 +572,12 @@ local function buildLiveSnapshotDocument(
 			SaveCount = 1,
 		},
 		Mastery = MasteryService.ExportProfileData(player),
+		Missions = MissionService.ExportProfileData(player),
 		Backpack = BackpackService.ExportProfileData(player),
 		Crime = BountyCrimeService.ExportProfileData(player),
 		Medical = MedicalService.ExportProfileData(player),
 		Throwables = ThrowableService.ExportProfileData(player),
+		Onboarding = exportOnboardingData(player),
 		SuppressorShots = WorkbenchService.GetSuppressorShots(player),
 		Settings = sanitizeSettings(session.Settings),
 		WorldResume = worldResume,
@@ -655,6 +696,13 @@ local function applyDocumentToRuntime(player: Player, session: PlayerSession, do
 	local resume = if doc and not doc.WasCombatLogged then sanitizeWorldResume(doc.WorldResume) else nil
 	local resumedChar: Model? = nil
 
+	local savedWanted = if doc and type(doc.Crime) == "table" then doc.Crime.WantedLevel else nil
+	local isSavedOutlaw = type(savedWanted) == "number" and savedWanted > 0
+	if isSavedOutlaw and (not resume or ZoneConfig.IsInsideSafeShelterPolygon(resume.X, resume.Z)) then
+		local camp = CrimeConfig.OutlawRespawnPosition
+		resume = { X = camp.X, Y = camp.Y, Z = camp.Z, Yaw = 0.0 }
+	end
+
 	-- Reposition outside SafeShelter BEFORE hydrating UnsecuredLoot and wounds so Shelter auto-bank/auto-heal never fires
 	if resume and not session.InitialSpawnHandled then
 		session.InitialSpawnHandled = true
@@ -669,6 +717,7 @@ local function applyDocumentToRuntime(player: Player, session: PlayerSession, do
 
 	-- Mastery must hydrate first so MedCapacityBonus and ArmorEfficiencyMult are active for downstream caps
 	MasteryService.ApplyProfileData(player, if doc then doc.Mastery else nil)
+	MissionService.ApplyProfileData(player, if doc then doc.Missions else nil)
 	BountyCrimeService.ApplyProfileData(player, if doc then doc.Crime else nil)
 	BackpackService.ApplyProfileData(player, if doc then doc.Backpack else nil)
 	if not resume then
@@ -676,6 +725,7 @@ local function applyDocumentToRuntime(player: Player, session: PlayerSession, do
 	end
 	MedicalService.ApplyProfileData(player, if doc then doc.Medical else nil)
 	ThrowableService.ApplyProfileData(player, if doc then doc.Throwables else nil)
+	applyOnboardingData(player, if doc then doc.Onboarding else nil)
 	WorkbenchService.SetSuppressorShots(player, if doc then doc.SuppressorShots else 0)
 
 	if resumedChar and resumedChar.Parent and doc and doc.Body then
@@ -688,7 +738,10 @@ local function applyDocumentToRuntime(player: Player, session: PlayerSession, do
 				toast(
 					player,
 					"Danger",
-					"Previous session ended while Combat-Tagged: unsecured loot dropped and you redeployed at Safe Shelter."
+					string.format(
+						"You left during combat. Your unsecured loot was dropped and you returned to %s.",
+						if isSavedOutlaw then "Smuggler Camp" else "Safe Shelter"
+					)
 				)
 			end
 		end)
@@ -789,17 +842,25 @@ local function loadProfileForPlayer(player: Player)
 
 	if not lockAcquired then
 		-- Session stays Loaded = false, so nothing is ever saved; PlayerRemoving cleans it up
-		player:Kick("Gagal load data, coba join lagi.")
+		player:Kick("Failed to load player data. Please rejoin.")
 		return
 	end
 
-	applyDocumentToRuntime(player, session, loadedDoc)
+	-- Without this an error here would leave ProfileLoaded false and the client waiting forever
+	local applied, applyErr = xpcall(applyDocumentToRuntime, debug.traceback, player, session, loadedDoc)
+	if not applied then
+		warn("[PlayerProfileService] Applying the profile failed: " .. tostring(applyErr))
+		player:Kick("Failed to load player data. Please rejoin.")
+		return
+	end
 	if player.Parent and not player.Character then
 		player:LoadCharacter()
 	end
 	session.Loaded = true
 	session.LastSavedClock = os.clock()
 	if player.Parent then
+		-- True strictly when this player has never saved a profile in this map scope before
+		player:SetAttribute("SurvivalIsFirstJoin", loadedDoc == nil)
 		player:SetAttribute(ATTR.ProfileLoaded, true)
 		player:SetAttribute(ATTR.ProfileStoreScope, activeScopeLabel)
 	end
@@ -807,6 +868,7 @@ end
 
 local function cleanupAllRuntimeServices(player: Player)
 	MasteryService.CleanupPlayer(player)
+	MissionService.CleanupPlayer(player)
 	BackpackService.CleanupPlayer(player)
 	BountyCrimeService.CleanupPlayer(player)
 	MedicalService.CleanupPlayer(player)
@@ -877,10 +939,12 @@ function PlayerProfileService.WipeAndResetProfile(player: Player): (boolean, str
 	LimbHealthService.ClearPlayerCombatTag(player)
 
 	MasteryService.ApplyProfileData(player, nil)
+	MissionService.ApplyProfileData(player, nil)
 	BountyCrimeService.ApplyProfileData(player, nil)
 	BackpackService.ApplyProfileData(player, nil)
 	MedicalService.ApplyProfileData(player, nil)
 	ThrowableService.ApplyProfileData(player, nil)
+	player:SetAttribute(ONBOARDING_SEEN_ATTR, "")
 	WorkbenchService.SetSuppressorShots(player, 0)
 	syncSettingsToClient(player, session.Settings)
 
@@ -894,10 +958,12 @@ function PlayerProfileService.WipeAndResetProfile(player: Player): (boolean, str
 			SaveCount = 1,
 		},
 		Mastery = MasteryService.ExportProfileData(player),
+		Missions = MissionService.ExportProfileData(player),
 		Backpack = BackpackService.ExportProfileData(player),
 		Crime = BountyCrimeService.ExportProfileData(player),
 		Medical = MedicalService.ExportProfileData(player),
 		Throwables = ThrowableService.ExportProfileData(player),
+		Onboarding = { Seen = {} },
 		SuppressorShots = 0,
 		Settings = sanitizeSettings(session.Settings),
 		WorldResume = nil,

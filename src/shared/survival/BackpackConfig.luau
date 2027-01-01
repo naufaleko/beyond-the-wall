@@ -39,9 +39,41 @@ export type ArmorItemDef = {
 	CraftMaterialCount: number?,
 }
 
+export type BagItemKind = "Weapon" | "Medical" | "Throwable" | "Material"
+
+export type BagConsumable = {
+	Id: string,
+	Kind: BagItemKind,
+	Attribute: string,
+}
+
+export type BagStack = {
+	Id: string,
+	Kind: BagItemKind,
+	Count: number,
+}
+
 local BackpackConfig = {}
 
 BackpackConfig.MaxHotbarSlots = 5
+
+-- One shared bag: spare weapons, medical items, throwables and loose materials.
+-- Hotbar weapons, worn armor and ammo use no slot.
+BackpackConfig.BagSlots = 20
+BackpackConfig.MaterialStackSize = 5
+BackpackConfig.LoudBagSlots = 15
+BackpackConfig.BagUsedAttribute = "SurvivalBagUsedSlots"
+BackpackConfig.BagCapacityAttribute = "SurvivalBagSlotCapacity"
+
+-- Each of these fits in one slot, because its own carry limit is smaller than a full stack
+BackpackConfig.BagConsumables = table.freeze({
+	{ Id = "Bandage", Kind = "Medical", Attribute = "MedicalBandageCount" },
+	{ Id = "Splint", Kind = "Medical", Attribute = "MedicalSplintCount" },
+	{ Id = "FieldMedkit", Kind = "Medical", Attribute = "MedicalMedkitCount" },
+	{ Id = "DecoyCan", Kind = "Throwable", Attribute = "SurvivalDecoyCanCount" },
+	{ Id = "AcidVial", Kind = "Throwable", Attribute = "SurvivalAcidVialCount" },
+	{ Id = "ShockBomb", Kind = "Throwable", Attribute = "ThrowableShockCount" },
+}) :: { BagConsumable }
 
 -- Desperate survivor starter loadout: Cleaver + 1 loaded .45 Pistol (12 in mag, 0 reserve); other guns unlock via crafting
 BackpackConfig.DefaultHotbar = table.freeze({
@@ -119,6 +151,28 @@ BackpackConfig.Weapons = table.freeze({
 		TearLabel = 24,
 		RangeLabel = "6.6m",
 	}) :: WeaponCatalogEntry,
+	TacticalCombatKnife = table.freeze({
+		WeaponId = "TacticalCombatKnife",
+		DisplayName = "TACTICAL COMBAT KNIFE",
+		ShortCode = "KNF",
+		RoleTag = "ULTRA-FAST BLADE",
+		IsMelee = true,
+		StarterOwned = false,
+		DamageLabel = 11,
+		TearLabel = 16,
+		RangeLabel = "5.6m",
+	}) :: WeaponCatalogEntry,
+	ScrapGreatHammer = table.freeze({
+		WeaponId = "ScrapGreatHammer",
+		DisplayName = "SCRAP GREAT HAMMER",
+		ShortCode = "GHM",
+		RoleTag = "HEAVY ARMOR BREAKER",
+		IsMelee = true,
+		StarterOwned = false,
+		DamageLabel = 24,
+		TearLabel = 38,
+		RangeLabel = "8.4m",
+	}) :: WeaponCatalogEntry,
 	BlockSMG = table.freeze({
 		WeaponId = "BlockSMG",
 		DisplayName = "SMG-9 TACTICAL",
@@ -183,7 +237,7 @@ BackpackConfig.Weapons = table.freeze({
 		WeaponId = "Greatsword",
 		DisplayName = "SOLARIS BLADE",
 		ShortCode = "SLR",
-		RoleTag = "GREATSWORD // SOLAR",
+		RoleTag = "GREATSWORD - SOLAR",
 		IsMelee = true,
 		StarterOwned = false,
 		DamageLabel = 29,
@@ -194,7 +248,7 @@ BackpackConfig.Weapons = table.freeze({
 		WeaponId = "Warhammer",
 		DisplayName = "FORGEBREAKER",
 		ShortCode = "FRG",
-		RoleTag = "WARHAMMER // PYRO",
+		RoleTag = "WARHAMMER - PYRO",
 		IsMelee = true,
 		StarterOwned = false,
 		DamageLabel = 39,
@@ -205,7 +259,7 @@ BackpackConfig.Weapons = table.freeze({
 		WeaponId = "Halberd",
 		DisplayName = "TEMPEST LANCE",
 		ShortCode = "TMP",
-		RoleTag = "HALBERD // STORM",
+		RoleTag = "HALBERD - STORM",
 		IsMelee = true,
 		StarterOwned = false,
 		DamageLabel = 27,
@@ -216,7 +270,7 @@ BackpackConfig.Weapons = table.freeze({
 		WeaponId = "TwinKatanas",
 		DisplayName = "OVERRIDE TWINS",
 		ShortCode = "OVR",
-		RoleTag = "DUAL BLADE // ASTRAL",
+		RoleTag = "DUAL BLADE - ASTRAL",
 		IsMelee = true,
 		StarterOwned = false,
 		DamageLabel = 23,
@@ -259,36 +313,36 @@ BackpackConfig.Materials = table.freeze({
 		DisplayName = "Scrap Receiver & Parts",
 		Tier = 1,
 		SellGold = 22,
-		Description = "Milled steel receiver housing and pins pried from urban salvage crates.",
+		Description = "Milled steel receiver housing and pins scavenged from scattered scrap metal piles.",
 		OriginKind = "City",
-		OriginHint = "Focus Scan [C] Salvage Crate: Ruko Pasar Minggu, Wrecked Pickup, or Bandit Rob.",
+		OriginHint = "Search scattered Scrap Metal Piles across Ring 1 & Ring 2 (outside Safe Shelter, rivers, and Volcanic Ground Zero).",
 	}) :: LootMaterialDef,
 	TemperedSpring_T1 = table.freeze({
 		MaterialId = "TemperedSpring_T1",
 		DisplayName = "Tempered Spring Set",
 		Tier = 1,
 		SellGold = 26,
-		Description = "High-tension recoil springs and firing pins recovered from city caches.",
+		Description = "High-tension recoil springs and firing pins recovered from messy scrap metal piles.",
 		OriginKind = "City",
-		OriginHint = "Focus Scan [C] Salvage Crate: Breached Kampung 2F Houses & Wrecked Minibus.",
+		OriginHint = "Search scattered Scrap Metal Piles across Ring 1 & Ring 2 (streets, ruins, and roadside wreckage).",
 	}) :: LootMaterialDef,
 	SalvagedPowder_T1 = table.freeze({
 		MaterialId = "SalvagedPowder_T1",
 		DisplayName = "Salvaged Propellant",
 		Tier = 1,
 		SellGold = 24,
-		Description = "Dry nitrocellulose propellant canister used for pressing ammunition and acid charges.",
+		Description = "Dry nitrocellulose propellant canister scavenged from scattered scrap piles for pressing ammo and acid charges.",
 		OriginKind = "City",
-		OriginHint = "Focus Scan [C] Salvage Crate: Contraband Bridge Crates & Tactical Pickups.",
+		OriginHint = "Search scattered Scrap Metal Piles in Ring 1 & Ring 2 (never spawns underwater, in Volcanic zones, or Safe Shelter).",
 	}) :: LootMaterialDef,
 	HeavyAlloyBarrel_T2 = table.freeze({
 		MaterialId = "HeavyAlloyBarrel_T2",
 		DisplayName = "Heavy .50 Barrel Blank",
 		Tier = 2,
 		SellGold = 64,
-		Description = "Thick fluted alloy barrel tube salvaged from military convoy wrecks in high-danger rings.",
+		Description = "Thick fluted alloy barrel tube scavenged from high-tier scrap piles in Ring 2 outskirts.",
 		OriginKind = "City",
-		OriginHint = "Focus Scan [C] High-Risk Crate: Ring 2 Highway Bridges & Ring 3 Scorched Shells.",
+		OriginHint = "Rare drop from scattered Scrap Metal Piles in Ring 2 (Villages, Highway, and Smuggler Gorge dry ground).",
 	}) :: LootMaterialDef,
 	VocalSac_T1 = table.freeze({
 		MaterialId = "VocalSac_T1",
@@ -526,7 +580,7 @@ BackpackConfig.ArmorItems = table.freeze({
 	ShdPatrolVest_T1 = table.freeze({
 		Id = "ShdPatrolVest_T1",
 		Slot = "Chest",
-		DisplayName = "SHD Tactical Vest",
+		DisplayName = "Tactical Vest",
 		Tier = 1,
 		MitigationPct = 12,
 		BonusSummary = "-12% Torso Limb & Vitality Damage",
@@ -613,6 +667,33 @@ end
 
 function BackpackConfig.GetMaterialDef(materialId: string): LootMaterialDef?
 	return (BackpackConfig.Materials :: { [string]: LootMaterialDef })[materialId]
+end
+
+-- Server limits and the bag screen both use this list, so the slots a player sees are the slots that count
+function BackpackConfig.BuildBagStacks(
+	reserveWeapons: { string },
+	unsecuredLoot: { [string]: number },
+	getCount: (attribute: string) -> number
+): { BagStack }
+	local stacks: { BagStack } = {}
+	for _, weaponId in reserveWeapons do
+		table.insert(stacks, { Id = weaponId, Kind = "Weapon", Count = 1 })
+	end
+	for _, item in BackpackConfig.BagConsumables do
+		local count = getCount(item.Attribute)
+		if count > 0 then
+			table.insert(stacks, { Id = item.Id, Kind = item.Kind, Count = count })
+		end
+	end
+	for _, materialId in BackpackConfig.MaterialsOrder do
+		local left = unsecuredLoot[materialId] or 0
+		while left > 0 do
+			local count = math.min(left, BackpackConfig.MaterialStackSize)
+			table.insert(stacks, { Id = materialId, Kind = "Material", Count = count })
+			left -= count
+		end
+	end
+	return stacks
 end
 
 function BackpackConfig.GetArmorDef(armorId: string): ArmorItemDef?

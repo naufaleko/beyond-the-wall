@@ -20,7 +20,6 @@ export type ActiveHold = {
 	Action: DownedAction,
 	Victim: Model,
 	StartedAt: number,
-	IsMobile: boolean,
 }
 
 export type CarrySession = {

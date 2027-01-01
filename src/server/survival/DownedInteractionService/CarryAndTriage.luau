@@ -55,6 +55,20 @@ local function assignGroup(character: Model, group: string, saved: { [BasePart]:
 	end
 end
 
+local function setDownedActionTarget(char: Model, victim: Model?)
+	for _, child in char:GetChildren() do
+		if child.Name == "DownedActionTarget" and child:IsA("ObjectValue") then
+			child:Destroy()
+		end
+	end
+	if victim then
+		local val = Instance.new("ObjectValue")
+		val.Name = "DownedActionTarget"
+		val.Value = victim
+		val.Parent = char
+	end
+end
+
 local function clearActorHold(player: Player)
 	local prev = state.ActiveHolds[player]
 	state.ActiveHolds[player] = nil
@@ -67,6 +81,9 @@ local function clearActorHold(player: Player)
 		local cur = char:GetAttribute(ATTR.DownedActorAction)
 		if cur == "Revive" or cur == "Rob" then
 			char:SetAttribute(ATTR.DownedActorAction, "")
+			setDownedActionTarget(char, nil)
+		elseif cur ~= "Reattach" then
+			setDownedActionTarget(char, nil)
 		end
 	end
 end
@@ -79,6 +96,23 @@ local function setVictimNetworkOwner(victim: Model, owner: Player?)
 			end)
 		end
 	end
+end
+
+-- While a client simulates the drag, the server copy of LowerTorso stays where the drag began.
+-- Rebuild it from the root before the server takes over, or the wakeup snaps the body back there.
+local function resyncLowerTorso(victim: Model)
+	local root = helpers.getRootPart(victim)
+	local lowerTorso = victim:FindFirstChild("LowerTorso")
+	if not root or not lowerTorso or not lowerTorso:IsA("BasePart") then
+		return
+	end
+	local rootJoint = lowerTorso:FindFirstChild("Root")
+	local att0 = if rootJoint and rootJoint:IsA("AnimationConstraint") then rootJoint.Attachment0 else nil
+	local att1 = if rootJoint and rootJoint:IsA("AnimationConstraint") then rootJoint.Attachment1 else nil
+	lowerTorso.CFrame = if att0 and att1 and att0.Parent == root and att1.Parent == lowerTorso
+		then root.CFrame * att0.CFrame * att1.CFrame:Inverse()
+		else root.CFrame
+	lowerTorso.AssemblyLinearVelocity = root.AssemblyLinearVelocity
 end
 
 local function endCarry(session: CarrySession, reason: string?)
@@ -122,6 +156,7 @@ local function endCarry(session: CarrySession, reason: string?)
 		victim:SetAttribute(ATTR.DownedLockOwner, "")
 		-- Restore original physics ownership (Victim player or Server for NPCs)
 		local victimPlayer = Players:GetPlayerFromCharacter(victim)
+		resyncLowerTorso(victim)
 		setVictimNetworkOwner(victim, victimPlayer)
 		if victim:IsDescendantOf(Workspace) and helpers.isAlive(victim) then
 			local stillCritical = victim:GetAttribute(LimbConfig.IsAgonyCurlAttribute) == true
@@ -200,8 +235,11 @@ local function startCarry(rescuer: Player, rescuerChar: Model, victim: Model)
 
 	local handAtt = Instance.new("Attachment")
 	handAtt.Name = "SurvivalCarryHandPoint"
-	handAtt.Position = Vector3.new(0, -grabHand.Size.Y * 0.40, 0)
-	handAtt.Parent = grabHand
+	-- Lives on the root, not the hand: arm swing would jerk the whole body. The carrier's client eases it after the hand.
+	handAtt.Position = rescuerRoot.CFrame:PointToObjectSpace(
+		grabHand.CFrame:PointToWorldSpace(Vector3.new(0, -grabHand.Size.Y * 0.40, 0))
+	)
+	handAtt.Parent = rescuerRoot
 
 	local collarAtt = Instance.new("Attachment")
 	collarAtt.Name = "SurvivalCarryCollarPoint"
@@ -224,7 +262,7 @@ local function startCarry(rescuer: Player, rescuerChar: Model, victim: Model)
 	handAlign.RigidityEnabled = false
 	handAlign.MaxForce = 14000
 	handAlign.MaxVelocity = 110.0
-	handAlign.Responsiveness = 62.0
+	handAlign.Responsiveness = DOWNED.CarryGripResponsiveness
 	handAlign.Parent = victimTorso
 
 	-- Gentle one-way AlignOrientation keeps full-weight dragged torso facing backward without transmitting yaw torque into carrier
@@ -311,6 +349,7 @@ local function doRevive(actor: Player, victim: Model)
 		RagdollRigSetup.SetCharacterMode(victim, "ActiveWalk")
 	end
 	MasteryService.AddXp(actor, "Medic", DOWNED.ReviveMedicXp)
+	actor:SetAttribute(ATTR.LastReviveGivenAt, Workspace:GetServerTimeNow())
 	local medBonuses = MasteryService.GetBonuses(actor)
 	if medBonuses.AdrenalineTriage then
 		if actor.Character then
@@ -342,12 +381,12 @@ local function doRevive(actor: Player, victim: Model)
 end
 
 local function doRob(actor: Player, actorChar: Model, victim: Model, session: DownedSession)
-	if helpers.isInShelter(actorChar) or helpers.isInShelter(victim) then
-		helpers.toast(actor, "Info", "Robbery is not possible inside the Safe Shelter.")
+	if helpers.isShelterProtected(actor, actorChar, victim) then
+		helpers.toast(actor, "Info", "In Safe Shelter you can only rob an Outlaw.")
 		return
 	end
 	if session.Robbed then
-		helpers.toast(actor, "Info", "This satchel is already empty.")
+		helpers.toast(actor, "Info", "This target was already robbed.")
 		return
 	end
 	session.Robbed = true
@@ -371,7 +410,7 @@ local function doRob(actor: Player, actorChar: Model, victim: Model, session: Do
 		stolenAmmo = BackpackService.AddReserveAmmo(actor, aType, rawGive)
 		stolenAmmoLabel = aType
 		if victim:GetAttribute("BanditScavenger") == true then
-			BackpackService.AddMonsterLoot(actor, "ScrapReceiver_T1", 1)
+			BackpackService.AddMaterial(actor, "ScrapReceiver_T1", 1)
 		end
 	end
 	BountyCrimeService.RecordCrimeAction(actor, victim, "Robbery")
@@ -385,13 +424,14 @@ local function doRob(actor: Player, actorChar: Model, victim: Model, session: Do
 	helpers.toast(actor, "Crime", string.format("You robbed %s: +%d Gold%s%s.", helpers.displayName(victim), stolen, ammoSuffix, salvageSuffix))
 	if victimPlayer then
 		local victimAmmoSuffix = if stolenAmmo > 0 then string.format(" | -%d %s Ammo", stolenAmmo, stolenAmmoLabel) else ""
-		helpers.toast(victimPlayer, "Danger", string.format("%s robbed your satchel: -%d Gold%s.", actor.DisplayName, stolen, victimAmmoSuffix))
+		helpers.toast(victimPlayer, "Danger", string.format("%s robbed you: -%d Gold%s.", actor.DisplayName, stolen, victimAmmoSuffix))
 	end
 end
 
 
 	return {
 		ensureCollisionGroups = ensureCollisionGroups,
+		setDownedActionTarget = setDownedActionTarget,
 		clearActorHold = clearActorHold,
 		endCarry = endCarry,
 		startCarry = startCarry,

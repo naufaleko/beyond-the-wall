@@ -27,6 +27,13 @@ type MonsterComponentState = any
 type MonsterRuntime = any
 
 local ATTR = SurvivalTypes.Attributes
+local BAG_FULL_MESSAGE = "Your bag is full. Return to Safe Shelter to store your loot, then come back."
+
+-- Required on use because BackpackService may still be loading when this module is first required
+local function getBagRoom(player: Player, materialId: string): number
+	local BackpackService = require(script.Parent.Parent:WaitForChild("BackpackService"))
+	return BackpackService.GetMaterialRoom(player, materialId)
+end
 
 local function snapPhysicalLootToGround(part: BasePart, originCF: CFrame, excludedModel: Instance?)
 	local rayParams = RaycastParams.new()
@@ -222,7 +229,8 @@ local function spawnPhysicalComponentDrop(
 		away = Vector3.new(0, 1, 0)
 	end
 	local launchDir = (away + Vector3.new(0, 0.95, 0)).Unit
-	local dropMass = math.max(dropPart.Mass, 0.25)
+	-- No minimum mass: a light tendon would leave at 160 studs per second and the loot is lost
+	local dropMass = dropPart.Mass
 	if not atFeet then
 		dropPart:ApplyImpulse(launchDir * (dropMass * 18.0))
 		dropPart:ApplyAngularImpulse(Vector3.new(math.random(-6, 6), math.random(-6, 6), math.random(-6, 6)) * dropMass)
@@ -241,6 +249,10 @@ local function spawnPhysicalComponentDrop(
 	local claimed = false
 	prompt.Triggered:Connect(function(player: Player)
 		if claimed or not dropPart.Parent then
+			return
+		end
+		if getBagRoom(player, def.DropMaterialId) <= 0 then
+			helpers.toast(player, "Danger", BAG_FULL_MESSAGE)
 			return
 		end
 		claimed = true
@@ -348,9 +360,14 @@ local function attachCorpseCarvePrompt(state: MonsterRuntime)
 				return
 			end
 		end
+		local bagRoom = getBagRoom(player, state.Species.CarveMaterialId)
+		if bagRoom <= 0 then
+			helpers.toast(player, "Danger", BAG_FULL_MESSAGE)
+			return
+		end
 		state.CarvesRemaining -= 1
 		local bonuses = MasteryService.GetBonuses(player)
-		local bonusHit = bonuses.CarveBonusChance > 0 and math.random() < bonuses.CarveBonusChance
+		local bonusHit = bagRoom >= 2 and bonuses.CarveBonusChance > 0 and math.random() < bonuses.CarveBonusChance
 		local mult = if bonusHit then 2 else 1
 		local gold = state.Species.CarveGold * mult
 		local xp = state.Species.CarveArtisanXp * mult
@@ -360,6 +377,7 @@ local function attachCorpseCarvePrompt(state: MonsterRuntime)
 			svcState.LootGrantCallback(player, state.Species.CarveMaterialId, mult)
 		end
 		MasteryService.AddXp(player, "Artisan", xp)
+		MasteryService.ReportActivity(player, "Harvest")
 		removeCarveableCorpseComponent(state)
 		helpers.toast(
 			player,
@@ -406,8 +424,9 @@ local function triggerDeath(state: MonsterRuntime, killer: Player?)
 		local nightBonusText = ""
 		if isNightPhase and math.random() < DayNightConfig.NightBonusDropChance then
 			local BackpackService = require(script.Parent.Parent:WaitForChild("BackpackService"))
-			BackpackService.AddUnsecuredMaterial(killer, state.Species.CarveMaterialId, 1)
-			nightBonusText = string.format(" [Night Bonus: +1 %s]", state.Species.CarveMaterialDisplayName)
+			if BackpackService.AddUnsecuredMaterial(killer, state.Species.CarveMaterialId, 1) > 0 then
+				nightBonusText = string.format(" [Night Bonus: +1 %s]", state.Species.CarveMaterialDisplayName)
+			end
 		end
 		helpers.toast(
 			killer,

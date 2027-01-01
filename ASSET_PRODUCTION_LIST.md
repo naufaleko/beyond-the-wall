@@ -1,6 +1,8 @@
 # Asset Production List (3D Models & Animations)
 
-Daftar lengkap aset **3D Model** dan **Animasi** untuk proyek *Beyond the Wall* berdasarkan kode aktual di repo (`WeaponAssets.luau`, `WeaponAnimations.luau`, `WeaponConfig.luau`, `MeleeConfig.luau`, `MonsterConfig.luau`, `MedicalConfig.luau`, `DuelConfig.luau`, dan `SandboxWorldBuilder.luau`).
+Daftar lengkap aset **3D Model** dan **Animasi** untuk proyek *Beyond the Wall* berdasarkan kode aktual di repo (`WeaponAssets.luau`, `PbrSurfaceAppearances.model.json`, `CloudModelLoader.luau`, `WeaponAnimations.luau`, `WeaponConfig.luau`, `MeleeConfig.luau`, `MonsterConfig.luau`, `MedicalConfig.luau`, `DuelConfig.luau`, `HighwayBuilderService.luau`, `JakartaCityPopulator.luau`, `VehicleConfig.luau`, dan `SandboxWorldBuilder.luau`).
+
+> Prompt **Nano Banana 3** dan spesifikasi **Blender 5.2 (`bpy`)** untuk seluruh aset 3D non-senjata (bangunan, tembok, tol, koridor, jembatan, props, kendaraan, vegetasi, batuan, gear medis, dummy, outfit NPC, dan reruntuhan Ring 3) tersedia di [docs/WORLD_ASSETS_NANO_BANANA_BPY_SPECS.md](docs/WORLD_ASSETS_NANO_BANANA_BPY_SPECS.md) dan [docs/JAKARTA_CORRIDOR_BPY_SPEC.md](docs/JAKARTA_CORRIDOR_BPY_SPEC.md).
 
 Legenda Prioritas:
 - **P0**: Paling berdampak langsung ke visual & rasa main saat ini (masih pakai balok / prosedural).
@@ -14,11 +16,12 @@ Legenda Prioritas:
 
 | Kategori | Sudah Jadi | Belum Dibuat | Catatan |
 | --- | ---: | ---: | --- |
-| **3D Model Senjata** | 5 selesai | 1 model gameplay menunggu mesh + 8 kandidat firearm | 5 aset yang sudah jadi tetap berstatus Done; `FrontierRifle` sudah ada di gameplay tetapi masih memakai model Part sederhana |
-| **3D Model Monster + Komponen** | 2 spesies + 16 komponen/drop | 0 P0/P1 (+1 P3 boss) | Mutated Gore-Beast + Scrap Armor (`105886955507379` & `92752394775627`) + `Humanoid` 17-Part Ragdoll |
+| **3D Model Senjata** | 9 mesh unik di `WeaponAssets.luau` (`HeavySniper` terpisah) | 7 kandidat firearm + aksesori mag/ammo | `ScrapCleaverBlade`, `TacticalHatchet`, `TacticalCombatKnife`, `ScrapGreatHammer`, `ServicePistol9mm`/`BlockPistol`, `BlockShotgun`, `BlockSMG`, `FrontierRifle` terdaftar di `WeaponAssets.luau` |
+| **3D Model Monster + Komponen** | 6 spesies (incl. `NocturnalAlphaHound` alias) + 6 carve drop | 0 P0/P1 | `StalkerHound`, `ArmoredBehemoth`, `RukoLurker`, `CiliwungCrawler`, `WendigoWalker`, `CinderGoliath` + 1K 5-map PBR (incl. Emissive) |
 | **3D Model Item Medis & Gear** | 3 | 0 P1 (+2 Fase 3) | `Bandage`, `Splint`, `FieldMedkit` aktif di tangan & meja Safe Shelter |
-| **3D Model NPC & Environment** | 35 (+ 2.3 km Voxel Terrain) | 2+ (Milestone 3 NPC Outfits) | Terrain 1:1 Jaksel + Ciliwung (`8,192 x 8,192` stud), `SafeShelter`, `ArtisanWorkbench`, `SalvageCrate`, 5x Jembatan Ciliwung, 78 Gedung TB Simatupang, 160 Ruko (`66` enterable + `94` deret), 288 Kampung (`76` enterable 2-lantai jebol + `212` klaster), 66 Gantry/Portal Gang, 144 Kendaraan/Barrier, 16 Prop `SmugglerCamp` & Jembatan, 19 `Ring3ScorchedShell` South Breach, & 296 Pohon/Semak Tropis |
-| **Animasi R15 (Blender)** | 91 key di source (83 di manifest + 8 crouch/prone terpisah) | 3 clip (P2 opsional) | Batch 1-4 dan crouch/prone terdaftar di `WeaponAnimations.luau`; lihat [ANIMS_ASSET_LIST.md](ANIMS_ASSET_LIST.md) |
+| **3D Model NPC & Props Karakter** | 3 (`DuelTestDummy`, `BanditHeadMask`, `BanditChestRig`) | 4 (P2/P3 outfits) | Batch 8 Bandit Scavenger (`BanditHeadMask` & `BanditChestRig`) sudah di `WeaponAssets.luau` |
+| **3D Model Environment, Tol, Koridor & Kendaraan** | 69+ mesh (incl. Sculta V2/V3/V4, Batch 9 Tol JORR, Batch 10 Koridor 6-Site, Batch 12-13 Kendaraan) + 7 Terrain PBR MaterialVariants | 1+ (`GroundZero_Ruins` P3) | Terrain 1:1 Jaksel + Ciliwung (`8,192 x 8,192` stud), Batch 9 (`10` modul), Batch 10 (`7` modul), Batch 11 (`21` map Terrain PBR), `Pickup4x4_Hilux` & `LootTrailer`; detail prompt & spec di [docs/WORLD_ASSETS_NANO_BANANA_BPY_SPECS.md](docs/WORLD_ASSETS_NANO_BANANA_BPY_SPECS.md) |
+| **Animasi R15 (Blender)** | 91 key di source (83 di manifest + 8 crouch/prone terpisah) + 9 `GS_Duel*` | 3 clip (P2 opsional) + sisa pose sheet senjata spesial | Lihat [ANIMS_ASSET_LIST.md](ANIMS_ASSET_LIST.md) |
 | **Animasi Monster (Skinned Rig)** | 0 | 24 clip (opsional) | Saat ini digerakkan prosedural via `MonsterRigBuilder.ApplyPose` |
 
 ---
@@ -32,13 +35,14 @@ Auto-loader template sudah aktif di `WeaponAssets.luau`, `PbrSurfaceAppearances.
 | Status | Prio | Nama Aset / Key | Tipe | Spesifikasi Teknis & Hook Kode |
 | :---: | :---: | --- | --- | --- |
 | `[x]` | Done | `ScrapCleaverBlade` | Melee Blade | **Sudah jadi** (`AssetId: 96378223391388`, 1K 4-Map PBR `ScrapCleaverBlade`, `BladeLengthStuds = 3.0`). |
-| `[x]` | Done | `BlockPistol` | Firearm (Pistol) | **Sudah jadi** (`AssetId: 102111606933806`, 1K 4-Map PBR `Firearms`, `MuzzlePoint` di `(0, 0.58, -1.44)`). |
+| `[x]` | Done | `TacticalHatchet` | Melee Axe | **Sudah jadi** (`AssetId: 126202388559848`, 1K 4-Map PBR `TacticalHatchet`). |
+| `[x]` | Done | `TacticalCombatKnife` (`ScrapCombatKnife`) | Melee Knife | **Sudah jadi** (`AssetId: 123426510803531`, 1K 4-Map PBR `TacticalCombatKnife`). |
+| `[x]` | Done | `ScrapGreatHammer` | Melee Heavy | **Sudah jadi** (`AssetId: 74135745250975`, 1K 4-Map PBR `ScrapGreatHammer`). |
+| `[x]` | Done | `ServicePistol9mm` / `BlockPistol` | Firearm (Pistol) | **Sudah jadi** (`AssetId: 90104122073451`, 1K 4-Map PBR `ServicePistol9mm`, `BlockPistol` kini mengarah ke ID ini di `WeaponAssets.luau`). |
 | `[x]` | Done | `BlockShotgun` | Firearm (Shotgun) | **Sudah jadi** (`AssetId: 131789510234403`, 1K 4-Map PBR `Firearms`, `MuzzlePoint` di `(0, 0.59, -3.44)`). |
 | `[x]` | Done | `BlockSMG` | Firearm (SMG) | **Sudah jadi** (`AssetId: 110322293730882`, 1K 4-Map PBR `Firearms`, `MuzzlePoint` di `(0, 0.54, -2.04)`). |
-| `[x]` | Done | `HeavySniper` (`APEX .50 BMG`) | Firearm (Anti-Materiel Sniper) | **Sudah jadi** (`AssetId: 102367050872810`, 1K 4-Map PBR `Firearms`, Direct 6x SHD Ballistic Scope, `TearPower = 98`, `MuzzlePoint` di `(0, 0.53, -3.56)`). |
-| `[ ]` | P1 | `FrontierRifle` | Firearm (.308 / Heavy) | Senjata dan statistik sudah ada di `WeaponConfig`, `BackpackConfig`, dan `PistolService`; mesh GLB khusus belum terdaftar, saat ini bentuknya dibuat dari `Part`. Kapasitas magasin gameplay: 8. |
-| `[ ]` | P3 | `ScrapCombatKnife` | Melee (Opsional) | Pisau pendek cepat (`BladeLengthStuds = 1.6`, otomatis ayun lebih cepat via `MeleeConfig`). |
-| `[ ]` | P3 | `ScrapGreatHammer` | Melee (Opsional) | Palu/pedang berat (`BladeLengthStuds = 4.6`, high `TearPower`). |
+| `[x]` | Done | `FrontierRifle` | Firearm (.308 / Heavy) | **Sudah jadi** (`AssetId: 77688601597528`, 1K 4-Map PBR `Firearms`, kapasitas magasin gameplay: 8). |
+| `[x]` | Done | `HeavySniper` (`APEX .50 BMG`) | Firearm (Anti-Materiel Sniper) | **Tercatat selesai** (`AssetId: 102367050872810`, 1K 4-Map PBR `Firearms`, `TearPower = 98`, `MuzzlePoint` di `(0, 0.53, -3.56)`; cek sinkronisasi key `HeavySniper` di `WeaponAssets.luau` bila dibutuhkan loader). |
 
 #### Ekspansi Firearm: Pool Ammo, Kandidat Model, dan Aksesori
 
@@ -130,18 +134,27 @@ Rig `Humanoid` 17-part penuh aktif di `MonsterRigBuilder.luau` (`HumanoidRootPar
 | `[x]` | Done | `LeftLegTendon` & `RightLegTendon` (`BehemothTendon_T2`) | **Sudah jadi** (`Comp_LeftLegTendon` & `Comp_RightLegTendon`, urat hamstring biru; putus = ambruk ragdoll & matikan Charge). |
 | `[x]` | Done | `BehemothCoreShard_T2` (Carve Drop Prop) | **Sudah jadi** (`AssetId: 134511696423323`, muncul saat Carve bangkai ragdoll Behemoth). |
 
-#### C. Monster Masa Depan (Ring 3)
+#### C. Monster Tambahan & Ring 3 (Sudah di `WeaponAssets.luau`)
 
-| Status | Prio | Nama Aset | Catatan |
-| :---: | :---: | --- | --- |
-| `[ ]` | P3 | `Ring3ApexBoss` (misal Goliath / Apex Ravager) | Boss untuk zona `Ring3GroundZero` (belum masuk kode Phase 2). |
+> Catatan ID aktual: `StalkerHound` kini di `97788370748354` (juga dipakai `NocturnalAlphaHound`), `ArmoredBehemoth` di `105020996822356`, `StalkerSinew_T1` di `98590049117700`, `BehemothCoreShard_T2` di `137089339572500`.
+
+| Status | Prio | Nama Aset | AssetId | Catatan |
+| :---: | :---: | --- | ---: | --- |
+| `[x]` | Done | `RukoLurker` | `79811236468443` | 1K 5-Map PBR `RukoLurker` (incl. Emissive). |
+| `[x]` | Done | `CiliwungCrawler` | `93963233873830` | 1K 5-Map PBR `CiliwungCrawler` (incl. Emissive). |
+| `[x]` | Done | `WendigoWalker` | `133653860321144` | 1K 5-Map PBR `WendigoWalker` (incl. Emissive, tinggi clearance tol `>= 13.5` stud). |
+| `[x]` | Done | `CinderGoliath` (`Ring3ApexBoss`) | `136827188118387` | Boss Ring 3 Ground Zero, 1K 5-Map PBR `CinderGoliath` (incl. Emissive). |
+| `[x]` | Done | `VocalSac_T1` | `90303018250675` | Carve drop T1 (`MonsterCarveDrops` PBR). |
+| `[x]` | Done | `CrawlerBileGland_T2` | `136778105472049` | Carve drop T2 (`MonsterCarveDrops` PBR). |
+| `[x]` | Done | `ApexFurnaceCore_T3` | `89473663788344` | Carve drop T3 (`MonsterCarveDrops` PBR). |
+| `[x]` | Done | `VolcanicSlagBarrel_T3` | `126605518342029` | Carve drop T3 (`MonsterCarveDrops` PBR). |
 
 ### 1.3 Item Medis & Gear Karakter
 
 | Status | Prio | Nama Aset / Key | Catatan & Hook Kode |
 | :---: | :---: | --- | --- |
 | `[x]` | Done | `Bandage` | **Sudah jadi** (`AssetId: 95335218109194`, 1K 4-Map PBR `MedicalGear`, tampil di tangan saat `[H]` & meja Shelter). |
-| `[x]` | Done | `Splint` | **Sudah jadi** (`AssetId: 88011880158375`, 1K 4-Map PBR `MedicalGear`, tampil di tangan saat `[G]` & meja Shelter). |
+| `[x]` | Done | `Splint` | **Sudah jadi** (`AssetId: 88011880158375`, 1K 4-Map PBR `MedicalGear`, tampil di tangan saat `[T]` & meja Shelter). |
 | `[x]` | Done | `FieldMedkit` | **Sudah jadi** (`AssetId: 85821825489912`, 1K 4-Map PBR `MedicalGear`, tampil di tangan saat `[J]` & meja Shelter). |
 | `[ ]` | P3 | `ExpeditionSatchel` | Tas punggung loot untuk Fase 3 (menampung material monster). |
 | `[ ]` | P3 | `FocusVisor` | Aksesori kacamata/earpiece taktis untuk Focus Scan `[C]`. |
@@ -150,7 +163,8 @@ Rig `Humanoid` 17-part penuh aktif di `MonsterRigBuilder.luau` (`HumanoidRootPar
 
 | Status | Prio | Nama Aset | Catatan |
 | :---: | :---: | --- | --- |
-| `[ ]` | P2 | `BanditDuelist_Outfit` | Armor scrap/hood/mask untuk `Bandit Duelist A` & `B` (`NpcDuelistService.luau`, target Milestone 3 / Paket 1E). |
+| `[x]` | Done | `BanditHeadMask` & `BanditChestRig` (Batch 8 Bandit Scavenger) | **Sudah jadi** (`BanditHeadMask = 94700667530004`, `BanditChestRig = 131345744736434`, 1K PBR `FrontierFort`, tempel via `WeldConstraint`). |
+| `[ ]` | P2 | `BanditDuelist_Outfit` | Armor scrap/hood/mask berat untuk `Bandit Duelist A` & `B` (`NpcDuelistService.luau`, spec & prompt di `docs/WORLD_ASSETS_NANO_BANANA_BPY_SPECS.md`). |
 | `[x]` | Done | `DuelTestDummy` | **Sudah jadi** (`DummyHeadSack = 86258260030137`, `DummyTorsoPad = 97937615008656`, Albedo `131958358030318` + 13 `*_DummyBand` di seluruh 15 limb R15 via `WeldConstraint`, `0 Motor6D`). |
 | `[ ]` | P2 | `WatchtowerGuard_Outfit` | Seragam penjaga Ring 1 Watchtower (target Milestone 3 / Paket 1E). |
 | `[ ]` | P3 | `OutlawSmuggler_NPC` & `ShelterArtisan_NPC` | Model NPC pedagang/crafter untuk Fase 3 di Smuggler Camp & Safe Shelter. |
@@ -169,12 +183,17 @@ Rig `Humanoid` 17-part penuh aktif di `MonsterRigBuilder.luau` (`HumanoidRootPar
 | `[x]` | Done | `WatchtowerPost_Gate` | Ring 1 | **Sudah jadi** (`AssetId: 107662259127131`, Albedo `79381155418985`, rangka baja + lampu sorot + tag `WatchtowerPost`). |
 | `[x]` | Done | `ShelterMedicalStation` & `PerkBench` | Safe Shelter | **Sudah jadi** (`ShelterMedicalStation = 128261255822867` + `ProximityPrompt` restock gratis `6/4/2` & display 3D medis; `PerkBench = 95997060551902` + `ProximityPrompt` pembuka panel Mastery & Perks, Albedo `79381155418985`). |
 | `[x]` | Done | `ConvoyDropOffBoard` (5 Stasiun Fast-Deploy POI) | Semua Zona | **Sudah jadi** (`AssetId: 100940582989302`, Albedo `79381155418985`, aktif di 5 titik POI dengan `RequestStreamAroundAsync` sebelum kendaraan Tactical Truck dibangun). |
-| `[x]` | Done | Jembatan 3D Sungai Ciliwung (`CiliwungHighwayBridge` & `CondetSuspensionFootbridge` - Batch 2A) | Ring 1, Ring 2 & Smuggler Camp | **Sudah jadi** (`CiliwungHighwayBridge = 122141442001605` twin dual-carriageway di Tanjung Barat & Lenteng Agung + ramp aspal terintegrasi; `CondetSuspensionFootbridge = 99754656289019` jembatan gantung baja-kayu ke `SmugglerCamp`; 1K 4-Map PBR `JakartaInfrastructure`). |
-| `[x]` | Done | Koridor Gedung TB Simatupang (`SimatupangGlassTower` & `SimatupangMidOffice` - Batch 2A) | Ring 1 & Ring 2 | **Sudah jadi** (`SimatupangGlassTower = 71349412867628` x30 tower 118-stud dengan 360-deg walk-under pillared lobby `>=14.2` stud; `SimatupangMidOffice = 129753706119644` x48 gedung kantor brutalis 58-stud ber-arkade terbuka; 1K 4-Map PBR `JakartaHighrise`). |
+| `[x]` | Done | Jembatan 3D Sungai Ciliwung (`CiliwungHighwayBridge` v2 & `CondetSuspensionFootbridge`) | Ring 1, Ring 2 & Smuggler Camp | **Sudah jadi** (`CiliwungHighwayBridge = 130259533459908` Sculta v2 3-MeshPart Asphalt/Concrete/Steel + PBR sendiri; `CondetSuspensionFootbridge = 99754656289019`). |
+| `[x]` | Done | Koridor Gedung TB Simatupang (`SimatupangGlassTower`, `SimatupangMidOffice` + Varian V2/V3) | Ring 1 & Ring 2 | **Sudah jadi** (`SimatupangGlassTower = 71349412867628`, `V2 = 105166652462363`, `V3 = 78037929163942`; `SimatupangMidOffice = 129753706119644`, `V2 = 72381165267908`, `V3 = 103141284475312`; 1K 4-Map PBR `JakartaHighrise`). |
 | `[x]` | Done | Gantry Jalan Tol & Cover Kendaraan Jakarta (`JakartaHighwaySignGantry`, `WreckedTacticalPickup`, `WreckedJakartaMinibus`, `JakartaJerseyBarrier` - Batch 2A) | Ring 1 & Ring 2 | **Sudah jadi** (`JakartaHighwaySignGantry = 99001475531636` x12 rambu hijau Jasa Marga/JORR, `WreckedTacticalPickup = 131931789775869` x38, `WreckedJakartaMinibus = 110397508869869` x34 Angkot Jaksel biru muda, `JakartaJerseyBarrier = 90786929393289` x72; 1K 4-Map PBR `JakartaInfrastructure`). |
-| `[x]` | Done | Ruko Raya Pasar Minggu, Rumah Kampung Jebol & Portal Gang (`RukoRollingDoor_Enterable`, `RukoRowBlock_Closed`, `KampungHouse_Breached`, `KampungClusterBlock`, `JakartaKampungPortal` - Batch 2B) | Ring 1 & Ring 2 Villages | **Sudah jadi** (`RukoRollingDoor_Enterable = 116043711431226` x66 lantai dasar CQB `13.9` stud menghadap jalan `-Z` + pintu belakang, `RukoRowBlock_Closed = 108749544253324` x94 3-fasad ruko berbeda, `KampungHouse_Breached = 102815002260223` x76 rumah 2 lantai loteng jebol 4-arah `13.3` stud, `KampungClusterBlock = 137176915368797` x212, `JakartaKampungPortal = 86197696123278` x54; 1K 4-Map PBR `JakartaKampungRuko`). |
-| `[x]` | Done | `SmugglerCamp` Ciliwung Set, Vegetasi Pohon Tropis & `Ring3ScorchedShell` (Batch 2C) | Smuggler Camp, Semua Zona & Ring 3 | **Sudah jadi** (`SmugglerTarpCanopy = 89417245359070` x3, `ContrabandCrateStack = 115196139430128` x7 di `SmugglerCamp` & pendekatan jembatan, `BurningOilDrum = 97815382350296` x5 + `PointLight`, `OutlawBountyBoard = 140359348929290` x1 di `(2192, -12, 576)`, `TropicalBanyanTree = 134326269089309` x132, `TropicalUnderbrushCluster = 95775244765429` x164 `CanCollide = false`, & `Ring3ScorchedShell = 122913512236565` x19 mengapit tanjakan South Breach `Z = -1000..-1840`; 1K 4-Map PBR `JakartaFoliageAndCamp`). |
-| `[ ]` | P3 | `GroundZero_Ruins` (Kawah, Pilar Beton Retak, Hazard) | Ring 3 Ground Zero | Arena boss Apex. |
+| `[x]` | Done | Ruko Raya Pasar Minggu, Rumah Kampung Jebol & Portal Gang (Base + Varian V2/V3/V4 - Batch 2B) | Ring 1 & Ring 2 Villages | **Sudah jadi** (`RukoRollingDoor_Enterable = 116043711431226`, `RukoRowBlock_Closed = 108749544253324`, `Ruko_V2 = 90824441620965`, `KampungHouse_Breached = 102815002260223`, `KampungClusterBlock = 137176915368797`, `KampungHouse_V2 = 131186302245924`, `KampungHouse_V3 = 80156714004018`, `KampungHouse_V4 = 115272734952326`, `JakartaKampungPortal = 86197696123278`; 1K 4-Map PBR `JakartaKampungRuko`). |
+| `[x]` | Done | `SmugglerCamp` Ciliwung Set, Vegetasi Pohon/Semak Tropis (Base + V2/V3/V4) & `Ring3ScorchedShell` (Batch 2C) | Smuggler Camp, Semua Zona & Ring 3 | **Sudah jadi** (`SmugglerTarpCanopy = 89417245359070`, `ContrabandCrateStack = 115196139430128`, `BurningOilDrum = 97815382350296`, `OutlawBountyBoard = 140359348929290`, `TropicalBanyanTree = 134326269089309`, `TropicalBanyanTree_V2 = 134808427395984`, `TropicalTrembesi_V3 = 125836964921517`, `TropicalKapokPalm_V4 = 106377208793199`, `TropicalUnderbrushCluster = 95775244765429`, `V2 = 89531969425925`, `V3 = 131986328396010`, `V4 = 115919148803055`, & `Ring3ScorchedShell = 122913512236565`; 1K 4-Map PBR `JakartaFoliageAndCamp`). |
+| `[x]` | Done | **Batch 9**: Modul Jalan Tol TB Simatupang JORR (`JakartaTollway` 1K 4-Map PBR) | Koridor JORR | **Sudah jadi** (`TollwayDeck_Straight32 = 74118574926625`, `TollwayElevated_PierT = 99316619201219`, `TollwayRetainingWall_32 = 125264369255588`, `TollwaySoundBarrier_16 = 136445377718074`, `TollwayTwinLamp_PJU = 103435409589323`, `TollwayGuardrail_WBeam16 = 94071338172119`, `TollwayTollGate_GTO = 76197229499459`, `TollwayPedestrianJPO_Bridge = 120933143500570`, `TollwayVMS_Gantry = 123567028203559`, `TollwayKM_Post = 70401051785416`). |
+| `[x]` | Done | **Batch 10**: Modul Struktur Koridor Jakarta Selatan 6-Site (`JakartaTollway` 1:1 Stud Scale) | Underpass, Jembatan & Flyover | **Sudah jadi** (`UnderpassPortal_TwinChevron = 104531086582981`, `TrenchWall_CurvedPrecast32 = 105812263329341`, `TunnelBox_Interior32 = 94353359781740`, `CiliwungBridge_Parapet32 = 139733268272704`, `Overpass_CrossGirder_TPier = 78155967773539`, `TapalKuda_CurvedRamp_Seg = 88707236291061`, `TollwayMedian_DualJersey32 = 119613438008293`). |
+| `[x]` | Done | **Batch 11**: 1K Seamless Terrain PBR Overrides (`MaterialVariants`) | Semua Zona | **Sudah jadi** (7 material x 3 map = 21 map: `Grass`, `LeafyGrass`, `Ground`, `Rock`, `Basalt`, `Mud`, `CrackedLava`). |
+| `[x]` | Done | **Batch 12**: `Pickup4x4_Hilux` (Kendaraan Aktif 4-Seater) | Semua Zona (Dev/Authorized) | **Sudah jadi** (`Pickup4x4_Body = 80192770743006`, `Pickup4x4_Wheel = 121883842749360`, 1K 4-Map PBR `Pickup4x4_Hilux`). |
+| `[x]` | Done | **Batch 13**: `LootTrailer` (Trailer Kargo 2-Roda) | Semua Zona (Dev/Authorized) | **Sudah jadi** (`LootTrailer_Body = 122395558665106`, `LootTrailer_Wheel = 82071339920239`, 1K 4-Map PBR `LootTrailer`). |
+| `[ ]` | P3 | `GroundZero_Ruins` (Kawah, Pilar Beton Retak, Hazard) | Ring 3 Ground Zero | Arena boss Apex (`CinderGoliath`). Prompt & spec kit 4-modul di `docs/WORLD_ASSETS_NANO_BANANA_BPY_SPECS.md`. |
 | `[x]` | Done | `ArtisanWorkbench` & `SalvageCrate` (Survival Horror Batch 2) | Safe Shelter, Smuggler Camp & Semua Zona | **Sudah jadi** (`ArtisanWorkbench = 81241047408698`, `SalvageCrate = 79749705776695`; 1K 4-Map PBR `FrontierFort`, meja las senjata & peti scouting `[C]`). |
 
 ---

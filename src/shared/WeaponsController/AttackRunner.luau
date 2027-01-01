@@ -13,6 +13,7 @@ local PoseDriver = require(script.Parent:WaitForChild('PoseDriver'))
 local Feel = require(WeaponsFolder:WaitForChild('Feel'))
 
 local WeaponSkills = require(script.Parent:WaitForChild('WeaponSkills'))
+local SolarSwing = require(script.Parent:WaitForChild('SolarSwing'))
 
 
 local AttackRunner = {}
@@ -49,6 +50,9 @@ function AttackRunner.finishAttack(self, softBlendOut)
 end
 
 function AttackRunner.cancelAttack(self)
+	if self.attacking and self.actionRemote and self.weaponId then
+		self.actionRemote:FireServer('cancel', self.weaponId, 0)
+	end
 	AttackRunner.finishAttack(self, false)
 end
 
@@ -179,6 +183,7 @@ function AttackRunner.startComboStep(self)
 	local useFull = true
 	local bIn = if isChained then math.min(0.095, self.animDur * 0.16) else math.min(0.11, self.animDur * 0.18)
 	PoseDriver.beginBlendIn(self, bIn, useFull)
+	SolarSwing.start(self)
 
 	if self.weaponId == 'Warhammer' then -- passive: cannot be knocked over mid-swing
 		self.character:SetAttribute('WeaponSlamGraceUntil', now + self.animDur)
@@ -189,6 +194,9 @@ function AttackRunner.startComboStep(self)
 	self.character:SetAttribute('LastAttackType', spec.name)
 	self.character:SetAttribute('LastSwingSfxP', -1)
 	self.character:SetAttribute('LastSwingSfxT', -1)
+	if self.actionRemote then
+		self.actionRemote:FireServer('combo', self.weaponId, self.comboStep)
+	end
 end
 
 local function isRagdollBlocked(character)
@@ -297,6 +305,9 @@ function AttackRunner.tryGroundSlam(self)
 	self.character:SetAttribute('WeaponAttacking', true)
 	self.character:SetAttribute('LastAttackType', 'GroundSlam')
 	Audio.playWindup(self.hrp.Position, self.weaponCfg.mass)
+	if self.actionRemote then
+		self.actionRemote:FireServer('slamStart', self.weaponId, 0)
+	end
 end
 
 function AttackRunner.startAirDive(self)
@@ -327,6 +338,9 @@ function AttackRunner.startAirDive(self)
 	self.character:SetAttribute('WeaponAttacking', true)
 	self.character:SetAttribute('LastAttackType', 'AirDiveSlam')
 	Audio.playSwing(self.hrp.Position, 'energy', self.weaponCfg.mass)
+	if self.actionRemote then
+		self.actionRemote:FireServer('diveStart', self.weaponId, 0)
+	end
 end
 
 function AttackRunner.step(self, stepDt)
@@ -386,10 +400,12 @@ function AttackRunner.step(self, stepDt)
 			end
 
 			local inActive = p >= spec.activeStart and p <= spec.activeEnd
-			OffhandManager.setTrails(self, inActive)
+			OffhandManager.setTrails(self, inActive and not self.solarActive)
 			if not self.attackWaveFired and p >= (spec.waveAt or spec.activeStart) then
 				self.attackWaveFired = true
-				VFX.spawnSlashWave(self.hrp.CFrame, self.weaponCfg, spec, 1.0)
+				if not self.solarActive then
+					VFX.spawnSlashWave(self.hrp.CFrame, self.weaponCfg, spec, 1.0)
+				end
 				if spec.groundSlamScale then
 					AttackRunner.fireGroundSlam(self, spec.groundSlamScale)
 				end
@@ -466,6 +482,9 @@ function AttackRunner.step(self, stepDt)
 					self.attackImpactFired = true
 					AttackRunner.fireGroundSlam(self, diveScale, hit)
 					OffhandManager.setTrails(self, false)
+					if self.actionRemote then
+						self.actionRemote:FireServer('diveLand', self.weaponId, 0)
+					end
 				end
 			else
 				self.animTime += advDt

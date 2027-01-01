@@ -26,6 +26,7 @@ local HighwayBuilderService = require(script.Parent:WaitForChild("HighwayBuilder
 local JakartaCityPopulator = require(script.Parent:WaitForChild("JakartaCityPopulator"))
 local JakartaRoadSurfaceBuilder = require(script.Parent:WaitForChild("JakartaRoadSurfaceBuilder"))
 local MedicalService = require(script.Parent:WaitForChild("MedicalService"))
+local ProceduralForestService = require(script.Parent:WaitForChild("ProceduralForestService"))
 local SalvageScoutService = require(script.Parent:WaitForChild("SalvageScoutService"))
 local ThrowableService = require(script.Parent:WaitForChild("ThrowableService"))
 local WorkbenchService = require(script.Parent:WaitForChild("WorkbenchService"))
@@ -131,7 +132,7 @@ local function createSign(parentPart: BasePart, titleText: string, subtitleText:
 	tag.TextScaled = true
 	tag.TextXAlignment = Enum.TextXAlignment.Left
 	tag.TextColor3 = accentColor
-	tag.Text = "// SHD SECTOR NODE"
+	tag.Text = "SECTOR NODE"
 	tag.Parent = card
 
 	local title = Instance.new("TextLabel")
@@ -573,6 +574,10 @@ end
 					shopToast(player, "Info", "Decoy Can pouch is already full.")
 					return
 				end
+				if not ThrowableService.HasBagRoomFor(player, { "DecoyCan" }) then
+					shopToast(player, "Danger", "Your bag is full. Drop something or store materials in the shelter.")
+					return
+				end
 				if not trySpendGold(player, 30) then
 					return
 				end
@@ -581,6 +586,10 @@ end
 			elseif action == "BuyAcidVial" then
 				if ThrowableService.GetCount(player, "AcidVial") >= WorkbenchConfig.ThrowableCaps.AcidVial then
 					shopToast(player, "Info", "Volatile Acid Vial pouch is already full.")
+					return
+				end
+				if not ThrowableService.HasBagRoomFor(player, { "AcidVial" }) then
+					shopToast(player, "Danger", "Your bag is full. Drop something or store materials in the shelter.")
 					return
 				end
 				if not trySpendGold(player, 45) then
@@ -828,12 +837,22 @@ local function bindPrebuiltShelterMedPrompt(worldAreasRoot: Folder)
 	if not shelterArea then
 		return
 	end
+	-- Saved Studio place signs can carry the old Splint [G] label; normalize to [T] at start.
+	local medModel = shelterArea:FindFirstChild("Station_ShelterMedical", true)
+	if medModel then
+		for _, desc in medModel:GetDescendants() do
+			if desc:IsA("TextLabel") and string.find(desc.Text, "Splint [G]", 1, true) ~= nil then
+				desc.Text = string.gsub(desc.Text, "Splint %[G%]", "Splint [T]")
+			end
+		end
+	end
+	-- Ensure the prebuilt prompt uses the central SHOP_ACTION_ATTR handler once (never double-bound).
 	local prompt = shelterArea:FindFirstChild("ShelterMedRestockPrompt", true)
 	if prompt and prompt:IsA("ProximityPrompt") then
 		medPromptBound = true
-		prompt.Triggered:Connect(function(player: Player)
-			MedicalService.RestockAtStation(player)
-		end)
+		if prompt:GetAttribute(SHOP_ACTION_ATTR) ~= "MedRestock" then
+			prompt:SetAttribute(SHOP_ACTION_ATTR, "MedRestock")
+		end
 	end
 end
 
@@ -1063,7 +1082,7 @@ local function buildWorldStructuresIntoAreas(
 	medModel.Name = "Station_ShelterMedical"
 	medModel.Parent = areaSafe
 	local medCollider = makeColliderBox(medModel, "ShelterMedicalStation", Vector3.new(8.0, 2.8, 3.4), medStationCF * CFrame.new(0, 1.4, 0), woodColor, Enum.Material.WoodPlanks)
-	createSign(medCollider, "SHELTER MEDICAL STATION", "Restock Bandage [H], Splint [G], Medkit [J]", zones.SafeShelter.BadgeColor, 6.8)
+	createSign(medCollider, "SHELTER MEDICAL STATION", "Restock Bandage [H], Splint [T], Medkit [J]", zones.SafeShelter.BadgeColor, 6.8)
 
 	local medLight = Instance.new("PointLight")
 	medLight.Color = Color3.fromRGB(255, 236, 200)
@@ -1286,14 +1305,14 @@ local function buildWorldStructuresIntoAreas(
 			},
 			{
 				Id = "Shop_ShdTacticalArmory",
-				Title = "SHD TACTICAL ARMORY",
+				Title = "TACTICAL ARMORY",
 				Subtitle = "Configure Mastery Perks [E] & Emergency Ammo Ration",
 				X = -310.0,
 				Z = 3440.0,
 				YawDeg = 0.0,
 				Accent = Color3.fromRGB(90, 165, 219),
 				Prompts = {
-					{ PromptName = "PerkBenchPrompt", ObjectText = "SHD Armory Loadout Terminal", ActionText = "Configure Mastery Perks", Key = Enum.KeyCode.E, LocalOffset = Vector3.new(-3.2, 0, -0.8), PropKey = "PerkBench", PropOffset = Vector3.new(0, 3.57, -0.323) },
+					{ PromptName = "PerkBenchPrompt", ObjectText = "Armory Loadout Terminal", ActionText = "Configure Mastery Perks", Key = Enum.KeyCode.E, LocalOffset = Vector3.new(-3.2, 0, -0.8), PropKey = "PerkBench", PropOffset = Vector3.new(0, 3.57, -0.323) },
 					{ Action = "EmergencyAmmoRation", ObjectText = "Armory Reserve Locker", ActionText = "Request Emergency Ammo Ration", Key = Enum.KeyCode.F, LocalOffset = Vector3.new(3.8, 0, 1.2), PropKey = "SalvageCrate", PropOffset = Vector3.new(0, 1.55, 0) },
 				},
 			},
@@ -1306,7 +1325,7 @@ local function buildWorldStructuresIntoAreas(
 				YawDeg = 0.0,
 				Accent = Color3.fromRGB(90, 165, 219),
 				Prompts = {
-					{ Action = "WardenStipend", ObjectText = "Wall Warden Paymaster Desk", ActionText = "Inspect Ledger / Claim Patrol Stipend", Key = Enum.KeyCode.E, LocalOffset = Vector3.new(0.0, 0, 2.2), PropKey = "OutlawBountyBoard", PropOffset = Vector3.new(0, 4.275, 0) },
+					{ Action = "WardenStipend", ObjectText = "Wall Warden Paymaster Desk", ActionText = "Inspect Ledger / Claim Patrol Stipend", Key = Enum.KeyCode.E, LocalOffset = Vector3.new(-3.2, 0, 4.5), PropKey = "OutlawBountyBoard", PropOffset = Vector3.new(0, 4.275, 0) },
 				},
 			},
 		}
@@ -2062,6 +2081,7 @@ function SandboxWorldBuilder.BuildAllInEditor(): Folder
 	buildWorldStructuresIntoAreas(worldAreasRoot, zoneFolder, true, false)
 	HighwayBuilderService.BuildInEditor()
 	JakartaRoadSurfaceBuilder.BuildInEditor(worldAreasRoot)
+	ProceduralForestService.BuildInEditor(worldAreasRoot)
 	WorkbenchService.BuildInEditor()
 	SalvageScoutService.BuildInEditor()
 
@@ -2107,11 +2127,17 @@ function SandboxWorldBuilder.RebuildBuildingsAndWallInEditor(): Folder
 	local zoneFolder = ensureZoneVolumesFolder()
 	buildWorldStructuresIntoAreas(worldAreasRoot, zoneFolder, true, false)
 	JakartaCityPopulator.RebuildBridgesInEditor("CondetSuspensionFootbridge")
+	ProceduralForestService.BuildInEditor(worldAreasRoot)
 	WorkbenchService.BuildInEditor()
 	SalvageScoutService.BuildInEditor()
 	worldAreasRoot:SetAttribute("PrebuiltInEditor", true)
 	print("[Survival] Rebuilt Tall Iron Wall, 4 Gates, Functional Town Shops & 3,236 City Structures without touching any roads.")
 	return worldAreasRoot
+end
+
+function SandboxWorldBuilder.RebuildForestInEditor(): Folder
+	local worldAreasRoot = ZoneConfig.EnsureWorldAreasRoot(Workspace)
+	return ProceduralForestService.BuildInEditor(worldAreasRoot)
 end
 
 function SandboxWorldBuilder.EnsureFallbackZones(): Folder?
@@ -2124,6 +2150,7 @@ function SandboxWorldBuilder.EnsureFallbackZones(): Folder?
 	if existingAreas and existingAreas:IsA("Folder") and existingAreas:GetAttribute("PrebuiltInEditor") == true then
 		task.spawn(function()
 			JakartaRoadSurfaceBuilder.EnsureBuilt(existingAreas)
+			ProceduralForestService.EnsureBuilt(existingAreas)
 		end)
 		bindPrebuiltShelterMedPrompt(existingAreas)
 		return zoneFolder
@@ -2133,6 +2160,7 @@ function SandboxWorldBuilder.EnsureFallbackZones(): Folder?
 	buildWorldStructuresIntoAreas(worldAreasRoot, zoneFolder, false, true)
 	task.spawn(function()
 		JakartaRoadSurfaceBuilder.EnsureBuilt(worldAreasRoot)
+		ProceduralForestService.EnsureBuilt(worldAreasRoot)
 	end)
 	print("[Survival] Built 1:1 South Jakarta & Ciliwung world zones & 6 Area folders.")
 	return zoneFolder

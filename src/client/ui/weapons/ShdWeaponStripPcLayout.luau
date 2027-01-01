@@ -215,10 +215,10 @@ function ShdWeaponStripPcLayout.Create(
 	local heroSub = Instance.new("TextLabel")
 	heroSub.Name = "WeaponSubTag"
 	heroSub.Position = UDim2.fromOffset(10, 35)
-	heroSub.Size = UDim2.new(1, -18, 0, 15)
+	heroSub.Size = UDim2.new(1, -18, 0, 16)
 	heroSub.BackgroundTransparency = 1
 	heroSub.Font = ShdUiTheme.Fonts.Mono
-	heroSub.TextSize = 10
+	heroSub.TextSize = 11
 	heroSub.TextXAlignment = Enum.TextXAlignment.Left
 	heroSub.TextTruncate = Enum.TextTruncate.AtEnd
 	heroSub.TextColor3 = ShdUiTheme.Colors.TextMuted
@@ -279,10 +279,10 @@ function ShdWeaponStripPcLayout.Create(
 
 		local keyLbl = Instance.new("TextLabel")
 		keyLbl.Position = UDim2.fromOffset(4, 2)
-		keyLbl.Size = UDim2.fromOffset(14, 11)
+		keyLbl.Size = UDim2.fromOffset(16, 13)
 		keyLbl.BackgroundTransparency = 1
 		keyLbl.Font = ShdUiTheme.Fonts.Mono
-		keyLbl.TextSize = 9
+		keyLbl.TextSize = 11
 		keyLbl.TextXAlignment = Enum.TextXAlignment.Left
 		keyLbl.TextColor3 = ShdUiTheme.Colors.TextMuted
 		keyLbl.Text = tostring(i)
@@ -296,11 +296,11 @@ function ShdWeaponStripPcLayout.Create(
 		gHolder.Parent = btn
 
 		local codeLbl = Instance.new("TextLabel")
-		codeLbl.Position = UDim2.fromOffset(2, 27)
-		codeLbl.Size = UDim2.new(1, -4, 0, 11)
+		codeLbl.Position = UDim2.fromOffset(2, 26)
+		codeLbl.Size = UDim2.new(1, -4, 0, 13)
 		codeLbl.BackgroundTransparency = 1
 		codeLbl.Font = ShdUiTheme.Fonts.Bold
-		codeLbl.TextSize = 8
+		codeLbl.TextSize = 10
 		codeLbl.TextXAlignment = Enum.TextXAlignment.Center
 		codeLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 		codeLbl.Text = "---"
@@ -308,10 +308,10 @@ function ShdWeaponStripPcLayout.Create(
 
 		local emptyTag = Instance.new("TextLabel")
 		emptyTag.Position = UDim2.fromOffset(2, 36)
-		emptyTag.Size = UDim2.new(1, -4, 0, 10)
+		emptyTag.Size = UDim2.new(1, -4, 0, 11)
 		emptyTag.BackgroundTransparency = 1
 		emptyTag.Font = ShdUiTheme.Fonts.Mono
-		emptyTag.TextSize = 8
+		emptyTag.TextSize = 9
 		emptyTag.TextXAlignment = Enum.TextXAlignment.Center
 		emptyTag.TextColor3 = ShdUiTheme.Colors.CriticalRed
 		emptyTag.Text = "EMPTY"

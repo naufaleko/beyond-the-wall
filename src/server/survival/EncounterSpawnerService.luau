@@ -27,8 +27,8 @@ local started = false
 local activeEncounters: { [string]: ActiveEncounter } = {}
 local tickAccumulator = 0.0
 local encRng = Random.new()
-local maxDynamicEncounters = DayNightConfig.MaxDynamicEncounters or 18
-local targetEncounterCap = encRng:NextInteger(math.max(10, math.floor(maxDynamicEncounters * 0.78)), maxDynamicEncounters)
+local maxDynamicEncounters = DayNightConfig.MaxDynamicEncounters or 8
+local targetEncounterCap = encRng:NextInteger(math.max(4, math.floor(maxDynamicEncounters * 0.65)), maxDynamicEncounters)
 local targetAlphaCap = encRng:NextInteger(2, DayNightConfig.MaxDynamicAlphaHounds)
 local nextWaveRerollAt = 0.0
 local cinderSupportStageByBoss: { [string]: number } = {}
@@ -195,8 +195,36 @@ local function minDistanceToAnyPlayer(pos: Vector3): number
 	return best
 end
 
+local function minDistanceToAnyMonster(pos: Vector3): number
+	local best = math.huge
+	for _, enc in activeEncounters do
+		local d = (enc.SpawnPos - pos).Magnitude
+		if d < best then
+			best = d
+		end
+	end
+	local monsterFolder = Workspace:FindFirstChild("SurvivalMonsters")
+	local containers: { Instance } = { Workspace }
+	if monsterFolder then
+		table.insert(containers, monsterFolder)
+	end
+	for _, container in containers do
+		for _, child in container:GetChildren() do
+			if child:IsA("Model") and child:GetAttribute("IsMonster") == true and child:GetAttribute("MonsterAlive") ~= false then
+				local mPos = child:GetPivot().Position
+				local d = (mPos - pos).Magnitude
+				if d < best then
+					best = d
+				end
+			end
+		end
+	end
+	return best
+end
+
 local function pickSpawnPosNearPlayer(anchorPos: Vector3): Vector3?
-	for _ = 1, 14 do
+	local minSpacing = DayNightConfig.MinMonsterSpacingStuds or 95.0
+	for _ = 1, 18 do
 		local angle = math.random() * math.pi * 2
 		local dist = DayNightConfig.SpawnMinDistStuds
 			+ math.random() * (DayNightConfig.SpawnMaxDistStuds - DayNightConfig.SpawnMinDistStuds)
@@ -204,12 +232,14 @@ local function pickSpawnPosNearPlayer(anchorPos: Vector3): Vector3?
 		local candZ = anchorPos.Z + math.sin(angle) * dist
 		local candProbe = Vector3.new(candX, anchorPos.Y, candZ)
 		local zone = ZoneService.GetZoneAt(candProbe)
-		if zone.Id ~= "SafeShelter" and not zone.WatchtowerProtected then
+		-- Allow Ring 1 Perimeter spawns (WatchtowerProtected is for PvP crime flags, not blocking Ring 1 monsters).
+		if zone.Id ~= "SafeShelter" then
 			local gy, isClear = sampleClearSpawnGround(candProbe)
 			if isClear and gy then
 				local worldPos = Vector3.new(candX, gy + 2.8, candZ)
 				if not isInsideCinderArena(worldPos)
 					and minDistanceToAnyPlayer(worldPos) >= DayNightConfig.SpawnMinDistStuds * 0.85
+					and minDistanceToAnyMonster(worldPos) >= minSpacing
 				then
 					return worldPos
 				end
@@ -298,8 +328,8 @@ local function stepSpawner()
 	local nowClock = os.clock()
 	if nowClock >= nextWaveRerollAt then
 		nextWaveRerollAt = nowClock + encRng:NextNumber(40.0, 65.0)
-		targetEncounterCap = encRng:NextInteger(math.max(10, math.floor(maxDynamicEncounters * 0.78)), maxDynamicEncounters)
-		targetAlphaCap = encRng:NextInteger(2, DayNightConfig.MaxDynamicAlphaHounds)
+		targetEncounterCap = encRng:NextInteger(math.max(4, math.floor(maxDynamicEncounters * 0.65)), maxDynamicEncounters)
+		targetAlphaCap = encRng:NextInteger(1, DayNightConfig.MaxDynamicAlphaHounds)
 	end
 	local isNight = Lighting:GetAttribute(DayNightConfig.Attributes.DayPhase) == "Night"
 
@@ -349,7 +379,8 @@ local function stepSpawner()
 		return
 	end
 
-	local spawnBudget = math.min(2, math.max(0, targetEncounterCap - generalCount))
+	-- Spawn at most 1 well-spaced monster per tick so encounters trickle in naturally instead of clumping.
+	local spawnBudget = math.min(1, math.max(0, targetEncounterCap - generalCount))
 	for _ = 1, spawnBudget do
 		local anchor = roamers[math.random(1, #roamers)]
 		local pos = pickSpawnPosNearPlayer(anchor.Position)
@@ -393,6 +424,8 @@ function EncounterSpawnerService.Start()
 		return
 	end
 	started = true
+	-- Trigger initial encounter wave quickly once a player steps outside Safe Shelter.
+	tickAccumulator = math.max(0.0, DayNightConfig.SpawnerTickSec - 1.5)
 
 	RunService.Heartbeat:Connect(function(dt: number)
 		tickAccumulator += dt

@@ -17,6 +17,7 @@ local WENDIGO_ENRAGE_ATTR = JointSpecs.WENDIGO_ENRAGE_ATTR
 return function(activeRigs: { [BuiltMonsterRig]: boolean })
 	local alsControllers: { [BuiltMonsterRig]: MonsterAlsAnimator.MonsterAlsController } = {}
 	local lastYawByRig: { [BuiltMonsterRig]: number } = {}
+	local lastYawAtByRig: { [BuiltMonsterRig]: number } = {}
 	local preSimBound = false
 
 local function dampTransform(ac: AnimationConstraint?, targetCF: CFrame, alpha: number)
@@ -295,6 +296,7 @@ local function ensurePreSimulationLoop()
 				activeRigs[rig] = nil
 				alsControllers[rig] = nil
 				lastYawByRig[rig] = nil
+				lastYawAtByRig[rig] = nil
 				if rig.GoalAttachment.Parent then
 					rig.GoalAttachment:Destroy()
 				end
@@ -325,7 +327,10 @@ local function ensurePreSimulationLoop()
 			local prevYaw = lastYawByRig[rig] or curYaw
 			local yawDiff = ((curYaw - prevYaw + math.pi) % (math.pi * 2)) - math.pi
 			lastYawByRig[rig] = curYaw
-			local yawRate = math.clamp(yawDiff / safeDt, -5.0, 5.0)
+			-- Real time, because on a slow server the step passed in is shorter than the frame that turned the body
+			local yawDt = math.max(now - (lastYawAtByRig[rig] or now - safeDt), 1 / 240)
+			lastYawAtByRig[rig] = now
+			local yawRate = math.clamp(yawDiff / yawDt, -9.0, 9.0)
 
 			local teleAttr = rig.Model:GetAttribute(ATTR.MonsterTelegraphState)
 			local teleState = if typeof(teleAttr) == "string" then teleAttr else "None"

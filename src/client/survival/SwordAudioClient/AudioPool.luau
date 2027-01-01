@@ -2,11 +2,14 @@
 
 local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local SoundAssets = require(Shared:WaitForChild("SoundAssets"))
+local SoundVariants = require(Shared:WaitForChild("SoundVariants"))
 
 type SoundBusName = SoundAssets.SoundBusName
 type RollOffPreset = SoundAssets.RollOffPreset
@@ -19,6 +22,7 @@ local busCache: { [SoundBusName]: SoundGroup } = {}
 local preloadBankFolder: Folder? = nil
 local templateBank: { [string]: Sound } = {}
 local preloadedIds: { [string]: boolean } = {}
+local preloadedVariantGroups: { [string]: boolean } = {}
 local pendingLazyBatch: { Instance } = {}
 local lazyPreloadScheduled = false
 
@@ -26,21 +30,24 @@ type SpatialPoolChannel = {
 	Attachment: Attachment,
 	Sound: Sound,
 	Token: number,
+	FadeTween: Tween?,
 }
 
 type UiPoolChannel = {
 	Sound: Sound,
 	Token: number,
+	FadeTween: Tween?,
 }
 
-local SPATIAL_POOL_SIZE = 20
+local SPATIAL_POOL_SIZE = 32
 local UI_POOL_SIZE = 8
+local FADE_OUT_SEC = 0.07
 local spatialPool: { SpatialPoolChannel } = {}
 local spatialCursor = 1
 local uiPool: { UiPoolChannel } = {}
 local uiCursor = 1
 
--- Boot-critical subset (~22 assets) keeps join RAM spikes low on 3-4 GB mobile devices; all other banks lazy-preload on first use
+-- Boot-critical subset keeps join RAM spikes low on 3-4 GB mobile devices; all other banks lazy-preload on first use
 local BOOT_PRELOAD_KEYS: { string } = table.freeze({
 	"Swish",
 	"HeavyWhoosh",
@@ -49,8 +56,8 @@ local BOOT_PRELOAD_KEYS: { string } = table.freeze({
 	"SteelDraw",
 	"FleshSlashA",
 	"BodyImpact",
+	"ImpactLow",
 	"HeartbeatLoop",
-	"EkgBeep",
 	"BreathExhale",
 	"PistolFireA",
 	"PistolFireB",
@@ -68,8 +75,39 @@ local BOOT_PRELOAD_KEYS: { string } = table.freeze({
 })
 local heartbeatSound: Sound? = nil
 
-local function randRange(minVal: number, maxVal: number): number
-	return minVal + math.random() * (maxVal - minVal)
+local function ensureBusEffects(busName: SoundBusName, group: SoundGroup)
+	if busName == "SG_Monsters" then
+		if not group:FindFirstChild("MonsterSafetyLimiter") then
+			-- Prevent multi-monster stacked roars/impacts from spiking past safe listening levels
+			local limiter = Instance.new("CompressorSoundEffect")
+			limiter.Name = "MonsterSafetyLimiter"
+			limiter.Threshold = -10
+			limiter.Ratio = 12
+			limiter.Attack = 0.005
+			limiter.Release = 0.12
+			limiter.GainMakeup = 0
+			limiter.Parent = group
+		end
+	elseif busName == "SG_Weapons" or busName == "SG_MeleeDuel" then
+		if not group:FindFirstChild("CombatWeightEq") then
+			local eq = Instance.new("EqualizerSoundEffect")
+			eq.Name = "CombatWeightEq"
+			eq.LowGain = 2
+			eq.MidGain = -1.5
+			eq.HighGain = 0
+			eq.Parent = group
+		end
+		if not group:FindFirstChild("CombatGlue") then
+			local comp = Instance.new("CompressorSoundEffect")
+			comp.Name = "CombatGlue"
+			comp.Threshold = -14
+			comp.Ratio = 4
+			comp.Attack = 0.004
+			comp.Release = 0.12
+			comp.GainMakeup = 0
+			comp.Parent = group
+		end
+	end
 end
 
 function AudioPool.GetBus(busName: SoundBusName): SoundGroup
@@ -79,33 +117,14 @@ function AudioPool.GetBus(busName: SoundBusName): SoundGroup
 	end
 	local existing = SoundService:FindFirstChild(busName)
 	if existing and existing:IsA("SoundGroup") then
-		if busName == "SG_Monsters" and not existing:FindFirstChild("MonsterSafetyLimiter") then
-			local limiter = Instance.new("CompressorSoundEffect")
-			limiter.Name = "MonsterSafetyLimiter"
-			limiter.Threshold = -10
-			limiter.Ratio = 12
-			limiter.Attack = 0.005
-			limiter.Release = 0.12
-			limiter.GainMakeup = 0
-			limiter.Parent = existing
-		end
+		ensureBusEffects(busName, existing)
 		busCache[busName] = existing
 		return existing
 	end
 	local group = Instance.new("SoundGroup")
 	group.Name = busName
 	group.Volume = (SoundAssets.BusDefaultVolumes :: { [string]: number })[busName] or 1.0
-	if busName == "SG_Monsters" then
-		-- Prevent multi-monster stacked roars/impacts from spiking past safe listening levels
-		local limiter = Instance.new("CompressorSoundEffect")
-		limiter.Name = "MonsterSafetyLimiter"
-		limiter.Threshold = -10
-		limiter.Ratio = 12
-		limiter.Attack = 0.005
-		limiter.Release = 0.12
-		limiter.GainMakeup = 0
-		limiter.Parent = group
-	end
+	ensureBusEffects(busName, group)
 	group.Parent = SoundService
 	busCache[busName] = group
 	return group
@@ -200,6 +219,7 @@ local function acquireSpatialChannel(terrain: Terrain): SpatialPoolChannel
 			Attachment = att,
 			Sound = snd,
 			Token = 0,
+			FadeTween = nil,
 		}
 		table.insert(spatialPool, ch)
 		return ch
@@ -230,6 +250,7 @@ local function acquireUiChannel(): UiPoolChannel
 		local ch: UiPoolChannel = {
 			Sound = snd,
 			Token = 0,
+			FadeTween = nil,
 		}
 		table.insert(uiPool, ch)
 		return ch
@@ -257,6 +278,94 @@ local function seekAndPlayPooledSound(sound: Sound, getCurrentToken: () -> numbe
 	sound:Play()
 end
 
+local function isVariantReady(id: string): boolean
+	local tpl = templateBank[id]
+	return tpl ~= nil and tpl.IsLoaded
+end
+
+local function preloadVariantsForPrimary(primaryId: string)
+	if preloadedVariantGroups[primaryId] then
+		return
+	end
+	preloadedVariantGroups[primaryId] = true
+	local list = SoundVariants.ForPrimary(primaryId)
+	if list then
+		for _, variant in list do
+			queueLazyPreload(variant.Id)
+		end
+	end
+end
+
+local function resolvePlayback(
+	soundId: string,
+	volume: number,
+	pitch: number,
+	timePosition: number?
+): (string, number, number, number)
+	local variant = SoundVariants.Pick(soundId, isVariantReady)
+	if variant then
+		preloadVariantsForPrimary(soundId)
+		return variant.Id,
+			volume * variant.Gain,
+			math.clamp(pitch, SoundVariants.PITCH_MIN, SoundVariants.PITCH_MAX),
+			variant.Seek
+	end
+	queueLazyPreload(soundId)
+	return soundId, volume, math.clamp(pitch, 0.4, 2.2), timePosition or 0.0
+end
+
+local function scheduleChannelFade(
+	sound: Sound,
+	getCurrentToken: () -> number,
+	myToken: number,
+	setFadeTween: (Tween?) -> (),
+	getFadeTween: () -> Tween?,
+	lifetime: number
+)
+	local fadeStart = math.max(0.0, lifetime - FADE_OUT_SEC)
+	local fadeDur = math.min(FADE_OUT_SEC, math.max(0.01, lifetime))
+	local function beginFade()
+		if getCurrentToken() ~= myToken or not sound.IsPlaying then
+			return
+		end
+		local tw = TweenService:Create(
+			sound,
+			TweenInfo.new(fadeDur, Enum.EasingStyle.Linear, Enum.EasingDirection.Out),
+			{ Volume = 0.0 }
+		)
+		setFadeTween(tw)
+		tw.Completed:Connect(function(state: Enum.PlaybackState)
+			if getFadeTween() == tw then
+				setFadeTween(nil)
+			end
+			if state == Enum.PlaybackState.Completed and getCurrentToken() == myToken and sound.IsPlaying then
+				sound:Stop()
+			end
+		end)
+		tw:Play()
+	end
+	if fadeStart > 0.0 then
+		task.delay(fadeStart, beginFade)
+	else
+		beginFade()
+	end
+end
+
+-- Moves the pooled attachment instead of parenting it to the part: a despawned monster would destroy the channel
+local function followPart(ch: SpatialPoolChannel, myToken: number, part: BasePart)
+	local connection: RBXScriptConnection? = nil
+	connection = RunService.Heartbeat:Connect(function()
+		if ch.Token ~= myToken or not ch.Sound.Playing or not part:IsDescendantOf(Workspace) then
+			if connection then
+				connection:Disconnect()
+				connection = nil
+			end
+			return
+		end
+		ch.Attachment.WorldPosition = part.Position
+	end)
+end
+
 local function playOneShotOnBus(
 	soundId: string,
 	busName: SoundBusName,
@@ -265,15 +374,15 @@ local function playOneShotOnBus(
 	pitch: number,
 	timePosition: number?,
 	maxDurationSec: number?,
-	rollOff: RollOffPreset?
+	rollOff: RollOffPreset?,
+	follow: BasePart?
 )
 	if soundId == "" then
 		return
 	end
-	queueLazyPreload(soundId)
+	local resolvedId, resolvedVol, resolvedPitch, resolvedSeek = resolvePlayback(soundId, volume, pitch, timePosition)
 	local lifetime = maxDurationSec or 2.2
 	local preset = rollOff or ROLL.CombatClose
-	local clampedPitch = math.clamp(pitch, 0.4, 2.2)
 	local busGroup = AudioPool.GetBus(busName)
 
 	local terrain = Workspace.Terrain
@@ -281,49 +390,64 @@ local function playOneShotOnBus(
 		local ch = acquireSpatialChannel(terrain)
 		ch.Token += 1
 		local myToken = ch.Token
+		if ch.FadeTween then
+			ch.FadeTween:Cancel()
+			ch.FadeTween = nil
+		end
 		local sound = ch.Sound
 		if sound.IsPlaying then
 			sound:Stop()
 		end
 		ch.Attachment.WorldPosition = pos
-		sound.SoundId = soundId
-		sound.Volume = volume
-		sound.PlaybackSpeed = clampedPitch
+		sound.SoundId = resolvedId
+		sound.Volume = resolvedVol
+		sound.PlaybackSpeed = resolvedPitch
 		sound.RollOffMode = Enum.RollOffMode.InverseTapered
 		sound.RollOffMinDistance = preset.Min
 		sound.RollOffMaxDistance = preset.Max
 		sound.SoundGroup = busGroup
 		seekAndPlayPooledSound(sound, function()
 			return ch.Token
-		end, myToken, timePosition)
+		end, myToken, resolvedSeek)
+		if follow then
+			followPart(ch, myToken, follow)
+		end
 		if maxDurationSec ~= nil then
-			task.delay(lifetime, function()
-				if ch.Token == myToken and sound.IsPlaying then
-					sound:Stop()
-				end
-			end)
+			scheduleChannelFade(sound, function()
+				return ch.Token
+			end, myToken, function(tw: Tween?)
+				ch.FadeTween = tw
+			end, function()
+				return ch.FadeTween
+			end, lifetime)
 		end
 	else
 		local ch = acquireUiChannel()
 		ch.Token += 1
 		local myToken = ch.Token
+		if ch.FadeTween then
+			ch.FadeTween:Cancel()
+			ch.FadeTween = nil
+		end
 		local sound = ch.Sound
 		if sound.IsPlaying then
 			sound:Stop()
 		end
-		sound.SoundId = soundId
-		sound.Volume = volume
-		sound.PlaybackSpeed = clampedPitch
+		sound.SoundId = resolvedId
+		sound.Volume = resolvedVol
+		sound.PlaybackSpeed = resolvedPitch
 		sound.SoundGroup = busGroup
 		seekAndPlayPooledSound(sound, function()
 			return ch.Token
-		end, myToken, timePosition)
+		end, myToken, resolvedSeek)
 		if maxDurationSec ~= nil then
-			task.delay(lifetime, function()
-				if ch.Token == myToken and sound.IsPlaying then
-					sound:Stop()
-				end
-			end)
+			scheduleChannelFade(sound, function()
+				return ch.Token
+			end, myToken, function(tw: Tween?)
+				ch.FadeTween = tw
+			end, function()
+				return ch.FadeTween
+			end, lifetime)
 		end
 	end
 end
@@ -448,8 +572,14 @@ function AudioPool.PreloadWeaponBank(weaponId: string)
 		queueLazyPreload(ids.SMGFireA)
 		queueLazyPreload(ids.SMGFireB)
 		queueLazyPreload(ids.GunBoltSlap)
-	elseif weaponId == "HeavySniper" or weaponId == "FrontierRifle" then
-		queueLazyPreload(ids.ShotgunFireHeavyA)
+	elseif weaponId == "HeavySniper" then
+		queueLazyPreload(ids.SniperFire)
+		queueLazyPreload(ids.RifleCrack)
+		queueLazyPreload(ids.GunBoltSlap)
+		queueLazyPreload(ids.GunLatchClick)
+	elseif weaponId == "FrontierRifle" then
+		queueLazyPreload(ids.RifleFire)
+		queueLazyPreload(ids.RifleCrack)
 		queueLazyPreload(ids.GunBoltSlap)
 		queueLazyPreload(ids.GunLatchClick)
 	end
@@ -462,24 +592,20 @@ function AudioPool.PreloadMonsterBank(speciesId: string?)
 	queueLazyPreload(ids.MonsterBodyHit)
 	queueLazyPreload(ids.MonsterPartTear)
 	queueLazyPreload(ids.MonsterWeakpointCrit)
-	if speciesId == "ArmoredBehemoth" then
-		queueLazyPreload(ids.BehemothAggro)
-		queueLazyPreload(ids.BehemothFootstepHeavy)
-		queueLazyPreload(ids.BehemothArmorClank)
-		queueLazyPreload(ids.BehemothTelegraphMelee)
-		queueLazyPreload(ids.BehemothTelegraphCharge)
-		queueLazyPreload(ids.BehemothGroundSlam)
-	else
-		queueLazyPreload(ids.HoundAggro)
-		queueLazyPreload(ids.HoundFootstepFront)
-		queueLazyPreload(ids.HoundFootstepRear)
-		queueLazyPreload(ids.HoundTelegraphMelee)
-		queueLazyPreload(ids.HoundBiteSnap)
+	local species = if speciesId and (ids :: any)[speciesId .. "Roar"] then speciesId else "StalkerHound"
+	for _, event in { "Roar", "Attack", "Strike", "Hurt", "Step", "Charge", "Spit", "Idle", "Death", "Sonar", "Roll", "Crash" } do
+		local soundId = (ids :: any)[species .. event]
+		-- Sonar, Roll and Crash belong to one species each
+		if soundId then
+			queueLazyPreload(soundId)
+		end
 	end
 end
 
 
 AudioPool.createOrCloneSound = createOrCloneSound
+AudioPool.resolvePlayback = resolvePlayback
+AudioPool.seekAndPlayPooledSound = seekAndPlayPooledSound
 AudioPool.playOneShotOnBus = playOneShotOnBus
 AudioPool.playDelayedOnBus = playDelayedOnBus
 AudioPool.playOneShot = playOneShot

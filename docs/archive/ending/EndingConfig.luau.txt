@@ -1,0 +1,72 @@
+--!strict
+
+export type FinalePhase = "Idle" | "BossFight" | "ExtractionIncoming" | "CinematicEnding" | "Cooldown"
+
+export type EndingEventPayload = {
+	Phase: FinalePhase,
+	BeaconPos: Vector3,
+	HeliPos: Vector3?,
+	BossName: string?,
+	RadioLine: string?,
+	Survivors: { string }?,
+	TitleReward: string?,
+	XpReward: number?,
+}
+
+local EndingConfig = {}
+
+-- Ring 3 Ground Zero Extraction Beacon coordinates (snapped to terrain Y at runtime)
+EndingConfig.BeaconXZ = Vector2.new(0.0, -2150.0)
+EndingConfig.ParticipationRadiusStuds = 320.0
+EndingConfig.RequiredUnlockedRings = 3
+EndingConfig.ApexBossSpecies = "CinderGoliath"
+EndingConfig.ApexBossDisplayName = "APEX CINDER GOLIATH"
+
+EndingConfig.HeliDescendDurationSec = 7.5
+EndingConfig.HeliBoardWaitSec = 3.5
+EndingConfig.CinematicDurationSec = 10.5
+EndingConfig.FinaleCooldownSec = 30.0
+
+EndingConfig.RewardTitle = "WALL BREAKER"
+EndingConfig.RewardBreakerXp = 500
+EndingConfig.RewardScoutXp = 500
+
+EndingConfig.TitleAttribute = "SurvivalTitle"
+EndingConfig.EventRemoteName = "EndingEvent"
+EndingConfig.ActionRemoteName = "EndingAction"
+
+function EndingConfig.EnsureRemotes(folder: Folder): (RemoteEvent, RemoteEvent)
+	local ev = folder:FindFirstChild(EndingConfig.EventRemoteName)
+	local evRem: RemoteEvent
+	if ev and ev:IsA("RemoteEvent") then
+		evRem = ev
+	else
+		evRem = Instance.new("RemoteEvent")
+		evRem.Name = EndingConfig.EventRemoteName
+		evRem.Parent = folder
+	end
+
+	local act = folder:FindFirstChild(EndingConfig.ActionRemoteName)
+	local actRem: RemoteEvent
+	if act and act:IsA("RemoteEvent") then
+		actRem = act
+	else
+		actRem = Instance.new("RemoteEvent")
+		actRem.Name = EndingConfig.ActionRemoteName
+		actRem.Parent = folder
+	end
+
+	return evRem, actRem
+end
+
+function EndingConfig.WaitForRemotes(folder: Instance, timeoutSec: number?): (RemoteEvent?, RemoteEvent?)
+	local t = timeoutSec or 10.0
+	local ev = folder:WaitForChild(EndingConfig.EventRemoteName, t)
+	local act = folder:WaitForChild(EndingConfig.ActionRemoteName, t)
+	if ev and ev:IsA("RemoteEvent") and act and act:IsA("RemoteEvent") then
+		return ev, act
+	end
+	return nil, nil
+end
+
+return table.freeze(EndingConfig)

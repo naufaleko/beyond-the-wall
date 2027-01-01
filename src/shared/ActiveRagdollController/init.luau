@@ -35,6 +35,7 @@ type JointGroup = Types.JointGroup
 type JointGroupTuning = Types.JointGroupTuning
 type LimpSide = Types.LimpSide
 type ControllerOwnerMode = Types.ControllerOwnerMode
+type MuscleMode = Types.MuscleMode
 type BetaFeatureSupport = Types.BetaFeatureSupport
 type TrackedJoint = Types.TrackedJoint
 type ActiveRagdollControllerImpl = Types.ActiveRagdollControllerImpl
@@ -81,6 +82,7 @@ export type JointGroup = Types.JointGroup
 export type JointGroupTuning = Types.JointGroupTuning
 export type LimpSide = Types.LimpSide
 export type ControllerOwnerMode = Types.ControllerOwnerMode
+export type MuscleMode = Types.MuscleMode
 
 local ActiveRagdollController = {} :: ActiveRagdollControllerImpl
 ActiveRagdollController.__index = ActiveRagdollController
@@ -92,6 +94,7 @@ require(script.LocomotionAndBalance)(ActiveRagdollController)
 require(script.AlsLocomotionLayer)(ActiveRagdollController)
 require(script.InjuryAndStumble)(ActiveRagdollController)
 require(script.RecoveryAndSim)(ActiveRagdollController)
+require(script.ObserverPose)(ActiveRagdollController)
 
 function ActiveRagdollController.new(
 	character: Model,
@@ -136,6 +139,8 @@ function ActiveRagdollController.new(
 		ClientFallbackNoCollides = {},
 		CurrentMode = "ActiveWalk" :: RagdollMode,
 		InternalState = "ActiveWalk" :: InternalState,
+		SoftLimitState = nil,
+		PendingSoftLimitMode = nil,
 		RecoveryTargetMode = "ActiveWalk" :: RagdollMode,
 		RecoveryAlpha = 1.0,
 		RecoveryElapsed = 0.0,
@@ -154,6 +159,7 @@ function ActiveRagdollController.new(
 		WakeupPropSide = 1,
 		WakeupAlignPos = nil,
 		WakeupAlignOri = nil,
+		StumbleUprightAlign = nil,
 		LastSeenWakeupSeq = 0,
 		HitReaction = nil,
 		PostRecoveryGraceTimer = 0.0,
@@ -162,6 +168,8 @@ function ActiveRagdollController.new(
 		LandingGraceTimer = 0.0,
 		WasGroundedLastStep = true,
 		AutoFallElapsed = 0.0,
+		RagdollElapsed = 0.0,
+		RagdollSettledElapsed = 0.0,
 		IsAutoFallRagdoll = false,
 		AutoFallReturnMode = "Stumble" :: RagdollMode,
 		OnAutoModeChanged = nil,
@@ -189,14 +197,16 @@ function ActiveRagdollController.new(
 		BreathPhase = 0.0,
 		PendingStumbleRollKick = 0.0,
 		PendingStumblePitchKick = 0.0,
+		PendingStumblePush = Vector3.zero,
 		PendingStumbleKickUntil = 0.0,
 		PelvisBouncePos = 0.0,
 		PelvisBounceVel = 0.0,
 		SmoothedHipTwist = 0.0,
-		WeightShiftTimer = 0.0,
-		WeightShiftAngle = math.random() * math.pi * 2.0,
-		WeightShiftTargetRoll = 0.0,
-		WeightShiftTargetPitch = 0.0,
+		Balance = StumbleBalance.NewState(),
+		StumbleIntent = Vector3.zero,
+		ObserverPoseBlend = 0.0,
+		ObserverShownPose = {},
+		WindmillPhase = 0.0,
 		SimulatedLimp = "None" :: LimpSide,
 		HealthLeftInjury = 0.0,
 		HealthRightInjury = 0.0,
@@ -280,12 +290,14 @@ function ActiveRagdollController.new(
 		DuelGuardWeightTop = 1.0,
 		DuelGuardWeightRight = 0.0,
 		DuelAttackActive = false,
+		DuelStanceAlpha = 0.0,
 		DuelAttackDir = "Top",
 		DuelAttackHeavy = false,
 		DuelAttackRiposte = false,
 		DuelAttackComboStep = 1,
 		DuelAttackTarget = nil,
 		DuelAttackElapsed = 0.0,
+		DuelAttackClock = 0.0,
 		DuelAttackDuration = 0.52,
 		DuelAttackRecoveryTail = 0.26,
 		DuelChainFromDir = nil,
@@ -353,6 +365,11 @@ function ActiveRagdollController.new(
 		WasCarryPickUpHold = false,
 		WasReattachActionActive = false,
 		LocalCancelledDownedAction = "",
+		DownedApproachAction = "",
+		DownedApproachTarget = nil,
+		DownedApproachStartedAt = 0.0,
+		DownedApproachArrived = false,
+		DownedApproachDroveMove = false,
 		WasShieldBreakUpperTuned = false,
 		CarveMonsterActive = false,
 		CarveCleaverProp = nil,
@@ -408,6 +425,7 @@ function ActiveRagdollController.new(
 		AlsWasAirborne = false,
 		AlsAirborneElapsed = 0.0,
 		AlsSmoothedWarpYaw = 0.0,
+		AlsObserver = nil,
 		AlsLeanPitch = 0.0,
 		AlsBankRoll = 0.0,
 		AlsSprintAlpha = 0.0,
@@ -426,13 +444,19 @@ function ActiveRagdollController.new(
 end
 
 
-function ActiveRagdollController:SetMode(mode: RagdollMode)
+function ActiveRagdollController:SetMode(mode: RagdollMode, muscleMode: MuscleMode?)
 	if self.IsDestroyed or not self.Initialized then
 		return
 	end
 
 	if not RagdollConfig.Presets[mode] then
 		return
+	end
+
+	if mode == "FullRagdoll" and muscleMode ~= nil then
+		self.PendingSoftLimitMode = muscleMode
+	elseif mode ~= "FullRagdoll" then
+		self.PendingSoftLimitMode = nil
 	end
 
 	-- Keep mortally dying and dead characters locked in Physics FullRagdoll until respawn
@@ -462,8 +486,11 @@ function ActiveRagdollController:SetMode(mode: RagdollMode)
 
 	self.CurrentMode = mode
 	if mode ~= "Stumble" then
+		-- Release before any fall impulse lands, or the upright hold would swallow it
+		self:_updateStumbleUpright(false)
 		self.PendingStumbleRollKick = 0.0
 		self.PendingStumblePitchKick = 0.0
+		self.PendingStumblePush = Vector3.zero
 		self.PendingStumbleKickUntil = 0.0
 	end
 	if mode ~= "ActiveWalk" then
@@ -487,6 +514,10 @@ function ActiveRagdollController:SetMode(mode: RagdollMode)
 	if not keepCrawlAutoRecover then
 		self.IsAutoFallRagdoll = false
 		self.AutoFallElapsed = 0.0
+	end
+	if mode ~= "FullRagdoll" or previousState ~= "FullRagdoll" then
+		self.RagdollElapsed = 0.0
+		self.RagdollSettledElapsed = 0.0
 	end
 	self.OverLeanElapsed = 0.0
 	self.SupportFailureElapsed = 0.0
@@ -552,6 +583,9 @@ function ActiveRagdollController:SetMode(mode: RagdollMode)
 		self.InternalState = "Recovering"
 		self.RecoveryAlpha = 0.0
 		self.RecoveryElapsed = 0.0
+		if self.IsLocalOwner and self.Character:GetAttribute("ActiveRagdollRecovering") ~= true then
+			self.Character:SetAttribute("ActiveRagdollRecovering", true)
+		end
 		if self.OnStatusChanged then
 			self.OnStatusChanged()
 		end
@@ -573,6 +607,9 @@ function ActiveRagdollController:SetMode(mode: RagdollMode)
 	self.InternalState = mode
 	self.RecoveryAlpha = if mode == "ActiveWalk" then 1.0 else 0.0
 	self.RecoveryElapsed = 0.0
+	if self.IsLocalOwner and self.Character:GetAttribute("ActiveRagdollRecovering") == true then
+		self.Character:SetAttribute("ActiveRagdollRecovering", false)
+	end
 	self:_applyImmediatePreset(mode)
 end
 
@@ -580,12 +617,20 @@ function ActiveRagdollController:SetAutoModeCallback(callback: ((mode: RagdollMo
 	self.OnAutoModeChanged = callback
 end
 
+-- Hit strength 3.0 (a close pistol round) becomes a shove worth roughly three catch steps
+local PUSH_SPEED_PER_STRENGTH = 1.7
+
 function ActiveRagdollController:AddStumbleImpulse(worldPush: Vector3, strength: number)
 	local root = self.RootPart
 	if not root then
 		return
 	end
 	local rollKick, pitchKick = StumbleBalance.HitKick(root.CFrame:VectorToObjectSpace(worldPush), strength)
+	local push = Vector3.new(worldPush.X, 0.0, worldPush.Z)
+	push = if push.Magnitude > 0.01 then push.Unit * (strength * PUSH_SPEED_PER_STRENGTH) else Vector3.zero
+	if self.InternalState == "Stumble" then
+		StumbleBalance.Push(self.Balance, push)
+	end
 	if self.InternalState == "Stumble" or (self.InternalState == "ActiveWalk" and self.IsActiveWalkLimpTuned) then
 		self.SpringRollVel = math.clamp(self.SpringRollVel + rollKick, -4.5, 4.5)
 		self.SpringPitchVel = math.clamp(self.SpringPitchVel + pitchKick, -4.5, 4.5)
@@ -593,6 +638,7 @@ function ActiveRagdollController:AddStumbleImpulse(worldPush: Vector3, strength:
 		-- Preserve directional kick when deferred SetMode("Stumble") fires right after a hit
 		self.PendingStumbleRollKick = math.clamp(self.PendingStumbleRollKick + rollKick, -4.5, 4.5)
 		self.PendingStumblePitchKick = math.clamp(self.PendingStumblePitchKick + pitchKick, -4.5, 4.5)
+		self.PendingStumblePush += push
 		self.PendingStumbleKickUntil = os.clock() + 0.25
 	end
 end
@@ -766,6 +812,10 @@ function ActiveRagdollController:Initialize(): boolean
 			if group == "Root" then
 				return
 			end
+			-- Keep SoftLimit + Muscle in charge of MaxForce=0 and torque curves during FullRagdoll.
+			if self.SoftLimitState ~= nil and self.InternalState == "FullRagdoll" then
+				return
+			end
 			for _, joint in self.Joints do
 				if joint.Group ~= group then
 					continue
@@ -790,8 +840,8 @@ function ActiveRagdollController:Initialize(): boolean
 			end
 		end,
 		RestoreDefaultJointTuning = function(groupFilter: JointGroup?)
-			-- Never overwrite wakeup kinematic/gather tuning mid-recovery (e.g. when bleeding clots or stops on Revive)
-			if self.InternalState == "Recovering" then
+			-- Never overwrite wakeup kinematic/gather tuning mid-recovery or active SoftLimit FullRagdoll constraints.
+			if self.InternalState == "Recovering" or (self.SoftLimitState ~= nil and self.InternalState == "FullRagdoll") then
 				return
 			end
 			for _, joint in self.Joints do
@@ -830,6 +880,14 @@ function ActiveRagdollController:Initialize(): boolean
 		end,
 		TriggerMicroStaggerStep = function(worldDir: Vector3, duration: number, speed: number)
 			if not self.IsLocalOwner or worldDir.Magnitude < 0.05 then
+				return
+			end
+			-- The Stumble balancer already steps after the same hit
+			if self.InternalState == "Stumble" then
+				return
+			end
+			-- Do not hijack Humanoid:Move while LocalPlayer is actively steering WASD.
+			if self.OwnerMode == "LocalPlayer" and isPlayerSteering() then
 				return
 			end
 			self.IsCatchStepping = true
@@ -1020,16 +1078,33 @@ function ActiveRagdollController:Initialize(): boolean
 		end)
 	)
 
+	-- After network interpolation and right before drawing, so replicated limb updates never show through
+	if self.OwnerMode == "Observer" and IS_CLIENT then
+		table.insert(
+			self.Connections,
+			RunService.PreRender:Connect(function(dt: number)
+				if not self.IsDestroyed and self.Initialized then
+					self:_stepObserverPose(dt)
+				end
+			end)
+		)
+	end
+
 	-- LocalPlayer drives catch-stepping after PlayerModule in RenderStep; ServerNPC steps catch moves cleanly on Heartbeat
 	if self.OwnerMode == "LocalPlayer" and IS_CLIENT then
 		RunService:BindToRenderStep(self.RenderStepBindingName, Enum.RenderPriority.Character.Value + 1, function()
 			if self.IsDestroyed or not self.Initialized then
 				return
 			end
-			local allowCatchMove = self.InternalState == "Stumble"
-				or (self.InternalState == "ActiveWalk" and self.IsActiveWalkLimpTuned)
-			if allowCatchMove and self.IsCatchStepping and not isPlayerSteering() then
-				local hum = self.Humanoid
+			local inStumble = self.InternalState == "Stumble"
+			local allowCatchMove = inStumble or (self.InternalState == "ActiveWalk" and self.IsActiveWalkLimpTuned)
+			local steering = isPlayerSteering()
+			local hum = self.Humanoid
+			if inStumble then
+				-- PlayerModule has just written this frame's input, before the catch step overwrites it below
+				self.StumbleIntent = if steering and hum then hum.MoveDirection else Vector3.zero
+			end
+			if allowCatchMove and self.IsCatchStepping and (inStumble or not steering) then
 				if hum and hum.Health > 0 then
 					hum:Move(self.CatchStepDir, false)
 				end
@@ -1236,6 +1311,10 @@ function ActiveRagdollController:Destroy()
 	end
 	self.IsDestroyed = true
 	self.Initialized = false
+	if self.AlsObserver then
+		self.AlsObserver:destroy()
+		self.AlsObserver = nil
+	end
 	if self.HitReaction then
 		self.HitReaction:Destroy()
 		self.HitReaction = nil
@@ -1253,7 +1332,16 @@ function ActiveRagdollController:Destroy()
 		table.clear(self.Connections)
 	end
 
+	if self.StumbleUprightAlign then
+		local uprightAttachment = self.StumbleUprightAlign.Attachment0
+		if uprightAttachment then
+			uprightAttachment:Destroy()
+		end
+		self.StumbleUprightAlign:Destroy()
+		self.StumbleUprightAlign = nil
+	end
 	self:_clearWakeupAligners()
+	self:_resetDownedApproachState()
 	if self.BlenderOverlayTrack and self.BlenderOverlayTrack.IsPlaying then
 		pcall(function()
 			(self.BlenderOverlayTrack :: AnimationTrack):Stop(0.0)
@@ -1275,6 +1363,9 @@ function ActiveRagdollController:Destroy()
 	end
 	if self.IsLocalOwner and IS_CLIENT and self.Character and self.Character.Parent then
 		self.Character:SetAttribute("LocalCarvingMonster", false)
+		if self.Character:GetAttribute("ActiveRagdollRecovering") == true then
+			self.Character:SetAttribute("ActiveRagdollRecovering", false)
+		end
 	end
 	self:_stopAlsLocomotionLayer(0.0)
 	self:_stopBlenderStanceLayer(0.0)
@@ -1303,6 +1394,7 @@ function ActiveRagdollController:Destroy()
 	local isAlive = humanoid ~= nil and humanoid.Parent ~= nil and humanoid.Health > 0
 
 	if isAlive then
+		self:_exitSoftLimitRagdoll()
 		self:_clearProceduralTransforms()
 
 		if self.IsLocalOwner then
@@ -1346,6 +1438,7 @@ function ActiveRagdollController:Destroy()
 			end
 		end
 	elseif character and character.Parent then
+		self.SoftLimitState = nil
 		if self.IsLocalOwner then
 			self:_setAnimateScriptEnabled(false)
 		end

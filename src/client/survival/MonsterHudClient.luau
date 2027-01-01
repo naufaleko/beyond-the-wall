@@ -328,7 +328,7 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 	bossNameLabel.TextSize = 15
 	bossNameLabel.TextXAlignment = Enum.TextXAlignment.Left
 	bossNameLabel.TextColor3 = ShdUiTheme.Colors.TextPrimary
-	bossNameLabel.Text = "+ MINI-BOSS // ARMORED BEHEMOTH"
+	bossNameLabel.Text = "MINI-BOSS - ARMORED BEHEMOTH"
 	ShdUiTheme.StyleWorldText(bossNameLabel)
 	bossNameLabel.Parent = bossCard
 
@@ -341,7 +341,7 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 	bossMetaLabel.TextSize = 12
 	bossMetaLabel.TextXAlignment = Enum.TextXAlignment.Right
 	bossMetaLabel.TextColor3 = ShdUiTheme.Colors.SignalOrange
-	bossMetaLabel.Text = "RING 2 // 18m"
+	bossMetaLabel.Text = "RING 2 | 18m"
 	ShdUiTheme.StyleHoloText(bossMetaLabel)
 	bossMetaLabel.Parent = bossCard
 
@@ -439,7 +439,7 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 	evadeLabel.Font = ShdUiTheme.Fonts.Mono
 	evadeLabel.TextSize = 13
 	evadeLabel.TextColor3 = ShdUiTheme.Colors.TextPrimary
-	evadeLabel.Text = "ISAC_EVADE // +25% COUNTER"
+	evadeLabel.Text = "PERFECT EVADE +25% COUNTER"
 	ShdUiTheme.StyleHoloText(evadeLabel)
 	evadeLabel.Parent = evadeBadge
 
@@ -531,7 +531,7 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 
 		bossCard.Visible = true
 		local tier = resolveBossTier(bossModel)
-		local prefix = if tier == "BigBoss" then "+ BOSS // " else "+ MINI-BOSS // "
+		local prefix = if tier == "BigBoss" then "BOSS - " else "MINI-BOSS - "
 		local displayName = readStrAttr(bossModel, ATTR.MonsterDisplayName, "Behemoth")
 		local zoneLabel = readStrAttr(bossModel, ATTR.MonsterZoneLabel, "RING 2")
 		local hp = readNumAttr(bossModel, ATTR.MonsterHealth, 0)
@@ -579,23 +579,68 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 			bossAlertStrip.Visible = true
 			bossAlertStroke.Color = ShdUiTheme.Colors.SignalOrange
 			bossAlertText.Text = if coreExposed
-				then "STAGGERED // TARGET EXPOSED CORE"
-				else "STAGGERED // SHATTER ARMOR PLATES"
+				then "STAGGERED - TARGET EXPOSED CORE"
+				else "STAGGERED - SHATTER ARMOR PLATES"
 			bossStroke.Color = ShdUiTheme.Colors.SignalOrange
 		elseif telegraph == "Charge" then
 			bossAlertStrip.Visible = true
 			bossAlertStroke.Color = ShdUiTheme.Colors.CriticalRed
-			bossAlertText.Text = "INCOMING CHARGE // SIDESTEP NOW"
+			bossAlertText.Text = "INCOMING CHARGE - SIDESTEP NOW"
 			bossStroke.Color = ShdUiTheme.Colors.CriticalRed
+		elseif telegraph == "Charging" then
+			bossAlertStrip.Visible = true
+			bossAlertStroke.Color = ShdUiTheme.Colors.CriticalRed
+			bossAlertText.Text = "CHARGING - SIDESTEP INTO COVER"
+			bossStroke.Color = ShdUiTheme.Colors.CriticalRed
+		elseif telegraph == "Gore" then
+			bossAlertStrip.Visible = true
+			bossAlertStroke.Color = ShdUiTheme.Colors.CriticalRed
+			bossAlertText.Text = "HORN TOSS - STEP TO THE SIDE"
+			bossStroke.Color = ShdUiTheme.Colors.CriticalRed
+		elseif telegraph == "Stomp" then
+			bossAlertStrip.Visible = true
+			bossAlertStroke.Color = ShdUiTheme.Colors.CriticalRed
+			bossAlertText.Text = "GROUND STOMP - JUMP OVER THE SHOCKWAVE"
+			bossStroke.Color = ShdUiTheme.Colors.CriticalRed
+		elseif telegraph == "Stunned" then
+			bossAlertStrip.Visible = true
+			bossAlertStroke.Color = ShdUiTheme.Colors.SignalOrange
+			bossAlertText.Text = "STUNNED BY THE WALL - ATTACK NOW"
+			bossStroke.Color = ShdUiTheme.Colors.SignalOrange
+		elseif telegraph == "Howl" then
+			bossAlertStrip.Visible = true
+			bossAlertStroke.Color = ShdUiTheme.Colors.SignalOrange
+			bossAlertText.Text = "CALLING THE PACK - SHOOT TO INTERRUPT"
+			bossStroke.Color = ShdUiTheme.Colors.SignalOrange
+		elseif telegraph == "Sonar" then
+			bossAlertStrip.Visible = true
+			bossAlertStroke.Color = ShdUiTheme.Colors.SignalOrange
+			bossAlertText.Text = "SONAR PULSE - STAND STILL"
+			bossStroke.Color = ShdUiTheme.Colors.SignalOrange
+		elseif telegraph == "Scream" then
+			bossAlertStrip.Visible = true
+			bossAlertStroke.Color = ShdUiTheme.Colors.CriticalRed
+			bossAlertText.Text = "SCREAM - TAKE COVER OR HIT THE THROAT"
+			bossStroke.Color = ShdUiTheme.Colors.CriticalRed
+		elseif telegraph == "Sweep" then
+			bossAlertStrip.Visible = true
+			bossAlertStroke.Color = ShdUiTheme.Colors.CriticalRed
+			bossAlertText.Text = "TAIL SWEEP - JUMP OR BACK OFF"
+			bossStroke.Color = ShdUiTheme.Colors.CriticalRed
+		elseif telegraph == "Pinning" then
+			bossAlertStrip.Visible = true
+			bossAlertStroke.Color = ShdUiTheme.Colors.SignalOrange
+			bossAlertText.Text = "HOLDING A VICTIM - SHOOT TO FREE THEM"
+			bossStroke.Color = ShdUiTheme.Colors.SignalOrange
 		elseif telegraph == "Spit" then
 			bossAlertStrip.Visible = true
 			bossAlertStroke.Color = ShdUiTheme.Colors.AcidLime
-			bossAlertText.Text = "ACID SPIT WINDUP // EVADE"
+			bossAlertText.Text = "ACID SPIT WINDUP - EVADE"
 			bossStroke.Color = ShdUiTheme.Colors.AcidLime
 		elseif telegraph == "Melee" then
 			bossAlertStrip.Visible = true
 			bossAlertStroke.Color = ShdUiTheme.Colors.CriticalRed
-			bossAlertText.Text = "HEAVY SLAM INCOMING // DODGE"
+			bossAlertText.Text = "HEAVY SLAM INCOMING - DODGE"
 			bossStroke.Color = ShdUiTheme.Colors.CriticalRed
 		else
 			bossAlertStrip.Visible = false
@@ -657,7 +702,7 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 			local staggeredUntil = readNumAttr(model, ATTR.MonsterStaggeredUntil, 0)
 			local isStaggered = Workspace:GetServerTimeNow() < staggeredUntil
 
-			slot.NameLbl.Text = string.format("+ R%d // %s", ringLv, string.upper(displayName))
+			slot.NameLbl.Text = string.format("R%d - %s", ringLv, string.upper(displayName))
 			slot.HpLbl.Text = tostring(math.floor(hp + 0.5))
 			slot.ArmorPipBar.SetRatio(if armorTotal > 0 then math.clamp(armorIntact / armorTotal, 0, 1) else 0, ShdUiTheme.Colors.TextPrimary)
 			slot.HpBar.SetRatio(math.clamp(hp / maxHp, 0, 1), ShdUiTheme.Colors.SignalOrange)
@@ -668,7 +713,7 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 				slot.AlertBox.Visible = true
 				if isStaggered then
 					slot.AlertBox.BackgroundColor3 = ShdUiTheme.Colors.OrangeDim
-					slot.AlertTag.Text = if coreExposed then "STAGGER // HIT CORE" else "STAGGERED"
+					slot.AlertTag.Text = if coreExposed then "STAGGER - HIT CORE" else "STAGGERED"
 					slot.Accent.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
 				else
 					slot.AlertBox.BackgroundColor3 = ShdUiTheme.Colors.CriticalBg
@@ -726,7 +771,7 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 			local pdRemaining = pdUntil - Workspace:GetServerTimeNow()
 			if pdRemaining > 0.05 and localPlayer:GetAttribute("ShdTerminalOpen") ~= true then
 				evadeBadge.Visible = true
-				evadeLabel.Text = string.format("ISAC_EVADE // +25%% COUNTER (%.1fs)", pdRemaining)
+				evadeLabel.Text = string.format("PERFECT EVADE +25%% COUNTER (%.1fs)", pdRemaining)
 			else
 				evadeBadge.Visible = false
 			end

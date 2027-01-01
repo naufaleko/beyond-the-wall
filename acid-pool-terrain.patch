@@ -1,0 +1,278 @@
+diff --git a/src/client/survival/AcidPoolFx.luau b/src/client/survival/AcidPoolFx.luau
+new file mode 100644
+index 0000000..8a5ebe0
+--- /dev/null
++++ b/src/client/survival/AcidPoolFx.luau
+@@ -0,0 +1,169 @@
++--!strict
++-- Client-only toxic liquid that drapes over the ground: the surface is raycast on
++-- a polar grid, then skinned with triangles (two WedgeParts each).
++local Players = game:GetService("Players")
++local ReplicatedStorage = game:GetService("ReplicatedStorage")
++local TweenService = game:GetService("TweenService")
++local Workspace = game:GetService("Workspace")
++
++local MonsterConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("survival"):WaitForChild("MonsterConfig"))
++
++local RING_AT = { 0.22, 0.44, 0.66, 0.87, 1.0 } -- thin last band = dark wet rim
++local SECTORS = 24
++local STEP_UP, MAX_DROP = 3, 5
++local LIFT = 0.1
++local BODY = Color3.fromRGB(92, 200, 30)
++local RIM = Color3.fromRGB(42, 88, 20)
++
++local rng = Random.new()
++
++local AcidPoolFx = {}
++
++local function rayParams(): RaycastParams
++	local ignore: { Instance } = {}
++	for _, p in Players:GetPlayers() do
++		if p.Character then
++			table.insert(ignore, p.Character)
++		end
++	end
++	local monsters = Workspace:FindFirstChild(MonsterConfig.FolderName)
++	if monsters then
++		table.insert(ignore, monsters)
++	end
++	local params = RaycastParams.new()
++	params.FilterType = Enum.RaycastFilterType.Exclude
++	params.FilterDescendantsInstances = ignore
++	params.RespectCanCollide = true
++	return params
++end
++
++local function wedge(parent: Instance, color: Color3, size: Vector3, cf: CFrame): WedgePart
++	local w = Instance.new("WedgePart")
++	w.Anchored = true
++	w.CanCollide = false
++	w.CanQuery = false
++	w.CanTouch = false
++	w.CastShadow = false
++	w.Material = Enum.Material.SmoothPlastic
++	w.Reflectance = 0.18
++	w.Transparency = 1
++	w.Color = color
++	w.Size = size
++	w.CFrame = cf
++	w.Parent = parent
++	return w
++end
++
++local function triangle(parent: Instance, color: Color3, a: Vector3, b: Vector3, c: Vector3): { WedgePart }
++	local ab, ac, bc = b - a, c - a, c - b
++	if ab:Cross(ac).Magnitude < 0.1 then
++		return {} -- collapsed against a wall or ledge
++	end
++	-- make BC the longest edge
++	if ab:Dot(ab) > ac:Dot(ac) and ab:Dot(ab) > bc:Dot(bc) then
++		a, c = c, a
++	elseif ac:Dot(ac) > bc:Dot(bc) then
++		a, b = b, a
++	end
++	ab, ac, bc = b - a, c - a, c - b
++	local right = ac:Cross(ab).Unit
++	local up = bc:Cross(right).Unit
++	local back = bc.Unit
++	local height = math.abs(ab:Dot(up))
++	return {
++		wedge(parent, color, Vector3.new(0.05, height, math.abs(ab:Dot(back))), CFrame.fromMatrix((a + b) / 2, right, up, back)),
++		wedge(parent, color, Vector3.new(0.05, height, math.abs(ac:Dot(back))), CFrame.fromMatrix((a + c) / 2, -right, up, -back)),
++	}
++end
++
++-- Walk outward from the center so the liquid follows slopes and stops at walls and cliffs
++local function spoke(params: RaycastParams, center: Vector3, angle: number, reach: number): { Vector3 }
++	local out: { Vector3 } = {}
++	local ground = center
++	local lifted = center + Vector3.new(0, LIFT, 0)
++	local dir = Vector3.new(math.cos(angle), 0, math.sin(angle))
++	local blocked = false
++	for r, frac in RING_AT do
++		if not blocked then
++			local flat = center + dir * (reach * frac)
++			local from = ground + Vector3.new(0, STEP_UP, 0)
++			local wall = Workspace:Raycast(from, Vector3.new(flat.X - from.X, 0, flat.Z - from.Z), params)
++			if wall and wall.Normal.Y < 0.35 then
++				flat = wall.Position - dir * 0.15
++				blocked = true
++			end
++			local hit = Workspace:Raycast(Vector3.new(flat.X, from.Y, flat.Z), Vector3.new(0, -(STEP_UP + MAX_DROP), 0), params)
++			if hit then
++				ground = hit.Position
++				lifted = ground + hit.Normal * LIFT
++			else
++				blocked = true
++			end
++		end
++		out[r] = lifted
++	end
++	return out
++end
++
++-- Builds the pool inside `folder`; returns a sampler for random points on the liquid
++function AcidPoolFx.spawn(folder: Instance, pos: Vector3, radius: number, sec: number): () -> Vector3
++	local params = rayParams()
++	local hit = Workspace:Raycast(pos + Vector3.new(0, 2, 0), Vector3.new(0, -12, 0), params)
++	local center = if hit then hit.Position else pos
++
++	local seed = rng:NextNumber(0, 100)
++	local spokes: { { Vector3 } } = {}
++	for s = 1, SECTORS do
++		local angle = s / SECTORS * math.pi * 2
++		-- noise sampled on a circle so the outline is irregular but closes cleanly
++		local n = math.noise(math.cos(angle) * 1.7 + seed, math.sin(angle) * 1.7, seed)
++		spokes[s] = spoke(params, center, angle, radius * math.clamp(0.85 + n * 0.45, 0.6, 1.05))
++	end
++
++	local faces: { { Vector3 } } = {}
++	local top = center + Vector3.new(0, LIFT, 0)
++	for r = 1, #RING_AT do
++		local parts: { WedgePart } = {}
++		local color = if r == #RING_AT then RIM else BODY
++		local function add(a: Vector3, b: Vector3, c: Vector3)
++			local made = triangle(folder, color, a, b, c)
++			if #made > 0 then
++				table.insert(faces, { a, b, c })
++				table.move(made, 1, #made, #parts + 1, parts)
++			end
++		end
++		for s = 1, SECTORS do
++			local here, nextS = spokes[s], spokes[s % SECTORS + 1]
++			if r == 1 then
++				add(top, here[1], nextS[1])
++			else
++				add(here[r - 1], here[r], nextS[r])
++				add(here[r - 1], nextS[r], nextS[r - 1])
++			end
++		end
++		-- spread outward on impact, then dry up from the edge inward
++		local function fade(delaySec: number, duration: number, goal: number)
++			task.delay(delaySec, function()
++				for _, p in parts do
++					TweenService:Create(p, TweenInfo.new(duration), { Transparency = goal }):Play()
++				end
++			end)
++		end
++		fade((r - 1) * 0.06, 0.15, 0.08)
++		fade(math.max(0.5, sec - 1.5) + (#RING_AT - r) * 0.25, 0.5, 1)
++	end
++
++	return function(): Vector3
++		if #faces == 0 then
++			return top
++		end
++		local f = faces[rng:NextInteger(1, #faces)]
++		local u, v = rng:NextNumber(), rng:NextNumber()
++		if u + v > 1 then
++			u, v = 1 - u, 1 - v
++		end
++		return f[1] + (f[2] - f[1]) * u + (f[3] - f[1]) * v
++	end
++end
++
++return AcidPoolFx
+diff --git a/src/client/survival/ThrowableFx.luau b/src/client/survival/ThrowableFx.luau
+index 12213e0..3217c51 100644
+--- a/src/client/survival/ThrowableFx.luau
++++ b/src/client/survival/ThrowableFx.luau
+@@ -8,6 +8,8 @@ local RunService = game:GetService("RunService")
+ local TweenService = game:GetService("TweenService")
+ local Workspace = game:GetService("Workspace")
+ 
++local AcidPoolFx = require(script.Parent.AcidPoolFx)
++
+ local ThrowableFx = {}
+ 
+ local SHOCK = Color3.fromRGB(80, 190, 255)
+@@ -355,21 +357,25 @@ function ThrowableFx.acidImpact(pos: Vector3, poolRadius: number, poolSec: numbe
+ 	tween(flash, 0.3, { Size = Vector3.one * 5, Transparency = 1 })
+ 	burst(f, pos + Vector3.new(0, 0.6, 0), "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(150, 220, 90), 30, 14, 3.2, 1.8, 0.35)
+ 
+-	-- Boiling bubbles and rising fumes while the pool is live
++	local surfacePoint = AcidPoolFx.spawn(f, pos, poolRadius, poolSec)
++	local glow = part(f, "Glow", Enum.PartType.Ball, Vector3.one * 0.2, CFrame.new(pos + Vector3.new(0, 1.5, 0)), ACID, Enum.Material.Neon, 1)
++	tween(light(glow, ACID, 1.4, poolRadius * 1.8), poolSec, { Brightness = 0 }, Enum.EasingStyle.Linear)
++
++	-- Bubbles that swell on the liquid and pop, plus rising fumes
+ 	task.spawn(function()
+-		local stopAt = os.clock() + poolSec
++		local stopAt = os.clock() + poolSec - 1.2
++		local tick = 0
+ 		while f.Parent and os.clock() < stopAt do
+-			for _ = 1, 3 do
+-				local a = rng:NextNumber(0, math.pi * 2)
+-				local d = math.sqrt(rng:NextNumber()) * poolRadius * 0.6
+-				local at = pos + Vector3.new(math.cos(a) * d, 0.1, math.sin(a) * d)
+-				local bubble = part(f, "Bubble", Enum.PartType.Ball, Vector3.one * 0.1, CFrame.new(at), ACID, Enum.Material.Neon, 0.25)
+-				local sec = rng:NextNumber(0.35, 0.7)
+-				tween(bubble, sec, { Size = Vector3.one * rng:NextNumber(0.4, 0.9), Position = at + Vector3.new(0, 0.3, 0), Transparency = 0.85 }, Enum.EasingStyle.Sine)
+-				Debris:AddItem(bubble, sec)
++			local bubble = part(f, "Bubble", Enum.PartType.Ball, Vector3.one * 0.1, CFrame.new(surfacePoint()), Color3.fromRGB(150, 240, 60), Enum.Material.SmoothPlastic, 0.15)
++			bubble.Reflectance = 0.25
++			local sec = rng:NextNumber(0.35, 0.8)
++			tween(bubble, sec, { Size = Vector3.one * rng:NextNumber(0.3, 0.95) }, Enum.EasingStyle.Sine)
++			Debris:AddItem(bubble, sec)
++			tick += 1
++			if tick % 4 == 0 then
++				burst(f, surfacePoint(), "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(128, 190, 80), 1, 2, 1.8, 1.6, 0.2)
+ 			end
+-			burst(f, pos + Vector3.new(rng:NextNumber(-3, 3), 0.4, rng:NextNumber(-3, 3)), "rbxasset://textures/particles/smoke_main.dds", Color3.fromRGB(128, 190, 80), 2, 3, 2.2, 1.6, 0.2)
+-			task.wait(0.18)
++			task.wait(0.07)
+ 		end
+ 	end)
+ end
+diff --git a/src/server/survival/ThrowableService.luau b/src/server/survival/ThrowableService.luau
+index 5d5a7f2..a38265c 100644
+--- a/src/server/survival/ThrowableService.luau
++++ b/src/server/survival/ThrowableService.luau
+@@ -7,7 +7,6 @@ local Workspace = game:GetService("Workspace")
+ 
+ local Shared = ReplicatedStorage:WaitForChild("Shared")
+ local LimbConfig = require(Shared:WaitForChild("LimbConfig"))
+-local MonsterConfig = require(Shared:WaitForChild("survival"):WaitForChild("MonsterConfig"))
+ local SurvivalShared = Shared:WaitForChild("survival")
+ local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
+ local WorkbenchConfig = require(SurvivalShared:WaitForChild("WorkbenchConfig"))
+@@ -21,7 +20,6 @@ local MonsterComponentService = require(script.Parent:WaitForChild("MonsterCompo
+ local ZoneService = require(script.Parent:WaitForChild("ZoneService"))
+ local PartyService = require(script.Parent:WaitForChild("PartyService"))
+ local RagdollRigSetup = require(ServerRoot:WaitForChild("RagdollRigSetup"))
+-local vfxFactory = require(script.Parent:WaitForChild("MonsterAiService"):WaitForChild("VfxAndProjectiles")) :: any
+ 
+ type SurvivalRemoteBundle = SurvivalTypes.SurvivalRemoteBundle
+ type ThrowableKind = WorkbenchConfig.ThrowableKind
+@@ -175,21 +173,6 @@ end
+ type AcidPool = { Thrower: Player, Position: Vector3, ExpiresAt: number, NextTick: number }
+ 
+ local acidPools: { AcidPool } = {}
+-local fxState: any = { RemotesRef = nil, AcidProjectiles = {} }
+-local ACID_COLOR = Color3.fromRGB(110, 255, 48)
+-local LIMBS = { "LeftLowerLeg", "RightLowerLeg", "LowerTorso", "UpperTorso" }
+-
+-local function getFxFolder(): Instance
+-	return Workspace:FindFirstChild(MonsterConfig.FolderName) or Workspace
+-end
+-
+-local acidFx = vfxFactory(fxState, {
+-	getMonsterFolder = getFxFolder,
+-	sampleGroundY = function(_pos: Vector3, fallbackY: number): number
+-		return fallbackY
+-	end,
+-})
+-
+ -- Living players and NPCs (not monsters) inside the radius
+ local function findVictims(thrower: Player, origin: Vector3, radius: number): { Model }
+ 	local seen: { [Model]: boolean } = {}
+@@ -376,9 +359,7 @@ local function resolveImpact(proj: SimProjectile, hitPos: Vector3, hitNormal: Ve
+ 	ignore.FilterDescendantsInstances = proj.IgnoreList
+ 	local ground = Workspace:Raycast(hitPos + Vector3.new(0, 1.0, 0), Vector3.new(0, -30, 0), ignore)
+ 	local poolPos = if ground then ground.Position else hitPos
+-	local normal = if ground then ground.Normal else (hitNormal or Vector3.yAxis)
+ 
+-	acidFx.spawnAcidSplashPool(poolPos, normal, proj.Velocity, WorkbenchConfig.AcidSplashRadiusStuds, ACID_COLOR, WorkbenchConfig.AcidPoolDurationSec)
+ 	MonsterComponentService.ApplyAcidSplash(
+ 		proj.Thrower,
+ 		poolPos,

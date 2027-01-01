@@ -1,17 +1,10 @@
 --!strict
 
-local ContentProvider = game:GetService("ContentProvider")
-local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local SoundService = game:GetService("SoundService")
-local TweenService = game:GetService("TweenService")
-local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local SoundAssets = require(Shared:WaitForChild("SoundAssets"))
 
-type SoundBusName = SoundAssets.SoundBusName
-type RollOffPreset = SoundAssets.RollOffPreset
 export type CharacterLoopAudioKind = "None" | "Revive" | "CarveMonster" | "Rob" | "Reattach"
 
 local SwordAudioClient = {}
@@ -41,8 +34,6 @@ local impactCounter = 0
 local torsoHitCounter = 0
 local limbHitCounter = 0
 local victimHitCounter = 0
-local smgStreakCount = 0
-local lastSmgImpactAt = -10.0
 local lastVictimHitAt = -10.0
 local dropLandCounter = 0
 
@@ -53,7 +44,6 @@ local heartbeatSound: Sound? = nil
 local heartbeatVolume = 0.0
 local heartbeatPlaybackSpeed = 0.96
 local fallbackBeatPhase = 0.0
-local nextEkgBeepAt = 0.0
 local staminaLowIntensity = 0.0
 local staminaExhausted = false
 local healthLowIntensity = 0.0
@@ -61,7 +51,6 @@ local healthLowIntensitySmoothed = 0.0
 local healthCritical = false
 local localAlive = true
 local localDowned = false
-local activeLocalEkgSound: Sound? = nil
 local lastPhysStepAt = 0.0
 local nextBreathAt = 0.0
 local lastGaspAt = -10.0
@@ -97,13 +86,14 @@ end
 function SwordAudioClient.PlaySwing(pos: Vector3, isHeavy: boolean, comboStep: number?)
 	local step = comboStep or 1
 	if isHeavy then
-		AudioPool.playOneShot(SwordAudioClient.SoundIds.Swish, pos, 0.62, randRange(0.76, 0.86), 0.0, 1.4)
-		AudioPool.playOneShot(SwordAudioClient.SoundIds.HeavyWhoosh, pos, 0.36, randRange(0.84, 0.94), 0.0, 1.4)
+		AudioPool.playOneShot(SwordAudioClient.SoundIds.Swish, pos, 0.50, randRange(0.84, 0.92), 0.0, 1.4)
+		AudioPool.playOneShot(SwordAudioClient.SoundIds.HeavyWhoosh, pos, 0.60, randRange(0.84, 0.94), 0.0, 1.4)
 	elseif step >= 3 then
 		AudioPool.playOneShot(SwordAudioClient.SoundIds.Swish, pos, 0.56, randRange(0.90, 0.98), 0.0, 1.2)
 		AudioPool.playOneShot(SwordAudioClient.SoundIds.HeavyWhoosh, pos, 0.24, randRange(1.02, 1.12), 0.0, 1.2)
 	else
 		AudioPool.playOneShot(SwordAudioClient.SoundIds.Swish, pos, 0.46, randRange(1.04, 1.18), 0.0, 1.1)
+		AudioPool.playOneShot(SwordAudioClient.SoundIds.HeavyWhoosh, pos, 0.14, randRange(1.02, 1.12), 0.0, 1.1)
 	end
 end
 
@@ -118,9 +108,11 @@ function SwordAudioClient.PlayBlockClash(pos: Vector3, isHeavy: boolean)
 	if isHeavy then
 		AudioPool.playOneShot(primaryId, pos, 0.86, randRange(0.86, 0.96), 0.0, 1.8)
 		AudioPool.playOneShot(ids.SteelDraw, pos, 0.38, randRange(1.18, 1.30), 0.04, 1.4)
+		AudioPool.playOneShot(ids.ImpactLow, pos, 0.34, randRange(0.92, 1.04), 0.0, 0.45)
 	else
 		AudioPool.playOneShot(primaryId, pos, 0.72, randRange(0.98, 1.12), 0.0, 1.6)
 		AudioPool.playOneShot(ids.SteelShift, pos, 0.26, randRange(1.15, 1.28), 0.0, 1.2)
+		AudioPool.playOneShot(ids.ImpactLow, pos, 0.16, randRange(0.92, 1.04), 0.0, 0.45)
 	end
 end
 
@@ -137,6 +129,7 @@ function SwordAudioClient.PlayParryClang(pos: Vector3)
 	AudioPool.playOneShot(ids.MetalImpact, pos, 0.92, randRange(1.14, 1.24), 0.0, 2.0)
 	AudioPool.playOneShot(ids.SteelDraw, pos, 0.56, randRange(1.26, 1.38), 0.02, 1.8)
 	AudioPool.playOneShot(ids.MetalDuel, pos, 0.42, randRange(1.04, 1.14), 0.0, 1.8)
+	AudioPool.playOneShot(ids.ImpactLow, pos, 0.30, randRange(0.92, 1.04), 0.0, 0.5)
 end
 
 local function resolveBodyHitZone(limbName: string?, isHeadshot: boolean?): "Head" | "Torso" | "Limb"
@@ -174,9 +167,11 @@ function SwordAudioClient.PlayFleshHit(pos: Vector3, isHeavy: boolean, isCounter
 		AudioPool.playOneShot(slashId, pos, 0.94, randRange(0.84, 0.94), 0.0, 1.5)
 		AudioPool.playOneShot(stabId, pos, 0.64, randRange(0.86, 0.96), 0.0, 1.4)
 		AudioPool.playOneShot(boneId, pos, 0.56, randRange(0.88, 1.00), 0.0, 1.4)
+		AudioPool.playOneShot(ids.ImpactLow, pos, 0.44, randRange(0.88, 0.98), 0.0, 0.5)
 	elseif isHeavy then
 		AudioPool.playOneShot(slashId, pos, 0.88, randRange(0.86, 0.96), 0.0, 1.4)
 		AudioPool.playOneShot(stabId, pos, 0.48, randRange(0.90, 1.02), 0.0, 1.3)
+		AudioPool.playOneShot(ids.ImpactLow, pos, 0.30, randRange(0.90, 1.00), 0.0, 0.5)
 	else
 		AudioPool.playOneShot(slashId, pos, 0.82, randRange(0.96, 1.10), 0.0, 1.2)
 	end
@@ -210,6 +205,7 @@ function SwordAudioClient.PlayFleshStab(pos: Vector3, isHeavy: boolean?)
 	AudioPool.playOneShot(ids.BodyImpact, pos, if heavy then 0.68 else 0.48, randRange(0.82, 0.94), 0.0, 1.3)
 	if heavy then
 		AudioPool.playOneShot(ids.SquishyBoneA, pos, 0.54, randRange(0.86, 0.98), 0.0, 1.3)
+		AudioPool.playOneShot(ids.ImpactLow, pos, 0.36, randRange(0.88, 0.98), 0.0, 0.6)
 	end
 end
 
@@ -233,6 +229,7 @@ function SwordAudioClient.PlayDecapSever(pos: Vector3)
 	AudioPool.playOneShot(boneId, pos, 0.86, randRange(0.80, 0.92), 0.0, 1.6)
 	AudioPool.playOneShot(ids.BoneCrack, pos, 0.62, randRange(0.82, 0.94), 0.0, 1.4)
 	AudioPool.playOneShot(ids.BodyThudCrack, pos, 0.54, randRange(0.78, 0.88), 0.0, 1.3)
+	AudioPool.playOneShot(ids.ImpactLow, pos, 0.36, randRange(0.86, 0.96), 0.0, 0.6)
 end
 
 -- Crisp limb sever (Triple Slash Hit 2 arm dismemberment)
@@ -262,6 +259,7 @@ function SwordAudioClient.PlayStompImpact(pos: Vector3, isLethal: boolean)
 		AudioPool.playOneShot(bootId, pos, 0.96, randRange(0.78, 0.88), 0.0, 1.5)
 		AudioPool.playOneShot(ids.SquishyBoneA, pos, 0.84, randRange(0.82, 0.94), 0.0, 1.5)
 		AudioPool.playOneShot(ids.BodyThudCrack, pos, 0.72, randRange(0.76, 0.86), 0.0, 1.4)
+		AudioPool.playOneShot(ids.ImpactLow, pos, 0.36, randRange(0.86, 0.96), 0.0, 0.6)
 	else
 		AudioPool.playOneShot(bootId, pos, 0.84, randRange(0.90, 1.02), 0.0, 1.4)
 		AudioPool.playOneShot(ids.BodyImpact, pos, 0.68, randRange(0.86, 0.96), 0.0, 1.3)
@@ -276,6 +274,7 @@ function SwordAudioClient.PlayPuntKick(pos: Vector3)
 	AudioPool.playOneShot(ids.BodyThudCrack, pos, 0.86, randRange(0.74, 0.84), 0.0, 1.5)
 	AudioPool.playOneShot(ids.BodyImpact, pos, 0.74, randRange(0.78, 0.88), 0.0, 1.4)
 	AudioPool.playOneShot(ids.BoneCrack, pos, 0.52, randRange(0.84, 0.94), 0.0, 1.3)
+	AudioPool.playOneShot(ids.ImpactLow, pos, 0.36, randRange(0.86, 0.96), 0.0, 0.6)
 end
 
 -- Blunt heavy body impact without metallic or blade slice
@@ -286,6 +285,7 @@ function SwordAudioClient.PlayBodyImpact(pos: Vector3, isHeavy: boolean?)
 	else
 		AudioPool.playOneShot(ids.BodyThudCrack, pos, 0.84, randRange(0.80, 0.90), 0.0, 1.4)
 		AudioPool.playOneShot(ids.BodyImpact, pos, 0.72, randRange(0.76, 0.86), 0.0, 1.3)
+		AudioPool.playOneShot(ids.ImpactLow, pos, 0.36, randRange(0.86, 0.96), 0.0, 0.6)
 	end
 end
 
@@ -294,6 +294,7 @@ function SwordAudioClient.PlayShieldBreak(pos: Vector3)
 	local ids = SwordAudioClient.SoundIds
 	AudioPool.playOneShot(ids.ShieldBreakMetal, pos, 0.88, randRange(0.66, 0.74), 0.0, 2.2)
 	AudioPool.playOneShot(ids.MetalImpact, pos, 0.78, randRange(0.58, 0.66), 0.0, 2.2)
+	AudioPool.playOneShot(ids.ImpactLow, pos, 0.60, randRange(0.86, 0.96), 0.0, 0.9)
 end
 
 function SwordAudioClient.PlayDodgeWhoosh(pos: Vector3, stage: number?)
@@ -341,15 +342,6 @@ function SwordAudioClient.PlayTiredBreathPulse()
 	AudioPool.playOneShotOnBus(SwordAudioClient.SoundIds.BreathExhale, "SG_Vitals", nil, 0.44, randRange(1.04, 1.16), 0.0, 1.4, nil)
 end
 
-local function stopActiveLocalEkg()
-	local s = activeLocalEkgSound
-	activeLocalEkgSound = nil
-	if s and s.Parent then
-		s:Stop()
-		s:Destroy()
-	end
-end
-
 local function stepPhysiologicalAudio(dt: number)
 	local safeDt = math.min(math.max(dt, 0.0), 0.1)
 	local activeVitalAudio = localAlive and not localDowned
@@ -378,23 +370,6 @@ local function stepPhysiologicalAudio(dt: number)
 	fallbackBeatPhase = (fallbackBeatPhase + safeDt * HEARTBEAT_BEATS_PER_SEC * heartbeatPlaybackSpeed) % 1.0
 
 	local now = os.clock()
-	if activeVitalAudio and healthLowIntensitySmoothed > 0.02 and now >= nextEkgBeepAt then
-		local bpm = 90.0 + 75.0 * healthLowIntensitySmoothed
-		AudioPool.playOneShotOnBus(
-			SwordAudioClient.SoundIds.EkgBeep,
-			"SG_Vitals",
-			nil,
-			0.16 + 0.10 * healthLowIntensitySmoothed,
-			1.0,
-			0.0,
-			0.25,
-			nil
-		)
-		nextEkgBeepAt = now + (60.0 / bpm)
-	elseif not activeVitalAudio or healthLowIntensitySmoothed <= 0.02 then
-		nextEkgBeepAt = 0.0
-	end
-
 	if heartbeatVolume > 0.008 then
 		local s = AudioPool.ensureHeartbeatSound()
 		heartbeatSound = s
@@ -411,7 +386,7 @@ local function stepPhysiologicalAudio(dt: number)
 		end
 	end
 
-	-- Downed state uses EKG flatline with zero human breathing or heartbeat loop
+	-- Downed state silences breathing and heartbeat loops
 	if activeVitalAudio and not staminaExhausted and (staminaLowIntensity >= 0.25 or healthCritical) and now >= nextBreathAt then
 		nextBreathAt = now + randRange(1.8, 2.5)
 		local breathIntensity = math.max(staminaLowIntensity, if healthCritical then 0.65 else 0.0)
@@ -472,13 +447,9 @@ function SwordAudioClient.SetLowHealthState(
 	isDowned: boolean?
 )
 	local wasDowned = localDowned
-	local wasAlive = localAlive
 	localAlive = isAlive
 	localDowned = isDowned == true
 	if not isAlive then
-		if not localDowned then
-			stopActiveLocalEkg()
-		end
 		staminaLowIntensity = 0.0
 		staminaExhausted = false
 		healthLowIntensity = 0.0
@@ -486,12 +457,6 @@ function SwordAudioClient.SetLowHealthState(
 		healthCritical = false
 		stepIfDue(dt, true)
 		return
-	end
-	if wasDowned and not localDowned then
-		stopActiveLocalEkg()
-		nextEkgBeepAt = os.clock() + 0.35
-	elseif not wasAlive and localAlive then
-		nextEkgBeepAt = os.clock() + 0.35
 	end
 	healthLowIntensity = math.clamp(lowIntensity, 0.0, 1.0)
 	healthCritical = isCritical
@@ -508,7 +473,6 @@ function SwordAudioClient.StopLowEnergyAudio()
 	healthLowIntensity = 0.0
 	healthLowIntensitySmoothed = 0.0
 	healthCritical = false
-	stopActiveLocalEkg()
 	heartbeatVolume = 0.0
 	if heartbeatSound then
 		heartbeatSound:Stop()
@@ -517,12 +481,21 @@ function SwordAudioClient.StopLowEnergyAudio()
 	end
 end
 
--- Batch 1 Bio-Scrap Mutant & HZD Tactical SFX routed to SG_Monsters / SG_UI
+-- Fixed pitches keep scan, threat ping, and loot ping in tune with each other
 function SwordAudioClient.PlayMonsterFocusScan()
 	local ids = SwordAudioClient.SoundIds
-	AudioPool.playOneShotOnBus(ids.MonsterFocusScan, "SG_UI", nil, 0.52, randRange(1.06, 1.14), 0.05, 1.15, nil)
-	AudioPool.playOneShotOnBus(ids.MonsterFocusWhoosh, "SG_UI", nil, 0.28, randRange(1.24, 1.34), 0.0, 0.75, nil)
-	AudioPool.playDelayedOnBus(0.14, ids.MedCaseLatch, "SG_UI", nil, 0.26, randRange(1.36, 1.46), 0.30, nil, 0.03)
+	AudioPool.playOneShotOnBus(ids.FocusPing, "SG_UI", nil, 0.50, 0.84, 0.0, 1.5, nil)
+	AudioPool.playOneShotOnBus(ids.FocusScanSwell, "SG_UI", nil, 0.35, 1.0, 0.0, 1.3, nil)
+	AudioPool.playOneShotOnBus(ids.MonsterFocusWhoosh, "SG_UI", nil, 0.16, randRange(1.06, 1.14), 0.0, 0.75, nil)
+end
+
+function SwordAudioClient.PlayFocusDetectPing(isThreat: boolean)
+	local ids = SwordAudioClient.SoundIds
+	if isThreat then
+		AudioPool.playOneShotOnBus(ids.FocusPing, "SG_UI", nil, 0.36, 1.0, 0.0, 0.55, nil)
+	else
+		AudioPool.playOneShotOnBus(ids.FocusPing, "SG_UI", nil, 0.24, 1.18, 0.0, 0.40, nil)
+	end
 end
 
 function SwordAudioClient.PlayMonsterDodgeFlash(pos: Vector3)
@@ -552,8 +525,59 @@ function SwordAudioClient.PlayMonsterDeflect(pos: Vector3, weaponId: string?)
 	AudioPool.playOneShotOnBus(ids.MetalHitB, "SG_Monsters", pos, 0.28, randRange(0.76, 0.88), 0.0, 1.1, ROLL.MonsterMedium)
 end
 
-function SwordAudioClient.PlayMonsterBodyHit(pos: Vector3, weaponId: string?)
+-- Each species has its own recordings, so the clip sets the character and pitch moves only slightly
+local MONSTER_VOICE: { [string]: { Volume: number, Roll: SoundAssets.RollOffPreset } } = table.freeze({
+	StalkerHound = { Volume = 0.72, Roll = ROLL.MonsterMedium },
+	NocturnalAlphaHound = { Volume = 0.82, Roll = ROLL.MonsterMedium },
+	RukoLurker = { Volume = 0.70, Roll = ROLL.MonsterMedium },
+	ArmoredBehemoth = { Volume = 0.95, Roll = ROLL.MonsterHeavy },
+	CiliwungCrawler = { Volume = 0.80, Roll = ROLL.MonsterMedium },
+	WendigoWalker = { Volume = 0.85, Roll = ROLL.MonsterHeavy },
+	CinderGoliath = { Volume = 1.10, Roll = ROLL.MonsterHeavy },
+})
+local HURT_GAP_SEC = 0.9
+local lastHurtAt: { [string]: number } = {}
+
+-- event: Roar, Attack, Charge, Spit, Strike, Hurt, Death, Idle or Step
+function SwordAudioClient.GetMonsterSound(speciesId: string?, event: string): (string, string)
+	local species = if speciesId and MONSTER_VOICE[speciesId] then speciesId else "StalkerHound"
+	return (SoundAssets.Ids :: any)[species .. event], species
+end
+
+local function playMonsterVoice(
+	pos: Vector3,
+	speciesId: string?,
+	event: string,
+	scale: number,
+	lifetime: number,
+	follow: BasePart?
+)
+	local soundId, species = SwordAudioClient.GetMonsterSound(speciesId, event)
+	if not soundId then
+		return
+	end
+	local voice = MONSTER_VOICE[species]
+	AudioPool.playOneShotOnBus(soundId, "SG_Monsters", pos, voice.Volume * scale, randRange(0.95, 1.05), 0.0, lifetime, voice.Roll, follow)
+end
+
+-- Fast weapons land many hits a second; a cry on each one would stack into noise
+local function playMonsterHurt(pos: Vector3, speciesId: string?)
+	local key = speciesId or ""
+	local now = os.clock()
+	if now - (lastHurtAt[key] or -10.0) < HURT_GAP_SEC then
+		return
+	end
+	lastHurtAt[key] = now
+	playMonsterVoice(pos, speciesId, "Hurt", 0.85, 1.1)
+end
+
+function SwordAudioClient.PlayMonsterIdle(pos: Vector3, speciesId: string?)
+	playMonsterVoice(pos, speciesId, "Idle", 0.75, 2.8)
+end
+
+function SwordAudioClient.PlayMonsterBodyHit(pos: Vector3, weaponId: string?, speciesId: string?)
 	local ids = SwordAudioClient.SoundIds
+	playMonsterHurt(pos, speciesId)
 	if weaponId == "BlockSMG" then
 		local tapId = if (impactCounter % 2) == 0 then ids.BulletClothTapB else ids.BulletClothTapC
 		AudioPool.playOneShotOnBus(tapId, "SG_Monsters", pos, 0.24, randRange(1.04, 1.16), 0.0, 0.16, ROLL.CombatClose)
@@ -574,10 +598,10 @@ function SwordAudioClient.PlayMonsterPartTear(pos: Vector3)
 	AudioPool.playOneShotOnBus(ids.BoneCrack, "SG_Monsters", pos, 0.32, randRange(0.82, 0.92), 0.0, 1.2, ROLL.MonsterMedium)
 end
 
-function SwordAudioClient.PlayMonsterWeakpointCrit(pos: Vector3)
+function SwordAudioClient.PlayMonsterWeakpointCrit(pos: Vector3, speciesId: string?)
 	local ids = SwordAudioClient.SoundIds
+	playMonsterHurt(pos, speciesId)
 	AudioPool.playOneShotOnBus(ids.MonsterWeakpointCrit, "SG_Monsters", pos, 0.54, randRange(0.88, 0.98), 0.28, 1.25, ROLL.MonsterMedium)
-	AudioPool.playOneShotOnBus(ids.BehemothTelegraphSpit, "SG_Monsters", pos, 0.40, randRange(0.92, 1.04), 0.06, 1.15, ROLL.MonsterMedium)
 	AudioPool.playOneShotOnBus(ids.MonsterDeflect, "SG_Monsters", pos, 0.32, randRange(1.24, 1.38), 0.0, 1.1, ROLL.MonsterMedium)
 end
 
@@ -606,69 +630,53 @@ function SwordAudioClient.PlayMonsterLegCripple(pos: Vector3)
 	AudioPool.playOneShotOnBus(ids.BehemothGroundSlam, "SG_Monsters", pos, 0.36, randRange(0.84, 0.94), 0.06, 1.6, ROLL.MonsterMedium)
 end
 
-function SwordAudioClient.PlayMonsterAggro(pos: Vector3, speciesId: string?)
-	local ids = SwordAudioClient.SoundIds
-	if speciesId == "ArmoredBehemoth" then
-		AudioPool.playOneShotOnBus(ids.BehemothAggro, "SG_Monsters", pos, 0.58, randRange(0.78, 0.88), 0.0, 1.8, ROLL.MonsterHeavy)
-		AudioPool.playOneShotOnBus(ids.BehemothBellow, "SG_Monsters", pos, 0.42, randRange(0.82, 0.92), 0.24, 2.05, ROLL.MonsterHeavy)
-		AudioPool.playOneShotOnBus(ids.BehemothArmorClank, "SG_Monsters", pos, 0.22, randRange(0.86, 0.96), 0.0, 0.7, ROLL.MonsterMedium)
-	else
-		AudioPool.playOneShotOnBus(ids.HoundAggro, "SG_Monsters", pos, 0.56, randRange(0.96, 1.08), 0.12, 2.10, ROLL.MonsterMedium)
-		AudioPool.playOneShotOnBus(ids.HoundTeethSnap, "SG_Monsters", pos, 0.24, randRange(1.04, 1.14), 0.05, 0.50, ROLL.MonsterMedium)
-	end
+-- The voice follows the head, because monsters start running while they still roar
+function SwordAudioClient.PlayMonsterAggro(pos: Vector3, speciesId: string?, model: Model?)
+	local head = if model then model:FindFirstChild("HeadPivot") or model:FindFirstChild("Head") else nil
+	-- Long enough for the 3.2 s Alpha howl at its lowest pitch
+	playMonsterVoice(pos, speciesId, "Roar", 1.0, 3.7, if head and head:IsA("BasePart") then head else nil)
+end
+
+function SwordAudioClient.PlayMonsterSonar(pos: Vector3, speciesId: string?, follow: BasePart?)
+	playMonsterVoice(pos, speciesId, "Sonar", 1.0, 2.2, follow)
+end
+
+function SwordAudioClient.PlayMonsterRoll(pos: Vector3, speciesId: string?, follow: BasePart?)
+	playMonsterVoice(pos, speciesId, "Roll", 1.0, 2.6, follow)
+end
+
+function SwordAudioClient.PlayMonsterCrash(pos: Vector3, speciesId: string?, follow: BasePart?)
+	playMonsterVoice(pos, speciesId, "Crash", 1.15, 2.9, follow)
 end
 
 function SwordAudioClient.PlayMonsterTelegraph(pos: Vector3, attackKind: string?, speciesId: string?)
-	local ids = SwordAudioClient.SoundIds
-	local isBehemoth = speciesId == "ArmoredBehemoth"
 	if attackKind == "Spit" then
-		if isBehemoth then
-			AudioPool.playOneShotOnBus(ids.BehemothTelegraphSpit, "SG_Monsters", pos, 0.56, randRange(0.84, 0.94), 0.06, 1.15, ROLL.MonsterHeavy)
-			AudioPool.playOneShotOnBus(ids.MonsterAcidSpit, "SG_Monsters", pos, 0.38, randRange(1.12, 1.24), 0.28, 0.95, ROLL.MonsterHeavy)
-		else
-			AudioPool.playOneShotOnBus(ids.HoundTelegraphSpit, "SG_Monsters", pos, 0.52, randRange(1.08, 1.18), 0.95, 0.95, ROLL.MonsterMedium)
-			AudioPool.playOneShotOnBus(ids.MonsterAcidSpit, "SG_Monsters", pos, 0.40, randRange(1.16, 1.28), 0.28, 0.90, ROLL.MonsterMedium)
-		end
+		playMonsterVoice(pos, speciesId, "Spit", 0.95, 1.7)
+	elseif attackKind == "Stomp" then
+		-- Both hoof hits are in the clip
+		playMonsterVoice(pos, speciesId, "Spit", 1.1, 2.7)
+	elseif attackKind == "Scream" then
+		-- The clip breathes in for the whole wind-up, then screams
+		playMonsterVoice(pos, speciesId, "Spit", 1.15, 2.4)
 	elseif attackKind == "Charge" then
-		AudioPool.playOneShotOnBus(ids.BehemothTelegraphCharge, "SG_Monsters", pos, 0.60, randRange(0.82, 0.92), 0.06, 1.40, ROLL.MonsterHeavy)
-		AudioPool.playOneShotOnBus(ids.BehemothAggro, "SG_Monsters", pos, 0.34, randRange(0.72, 0.80), 0.0, 1.20, ROLL.MonsterHeavy)
-		AudioPool.playOneShotOnBus(ids.BehemothScrapeDirt, "SG_Monsters", pos, 0.22, randRange(0.88, 0.98), 0.0, 0.90, ROLL.MonsterHeavy)
-		AudioPool.playOneShotOnBus(ids.BehemothArmorClank, "SG_Monsters", pos, 0.24, randRange(0.84, 0.94), 0.0, 0.75, ROLL.MonsterMedium)
+		playMonsterVoice(pos, speciesId, "Charge", 1.0, 2.1)
 	else
-		if isBehemoth then
-			AudioPool.playOneShotOnBus(ids.BehemothTelegraphMelee, "SG_Monsters", pos, 0.58, randRange(0.78, 0.88), 0.44, 0.90, ROLL.MonsterHeavy)
-			AudioPool.playOneShotOnBus(ids.BehemothArmorClank, "SG_Monsters", pos, 0.26, randRange(0.80, 0.90), 0.0, 0.70, ROLL.MonsterMedium)
-		else
-			AudioPool.playOneShotOnBus(ids.HoundTelegraphMelee, "SG_Monsters", pos, 0.54, randRange(0.98, 1.10), 0.55, 1.15, ROLL.MonsterMedium)
-		end
+		playMonsterVoice(pos, speciesId, "Attack", 1.0, 1.6)
 	end
 end
 
-function SwordAudioClient.PlayMonsterAttackImpact(pos: Vector3, impactKind: string)
+function SwordAudioClient.PlayMonsterAttackImpact(pos: Vector3, impactKind: string, speciesId: string?)
 	local ids = SwordAudioClient.SoundIds
+	playMonsterVoice(pos, speciesId, "Strike", 1.0, 1.4)
 	if impactKind == "GroundSlam" then
-		AudioPool.playOneShotOnBus(ids.BehemothGroundSlam, "SG_Monsters", pos, 0.62, randRange(0.80, 0.90), 0.05, 2.15, ROLL.MonsterHeavy)
-		AudioPool.playOneShotOnBus(ids.MonsterPartTearHeavy, "SG_Monsters", pos, 0.38, randRange(0.74, 0.84), 0.0, 1.6, ROLL.MonsterHeavy)
+		AudioPool.playOneShotOnBus(ids.BehemothGroundSlam, "SG_Monsters", pos, 0.62, randRange(0.84, 0.94), 0.0, 2.15, ROLL.MonsterHeavy)
 	elseif impactKind == "HornImpact" then
-		AudioPool.playOneShotOnBus(ids.BehemothHornImpact, "SG_Monsters", pos, 0.56, randRange(0.84, 0.94), 0.0, 1.7, ROLL.MonsterHeavy)
-		AudioPool.playOneShotOnBus(ids.BehemothGroanShort, "SG_Monsters", pos, 0.42, randRange(0.82, 0.92), 0.0, 1.0, ROLL.MonsterHeavy)
-		AudioPool.playOneShotOnBus(ids.BodyThudHeavy, "SG_Monsters", pos, 0.40, randRange(0.70, 0.80), 0.0, 1.2, ROLL.MonsterMedium)
-	else
-		AudioPool.playOneShotOnBus(ids.HoundBiteSnap, "SG_Monsters", pos, 0.54, randRange(0.92, 1.04), 0.0, 0.65, ROLL.MonsterMedium)
-		AudioPool.playOneShotOnBus(ids.HoundTeethSnap, "SG_Monsters", pos, 0.40, randRange(0.94, 1.06), 0.05, 0.60, ROLL.MonsterMedium)
+		AudioPool.playOneShotOnBus(ids.BodyThudHeavy, "SG_Monsters", pos, 0.40, randRange(0.82, 0.90), 0.0, 1.2, ROLL.MonsterMedium)
 	end
 end
 
 function SwordAudioClient.PlayMonsterDeath(pos: Vector3, speciesId: string?)
-	local ids = SwordAudioClient.SoundIds
-	if speciesId == "ArmoredBehemoth" then
-		AudioPool.playOneShotOnBus(ids.BehemothDeath, "SG_Monsters", pos, 0.62, randRange(0.76, 0.84), 0.0, 2.8, ROLL.MonsterHeavy)
-		AudioPool.playDelayedOnBus(0.22, ids.BehemothGroundSlam, "SG_Monsters", pos, 0.48, randRange(0.72, 0.80), 2.1, ROLL.MonsterHeavy, 0.05)
-		AudioPool.playDelayedOnBus(0.18, ids.MonsterPartTear, "SG_Monsters", pos, 0.36, randRange(0.78, 0.88), 1.8, ROLL.MonsterHeavy, 0.0)
-	else
-		AudioPool.playOneShotOnBus(ids.HoundDeath, "SG_Monsters", pos, 0.56, randRange(0.70, 0.78), 0.12, 2.15, ROLL.MonsterMedium)
-		AudioPool.playDelayedOnBus(0.10, ids.MonsterPartTear, "SG_Monsters", pos, 0.32, randRange(0.96, 1.08), 1.4, ROLL.MonsterMedium, 0.0)
-	end
+	playMonsterVoice(pos, speciesId, "Death", 1.0, 3.1)
 end
 
 function SwordAudioClient.PlayMonsterCarve(pos: Vector3)
@@ -684,20 +692,22 @@ function SwordAudioClient.PlayGunFire(weaponId: string, pos: Vector3?)
 	local even = (gunshotCounter % 2) == 0
 	if weaponId == "HeavySniper" then
 		local concussId = if even then ids.ShotgunConcussSubA else ids.ShotgunConcussSubB
-		AudioPool.playOneShotOnBus(ids.FinisherGunExec, "SG_Weapons", pos, 0.98, randRange(0.74, 0.80), 0.0, 2.5, ROLL.Gunfire)
-		AudioPool.playOneShotOnBus(ids.ShotgunFireCore, "SG_Weapons", pos, 0.96, randRange(0.80, 0.86), 0.0, 0.55, ROLL.Gunfire)
-		AudioPool.playOneShotOnBus(concussId, "SG_Weapons", pos, 0.84, randRange(0.72, 0.78), 0.03, 0.75, ROLL.Gunfire)
+		AudioPool.playOneShotOnBus(ids.SniperFire, "SG_Weapons", pos, 1.0, randRange(0.90, 0.96), 0.0, 2.6, ROLL.Gunfire)
+		AudioPool.playOneShotOnBus(ids.RifleCrack, "SG_Weapons", pos, 0.44, randRange(0.86, 0.94), 0.0, 1.0, ROLL.Gunfire)
+		AudioPool.playOneShotOnBus(concussId, "SG_Weapons", pos, 0.60, randRange(0.72, 0.78), 0.03, 0.75, ROLL.Gunfire)
+		AudioPool.playOneShotOnBus(ids.ImpactLow, "SG_Weapons", pos, 0.52, randRange(0.86, 0.94), 0.0, 0.8, ROLL.Gunfire)
 		AudioPool.playDelayedOnBus(0.04, ids.GunOutdoorTail, "SG_Weapons", pos, 0.44, randRange(0.76, 0.84), 2.2, ROLL.Gunfire, 0.0)
 	elseif weaponId == "FrontierRifle" then
-		local rifleId = if even then ids.PistolFireA else ids.PistolFireB
-		AudioPool.playOneShotOnBus(rifleId, "SG_Weapons", pos, 0.94, randRange(0.82, 0.88), 0.0, 2.0, ROLL.Gunfire)
-		AudioPool.playOneShotOnBus(ids.ShotgunFireCore, "SG_Weapons", pos, 0.56, randRange(1.06, 1.14), 0.0, 0.38, ROLL.Gunfire)
+		AudioPool.playOneShotOnBus(ids.RifleFire, "SG_Weapons", pos, 0.94, randRange(0.96, 1.04), 0.0, 2.0, ROLL.Gunfire)
+		AudioPool.playOneShotOnBus(ids.RifleCrack, "SG_Weapons", pos, 0.34, randRange(0.96, 1.04), 0.0, 0.9, ROLL.Gunfire)
+		AudioPool.playOneShotOnBus(ids.ImpactLow, "SG_Weapons", pos, 0.26, randRange(0.92, 1.02), 0.0, 0.5, ROLL.Gunfire)
 		AudioPool.playDelayedOnBus(0.04, ids.GunOutdoorTail, "SG_Weapons", pos, 0.28, randRange(0.88, 0.96), 1.6, ROLL.Gunfire, 0.0)
 	elseif weaponId == "BlockShotgun" then
 		local heavyId = if even then ids.ShotgunFireHeavyA else ids.ShotgunFireHeavyB
 		local heavyVol = if even then 0.84 else 0.96
 		AudioPool.playOneShotOnBus(ids.ShotgunFireCore, "SG_Weapons", pos, 0.92, randRange(0.96, 1.04), 0.0, 0.45, ROLL.Gunfire)
 		AudioPool.playOneShotOnBus(heavyId, "SG_Weapons", pos, heavyVol, randRange(0.86, 0.94), 0.0, 2.2, ROLL.Gunfire)
+		AudioPool.playOneShotOnBus(ids.ImpactLow, "SG_Weapons", pos, 0.42, randRange(0.88, 0.96), 0.0, 0.7, ROLL.Gunfire)
 		AudioPool.playDelayedOnBus(0.05, ids.GunOutdoorTail, "SG_Weapons", pos, 0.26, randRange(0.90, 0.98), 1.5, ROLL.Gunfire, 0.0)
 	elseif weaponId == "BlockSMG" then
 		local smgId = if even then ids.SMGFireA else ids.SMGFireB
@@ -709,6 +719,7 @@ function SwordAudioClient.PlayGunFire(weaponId: string, pos: Vector3?)
 		local pistolId = if even then ids.PistolFireA else ids.PistolFireB
 		local pistolVol = if even then 0.82 else 0.94
 		AudioPool.playOneShotOnBus(pistolId, "SG_Weapons", pos, pistolVol, randRange(0.96, 1.04), 0.0, 1.85, ROLL.Gunfire)
+		AudioPool.playOneShotOnBus(ids.ImpactLow, "SG_Weapons", pos, 0.16, randRange(0.96, 1.06), 0.0, 0.35, ROLL.Gunfire)
 		AudioPool.playOneShotOnBus(ids.GunOutdoorTail, "SG_Weapons", pos, 0.16, randRange(0.98, 1.08), 0.0, 1.15, ROLL.Gunfire)
 		AudioPool.playOneShotOnBus(ids.GunMechSnap, "SG_Weapons", pos, 0.32, randRange(1.02, 1.12), 0.0, 0.50, ROLL.FoleyClose)
 	end
@@ -722,10 +733,17 @@ function SwordAudioClient.PlayGunExecFinisher(pos: Vector3?, weaponId: string?)
 	elseif weaponId == "BlockSMG" then
 		AudioPool.playOneShotOnBus(ids.SMGFireA, "SG_Weapons", pos, 0.78, randRange(0.92, 0.98), 0.0, 1.4, ROLL.Gunfire)
 		AudioPool.playOneShotOnBus(ids.FinisherGunExec, "SG_Weapons", pos, 0.68, randRange(0.94, 1.02), 0.0, 2.0, ROLL.Gunfire)
+	elseif weaponId == "HeavySniper" then
+		AudioPool.playOneShotOnBus(ids.SniperFire, "SG_Weapons", pos, 0.96, randRange(0.90, 0.96), 0.0, 2.4, ROLL.Gunfire)
+		AudioPool.playOneShotOnBus(ids.FinisherGunExec, "SG_Weapons", pos, 0.80, randRange(0.86, 0.94), 0.0, 2.2, ROLL.Gunfire)
+	elseif weaponId == "FrontierRifle" then
+		AudioPool.playOneShotOnBus(ids.RifleFire, "SG_Weapons", pos, 0.94, randRange(0.92, 0.98), 0.0, 2.0, ROLL.Gunfire)
+		AudioPool.playOneShotOnBus(ids.FinisherGunExec, "SG_Weapons", pos, 0.76, randRange(0.88, 0.96), 0.0, 2.2, ROLL.Gunfire)
 	else
 		AudioPool.playOneShotOnBus(ids.PistolFireA, "SG_Weapons", pos, 0.92, randRange(0.90, 0.96), 0.0, 2.0, ROLL.Gunfire)
 		AudioPool.playOneShotOnBus(ids.FinisherGunExec, "SG_Weapons", pos, 0.74, randRange(0.90, 0.98), 0.0, 2.2, ROLL.Gunfire)
 	end
+	AudioPool.playOneShotOnBus(ids.ImpactLow, "SG_Weapons", pos, 0.40, randRange(0.88, 0.96), 0.0, 0.6, ROLL.Gunfire)
 	AudioPool.playDelayedOnBus(0.04, ids.GunOutdoorTail, "SG_Weapons", pos, 0.30, randRange(0.86, 0.94), 1.8, ROLL.Gunfire, 0.0)
 	AudioPool.playDelayedOnBus(0.02, ids.SquishyBoneA, "SG_Weapons", pos, 0.68, randRange(0.86, 0.96), 1.2, ROLL.CombatClose, 0.0)
 end
@@ -1060,48 +1078,45 @@ function SwordAudioClient.PlayLiveDismemberRip(pos: Vector3)
 	AudioPool.playOneShotOnBus(ids.FleshSlashA, "SG_Vitals", pos, 0.48, randRange(0.84, 0.94), 0.0, 0.95, ROLL.CombatClose)
 end
 
--- Play the existing medical EKG flatline once when a character reaches death
+-- Kept under PlayDeathFlatline for caller compatibility; plays a low collapse thud instead of a tone
 function SwordAudioClient.PlayDeathFlatline(pos: Vector3, isLocalVictim: boolean?)
-	local ekgId = SwordAudioClient.SoundIds.DownedEkgFlatline
-	if ekgId == "" then
-		return
-	end
-	local sound = AudioPool.createOrCloneSound(ekgId)
-	sound.Volume = if isLocalVictim then 0.42 else 0.36
-	sound.PlaybackSpeed = 1.0
-	sound.SoundGroup = AudioPool.GetBus("SG_Vitals")
+	local ids = SwordAudioClient.SoundIds
+	local targetPos = if isLocalVictim then nil else pos
+	local rollOff = if isLocalVictim then nil else ROLL.TacticalFoley
+	AudioPool.playOneShotOnBus(ids.BodyThudHeavy, "SG_Vitals", targetPos, 0.50, randRange(0.86, 0.94), 0.0, 1.2, rollOff)
+	AudioPool.playOneShotOnBus(ids.ImpactLow, "SG_Vitals", targetPos, 0.44, randRange(0.84, 0.94), 0.0, 0.7, rollOff)
+end
 
-	local cleanupTarget: Instance = sound
-	local terrain = Workspace.Terrain
-	if isLocalVictim then
-		stopActiveLocalEkg()
-		sound.Parent = SoundService
-		activeLocalEkgSound = sound
-	elseif terrain then
-		sound.RollOffMode = Enum.RollOffMode.InverseTapered
-		sound.RollOffMinDistance = ROLL.TacticalFoley.Min
-		sound.RollOffMaxDistance = ROLL.TacticalFoley.Max
-		local att = Instance.new("Attachment")
-		att.Name = "CombatSfxAnchor"
-		att.WorldPosition = pos
-		att.Parent = terrain
-		sound.Parent = att
-		cleanupTarget = att
-	else
-		sound:Destroy()
-		return
-	end
+function SwordAudioClient.PlayShockBlast(pos: Vector3)
+	local ids = SwordAudioClient.SoundIds
+	AudioPool.playOneShotOnBus(ids.ShockBurst, "SG_Weapons", pos, 0.9, randRange(0.94, 1.06), 0.0, 1.4, ROLL.MonsterHeavy)
+	AudioPool.playOneShotOnBus(ids.ImpactLow, "SG_Weapons", pos, 0.6, randRange(0.86, 0.96), 0.0, 0.8, ROLL.MonsterHeavy)
+	AudioPool.playOneShotOnBus(ids.BlastBody, "SG_Weapons", pos, 0.35, randRange(0.90, 1.00), 0.0, 1.4, ROLL.MonsterHeavy)
+	AudioPool.playDelayedOnBus(0.12, ids.ShockTail, "SG_Weapons", pos, 0.45, randRange(0.94, 1.06), 1.6, ROLL.MonsterHeavy, 0.0)
+end
 
-	sound.TimePosition = 0.05
-	sound:Play()
-	task.delay(2.35, function()
-		if sound.Parent then
-			TweenService:Create(sound, TweenInfo.new(0.65, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				Volume = 0.0,
-			}):Play()
-		end
-	end)
-	Debris:AddItem(cleanupTarget, 3.40)
+function SwordAudioClient.PlayAcidShatter(pos: Vector3)
+	local ids = SwordAudioClient.SoundIds
+	AudioPool.playOneShotOnBus(ids.GlassShatter, "SG_Weapons", pos, 0.8, randRange(0.94, 1.06), 0.0, 1.2, ROLL.MonsterMedium)
+	AudioPool.playOneShotOnBus(ids.MonsterAcidSplash, "SG_Weapons", pos, 0.6, randRange(0.92, 1.04), 0.0, 1.3, ROLL.MonsterMedium)
+end
+
+function SwordAudioClient.PlayDecoyPing(pos: Vector3, isHigh: boolean)
+	local pitch = if isHigh then 1.12 else 0.92
+	AudioPool.playOneShotOnBus(SwordAudioClient.SoundIds.ThrowableBeacon, "SG_Weapons", pos, 0.6, pitch, 0.0, 0.4, ROLL.MonsterMedium)
+end
+
+function SwordAudioClient.PlayUiClick(volume: number?, pitch: number?)
+	AudioPool.playOneShotOnBus(
+		SwordAudioClient.SoundIds.UiClick,
+		"SG_UI",
+		nil,
+		volume or 0.30,
+		pitch or 1.0,
+		0.0,
+		0.5,
+		nil
+	)
 end
 
 function SwordAudioClient.PlayReviveSuccessGasp(pos: Vector3)

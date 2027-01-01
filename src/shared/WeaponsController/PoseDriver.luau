@@ -167,7 +167,8 @@ function PoseDriver.applyAnimPose(self, dt)
 		return
 	end
 
-	local stepDt = math.min(dt, 0.05)
+	-- A lower cap drops real time below 20 fps and draws the weapon in slow motion
+	local stepDt = math.min(dt, 0.1)
 
 	-- Keep locomotion carry alpha live even during attacks so blend-out lands on the true state.
 	local targetHold = 0

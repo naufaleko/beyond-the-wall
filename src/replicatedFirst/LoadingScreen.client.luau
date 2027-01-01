@@ -27,6 +27,7 @@ end
 local ATTR_LOADING_ACTIVE = "SurvivalLoadingActive"
 local ATTR_PROFILE_LOADED = "SurvivalProfileLoaded"
 local ATTR_RESUME_POS = "SurvivalResumePos"
+local RESUME_WAIT_MAX_SEC = 15.0
 
 local COLOR_OBSIDIAN = Color3.fromRGB(6, 9, 14)
 local COLOR_TRACK = Color3.fromRGB(26, 35, 48)
@@ -360,7 +361,7 @@ topBarLabel.Font = Enum.Font.RobotoMono
 topBarLabel.TextSize = 12
 topBarLabel.TextColor3 = COLOR_TEXT_MUTED
 topBarLabel.TextXAlignment = Enum.TextXAlignment.Left
-topBarLabel.Text = "SYSTEM // INITIALIZING WORLD"
+topBarLabel.Text = "INITIALIZING WORLD"
 topBarLabel.ZIndex = 9
 topBarLabel.Parent = topBar
 
@@ -374,7 +375,7 @@ topStatusLabel.Font = Enum.Font.RobotoMono
 topStatusLabel.TextSize = 12
 topStatusLabel.TextColor3 = COLOR_ORANGE
 topStatusLabel.TextXAlignment = Enum.TextXAlignment.Right
-topStatusLabel.Text = "STREAM // ACTIVE"
+topStatusLabel.Text = "LOADING"
 topStatusLabel.ZIndex = 9
 topStatusLabel.Parent = topBar
 
@@ -527,7 +528,7 @@ sectorTagLabel.Font = Enum.Font.RobotoMono
 sectorTagLabel.TextSize = 13
 sectorTagLabel.TextColor3 = COLOR_TEXT_MUTED
 sectorTagLabel.TextXAlignment = Enum.TextXAlignment.Left
-sectorTagLabel.Text = "SECTOR 01 // RING 0"
+sectorTagLabel.Text = "RING 0 - SAFE SHELTER"
 sectorTagLabel.Parent = sectorTagRow
 
 local sectorTitleLabel = Instance.new("TextLabel")
@@ -741,7 +742,7 @@ cmdHeader.Font = Enum.Font.RobotoMono
 cmdHeader.TextSize = 12
 cmdHeader.TextColor3 = COLOR_TEXT_MUTED
 cmdHeader.TextXAlignment = Enum.TextXAlignment.Left
-cmdHeader.Text = "WORLD STREAM // LIVE OUTPUT"
+cmdHeader.Text = "LOADING LOG"
 cmdHeader.ZIndex = 21
 cmdHeader.Parent = cmdOverlay
 
@@ -806,15 +807,30 @@ local function appendLoadingLog(message: string)
 				table.remove(loadingLogLines, 1)
 			end
 			local lineIndex = #loadingLogLines
-			for charIndex = 1, #line do
+			local lineLen = #line
+			local charIndex = 0
+			while charIndex < lineLen and screenGui.Parent do
+				-- Scale chars-per-frame up when multiple lines are queued so terminal stays in sync with loading phases.
+				local queued = #pendingLogLines
+				local step = if queued >= 3 then 18 elseif queued >= 1 then 10 else 5
+				charIndex = math.min(lineLen, charIndex + step)
 				loadingLogLines[lineIndex] = string.sub(line, 1, charIndex)
 				renderLoadingLog()
-				task.wait(0.008)
+				RunService.RenderStepped:Wait()
 			end
-			task.wait(0.035)
+			if #pendingLogLines == 0 then
+				task.wait(0.012)
+			end
 		end
 		isTypingLog = false
 	end)
+end
+
+local function waitForTerminalCatchUp(maxWaitSec: number)
+	local deadline = os.clock() + maxWaitSec
+	while screenGui.Parent and (isTypingLog or #pendingLogLines > 0) and os.clock() < deadline do
+		RunService.RenderStepped:Wait()
+	end
 end
 
 appendLoadingLog("loader initialized")
@@ -829,7 +845,7 @@ local function setProgress(pct: number, labelText: string)
 	for segmentIndex, block in progressBlocks do
 		block.BackgroundColor3 = if segmentIndex <= activeSegments then COLOR_ORANGE else COLOR_TRACK
 	end
-	appendLoadingLog(string.format("[BOOT] %03d%% // %s", math.floor(clamped + 0.5), labelText))
+	appendLoadingLog(string.format("[%03d%%] %s", math.floor(clamped + 0.5), labelText))
 end
 
 -- Map photo slideshow controller (crossfade + subtle Ken Burns drift)
@@ -937,6 +953,29 @@ local function waitForCondition(predicate: () -> boolean, timeoutSec: number, st
 	return predicate()
 end
 
+-- Waits until the predicate holds; after noticeSec the status text tells the player it is slow, not frozen
+local function waitWithNotice(predicate: () -> boolean, noticeSec: number, noticeText: string)
+	if waitForCondition(predicate, noticeSec, 0.08) then
+		return
+	end
+	setProgress(currentProgress, noticeText)
+	while not predicate() do
+		task.wait(0.1)
+	end
+end
+
+local function findReadyCharacter(): (Model?, BasePart?)
+	local c = localPlayer.Character
+	if not c or not c:IsDescendantOf(Workspace) then
+		return nil, nil
+	end
+	local root = c:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") and c:FindFirstChild("UpperTorso") and c:FindFirstChildOfClass("Humanoid") then
+		return c, root
+	end
+	return nil, nil
+end
+
 -- Stage 1: Game replication & core shared folders
 local loadingSequenceOk, loadingSequenceErr = xpcall(function()
 setProgress(10, "Connecting to server...")
@@ -949,50 +988,32 @@ ReplicatedStorage:WaitForChild("SurvivalSystemRemotes", 15)
 
 -- Stage 2: Profile & last-position restore from PlayerProfileService
 setProgress(30, "Loading profile & last position...")
-if not waitForCondition(function()
+-- The server always finishes the profile or kicks, so a slow load must keep waiting instead of giving up
+waitWithNotice(function()
 	return localPlayer:GetAttribute(ATTR_PROFILE_LOADED) == true
-end, 18.0, 0.08) then
-	error("Profile did not finish loading", 0)
-end
+end, 18.0, "Still loading your profile...")
 
 -- Stage 3: Character spawn + verify arrival at last saved coordinates
 setProgress(48, "Positioning character at last location...")
-local character: Model? = nil
-local hrp: BasePart? = nil
-if not waitForCondition(function()
-	local c = localPlayer.Character
-	if not c or not c:IsDescendantOf(Workspace) then
-		return false
-	end
-	local root = c:FindFirstChild("HumanoidRootPart")
-	local torso = c:FindFirstChild("UpperTorso")
-	local hum = c:FindFirstChildOfClass("Humanoid")
-	if root and root:IsA("BasePart") and torso and hum then
-		character = c
-		hrp = root
-		return true
-	end
-	return false
-end, 12.0, 0.06) then
-	error("Character did not finish spawning", 0)
-end
+waitWithNotice(function()
+	return findReadyCharacter() ~= nil
+end, 12.0, "Still spawning your character...")
 
 local expectedResumePos = localPlayer:GetAttribute(ATTR_RESUME_POS)
-if typeof(expectedResumePos) == "Vector3" and hrp ~= nil then
-	local rootPart = hrp :: BasePart
-	local resumeWaitLogged = false
-	while rootPart.Parent ~= nil and (rootPart.Position - expectedResumePos).Magnitude > 14.0 do
-		setProgress(48, "Waiting for saved world position...")
-		if not resumeWaitLogged then
-			appendLoadingLog("[RESUME] Waiting for final position")
-			resumeWaitLogged = true
-		end
-		task.wait(0.08)
+if typeof(expectedResumePos) == "Vector3" then
+	local function isAtResumePos(): boolean
+		local _, root = findReadyCharacter()
+		return root ~= nil and (root.Position - expectedResumePos).Magnitude <= 14.0
 	end
-	if rootPart.Parent == nil then
-		error("Character root disappeared before final position", 0)
+	if not isAtResumePos() then
+		setProgress(48, "Waiting for saved world position...")
+		-- Capped: a player who moved or respawned meanwhile would never match the saved spot
+		if not waitForCondition(isAtResumePos, RESUME_WAIT_MAX_SEC, 0.08) then
+			appendLoadingLog("[RESUME] Continuing from current position")
+		end
 	end
 end
+local character = findReadyCharacter()
 
 -- Stage 4: Stream terrain & structures around final position + preload character assets
 setProgress(68, "Preloading audio & skybox...")
@@ -1050,20 +1071,58 @@ else
 end
 
 setProgress(68, "Streaming terrain around final position...")
-if character ~= nil and hrp ~= nil then
+if character ~= nil then
 	local activeChar = character :: Model
 	appendLoadingLog("[STREAM] Server terrain stream complete")
 
-	setProgress(80, "Preloading character & local assets...")
+	setProgress(78, "Preloading character & local assets...")
 	pcall(function()
 		ContentProvider:PreloadAsync({ activeChar })
 	end)
 end
 
--- Wait for streaming/asset queue to drain or stabilize before revealing the world
-setProgress(88, "Finalizing world render...")
+-- Stage 5: Rendering trees & procedural foliage around final position before 100%
+setProgress(84, "Rendering trees...")
 do
-	local queueDeadline = os.clock() + 5.0
+	local treeDeadline = os.clock() + 10.0
+	local lastLoggedChunks = -1
+	while os.clock() < treeDeadline do
+		local worldAreas = Workspace:FindFirstChild("WorldAreas")
+		local serverForestBuilt = (worldAreas == nil) or (worldAreas:GetAttribute("ProceduralForestVersion") ~= nil)
+		local cullingReady = localPlayer:GetAttribute("SurvivalForestCullingReady") == true
+		local foliageReady = localPlayer:GetAttribute("SurvivalFoliageReady") == true
+		local fLoaded = localPlayer:GetAttribute("SurvivalFoliageLoaded")
+		local fTotal = localPlayer:GetAttribute("SurvivalFoliageTotal")
+
+		if typeof(fLoaded) == "number" and typeof(fTotal) == "number" and fTotal > 0 then
+			local ratio = math.clamp(fLoaded / fTotal, 0, 1)
+			local treePct = 84 + math.floor(ratio * 10 + 0.5)
+			if treePct > currentProgress then
+				currentProgress = treePct
+				pctLabel.Text = string.format("%d%%", math.floor(currentProgress + 0.5))
+				local activeSegments = math.ceil(currentProgress / 100.0 * SEGMENT_COUNT)
+				for segmentIndex, block in progressBlocks do
+					block.BackgroundColor3 = if segmentIndex <= activeSegments then COLOR_ORANGE else COLOR_TRACK
+				end
+			end
+			if fLoaded ~= lastLoggedChunks and (fLoaded == fTotal or fLoaded % 6 == 0) then
+				lastLoggedChunks = fLoaded
+				appendLoadingLog(string.format("[TREES] Foliage chunks: %d/%d", fLoaded, fTotal))
+			end
+		end
+
+		if serverForestBuilt and cullingReady and foliageReady then
+			appendLoadingLog("[TREES] All nearby trees rendered")
+			break
+		end
+		task.wait(0.08)
+	end
+end
+
+-- Wait for streaming/asset queue to drain or stabilize before revealing the world
+setProgress(95, "Finalizing world render...")
+do
+	local queueDeadline = os.clock() + 4.0
 	local stableSince: number? = nil
 	local lastQueue = ContentProvider.RequestQueueSize
 	while os.clock() < queueDeadline do
@@ -1074,31 +1133,39 @@ do
 		if q == lastQueue then
 			if not stableSince then
 				stableSince = os.clock()
-			elseif (os.clock() - stableSince) >= 0.75 then
+			elseif (os.clock() - stableSince) >= 0.65 then
 				break
 			end
 		else
 			lastQueue = q
 			stableSince = nil
 		end
-		task.wait(0.1)
+		task.wait(0.08)
 	end
 end
 
--- Stage 5: Wait for camera + several real GPU frames at final position
-setProgress(95, "Rendering scene...")
+-- Stage 6: Wait for camera + several real GPU frames at final position
+setProgress(98, "Rendering scene...")
 waitForCondition(function()
 	return Workspace.CurrentCamera ~= nil
 end, 3.0, 0.05)
 
-for _ = 1, 12 do
+for _ = 1, 10 do
 	RunService.RenderStepped:Wait()
 end
+end, function(err)
+	return debug.traceback(tostring(err))
+end)
 
--- Complete: unmute audio cleanly, then fade out loading screen
+if not loadingSequenceOk then
+	warn("[LoadingScreen] Loading step failed, opening the world anyway: " .. tostring(loadingSequenceErr))
+end
+
+-- Runs even after a failed step, otherwise the player is locked behind this screen
 slideshowRunning = false
 setProgress(100, "Ready")
-task.wait(0.18)
+waitForTerminalCatchUp(0.35)
+task.wait(0.12)
 
 releaseAudioMute()
 
@@ -1110,11 +1177,3 @@ local fadeOut = TweenService:Create(
 fadeOut:Play()
 fadeOut.Completed:Wait()
 screenGui:Destroy()
-end, function(err)
-	releaseAudioMute()
-	return err
-end)
-
-if not loadingSequenceOk then
-	error(loadingSequenceErr, 0)
-end

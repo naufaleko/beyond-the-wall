@@ -94,12 +94,12 @@ function Audio.playHit(position, element, heavy)
 		elseif heavy then 'heavy' else 'metal'
 	local list = Config.sfx.hit[bank] or Config.sfx.hit.metal
 	local id = pick(list, 'hit_' .. bank)
-	spawnOneShot(position, id, if heavy then 1.15 else 0.92, 0.92 + math.random() * 0.18, 2.4)
+	spawnOneShot(position, id, if bank == 'metal' then 1.45 elseif heavy then 1.05 else 1.2, 0.92 + math.random() * 0.18, 2.4)
 	-- Low body thud under every hit: the part that makes it feel like it landed.
 	spawnOneShot(position, pick(Config.sfx.slam.deep, 'hit_thud'), if heavy then 0.9 else 0.5, if heavy then 1.25 else 1.6, 2.2)
 	if heavy then
 		local subId = pick(Config.sfx.hit.metal, 'hit_metal_sub')
-		spawnOneShot(position, subId, 0.58, 0.78 + math.random() * 0.12, 2.2)
+		spawnOneShot(position, subId, 0.95, 0.78 + math.random() * 0.12, 2.2)
 	end
 end
 
@@ -120,7 +120,7 @@ function Audio.chargeLoop(part)
 		clock -= dt
 		if clock <= 0 then
 			clock = 0.3 - 0.18 * level
-			spawnOneShot(part.Position, pick(bank.pulse, 'charge_pulse'), 0.3 + 0.45 * level, 0.6 + 0.85 * level, 1.0)
+			spawnOneShot(part.Position, pick(bank.pulse, 'charge_pulse'), 0.15 + 0.23 * level, 0.6 + 0.85 * level, 1.0)
 		end
 		if level >= 1 and not full then
 			full = true
@@ -133,7 +133,7 @@ end
 -- Blade on blade (Duel block): the metal ring without the body thud.
 function Audio.playClash(position, heavy)
 	local id = pick(Config.sfx.hit.metal, 'clash_metal')
-	spawnOneShot(position, id, if heavy then 1.15 else 0.92, if heavy then 0.84 else 1.05, 2.4)
+	spawnOneShot(position, id, if heavy then 1.8 else 1.45, if heavy then 0.84 else 1.05, 2.4)
 	if heavy then
 		spawnOneShot(position, pick(Config.sfx.hit.heavy, 'clash_heavy'), 0.6, 0.9 + math.random() * 0.1, 2.2)
 	end
@@ -141,7 +141,7 @@ end
 
 -- Duel parry: a high, bright ring that cannot be mistaken for a block.
 function Audio.playParry(position)
-	spawnOneShot(position, pick(Config.sfx.hit.metal, 'parry_metal'), 1.15, 1.32 + math.random() * 0.08, 2.4)
+	spawnOneShot(position, pick(Config.sfx.hit.metal, 'parry_metal'), 1.8, 1.32 + math.random() * 0.08, 2.4)
 	spawnOneShot(position, pick(Config.sfx.charge.full, 'parry_ring'), 0.9, 1.7, 1.6)
 end
 
@@ -154,7 +154,7 @@ function Audio.playSlam(position, scale)
 	local s = math.clamp(scale or 1.0, 0.5, 2.2)
 	local rockId = pick(Config.sfx.slam.rock, 'slam_rock')
 	local deepId = pick(Config.sfx.slam.deep, 'slam_deep')
-	spawnOneShot(position, rockId, math.min(1.4, 0.95 * s), math.clamp(1.06 - s * 0.10, 0.72, 1.12), 3.4)
+	spawnOneShot(position, rockId, math.min(2.1, 1.45 * s), math.clamp(1.06 - s * 0.10, 0.72, 1.12), 3.4)
 	spawnOneShot(position, deepId, math.min(1.25, 0.80 * s), math.clamp(0.96 - s * 0.08, 0.68, 1.06), 3.4)
 end
 

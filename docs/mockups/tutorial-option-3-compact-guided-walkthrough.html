@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Option 3: Anchored Guided Coach-Mark - Beyond the Wall</title>
+<style>
+  :root {
+    --surface: #0d141f;
+    --surface-alt: #162233;
+    --accent: #22c55e;
+    --amber: #f59e0b;
+    --text: #f3f7fc;
+    --muted: #a6b9ce;
+    --border: rgba(154, 184, 214, 0.28);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #05090e;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    background: #0b111b;
+    border-bottom: 1px solid var(--border);
+  }
+  .toolbar-title { font-weight: 700; font-size: 15px; }
+  .toolbar-title span { color: var(--accent); }
+  .btn-toggle {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-toggle.active { background: var(--accent); color: #05120a; border-color: var(--accent); }
+  button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .stage-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .viewport {
+    position: relative;
+    width: 100%;
+    max-width: 1120px;
+    height: 640px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, #213247 0%, #152130 55%, #0e1620 100%);
+    transition: max-width 0.25s ease, height 0.25s ease;
+  }
+  .viewport.mobile { max-width: 412px; height: 760px; }
+
+  /* Subtle top progress ribbon so world stays visible */
+  .top-ribbon {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(13, 20, 31, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .ribbon-bar { width: 110px; height: 6px; border-radius: 4px; background: #223247; overflow: hidden; }
+  .ribbon-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
+
+  /* Simulated HUD Controls */
+  .hud-btn {
+    position: absolute;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 8px;
+    background: rgba(13, 20, 31, 0.9);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    z-index: 5;
+  }
+  #t-weapon { bottom: 24px; left: 50%; transform: translateX(-50%); }
+  #t-scan { bottom: 104px; right: 26px; }
+  #t-bench { top: 48%; left: 26%; }
+  #t-map { top: 20px; right: 20px; }
+
+  .hud-btn.focused {
+    z-index: 20;
+    border: 2px solid var(--accent);
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.22), 0 0 26px rgba(34, 197, 94, 0.45);
+  }
+
+  /* Anchored Popover Tooltip */
+  .popover {
+    position: absolute;
+    z-index: 25;
+    width: 340px;
+    max-width: calc(100% - 28px);
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.58);
+    transition: left 0.25s ease, top 0.25s ease;
+  }
+  .viewport.mobile .popover {
+    left: 14px !important;
+    top: 76px !important;
+    width: calc(100% - 28px);
+  }
+  .pop-row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+  .thumb {
+    width: 96px;
+    height: 72px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #132030;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    padding: 4px;
+    cursor: pointer;
+  }
+  .thumb:hover { border-color: var(--accent); color: var(--text); }
+  .pop-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .pop-desc { font-size: 14px; color: var(--muted); }
+  .pop-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .btn-sm {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn-go { background: var(--accent); border: none; color: #05130a; }
+
+  /* Zoom Modal for Thumbnail Screenshot */
+  .zoom-modal {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: rgba(4, 8, 13, 0.86);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .zoom-modal.open { display: flex; }
+  .zoom-box {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .zoom-img {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #101c2b;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-title">OPTION 3: <span>ANCHORED GUIDED COACH-MARK</span> (World Clear + Clickable Highlight + Zoomable Thumbnail)</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-toggle active" id="btnDesktop" type="button">Desktop View</button>
+      <button class="btn-toggle" id="btnMobile" type="button">Mobile View</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="viewport" id="viewport">
+      <div class="top-ribbon">
+        <span id="ribLabel">GUIDE 1 / 4</span>
+        <div class="ribbon-bar"><div class="ribbon-fill" id="ribFill" style="width:25%"></div></div>
+        <button class="btn-outline" style="min-height:32px;padding:0 10px;border-radius:999px;font-size:12px;" id="skipBtn" type="button">Skip</button>
+      </div>
+
+      <button class="hud-btn" id="t-map" type="button">[M] Tactical Map</button>
+      <button class="hud-btn" id="t-bench" type="button">[E] Artisan Workbench</button>
+      <button class="hud-btn" id="t-scan" type="button">[C] Focus Scan</button>
+      <button class="hud-btn" id="t-weapon" type="button">[1] Draw Weapon / [RMB] Parry</button>
+
+      <div class="popover" id="popover" role="dialog" aria-labelledby="pTitle">
+        <div class="pop-row">
+          <div class="thumb" id="thumbBtn" role="button" tabindex="0" title="Zoom example screenshot">Click to zoom<br/>example shot</div>
+          <div>
+            <div class="pop-title" id="pTitle"></div>
+            <div class="pop-desc" id="pDesc"></div>
+          </div>
+        </div>
+        <div class="pop-actions">
+          <button class="btn-sm btn-outline" id="prevBtn" type="button">Back</button>
+          <button class="btn-sm btn-go" id="nextBtn" type="button">Got it, next</button>
+        </div>
+      </div>
+
+      <div class="zoom-modal" id="zoomModal">
+        <div class="zoom-box">
+          <div class="zoom-img" id="zoomTitle">Full Screenshot Example Preview (16:9)</div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="btn-sm btn-go" id="closeZoom" type="button">Close preview</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const items = [
+    { id: "t-weapon", title: "1. Draw Weapon & Parry", desc: "Press [1] or tap the glowing button below. Time [RMB] to parry Raider strikes.", shot: "Combat Parry Example Screenshot", offset: { dx: -170, dy: -190 } },
+    { id: "t-scan", title: "2. Focus Scan Weakpoints", desc: "Press [C] to highlight monster armor weakpoints before attacking.", shot: "Focus Scan Weakpoint Screenshot", offset: { dx: -355, dy: -90 } },
+    { id: "t-bench", title: "3. Craft at Workbench", desc: "Hold [E] at the Workbench to craft medkits or calibrate weapon stats.", shot: "Artisan Workbench Craft Screenshot", offset: { dx: 18, dy: -185 } },
+    { id: "t-map", title: "4. Open Tactical Map", desc: "Press [M] to inspect Ring 1 unlock missions and extraction zones.", shot: "Tactical Map & Ring Fog Screenshot", offset: { dx: -355, dy: 24 } }
+  ];
+
+  let idx = 0;
+  const vp = document.getElementById("viewport");
+  const pop = document.getElementById("popover");
+
+  function render() {
+    const it = items[idx];
+    document.getElementById("ribLabel").textContent = `GUIDE ${idx + 1} / ${items.length}`;
+    document.getElementById("ribFill").style.width = `${((idx + 1) / items.length) * 100}%`;
+    document.getElementById("pTitle").textContent = it.title;
+    document.getElementById("pDesc").textContent = it.desc;
+    document.getElementById("zoomTitle").textContent = it.shot + " (rbxassetid://...)";
+    document.getElementById("prevBtn").disabled = idx === 0;
+    document.getElementById("prevBtn").style.opacity = idx === 0 ? "0.45" : "1";
+    document.getElementById("nextBtn").textContent = idx === items.length - 1 ? "Finish" : "Got it, next";
+
+    document.querySelectorAll(".hud-btn").forEach(b => b.classList.remove("focused"));
+    const target = document.getElementById(it.id);
+    target.classList.add("focused");
+
+    const vr = vp.getBoundingClientRect();
+    const tr = target.getBoundingClientRect();
+    let left = (tr.left - vr.left) + (tr.width / 2) + it.offset.dx;
+    let top = (tr.top - vr.top) + it.offset.dy;
+    left = Math.max(16, Math.min(vr.width - 356, left));
+    top = Math.max(66, Math.min(vr.height - 200, top));
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+  }
+
+  document.querySelectorAll(".hud-btn").forEach((btn, i) => {
+    btn.onclick = () => {
+      if (items[idx].id === btn.id) {
+        if (idx < items.length - 1) { idx++; render(); }
+        else alert("All steps completed!");
+      }
+    };
+  });
+
+  document.getElementById("nextBtn").onclick = () => {
+    if (idx < items.length - 1) { idx++; render(); }
+    else alert("Tutorial completed!");
+  };
+  document.getElementById("prevBtn").onclick = () => { if (idx > 0) { idx--; render(); } };
+  document.getElementById("skipBtn").onclick = () => alert("Tutorial skipped.");
+  document.getElementById("thumbBtn").onclick = () => document.getElementById("zoomModal").classList.add("open");
+  document.getElementById("closeZoom").onclick = () => document.getElementById("zoomModal").classList.remove("open");
+
+  document.getElementById("btnDesktop").onclick = () => {
+    vp.classList.remove("mobile");
+    document.getElementById("btnDesktop").classList.add("active");
+    document.getElementById("btnMobile").classList.remove("active");
+    setTimeout(render, 260);
+  };
+  document.getElementById("btnMobile").onclick = () => {
+    vp.classList.add("mobile");
+    document.getElementById("btnMobile").classList.add("active");
+    document.getElementById("btnDesktop").classList.remove("active");
+    setTimeout(render, 260);
+  };
+  window.addEventListener("resize", render);
+  render();
+</script>
+</body>
+</html>

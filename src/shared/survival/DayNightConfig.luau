@@ -47,14 +47,15 @@ DayNightConfig.FlashlightCullDist = 90.0
 DayNightConfig.NightBonusDropChance = 0.55
 DayNightConfig.NightBonusGoldMult = 1.35
 
--- Dynamic Proximity Encounter Spawner (balanced density across 8,192x8,192 map)
-DayNightConfig.SpawnMinDistStuds = 96.0
-DayNightConfig.SpawnMaxDistStuds = 240.0
-DayNightConfig.DespawnDistStuds = 420.0
-DayNightConfig.MaxDynamicLurkers = 8
-DayNightConfig.MaxDynamicEncounters = 18
-DayNightConfig.MaxDynamicAlphaHounds = 5
-DayNightConfig.SpawnerTickSec = 2.4
+-- Dynamic Proximity Encounter Spawner (spaced open-world density across 8,192x8,192 map)
+DayNightConfig.SpawnMinDistStuds = 125.0
+DayNightConfig.SpawnMaxDistStuds = 320.0
+DayNightConfig.MinMonsterSpacingStuds = 95.0
+DayNightConfig.DespawnDistStuds = 460.0
+DayNightConfig.MaxDynamicLurkers = 5
+DayNightConfig.MaxDynamicEncounters = 8
+DayNightConfig.MaxDynamicAlphaHounds = 3
+DayNightConfig.SpawnerTickSec = 6.5
 
 DayNightConfig.Remotes = table.freeze({
 	DayNightAction = "DayNightAction",

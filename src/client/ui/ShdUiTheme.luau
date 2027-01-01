@@ -51,7 +51,9 @@ ShdUiTheme.Tweens = table.freeze({
 
 local WEAPON_SHORT_NAMES: { [string]: string } = table.freeze({
 	ScrapCleaverBlade = "CLEAVER",
+	TacticalCombatKnife = "COMBAT KNIFE",
 	TacticalHatchet = "HATCHET",
+	ScrapGreatHammer = "GREAT HAMMER",
 	BlockSMG = "SMG-9",
 	BlockShotgun = "SHOTGUN",
 	BlockPistol = "PISTOL .45",
@@ -65,7 +67,9 @@ local WEAPON_SHORT_NAMES: { [string]: string } = table.freeze({
 
 local WEAPON_CODES: { [string]: string } = table.freeze({
 	ScrapCleaverBlade = "CLV",
+	TacticalCombatKnife = "KNF",
 	TacticalHatchet = "HTC",
+	ScrapGreatHammer = "GHM",
 	BlockSMG = "SMG",
 	BlockShotgun = "SHT",
 	BlockPistol = "PST",
@@ -78,17 +82,19 @@ local WEAPON_CODES: { [string]: string } = table.freeze({
 })
 
 local WEAPON_CALIBER_TAGS: { [string]: string } = table.freeze({
-	ScrapCleaverBlade = "HEAVY BLADE // CQC",
-	TacticalHatchet = "FAST BLADE // TEAR",
-	BlockSMG = "9x19MM // AUTO",
-	BlockShotgun = "12G BUCK // BREACH",
-	BlockPistol = ".45 ACP // SIDEARM",
-	FrontierRifle = ".308 // MARKSMAN",
-	HeavySniper = ".50 BMG // ANTI-MATERIEL",
-	Greatsword = "GREATSWORD // SOLAR",
-	Warhammer = "WARHAMMER // PYRO",
-	Halberd = "HALBERD // STORM",
-	TwinKatanas = "DUAL BLADE // ASTRAL",
+	ScrapCleaverBlade = "HEAVY BLADE - CQC",
+	TacticalCombatKnife = "FAST BLADE - BLEED",
+	TacticalHatchet = "FAST BLADE - TEAR",
+	ScrapGreatHammer = "GREAT HAMMER - BREAKER",
+	BlockSMG = "9x19MM - AUTO",
+	BlockShotgun = "12G BUCK - BREACH",
+	BlockPistol = ".45 ACP - SIDEARM",
+	FrontierRifle = ".308 - MARKSMAN",
+	HeavySniper = ".50 BMG - ANTI-MATERIEL",
+	Greatsword = "GREATSWORD - SOLAR",
+	Warhammer = "WARHAMMER - PYRO",
+	Halberd = "HALBERD - STORM",
+	TwinKatanas = "DUAL BLADE - ASTRAL",
 })
 
 function ShdUiTheme.FormatWeaponName(rawId: string): string
@@ -100,7 +106,7 @@ function ShdUiTheme.FormatWeaponCode(rawId: string): string
 end
 
 function ShdUiTheme.FormatWeaponSubTag(rawId: string): string
-	return WEAPON_CALIBER_TAGS[rawId] or "SHD FIELD ISSUE"
+	return WEAPON_CALIBER_TAGS[rawId] or "FIELD ISSUE"
 end
 
 -- Respects Roblox's modern Unibar TopbarInset so top banners never sit behind the Experience Controls pill
@@ -247,6 +253,14 @@ function ShdUiTheme.CreateWeaponGlyph(parent: Instance, weaponId: string, color:
 	elseif weaponId == "TacticalHatchet" then
 		part(3, 6, 15, 2, -8)
 		part(14, 2, 7, 7, 0)
+	elseif weaponId == "TacticalCombatKnife" then
+		part(2, 5, 7, 2, 0)
+		part(9, 3, 2, 6, 0)
+		part(11, 4, 11, 3, -6)
+	elseif weaponId == "ScrapGreatHammer" then
+		part(1, 5, 15, 2, 0)
+		part(15, 1, 6, 10, 0)
+		part(21, 4, 3, 3, 0)
 	elseif weaponId == "BlockSMG" then
 		part(3, 3, 17, 3, 0)
 		part(6, 6, 3, 4, 12)

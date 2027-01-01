@@ -268,6 +268,18 @@ function QuickDodgeClient.new(
 		return if idleSideToggle then "Right" else "Left"
 	end
 
+	local function isInVehicle(char: Model?): boolean
+		if
+			localPlayer:GetAttribute("IsInVehicle") == true
+			or localPlayer:GetAttribute("IsDrivingVehicle") == true
+			or localPlayer:GetAttribute("ShdDownedMenuOpen") == true
+		then
+			return true
+		end
+		local hum = if char then char:FindFirstChildOfClass("Humanoid") else nil
+		return hum ~= nil and hum.SeatPart ~= nil
+	end
+
 	local function triggerQuickDodgeInternal(explicitDir: DuelDodgeDir?)
 		if opts.IsDuelLockedOn and opts.IsDuelLockedOn() then
 			return
@@ -301,6 +313,9 @@ function QuickDodgeClient.new(
 			end
 		end
 		lastTriggerAt = now
+		if isInVehicle(char) then
+			return
+		end
 		cancelSprintInternal()
 		local dir = resolveDodgeDir(char, explicitDir)
 		if opts.OnBeforeDodgeSend then
@@ -314,6 +329,9 @@ function QuickDodgeClient.new(
 		connections,
 		UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
 			if gameProcessed or GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox() ~= nil then
+				return
+			end
+			if isInVehicle(localPlayer.Character) then
 				return
 			end
 			local key = input.KeyCode

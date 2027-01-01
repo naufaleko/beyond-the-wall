@@ -202,8 +202,9 @@ function AnimationRig.setPaused(self, paused)
 		if self.transTrack and self.transTrack.IsPlaying then
 			pcall(function() self.transTrack:Stop(0.06) end)
 		end
+		-- Stop ALS loop tracks fully so their keyframe poses never fight ProceduralFootIK during Limp/Stumble
 		for key, tr in self.tracks do
-			pcall(function() tr:AdjustWeight(Config.blend.minWeight, 0.06) end)
+			pcall(function() tr:Stop(0.10) end)
 			self.weights[key] = Config.blend.minWeight
 		end
 		self.leanPitch = 0
@@ -235,7 +236,14 @@ function AnimationRig.setPaused(self, paused)
 			self.mmTargetClip = 'Idle'
 		end
 		self.humanoid.CameraOffset = Vector3.zero
+		-- Release camera-lock AutoRotate so Stumble/Limp/Crawl can rotate toward movement normally
+		if self.useCameraLock and self.character:GetAttribute('DuelLockedOn') ~= true and self.character:GetAttribute('ShdFirearmEquipped') ~= true then
+			self.humanoid.AutoRotate = true
+		end
 	else
+		if self.useCameraLock then
+			self.humanoid.AutoRotate = false
+		end
 		-- Re-disable default Animate and stop any stray non-ALS tracks.
 		local animate = self.character:FindFirstChild('Animate')
 		if animate and animate:IsA('BaseScript') then
@@ -244,9 +252,11 @@ function AnimationRig.setPaused(self, paused)
 		local alsIds = {}
 		for key, tr in self.tracks do
 			alsIds[tr.Animation.AnimationId] = true
-			if not tr.IsPlaying then
+			-- Replay tracks that are stopped or still fading out from Stop(0.10) on fast ragdoll -> get-up cycles
+			if not tr.IsPlaying or tr.WeightTarget <= 0.0001 then
 				local initW = if key == 'Idle' then 1.0 else Config.blend.minWeight
-				pcall(function() tr:Play(0.14, initW, 1.0) end)
+				local initSpeed = if key == 'Walk_Bwd' then -0.85 else 1.0
+				pcall(function() tr:Play(0.14, initW, initSpeed) end)
 				self.weights[key] = initW
 			end
 		end

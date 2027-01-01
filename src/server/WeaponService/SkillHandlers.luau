@@ -132,6 +132,9 @@ function SkillHandlers.bind(skillRemote, vfxBroadcast)
 		local isMonster = target.model:GetAttribute('IsMonster') == true
 		local isAlive = (target.hum ~= nil and target.hum.Health > 0) or (isMonster and target.model:GetAttribute('MonsterAlive') ~= false)
 		if not isAlive then return end
+		if target.model:GetAttribute('InvulnerableNpc') == true or target.model:GetAttribute('ShelterNpcShopId') ~= nil then
+			return
+		end
 		if not isMonster and not Wounds.canDamage(player, target.model) then return end
 		local dir = if impulse.Magnitude > 0.01 then impulse.Unit else Vector3.new(0, 0, -1)
 		if target.model:GetAttribute('IsMonster') == true then
@@ -226,15 +229,16 @@ function SkillHandlers.bind(skillRemote, vfxBroadcast)
 		local key = tostring(player.UserId) .. weaponId
 		if readyAt[key] and now < readyAt[key] then return end
 		local modBon = WorkbenchConfig.EvaluateToolModBonuses(tool)
+		local calDef = WorkbenchConfig.EvaluateToolCalibration(tool)
 		local mBon = MasteryService.GetBonuses(player)
-		local cdMult = math.clamp(mBon.SkillCooldownMult + modBon.CooldownMultDelta, 0.45, 1.0)
+		local cdMult = math.clamp(mBon.SkillCooldownMult + modBon.CooldownMultDelta + calDef.SkillCooldownMultDelta, 0.40, 1.0)
 		readyAt[key] = now + wCfg.slamCooldown * 0.85 * cdMult -- small allowance for network jitter
 
 		-- Dikunci pas cast, biar damage yang telat nggak berubah kalau tool diganti
 		local damageMult, tearMult, pierce = MeleeService.GetDamageBonuses(player, tool)
-		local corePotency = if modBon.CoreElementTag then mBon.SkillCorePotencyMult else 1.0
+		local corePotency = mBon.SkillCorePotencyMult * calDef.SkillPotencyMult
 		local bonus = {
-			damage = damageMult * (1 + (modBon.DamageAdd * corePotency) / 40),
+			damage = damageMult * corePotency * (1 + (modBon.DamageAdd * corePotency) / 40),
 			tear = tearMult * (1 + (modBon.TearAdd * corePotency) / 40),
 			pierce = pierce,
 		}

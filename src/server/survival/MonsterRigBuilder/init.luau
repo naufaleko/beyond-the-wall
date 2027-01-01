@@ -423,6 +423,24 @@ local function makeFallbackPart(
 	return p
 end
 
+-- Species that share a mesh and texture set are told apart by multiplying the texture color
+local function applySpeciesTint(part: BasePart, partName: string, species: MonsterSpeciesDef)
+	local isArmor = string.find(partName, "Plate") ~= nil
+		or string.find(partName, "Foot") ~= nil
+		or string.find(partName, "LowerLeg") ~= nil
+		or partName == "Head"
+	local tint = if partName == "Head" and species.HeadTint then species.HeadTint elseif isArmor then species.ArmorTint else species.BodyTint
+	if not tint or partName == "OpticVisor" or partName == "Comp_AcidSac" or string.find(partName, "Tendon") then
+		return
+	end
+	local surface = part:FindFirstChildOfClass("SurfaceAppearance")
+	if surface then
+		surface.Color = tint
+	else
+		part.Color = tint
+	end
+end
+
 function MonsterRigBuilder.Build(species: MonsterSpeciesDef, spawnId: string, spawnCF: CFrame): BuiltMonsterRig
 	bipedAnim.ensurePreSimulationLoop()
 	ensureSoftLimitLoop()
@@ -489,29 +507,12 @@ function MonsterRigBuilder.Build(species: MonsterSpeciesDef, spawnId: string, sp
 					part.DoubleSided = true
 				end
 
-				if cname == "OpticVisor" then
-					for _, child in part:GetChildren() do
-						if child:IsA("SurfaceAppearance") then
-							child:Destroy()
-						end
-					end
-					if part:IsA("MeshPart") then
-						part.TextureID = ""
-					end
-					part.Material = Enum.Material.Neon
-					part.Color = if spec.IsBipedal
-						then Color3.fromRGB(235, 38, 32)
-						elseif species.Id == "CinderGoliath"
-						then Color3.fromRGB(255, 130, 32)
-						else Color3.fromRGB(255, 168, 54)
-					part.Reflectance = 0
-				else
-					local partPhysMat = if string.find(cname, "Plate") ~= nil
-						then Enum.Material.CorrodedMetal
-						else Enum.Material.Slate
-					part.Material = partPhysMat
-					part.Reflectance = 0
-				end
+				local partPhysMat = if string.find(cname, "Plate") ~= nil
+					then Enum.Material.CorrodedMetal
+					else Enum.Material.Slate
+				part.Material = partPhysMat
+				part.Reflectance = 0
+				applySpeciesTint(part, cname, species)
 
 				part.Parent = model
 				byName[cname] = part
@@ -1020,7 +1021,6 @@ function MonsterRigBuilder.ApplyPose(
 	bodyRollRad: number,
 	collapseRatio: number,
 	crippled: boolean,
-	visorColor: Color3?,
 	desiredMode: MonsterPhysicsMode?,
 	crippledLeft: boolean?,
 	crippledRight: boolean?
@@ -1049,10 +1049,6 @@ function MonsterRigBuilder.ApplyPose(
 		rig.GoalAttachment.WorldCFrame = rootCF
 			* CFrame.new(0, sinkY, 0)
 			* CFrame.Angles(0, 0, bodyRollRad + limpRoll)
-	end
-
-	if visorColor and rig.VisorPart and rig.VisorPart.Parent then
-		rig.VisorPart.Color = visorColor
 	end
 end
 

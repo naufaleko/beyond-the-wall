@@ -43,6 +43,16 @@ export type MonsterSpeciesDef = {
 	CoreColor: Color3,
 	AcidColor: Color3,
 	TendonColor: Color3,
+	ArmorTint: Color3?,
+	BodyTint: Color3?,
+	-- Bare bone blows out in sunlight and hides the eyes
+	HeadTint: Color3?,
+	-- Clips whose feet already match the ground speed, so foot IK must not drive its own stride
+	PlantedClips: boolean?,
+	-- Radians per second the Turn clips were made for, so they can play as fast as the body really turns
+	TurnClipRate: number?,
+	-- Average distance of the paws from the point the body turns around, 2 when not set
+	TurnRadiusStuds: number?,
 	MeleeDamage: number,
 	MeleeLimbDamage: number,
 	MeleeBleedRate: number,
@@ -111,6 +121,330 @@ MonsterConfig.DropFolderName = "MonsterComponentDrops"
 MonsterConfig.TemplateFolderName = "MonsterTemplates"
 MonsterConfig.SpawnMarkerTag = "MonsterSpawnPoint"
 
+-- Times and speeds are baked into the clips of assets/blender/Monsters/hound_signature_anims.py
+-- Speed of a monster driven on by an Alpha howl
+MonsterConfig.FrenzySpeedMult = 1.22
+
+MonsterConfig.HoundKit = table.freeze({
+	FrenzyGapMult = 0.5,
+	MuzzleForwardStuds = 4.0,
+	JawReachStuds = 3.6,
+	AttackGapSec = 1.5,
+	Circle = table.freeze({ EnterStuds = 15.0, RadiusStuds = 8.5, Speed = 8.0 }),
+	Bite = table.freeze({
+		FrontDot = 0.35,
+		MaxCircleSec = 2.6,
+		LungeStuds = 5.4,
+		LungeSec = 0.18,
+		RecoverSec = 0.62,
+		SlowSec = 3.0,
+		SlowMult = 0.62,
+	}),
+	Drag = table.freeze({
+		MinRange = 6.0,
+		MaxRange = 13.0,
+		WindupSec = 0.80,
+		CooldownSec = 13.0,
+		LeapStuds = 8.3,
+		LeapSec = 0.26,
+		MissRecoverSec = 0.66,
+		Speed = 4.5,
+		MaxSec = 2.6,
+		BiteEverySec = 0.8,
+		BiteDamageScale = 0.45,
+		BreakDamage = 30.0,
+		BreakStaggerSec = 1.2,
+		StandUpSec = 0.35,
+	}),
+	AcidRun = table.freeze({
+		MinRange = 6.0,
+		MaxRange = 28.0,
+		WindupSec = 0.90,
+		CooldownSec = 15.0,
+		Speed = 22.0,
+		RunSec = 1.5,
+		PassStuds = 4.0,
+		PoolSpacingStuds = 5.5,
+		PoolRadiusStuds = 3.0,
+		PoolSec = 4.0,
+		PoolTickSec = 0.7,
+		PoolDamageScale = 0.45,
+		RamDamageScale = 0.6,
+	}),
+})
+
+-- Nocturnal Alpha Hound moves, times match its Attack clips
+MonsterConfig.AlphaKit = table.freeze({
+	AttackGapSec = 1.8,
+	Circle = table.freeze({
+		EnterStuds = 20.0,
+		PackRadiusStuds = 14.0,
+		LoneRadiusStuds = 10.0,
+		Speed = 6.5,
+		PackPatienceSec = 7.0,
+		LonePatienceSec = 4.0,
+	}),
+	Claws = table.freeze({
+		StartRange = 9.0,
+		TotalSec = 2.0,
+		RecoverSec = 0.5,
+		-- Long enough to back off to leaping distance in between
+		CooldownSec = 4.5,
+		AimLockSec = 0.12,
+		TurnRate = 2.4,
+		-- SideStuds is the side the paw comes from, positive is the Alpha's right
+		Strikes = table.freeze({
+			table.freeze({ At = 0.60, StepStuds = 2.6, ForwardStuds = 3.8, SideStuds = 1.4, RadiusStuds = 3.4, Damage = 0.6, Bleed = 0.5, Knockback = 0.4, Stumble = false }),
+			table.freeze({ At = 1.06, StepStuds = 2.6, ForwardStuds = 3.8, SideStuds = -1.4, RadiusStuds = 3.4, Damage = 0.6, Bleed = 0.5, Knockback = 0.4, Stumble = false }),
+			table.freeze({ At = 1.77, StepStuds = 3.2, ForwardStuds = 4.6, SideStuds = 0.0, RadiusStuds = 3.4, Damage = 1.2, Bleed = 0.0, Knockback = 1.2, Stumble = true }),
+		}),
+	}),
+	Leap = table.freeze({
+		MinRange = 8.0,
+		MaxRange = 22.0,
+		WindupSec = 0.85,
+		FlightSec = 0.55,
+		ArcStuds = 3.2,
+		CooldownSec = 9.0,
+		LeadSec = 0.35,
+		-- Only starts on a player who looks away, and only pins one who still does on landing
+		StartDot = 0.25,
+		BraceDot = 0.45,
+		HitRadiusStuds = 3.2,
+		PinForwardStuds = 2.6,
+		Damage = 0.8,
+		BracedDamage = 0.35,
+		MissRecoverSec = 0.6,
+		PinSec = 1.5,
+		FirstBiteSec = 0.3,
+		BiteEverySec = 0.6,
+		BiteDamage = 0.45,
+		BreakDamage = 30.0,
+		BreakStaggerSec = 1.2,
+		PinRecoverSec = 0.5,
+	}),
+	Howl = table.freeze({
+		MinRange = 5.0,
+		WindupSec = 0.95,
+		VoiceSec = 1.1,
+		RecoverSec = 0.45,
+		CooldownSec = 24.0,
+		RadiusStuds = 70.0,
+		FrenzySec = 10.0,
+		BreakDamage = 25.0,
+		BreakStaggerSec = 1.4,
+		-- Without a pack it howls once, for itself, when it is this hurt
+		LoneHealthRatio = 0.5,
+	}),
+})
+
+-- Ruko Lurker moves, times match its clips
+MonsterConfig.LurkerKit = table.freeze({
+	AttackGapSec = 1.4,
+	-- It has no eyes, so its hearing reaches further than that of other species
+	HearMult = 1.3,
+	HearHoldSec = 1.0,
+	StillHeardStuds = 5.0,
+	ShotHeardSec = 3.0,
+	Circle = table.freeze({ EnterStuds = 15.0, RadiusStuds = 10.0, Speed = 5.0, PatienceSec = 3.0 }),
+	Claws = table.freeze({
+		StartRange = 7.5,
+		TotalSec = 1.25,
+		RecoverSec = 0.55,
+		CooldownSec = 2.6,
+		AimLockSec = 0.10,
+		-- The body stops short of the target, so the leap does not carry it through the player
+		KeepStuds = 3.0,
+		TurnRate = 2.8,
+		Strikes = table.freeze({
+			table.freeze({ At = 0.51, StepStuds = 2.8, ForwardStuds = 3.6, RadiusStuds = 3.7, Damage = 0.7, Bleed = 0.7, Knockback = 0.6 }),
+			table.freeze({ At = 0.98, StepStuds = 2.8, ForwardStuds = 3.6, RadiusStuds = 3.7, Damage = 0.7, Bleed = 0.0, Knockback = 0.9 }),
+		}),
+	}),
+	Sonar = table.freeze({
+		MinRange = 7.0,
+		RangeStuds = 36.0,
+		WindupSec = 0.9,
+		WaveSpeed = 42.0,
+		-- Slower than this counts as standing still
+		StillSpeed = 2.5,
+		ListenSec = 0.1,
+		RecoverSec = 0.15,
+		MarkSec = 6.0,
+		CooldownSec = 9.0,
+		LostCooldownSec = 10.0,
+	}),
+	Scream = table.freeze({
+		StartRange = 12.0,
+		RangeStuds = 15.0,
+		ConeDot = 0.82,
+		WindupSec = 0.85,
+		VoiceSec = 0.9,
+		RecoverSec = 0.5,
+		CooldownSec = 12.0,
+		AimLockSec = 0.25,
+		TurnRate = 2.2,
+		StumbleStuds = 8.0,
+		Damage = 0.8,
+		FarDamage = 0.4,
+		SlowSec = 2.5,
+		BreakDamage = 22.0,
+		BreakStaggerSec = 1.6,
+	}),
+	Grab = table.freeze({
+		MinRange = 7.0,
+		MaxRange = 17.0,
+		WindupSec = 0.70,
+		FlightSec = 0.40,
+		ArcStuds = 1.3,
+		AimLockSec = 0.18,
+		TurnRate = 3.0,
+		CooldownSec = 8.0,
+		HitRadiusStuds = 3.2,
+		HoldForwardStuds = 2.4,
+		Damage = 0.6,
+		MissRecoverSec = 0.8,
+		HoldSec = 2.0,
+		FirstBiteSec = 0.25,
+		BiteEverySec = 0.5,
+		BiteDamage = 0.35,
+		BreakDamage = 25.0,
+		BreakStaggerSec = 1.2,
+		HoldRecoverSec = 0.5,
+	}),
+})
+
+-- Ciliwung Crawler moves, times match its clips
+MonsterConfig.CrawlerKit = table.freeze({
+	AttackGapSec = 1.5,
+	Circle = table.freeze({ EnterStuds = 14.0, RadiusStuds = 9.0, Speed = 5.0, PatienceSec = 2.6 }),
+	Sweep = table.freeze({
+		StartRange = 7.5,
+		-- This close the jaws cannot reach any more
+		CloseRange = 4.5,
+		FlankDot = 0.55,
+		FromSec = 0.58,
+		ToSec = 0.96,
+		TotalSec = 1.20,
+		RecoverSec = 0.45,
+		CooldownSec = 5.0,
+		RadiusStuds = 7.6,
+		-- Height of a player root over the ground that lets the tail pass below
+		JumpClearStuds = 4.4,
+		Damage = 1.0,
+		Knockback = 1.6,
+	}),
+	Snap = table.freeze({
+		MinRange = 4.5,
+		MaxRange = 12.0,
+		WindupSec = 0.62,
+		AimLockSec = 0.20,
+		TurnRate = 3.0,
+		LungeSec = 0.20,
+		LungeStuds = 7.4,
+		JawForwardStuds = 4.2,
+		JawRadiusStuds = 2.8,
+		CooldownSec = 9.0,
+		MissRecoverSec = 0.78,
+		Damage = 0.6,
+	}),
+	Roll = table.freeze({
+		HoldForwardStuds = 3.6,
+		-- One turn of the Pin clip, the victim turns with it
+		TurnSec = 0.70,
+		MaxSec = 2.1,
+		TurnDamage = 0.5,
+		BreakDamage = 35.0,
+		BreakStaggerSec = 1.4,
+		RecoverSec = 0.6,
+	}),
+	Bile = table.freeze({
+		MinRange = 11.0,
+		MaxRange = 36.0,
+		TotalSec = 1.70,
+		RecoverSec = 0.3,
+		CooldownSec = 9.0,
+		GlobAt = table.freeze({ 0.80, 1.02, 1.24 }),
+		FanDeg = table.freeze({ 20.0, 0.0, -20.0 }),
+		GlobSpeed = 36.0,
+		LeadSec = 0.45,
+		SplashDamage = 0.6,
+		PoolRadiusStuds = 4.0,
+		PoolSec = 5.5,
+		PoolTickSec = 0.7,
+		PoolDamageScale = 0.45,
+	}),
+})
+
+-- Armored Behemoth moves, times match its clips
+MonsterConfig.BehemothKit = table.freeze({
+	AttackGapSec = 1.2,
+	-- Long enough to land, a second toss in the air would feel like juggling
+	TossDownSec = 1.9,
+	Stand = table.freeze({ HoldStuds = 10.0, TurnRate = 2.2, Decel = 18.0 }),
+	Gore = table.freeze({
+		MinRange = 4.5,
+		StartRange = 12.5,
+		FacingDot = 0.72,
+		LeapSec = 0.52,
+		AimLockSec = 0.12,
+		TurnRate = 1.8,
+		LungeSec = 0.16,
+		LungeStuds = 5.0,
+		HitFromSec = 0.64,
+		HitToSec = 0.80,
+		TotalSec = 1.30,
+		RecoverSec = 0.35,
+		CooldownSec = 5.0,
+		HornForwardStuds = 6.6,
+		HornRadiusStuds = 3.4,
+		Damage = 1.1,
+		TossUp = 56.0,
+		TossOut = 15.0,
+	}),
+	Stomp = table.freeze({
+		StartRange = 11.0,
+		HitAt = table.freeze({ 0.74, 1.62 }),
+		AimLockSec = 0.35,
+		TurnRate = 1.2,
+		TotalSec = 2.20,
+		RecoverSec = 0.35,
+		CooldownSec = 7.0,
+		HoofForwardStuds = 3.2,
+		RadiusStuds = 7.5,
+		Damage = 1.2,
+		Knockback = 1.1,
+		WaveSpeed = 27.0,
+		WaveRangeStuds = 27.0,
+		WaveThicknessStuds = 1.6,
+		WaveDamage = 0.7,
+		WaveKnockback = 0.8,
+		-- Height of a player root over the ground that lets the ring pass below
+		JumpClearStuds = 4.2,
+	}),
+	Charge = table.freeze({
+		MinRange = 16.0,
+		MaxRange = 46.0,
+		WindupSec = 1.10,
+		AimLockSec = 0.20,
+		TurnRate = 2.0,
+		Speed = 34.0,
+		SteerRate = 0.45,
+		SteerMinStuds = 9.0,
+		MaxStuds = 58.0,
+		OvershootStuds = 11.0,
+		NoseStuds = 7.2,
+		HornForwardStuds = 5.6,
+		HornRadiusStuds = 3.4,
+		CooldownSec = 9.0,
+		Damage = 1.5,
+		TossUp = 48.0,
+		TossOut = 34.0,
+	}),
+	Skid = table.freeze({ SlideSec = 0.60, TotalSec = 1.05, RecoverSec = 0.2 }),
+	Crash = table.freeze({ StunSec = 2.60, RecoverSec = 0.3, SelfDamage = 26.0, PlateDamage = 30.0 }),
+})
+
 -- Focus Scan pulse settings ([C] on PC / SCAN on Mobile)
 MonsterConfig.FocusScanDurationSec = 7.0
 MonsterConfig.FocusScanCooldownSec = 2.0
@@ -139,6 +473,10 @@ MonsterConfig.FirearmRuinsElementalSac = true
 MonsterConfig.BloodScentAggroMult = 2.0
 MonsterConfig.GunshotInvestigateHoldSec = 14.0
 MonsterConfig.MaxAcousticLeashStuds = 260.0
+-- Applied to hearing and close senses once the AcousticCrest is torn off
+MonsterConfig.DeafenedSenseMult = 0.35
+-- Each broken Goliath shoulder removes this much slam damage
+MonsterConfig.GoliathSlamLossPerShoulder = 5.5
 
 -- Opsi C Hybrid Tactical telegraph & Universal Quick Dodge balance
 MonsterConfig.DodgeFlashWindowSec = 0.25
@@ -183,7 +521,9 @@ MonsterConfig.Species = table.freeze({
 		ZoneLabel = "RING 1 PERIMETER",
 		MaxHealth = 220,
 		MoveSpeed = 17.5,
-		PatrolSpeed = 5.6,
+		PatrolSpeed = 4.6,
+		PlantedClips = true,
+		TurnClipRate = 4.6,
 		CrippledSpeedMult = 0.55,
 		AggroRange = 48.0,
 		LeashRange = 72.0,
@@ -335,7 +675,9 @@ MonsterConfig.Species = table.freeze({
 		IsNightOnly = true,
 		MaxHealth = 290,
 		MoveSpeed = 20.0,
-		PatrolSpeed = 7.2,
+		PatrolSpeed = 5.2,
+		PlantedClips = true,
+		TurnClipRate = 4.6,
 		CrippledSpeedMult = 0.6,
 		AggroRange = 58.0,
 		LeashRange = 88.0,
@@ -351,6 +693,8 @@ MonsterConfig.Species = table.freeze({
 		CoreColor = Color3.fromRGB(255, 58, 72),
 		AcidColor = Color3.fromRGB(190, 245, 72),
 		TendonColor = Color3.fromRGB(98, 210, 255),
+		ArmorTint = Color3.fromRGB(62, 54, 66),
+		BodyTint = Color3.fromRGB(150, 92, 100),
 		MeleeDamage = 11,
 		MeleeLimbDamage = 18,
 		MeleeBleedRate = 1.6,
@@ -485,6 +829,8 @@ MonsterConfig.Species = table.freeze({
 		DangerRing = 2,
 		ZoneLabel = "RING 2 RUKO RUINS",
 		BlindAcousticOnly = true,
+		PlantedClips = true,
+		TurnClipRate = 4.6,
 		AlertHoundsOnLoudShot = true,
 		MaxHealth = 195,
 		MoveSpeed = 16.5,
@@ -612,6 +958,9 @@ MonsterConfig.Species = table.freeze({
 		MaxHealth = 580,
 		MoveSpeed = 13.5,
 		PatrolSpeed = 4.8,
+		PlantedClips = true,
+		TurnClipRate = 2.2,
+		TurnRadiusStuds = 4.2,
 		CrippledSpeedMult = 0.55,
 		AggroRange = 54.0,
 		LeashRange = 84.0,
@@ -785,12 +1134,15 @@ MonsterConfig.Species = table.freeze({
 
 	CiliwungCrawler = table.freeze({
 		Id = "CiliwungCrawler",
+		HeadTint = Color3.fromRGB(112, 108, 100),
 		DisplayName = "Ciliwung Crawler",
 		DangerRing = 2,
 		ZoneLabel = "CILIWUNG RIVER & BRIDGES",
 		MaxHealth = 420,
 		MoveSpeed = 16.5,
 		PatrolSpeed = 5.4,
+		PlantedClips = true,
+		TurnClipRate = 3.2,
 		CrippledSpeedMult = 0.48,
 		AggroRange = 46.0,
 		LeashRange = 78.0,
@@ -922,6 +1274,7 @@ MonsterConfig.Species = table.freeze({
 
 	WendigoWalker = table.freeze({
 		Id = "WendigoWalker",
+		HeadTint = Color3.fromRGB(112, 108, 100),
 		DisplayName = "Wendigo Walker",
 		DangerRing = 2,
 		ZoneLabel = "RING 2 STALKER CORRIDOR",
@@ -1021,7 +1374,7 @@ MonsterConfig.Species = table.freeze({
 				DisplayName = "Containment Spine Core",
 				ShortLabel = "CORE",
 				Kind = "WeakpointCore",
-				MaxHp = 9999,
+				MaxHp = 180,
 				DropMaterialId = "BehemothReactor_T2",
 				DropDisplayName = "Wendigo Reactor Core",
 				DropTier = 2,
@@ -1453,14 +1806,7 @@ MonsterConfig.SpawnPoints = table.freeze({
 		PatrolRadius = 36.0,
 	}) :: MonsterSpawnPoint,
 
-	-- Ring 3: Ground Zero (Single CinderGoliath boss in volcano center, plus perimeter threats)
-	table.freeze({
-		Id = "Ring3CinderGoliathApex",
-		SpeciesId = "CinderGoliath",
-		Offset = Vector3.new(-220, 0, -5365),
-		WorldPos = Vector3.new(-220.0, -16.0, -2585.0),
-		PatrolRadius = 42.0,
-	}) :: MonsterSpawnPoint,
+	-- Ring 3: Ground Zero perimeter threats. The crater's CinderGoliath is summoned by ApexBossService, so none roams here
 	table.freeze({
 		Id = "Ring3BehemothWestRim",
 		SpeciesId = "ArmoredBehemoth",

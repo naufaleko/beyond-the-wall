@@ -5,9 +5,12 @@ local HitReactionController = require(Shared:WaitForChild("HitReactionController
 local RagdollConfig = require(Shared:WaitForChild("RagdollConfig"))
 local ProceduralArmIK = require(Shared:WaitForChild("ProceduralArmIK"))
 local ProceduralFootIK = require(Shared:WaitForChild("ProceduralFootIK"))
+local StumbleBalance = require(script.Parent.StumbleBalance)
 local SurvivalShared = Shared:WaitForChild("survival")
 local ProceduralActionAnim = require(SurvivalShared:WaitForChild("ProceduralActionAnim"))
 local ProceduralMeleeAnim = require(SurvivalShared:WaitForChild("ProceduralMeleeAnim"))
+local SoftLimitConfig = require(script.Parent.SoftLimitConfig)
+local SoftLimitRig = require(script.Parent.SoftLimitRig)
 
 export type RagdollMode = RagdollConfig.RagdollMode
 export type InternalState = RagdollConfig.InternalState
@@ -15,6 +18,7 @@ export type JointGroup = RagdollConfig.JointGroup
 export type JointGroupTuning = RagdollConfig.JointGroupTuning
 export type LimpSide = RagdollConfig.LimpSide
 export type ControllerOwnerMode = "LocalPlayer" | "ServerNPC" | "Observer"
+export type MuscleMode = SoftLimitConfig.MuscleMode
 
 type BetaFeatureSupport = {
 	AngularStrength: boolean,
@@ -76,7 +80,7 @@ export type ActiveRagdollControllerImpl = {
 	__index: ActiveRagdollControllerImpl,
 	new: (character: Model, ownerModeOrLocal: (boolean | ControllerOwnerMode)?) -> ActiveRagdollController,
 	Initialize: (self: ActiveRagdollController) -> boolean,
-	SetMode: (self: ActiveRagdollController, mode: RagdollMode) -> (),
+	SetMode: (self: ActiveRagdollController, mode: RagdollMode, muscleMode: MuscleMode?) -> (),
 	AddStumbleImpulse: (self: ActiveRagdollController, worldPush: Vector3, strength: number) -> (),
 	SetWeaponAimPitch: (self: ActiveRagdollController, pitchRad: number?) -> (),
 	SetWeaponAdsActive: (self: ActiveRagdollController, active: boolean) -> (),
@@ -170,6 +174,10 @@ export type ActiveRagdollControllerImpl = {
 		linDamping: number
 	) -> (),
 	_updateSoftLimitTuning: (self: ActiveRagdollController, dt: number) -> (),
+	_resolveSoftLimitMuscleMode: (self: ActiveRagdollController, explicitMode: MuscleMode?) -> MuscleMode,
+	_enterSoftLimitRagdoll: (self: ActiveRagdollController, muscleMode: MuscleMode) -> (),
+	_exitSoftLimitRagdoll: (self: ActiveRagdollController) -> (),
+	_stepSoftLimitRagdoll: (self: ActiveRagdollController, dt: number) -> (),
 	_applyImmediatePreset: (self: ActiveRagdollController, mode: RagdollMode) -> (),
 	_setAnimateScriptEnabled: (self: ActiveRagdollController, enabled: boolean) -> (),
 	_applyHumanoidPhysicsState: (self: ActiveRagdollController, enabled: boolean) -> (),
@@ -207,6 +215,14 @@ export type ActiveRagdollControllerImpl = {
 		leftHanded: boolean
 	) -> AnimationTrack?,
 	_stopBlenderStanceLayer: (self: ActiveRagdollController, fadeOutSec: number?) -> (),
+	_fitTwoHandGrip: (self: ActiveRagdollController, tool: Tool) -> (),
+	_getOwnDuelClipWeaponId: (self: ActiveRagdollController) -> string?,
+	_syncDuelFootwork: (self: ActiveRagdollController) -> (),
+	_stopDuelGuardTracks: (
+		self: ActiveRagdollController,
+		fadeOutSec: number,
+		keepKeys: { [string]: boolean }?
+	) -> (),
 	_stepBlenderMeleeStanceLayer: (
 		self: ActiveRagdollController,
 		duelLocked: boolean,
@@ -248,9 +264,15 @@ export type ActiveRagdollControllerImpl = {
 	_releaseBulletOnlyJoints: (self: ActiveRagdollController) -> (),
 	_holdCurrentDeadPose: (self: ActiveRagdollController, dampingScale: number) -> (),
 	_stepBeingDraggedLimp: (self: ActiveRagdollController) -> boolean,
+	_easeDragGrip: (self: ActiveRagdollController, dt: number, carrySide: number) -> (),
 	_updateObserverLod: (self: ActiveRagdollController, dt: number) -> boolean,
 	_stepCatchFallAndAirborne: (self: ActiveRagdollController, dt: number, runProbe: boolean) -> (),
 	_stepWallBrace: (self: ActiveRagdollController, dt: number, runProbe: boolean) -> (),
+	_resetDownedApproachState: (self: ActiveRagdollController) -> (),
+	_evalDownedActionApproach: (
+		self: ActiveRagdollController,
+		actorAction: string
+	) -> (boolean, Model?, Vector3?, Vector3?),
 	_stepProceduralWorldActions: (self: ActiveRagdollController, dt: number) -> boolean,
 	_resetWeaponLocomotionBob: (self: ActiveRagdollController, clearInputFlags: boolean) -> (),
 	_computeWeaponWaistMotion: (
@@ -313,11 +335,13 @@ export type ActiveRagdollControllerImpl = {
 	_stepAlsPostWeaponPass: (self: ActiveRagdollController, dt: number, worldActionActive: boolean) -> (),
 	_stepLimpMotion: (self: ActiveRagdollController, dt: number) -> (),
 	_stepCrawlMotion: (self: ActiveRagdollController, dt: number) -> (),
+	_updateStumbleUpright: (self: ActiveRagdollController, active: boolean) -> (),
 	_stepDrunkStumbleMotion: (self: ActiveRagdollController, dt: number) -> (),
 	_sanitizeVelocities: (self: ActiveRagdollController) -> (),
 	_beginFloorRecovery: (self: ActiveRagdollController, mode: RagdollMode, fromCrawl: boolean) -> (),
 	_stepRecovery: (self: ActiveRagdollController, dt: number) -> (),
 	_stepPreSimulation: (self: ActiveRagdollController, dt: number) -> (),
+	_stepObserverPose: (self: ActiveRagdollController, dt: number) -> (),
 }
 
 export type ActiveRagdollController = typeof(setmetatable(
@@ -344,6 +368,8 @@ export type ActiveRagdollController = typeof(setmetatable(
 		ClientFallbackNoCollides: { NoCollisionConstraint },
 		CurrentMode: RagdollMode,
 		InternalState: InternalState,
+		SoftLimitState: SoftLimitRig.SoftLimitState?,
+		PendingSoftLimitMode: MuscleMode?,
 		RecoveryTargetMode: RagdollMode,
 		RecoveryAlpha: number,
 		RecoveryElapsed: number,
@@ -362,6 +388,7 @@ export type ActiveRagdollController = typeof(setmetatable(
 		WakeupPropSide: number,
 		WakeupAlignPos: AlignPosition?,
 		WakeupAlignOri: AlignOrientation?,
+		StumbleUprightAlign: AlignOrientation?,
 		LastSeenWakeupSeq: number,
 		HitReaction: HitReactionController.HitReactionController?,
 		PostRecoveryGraceTimer: number,
@@ -370,6 +397,8 @@ export type ActiveRagdollController = typeof(setmetatable(
 		LandingGraceTimer: number,
 		WasGroundedLastStep: boolean,
 		AutoFallElapsed: number,
+		RagdollElapsed: number,
+		RagdollSettledElapsed: number,
 		IsAutoFallRagdoll: boolean,
 		AutoFallReturnMode: RagdollMode,
 		OnAutoModeChanged: ((mode: RagdollMode, reason: string) -> ())?,
@@ -397,14 +426,16 @@ export type ActiveRagdollController = typeof(setmetatable(
 		BreathPhase: number,
 		PendingStumbleRollKick: number,
 		PendingStumblePitchKick: number,
+		PendingStumblePush: Vector3,
 		PendingStumbleKickUntil: number,
 		PelvisBouncePos: number,
 		PelvisBounceVel: number,
 		SmoothedHipTwist: number,
-		WeightShiftTimer: number,
-		WeightShiftAngle: number,
-		WeightShiftTargetRoll: number,
-		WeightShiftTargetPitch: number,
+		Balance: StumbleBalance.BalanceState,
+		StumbleIntent: Vector3,
+		ObserverPoseBlend: number,
+		ObserverShownPose: { [string]: CFrame },
+		WindmillPhase: number,
 		SimulatedLimp: LimpSide,
 		HealthLeftInjury: number,
 		HealthRightInjury: number,
@@ -477,6 +508,8 @@ export type ActiveRagdollController = typeof(setmetatable(
 		DuelAttackComboStep: number,
 		DuelAttackTarget: Model?,
 		DuelAttackElapsed: number,
+		DuelAttackClock: number,
+		DuelStanceAlpha: number,
 		DuelAttackDuration: number,
 		DuelAttackRecoveryTail: number,
 		DuelChainFromDir: string?,
@@ -544,6 +577,11 @@ export type ActiveRagdollController = typeof(setmetatable(
 		WasCarryPickUpHold: boolean,
 		WasReattachActionActive: boolean,
 		LocalCancelledDownedAction: string,
+		DownedApproachAction: string,
+		DownedApproachTarget: Model?,
+		DownedApproachStartedAt: number,
+		DownedApproachArrived: boolean,
+		DownedApproachDroveMove: boolean,
 		WasShieldBreakUpperTuned: boolean,
 		CarveMonsterActive: boolean,
 		CarveCleaverProp: Model?,
@@ -600,6 +638,7 @@ export type ActiveRagdollController = typeof(setmetatable(
 		AlsWasAirborne: boolean,
 		AlsAirborneElapsed: number,
 		AlsSmoothedWarpYaw: number,
+		AlsObserver: any,
 		AlsLeanPitch: number,
 		AlsBankRoll: number,
 		AlsSprintAlpha: number,

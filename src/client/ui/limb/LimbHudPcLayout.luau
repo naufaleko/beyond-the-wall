@@ -60,6 +60,8 @@ export type ShellNavResult = {
 	TabNavs: { [TerminalTabId]: TabNavEntry },
 	TabPips: { [TerminalTabId]: Frame },
 	ScoreLevelLbl: TextLabel?,
+	ScoreXpLbl: TextLabel?,
+	ScoreXpBar: any,
 	ScoreArmorLbl: TextLabel?,
 	ScoreGoldLbl: TextLabel?,
 	DirectiveTitleLbl: TextLabel?,
@@ -71,39 +73,39 @@ local LimbHudPcLayout = {}
 
 LimbHudPcLayout.Spec = {
 	WorkspaceTransparency = 0.08,
-	ContentScale = 0.9,
-	ArmorHeaderTextSize = 17,
+	ContentScale = 1.0,
+	ArmorHeaderTextSize = 18,
 	ArmorSlotsGridHeight = 118,
 	ArmorSlotRowHeight = 54,
-	ArmorSlotNameTextSize = 14,
+	ArmorSlotNameTextSize = 15,
 	ArmorListTop = 172,
 	ArmorCardHeight = 104,
 	BackpackLeftColWidth = 0.38,
-	BackpackHeaderTextSize = 15,
+	BackpackHeaderTextSize = 16,
 	BackpackSlotRowHeight = 64,
-	BackpackSlotNameTextSize = 14,
+	BackpackSlotNameTextSize = 15,
 	ShowBackpackMoveTag = true,
 	PouchCardHeight = 68,
 	PouchCellStepY = 22,
-	BackpackWeaponsTabLabel = "RESERVE WEAPONS",
-	BackpackItemsTabLabel = "MEDS & ITEMS",
-	BackpackTabTextSize = 13,
+	BackpackWeaponsTabLabel = "WEAPONS",
+	BackpackItemsTabLabel = "BAG",
+	BackpackTabTextSize = 14,
 	BackpackEquipRowHeight = 58,
 	BackpackEquipTextSize = 16,
-	SquadTitleTextSize = 17,
-	StatValueTextSize = 17,
+	SquadTitleTextSize = 18,
+	StatValueTextSize = 18,
 	FormatBandageBtn = function(count: number): string
 		return string.format("B BANDAGE [H] (%d)", count)
 	end,
 	FormatSplintBtn = function(count: number): string
-		return string.format("S SPLINT [G] (%d)", count)
+		return string.format("S SPLINT [T] (%d)", count)
 	end,
 	FormatMedkitBtn = function(count: number): string
 		return string.format("M MEDKIT [J] (%d)", count)
 	end,
-	BleedPrompt = "ACTIVE BLEEDING // CLICK OR [H] BANDAGE",
-	FracturePrompt = "FRACTURE DETECTED // CLICK OR [G] SPLINT",
-	DamagePrompt = "TISSUE DAMAGE // CLICK OR [J] MEDKIT",
+	BleedPrompt = "ACTIVE BLEEDING - CLICK OR [H] BANDAGE",
+	FracturePrompt = "FRACTURE DETECTED - CLICK OR [T] SPLINT",
+	DamagePrompt = "TISSUE DAMAGE - CLICK OR [J] MEDKIT",
 	ResolveStageViewMode = function(tab: TerminalTabId): string
 		return if tab == "Arsenal" then "Backpack" else "AR"
 	end,
@@ -239,11 +241,11 @@ function LimbHudPcLayout.CreateShellNavigation(
 		local topE, botE = ShdUiTheme.ApplyDivisionAmberBar(rowBtn)
 
 		local tLbl = Instance.new("TextLabel")
-		tLbl.Position = UDim2.fromOffset(12, 0)
-		tLbl.Size = UDim2.new(1, -56, 1, 0)
+		tLbl.Position = UDim2.fromOffset(10, 0)
+		tLbl.Size = UDim2.new(1, -20, 1, 0)
 		tLbl.BackgroundTransparency = 1
 		tLbl.Font = ShdUiTheme.Fonts.Heavy
-		tLbl.TextSize = 14
+		tLbl.TextSize = 15
 		tLbl.TextXAlignment = Enum.TextXAlignment.Left
 		tLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 		tLbl.Text = pcLabels[tabId]
@@ -251,8 +253,8 @@ function LimbHudPcLayout.CreateShellNavigation(
 
 		local tagLbl = Instance.new("TextLabel")
 		tagLbl.AnchorPoint = Vector2.new(1, 0)
-		tagLbl.Position = UDim2.new(1, -10, 0, 0)
-		tagLbl.Size = UDim2.fromOffset(44, 44)
+		tagLbl.Position = UDim2.new(1, -8, 0, 0)
+		tagLbl.Size = UDim2.fromOffset(38, 44)
 		tagLbl.BackgroundTransparency = 1
 		tagLbl.Font = ShdUiTheme.Fonts.Heavy
 		tagLbl.TextSize = 13
@@ -276,8 +278,8 @@ function LimbHudPcLayout.CreateShellNavigation(
 	end
 
 	local scoreCard = Instance.new("Frame")
-	scoreCard.Position = UDim2.new(0, 22, 1, -124)
-	scoreCard.Size = UDim2.fromOffset(252, 54)
+	scoreCard.Position = UDim2.new(0, 22, 1, -152)
+	scoreCard.Size = UDim2.fromOffset(252, 82)
 	scoreCard.ZIndex = 12
 	scoreCard.BackgroundColor3 = Color3.fromRGB(9, 13, 20)
 	scoreCard.BackgroundTransparency = 0.12
@@ -298,7 +300,7 @@ function LimbHudPcLayout.CreateShellNavigation(
 		cap.Size = UDim2.new(1, 0, 0, 14)
 		cap.BackgroundTransparency = 1
 		cap.Font = ShdUiTheme.Fonts.Bold
-		cap.TextSize = 11
+		cap.TextSize = 12
 		cap.TextColor3 = ShdUiTheme.Colors.TextSecondary
 		cap.Text = titleText
 		cap.Parent = col
@@ -319,8 +321,29 @@ function LimbHudPcLayout.CreateShellNavigation(
 	local scoreArmorLbl = makeMetricCol(0.333, "ARMOR", ShdUiTheme.Colors.SafeEmerald)
 	local scoreGoldLbl = makeMetricCol(0.666, "CREDITS", ShdUiTheme.Colors.SignalOrange)
 
+	local scoreXpLbl = Instance.new("TextLabel")
+	scoreXpLbl.Position = UDim2.fromOffset(10, 50)
+	scoreXpLbl.Size = UDim2.new(1, -20, 0, 14)
+	scoreXpLbl.BackgroundTransparency = 1
+	scoreXpLbl.Font = ShdUiTheme.Fonts.Mono
+	scoreXpLbl.TextSize = 11
+	scoreXpLbl.TextXAlignment = Enum.TextXAlignment.Left
+	scoreXpLbl.TextColor3 = Color3.fromRGB(242, 169, 34)
+	scoreXpLbl.Text = "XP 0 / 120 (0%)"
+	scoreXpLbl.Parent = scoreCard
+
+	local scoreXpBar = ShdUiTheme.CreateSegmentedBar(
+		scoreCard,
+		"ScoreXpBoxes",
+		UDim2.fromOffset(10, 66),
+		UDim2.new(1, -20, 0, 8),
+		10,
+		Color3.fromRGB(242, 169, 34),
+		3
+	)
+
 	local dirBlock = Instance.new("Frame")
-	dirBlock.Position = UDim2.new(0, 24, 1, -198)
+	dirBlock.Position = UDim2.new(0, 24, 1, -226)
 	dirBlock.Size = UDim2.fromOffset(248, 68)
 	dirBlock.ZIndex = 12
 	dirBlock.BackgroundTransparency = 1
@@ -330,10 +353,10 @@ function LimbHudPcLayout.CreateShellNavigation(
 	dirTitle.Size = UDim2.new(1, 0, 0, 18)
 	dirTitle.BackgroundTransparency = 1
 	dirTitle.Font = ShdUiTheme.Fonts.Heavy
-	dirTitle.TextSize = 13
+	dirTitle.TextSize = 14
 	dirTitle.TextXAlignment = Enum.TextXAlignment.Left
 	dirTitle.TextColor3 = ShdUiTheme.Colors.SignalOrange
-	dirTitle.Text = "ISAC // ARMOR_TRIAGE"
+	dirTitle.Text = "ARMOR & TRIAGE"
 	ShdUiTheme.StyleWorldText(dirTitle)
 	dirTitle.Parent = dirBlock
 
@@ -342,7 +365,7 @@ function LimbHudPcLayout.CreateShellNavigation(
 	dirBody.Size = UDim2.new(1, 0, 0, 48)
 	dirBody.BackgroundTransparency = 1
 	dirBody.Font = ShdUiTheme.Fonts.Body
-	dirBody.TextSize = 13
+	dirBody.TextSize = 14
 	dirBody.TextWrapped = true
 	dirBody.TextXAlignment = Enum.TextXAlignment.Left
 	dirBody.TextYAlignment = Enum.TextYAlignment.Top
@@ -359,7 +382,7 @@ function LimbHudPcLayout.CreateShellNavigation(
 	devToggle.BackgroundTransparency = 0.22
 	devToggle.BorderSizePixel = 0
 	devToggle.Font = ShdUiTheme.Fonts.Bold
-	devToggle.TextSize = 13
+	devToggle.TextSize = 14
 	devToggle.TextColor3 = ShdUiTheme.Colors.TextSecondary
 	devToggle.Text = "[F8] Open Dev Console"
 	devToggle.Parent = vigRoot
@@ -373,6 +396,8 @@ function LimbHudPcLayout.CreateShellNavigation(
 		TabNavs = tabNavs,
 		TabPips = tabPips,
 		ScoreLevelLbl = scoreLevelLbl,
+		ScoreXpLbl = scoreXpLbl,
+		ScoreXpBar = scoreXpBar,
 		ScoreArmorLbl = scoreArmorLbl,
 		ScoreGoldLbl = scoreGoldLbl,
 		DirectiveTitleLbl = dirTitle,

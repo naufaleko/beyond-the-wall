@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Map Icons Option 3: Holo-Ring Markers + Quick Shop Directory - Beyond the Wall</title>
+<style>
+  :root {
+    --bg: #06090f;
+    --surface: #0d141f;
+    --surface-2: #141f2f;
+    --emerald: #22c55e;
+    --orange: #ff7a1a;
+    --cyan: #38bdf8;
+    --text: #f3f7fc;
+    --muted: #9eb2c7;
+    --border: rgba(148, 174, 204, 0.24);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #04060a;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: #0a1019;
+    border-bottom: 1px solid var(--border);
+  }
+  .bar h1 { font-size: 15px; font-weight: 700; }
+  .bar h1 span { color: var(--emerald); }
+  button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .grid {
+    flex: 1;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+  .directory {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    max-height: 600px;
+  }
+  .dir-head { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); padding: 4px 6px; }
+  .dir-item {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+  }
+  .dir-item.active { border-color: var(--orange); background: rgba(255,122,26,0.12); }
+  .dir-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid var(--d-col);
+    color: var(--d-col);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .dir-name { font-size: 14px; font-weight: 700; display: block; }
+  .dir-sub { font-size: 12px; color: var(--muted); }
+
+  .map {
+    position: relative;
+    min-height: 560px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(34,197,94,0.10), rgba(6,9,15,0.98) 65%),
+      linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px) 0 0 / 52px 52px,
+      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px) 0 0 / 52px 52px;
+  }
+  .holo {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(6, 9, 15, 0.92);
+    border: 2px solid var(--h-col);
+    color: var(--h-col);
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .holo.active {
+    transform: translate(-50%, -50%) scale(1.24);
+    box-shadow: 0 0 0 8px rgba(255,122,26,0.22), 0 0 24px var(--h-col);
+  }
+  .float-card {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    width: 320px;
+    max-width: calc(100% - 32px);
+    background: rgba(13, 20, 31, 0.95);
+    border: 1px solid var(--orange);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .fc-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .fc-sub { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .fc-btn {
+    min-height: 44px;
+    width: 100%;
+    border: none;
+    border-radius: 6px;
+    background: var(--orange);
+    color: #080d14;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>OPTION 3: <span>HOLO-RING MARKERS + SHOP DIRECTORY</span> (Klik Daftar Toko di Kiri -> Auto-Sorot & Waypoint)</h1>
+  </div>
+  <div class="grid">
+    <div class="directory" id="dirList"></div>
+    <div class="map" id="mapArea">
+      <div class="float-card">
+        <div class="fc-title" id="fcTitle"></div>
+        <div class="fc-sub" id="fcSub"></div>
+        <button class="fc-btn" id="fcBtn" type="button">SET WAYPOINT TO SHOP [F]</button>
+      </div>
+    </div>
+  </div>
+<script>
+  const shops = [
+    { id: "s1", glyph: "AM", name: "Munitions Shop", sub: "Light 35g / 12ga 45g / Heavy 75g", x: 56, y: 36, col: "#f59e0b" },
+    { id: "s2", glyph: "OR", name: "Tactical Ordnance", sub: "Decoy 30g / Acid Vial 45g", x: 46, y: 48, col: "#ff7a1a" },
+    { id: "s3", glyph: "EX", name: "Salvage Exchange", sub: "Bank Loot & Sell Monster Parts", x: 34, y: 42, col: "#22c55e" },
+    { id: "s4", glyph: "+", name: "West Triage Clinic", sub: "Free Med Restock & Surgery 50g", x: 22, y: 38, col: "#34d399" },
+    { id: "s5", glyph: "+", name: "South Apothecary", sub: "Free Med Restock & Surgery 50g", x: 48, y: 74, col: "#34d399" },
+    { id: "s6", glyph: "FG", name: "West Weaponsmith", sub: "Artisan Forge & Calibration 60g", x: 20, y: 56, col: "#ff7a1a" },
+    { id: "s7", glyph: "FG", name: "Central Market Forge", sub: "Craft Weapons, Tools & Ammo", x: 39, y: 64, col: "#ff7a1a" },
+    { id: "s8", glyph: "AR", name: "SHD Tactical Armory", sub: "Mastery Perks & Emergency Ration", x: 61, y: 66, col: "#38bdf8" },
+    { id: "s9", glyph: "HQ", name: "Wall Warden HQ", sub: "Ledger & Patrol Stipend (+60g)", x: 68, y: 48, col: "#38bdf8" }
+  ];
+  let cur = "s1";
+  const dir = document.getElementById("dirList");
+  const map = document.getElementById("mapArea");
+
+  function render() {
+    dir.innerHTML = `<div class="dir-head">SAFE SHELTER SHOPS (9)</div>`;
+    map.querySelectorAll(".holo").forEach(n => n.remove());
+    shops.forEach(s => {
+      const di = document.createElement("button");
+      di.type = "button";
+      di.className = "dir-item" + (s.id === cur ? " active" : "");
+      di.style.setProperty("--d-col", s.col);
+      di.innerHTML = `<div class="dir-dot">${s.glyph}</div><div><span class="dir-name">${s.name}</span><span class="dir-sub">${s.sub}</span></div>`;
+      di.onclick = () => { cur = s.id; render(); };
+      dir.appendChild(di);
+
+      const m = document.createElement("button");
+      m.type = "button";
+      m.className = "holo" + (s.id === cur ? " active" : "");
+      m.style.left = s.x + "%";
+      m.style.top = s.y + "%";
+      m.style.setProperty("--h-col", s.col);
+      m.textContent = s.glyph;
+      m.title = s.name;
+      m.onclick = () => { cur = s.id; render(); };
+      map.appendChild(m);
+    });
+    const active = shops.find(x => x.id === cur);
+    document.getElementById("fcTitle").textContent = active.name;
+    document.getElementById("fcSub").textContent = active.sub;
+  }
+  document.getElementById("fcBtn").onclick = () => alert("Waypoint set to " + shops.find(x => x.id === cur).name);
+  render();
+</script>
+</body>
+</html>

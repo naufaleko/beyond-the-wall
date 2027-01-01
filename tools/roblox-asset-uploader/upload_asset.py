@@ -47,6 +47,10 @@ def detect_mime_and_type(filepath: str, forced_type: str = "") -> tuple[str, str
         return "image/png", forced_type or "Decal"
     if ext in {".jpg", ".jpeg"}:
         return "image/jpeg", forced_type or "Decal"
+    if ext == ".ogg":
+        return "audio/ogg", forced_type or "Audio"
+    if ext == ".mp3":
+        return "audio/mpeg", forced_type or "Audio"
     if ext == ".rbxmx":
         return "model/x-rbxm", forced_type or "Animation"
     if ext == ".rbxm":

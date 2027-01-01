@@ -235,7 +235,7 @@ local function isControllableNpc(target: Model?): boolean
 		and target:GetAttribute("LimbHealthTracked") == true
 end
 
-local function requestMode(mode: RagdollMode)
+local function requestMode(mode: RagdollMode, muscleMode: ActiveRagdollController.MuscleMode?)
 	if not remotes then
 		return
 	end
@@ -252,7 +252,7 @@ local function requestMode(mode: RagdollMode)
 	end
 
 	-- Apply immediately on network owner for zero-latency response, then replicate intent to server
-	activeController:SetMode(mode)
+	activeController:SetMode(mode, muscleMode)
 	syncHudRuntimeStatus()
 	print("[CharacterSystem] Mode -> " .. mode)
 	remotes.ModeRequest:FireServer(mode, activeController:GetSessionId())
@@ -652,7 +652,19 @@ UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: 
 	end
 
 	if input.KeyCode == Enum.KeyCode.Z then
-		if isControllableNpc(activeTarget) or (activeController and activeController:GetMode() ~= "ActiveWalk") then
+		if
+			localPlayer:GetAttribute("IsInVehicle") == true
+			or localPlayer:GetAttribute("IsDrivingVehicle") == true
+			or localPlayer:GetAttribute("ShdDownedMenuOpen") == true
+		then
+			return
+		end
+		if activeController and activeController:GetMode() ~= "ActiveWalk" then
+			activeController:SetMode("ActiveWalk")
+			syncHudRuntimeStatus()
+			print("[CharacterSystem] Mode -> ActiveWalk")
+			remotes.ModeRequest:FireServer("ActiveWalk", activeController:GetSessionId())
+		elseif isControllableNpc(activeTarget) then
 			requestMode("ActiveWalk")
 		elseif not activeAlsController and _survivalClient then
 			if activeCharacter then
@@ -661,6 +673,13 @@ UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: 
 			_survivalClient.QuickDodge:ToggleWalkMode()
 		end
 	elseif input.KeyCode == Enum.KeyCode.X then
+		if
+			localPlayer:GetAttribute("IsInVehicle") == true
+			or localPlayer:GetAttribute("IsDrivingVehicle") == true
+			or localPlayer:GetAttribute("ShdDownedMenuOpen") == true
+		then
+			return
+		end
 		-- AlsController owns the X prone toggle when active to prevent instant false->true->false double-toggle.
 		if not activeAlsController and activeCharacter and activeCharacter.Parent then
 			local nextProne = activeCharacter:GetAttribute("SurvivalProneToggled") ~= true
@@ -670,7 +689,7 @@ UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: 
 			end
 		end
 	elseif input.KeyCode == Enum.KeyCode.N then
-		requestMode("FullRagdoll")
+		requestMode("FullRagdoll", "Manual")
 	end
 end)
 

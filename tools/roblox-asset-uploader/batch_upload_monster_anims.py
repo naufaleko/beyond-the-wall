@@ -60,6 +60,15 @@ def build_clip_meta():
             ("Attack3", 0.72, False, "Action3", 0.06, 0.16),
             ("Stagger", 0.55, False, "Action4", 0.06, 0.18),
         ]
+        # Clips only some species have, MonsterAlsAnimator loads them when present
+        extras = [
+            ("ProwlL", 0.0, True, "Movement", 0.18, 0.18),
+            ("ProwlR", 0.0, True, "Movement", 0.18, 0.18),
+            ("Drag", 0.0, True, "Action2", 0.10, 0.18),
+            ("Pin", 0.0, True, "Action2", 0.08, 0.18),
+            ("Sonar", 0.0, False, "Action3", 0.10, 0.18),
+        ]
+        defaults += [clip for clip in extras if generated and f"{species_id}_{clip[0]}" in generated]
         for action_key, fallback_duration, looped, priority, fade_in, fade_out in defaults:
             duration = fallback_duration
             if generated is not None:

@@ -327,7 +327,7 @@ function SurvivalHudClient.new(_remotes: SurvivalRemoteBundle, options: Survival
 					entry.Stroke.Color = ShdUiTheme.Colors.HairlineBright
 					entry.Accent.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
 					entry.DistLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
-					entry.DistLbl.Text = string.format("DEPLOY // %dm", meters)
+					entry.DistLbl.Text = string.format("DEPLOY - %dm", meters)
 				end
 			end
 		end

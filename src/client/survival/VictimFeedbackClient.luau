@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CharacterRemotes = require(Shared:WaitForChild("CharacterRemotes"))
 local LimbConfig = require(Shared:WaitForChild("LimbConfig"))
+local SurvivalTypes = require(Shared:WaitForChild("survival"):WaitForChild("SurvivalTypes"))
 local SwordAudioClient = require(script.Parent:WaitForChild("SwordAudioClient"))
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
@@ -87,7 +88,7 @@ local function buildVignetteGui(): (ScreenGui, { Frame }, Frame)
 	title.Font = ShdUiTheme.Fonts.Heavy
 	title.TextSize = 22
 	title.TextColor3 = ShdUiTheme.Colors.CriticalRed
-	title.Text = "AGENT DOWN // KIA"
+	title.Text = "YOU DIED"
 	ShdUiTheme.StyleWorldText(title)
 	title.Parent = deathBanner
 
@@ -99,7 +100,7 @@ local function buildVignetteGui(): (ScreenGui, { Frame }, Frame)
 	sub.Font = ShdUiTheme.Fonts.Bold
 	sub.TextSize = 14
 	sub.TextColor3 = ShdUiTheme.Colors.TextPrimary
-	sub.Text = "Redeploying to Safe Shelter..."
+	sub.Text = "Respawning at Safe Shelter..."
 	ShdUiTheme.StyleWorldText(sub)
 	sub.Parent = deathBanner
 
@@ -242,6 +243,12 @@ function VictimFeedbackClient.new(charRemotes: CharacterRemoteBundle, options: V
 			end
 
 			deathBanner.Visible = isDeadNow
+			local sub = deathBanner:FindFirstChild("Subtitle")
+			if isDeadNow and sub and sub:IsA("TextLabel") then
+				local wanted = localPlayer:GetAttribute(SurvivalTypes.Attributes.WantedLevel)
+				local isOutlaw = typeof(wanted) == "number" and wanted > 0
+				sub.Text = if isOutlaw then "Respawning at Smuggler Camp..." else "Respawning at Safe Shelter..."
+			end
 
 			local combined = math.clamp(math.max(baseAlpha, hitFlashAlpha), 0.0, 0.80)
 			local transparency = 1.0 - combined

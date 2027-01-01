@@ -1,0 +1,30 @@
+:root{--ink:#080a0d;--panel:#0e1115;--surface:#171b21;--line:#343b46;--text:#eef0f2;--mute:#b3bbc6;--accent:#f67420;--on:#120a04;--good:#38e4a4;--bad:#ff7a86;--warn:#ffbc20;--body:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;--head:var(--body);--r:4px}
+*,::before,::after{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#050608;color:var(--text);font:400 16px/1.5 var(--body);display:flex;flex-direction:column;min-height:100vh}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+button,select{font:600 15px/1.2 var(--body);min-height:44px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:0 16px;cursor:pointer;transition:background-color .15s,border-color .15s,transform .12s}
+button:hover:not(:disabled){border-color:#8b95a3}button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.quiet{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px;color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #000}
+#game{position:relative;flex:1;min-height:560px;overflow:hidden;background:#111 center/cover;user-select:none}
+#review{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 16px;background:#22262c;font-size:14px}
+#review label{display:flex;gap:8px;align-items:center}#review select,#review button{font-size:14px;padding:0 10px;max-width:190px}
+.scene{position:absolute;inset:0;background:center/cover;touch-action:none}
+.key{position:relative;overflow:hidden;min-width:64px;min-height:52px;padding:0 20px;font-size:18px;font-weight:700;background:#fff;color:#0a0c0f;border:0;border-bottom:4px solid #9aa3af;touch-action:none}
+.key:active{border-bottom-width:1px}.key i{position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left}.key span{position:relative}
+.key.flat{display:inline-flex;align-items:center;cursor:default}
+.ring{position:absolute;left:50%;top:40%;width:110px;height:110px;margin:-55px;pointer-events:none}.ring b,.ring i{position:absolute;inset:0;border-radius:50%;border:4px solid #fff}.ring i{border-color:var(--accent)}
+.veil{position:absolute;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:20}
+.dialog{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;width:min(420px,100%)}.dialog h2{font:700 24px/1.25 var(--head)}.dialog p{color:var(--mute);margin:8px 0 20px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.dialog .row{justify-content:flex-end}
+.toast{position:absolute;left:50%;transform:translateX(-50%);top:76px;width:max-content;pointer-events:none;color:#fff;background:#080a0df7;border:1px solid var(--line);border-radius:var(--r);padding:12px 18px;z-index:15;max-width:calc(100% - 32px);font-weight:600}
+.toast.bad{border-color:var(--bad)}.toast.good{border-color:var(--good)}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.state{text-align:center;padding:56px 24px}.state p{color:var(--mute);margin:4px 0 16px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:100%}
+@media(max-width:720px){.toast{top:8px;width:calc(100% - 16px);max-width:none}#review b{width:100%}#review label{flex:1 1 140px;flex-direction:column;align-items:stretch;gap:2px}#review select{max-width:none;width:100%}#game{min-height:640px;flex:none;height:calc(100vh - 60px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-width:1051px){.withbag .toast{left:36%}}

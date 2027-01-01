@@ -103,6 +103,40 @@ MeleeConfig.Presets = table.freeze({
 		WeakpointBonusMult = 1.25,
 		KnockbackSpeed = 5.8,
 	}) :: MeleeWeaponStats,
+
+	TacticalCombatKnife = table.freeze({
+		WeaponId = "TacticalCombatKnife",
+		DisplayName = "Tactical Combat Knife",
+		BladeLengthStuds = 1.385,
+		LimbDamage = 11,
+		VitalityDamage = 6,
+		BleedRate = 1.15,
+		RangeStuds = 5.6,
+		ConeHalfAngleDeg = 42,
+		CooldownSec = 0.34,
+		ComboWindowSec = 1.25,
+		ComboMultipliers = table.freeze({ 1.0, 1.08, 1.25 }),
+		TearPower = 16,
+		WeakpointBonusMult = 1.40,
+		KnockbackSpeed = 4.2,
+	}) :: MeleeWeaponStats,
+
+	ScrapGreatHammer = table.freeze({
+		WeaponId = "ScrapGreatHammer",
+		DisplayName = "Scrap Great Hammer",
+		BladeLengthStuds = 4.6,
+		LimbDamage = 24,
+		VitalityDamage = 12,
+		BleedRate = 0.25,
+		RangeStuds = 8.4,
+		ConeHalfAngleDeg = 54,
+		CooldownSec = 0.72,
+		ComboWindowSec = 1.65,
+		ComboMultipliers = table.freeze({ 1.0, 1.08, 1.25 }),
+		TearPower = 38,
+		WeakpointBonusMult = 1.20,
+		KnockbackSpeed = 10.5,
+	}) :: MeleeWeaponStats,
 })
 
 local function readNumberAttr(tool: Tool, attrName: string, fallback: number, minVal: number?): number

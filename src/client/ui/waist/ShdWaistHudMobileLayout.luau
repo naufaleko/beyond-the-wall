@@ -78,13 +78,13 @@ end
 ShdWaistHudMobileLayout.Spec = {
 	TopRightSize = Vector2.new(168, 210),
 	StealthEyePos = UDim2.new(0.5, 0, 1, -MobileHudLayout.StealthBottom),
-	CanvasW = 244,
-	CanvasH = 62,
-	BaseSizeStuds = Vector2.new(1.48, 0.37),
+	CanvasW = 296,
+	CanvasH = 108,
+	BaseSizeStuds = Vector2.new(1.78, 0.65),
 	Interactive = false,
-	ScanTrackY = 59,
+	ScanTrackY = 68,
 	AmmoSubEmpty = "UNARMED",
-	AngularHeightFrac = 0.125,
+	AngularHeightFrac = 0.178,
 	TargetYOffsetFactor = 0.08,
 	BaseTiltYaw = 9.5,
 	ComputeClampBounds = function(halfW: number, halfH: number, planeW: number, planeH: number): (number, number, number, number)
@@ -233,79 +233,80 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 		end)
 	)
 
-	-- ==================== 3. PILIHAN 1: CUSTOM SHD JUMP + DEFAULT JUMP SUPPRESSOR ====================
+	-- ==================== 3. OPTION 2 STEALTH GLASS JUMP RING + DEFAULT JUMP SUPPRESSOR ====================
 	local customJumpBtn = Instance.new("TextButton")
 	customJumpBtn.Name = "ShdCustomJumpArcBtn"
 	MobileHudLayout.PlaceThumb(customJumpBtn, "Jump")
 	customJumpBtn.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
-	customJumpBtn.BackgroundTransparency = 0.14
+	customJumpBtn.BackgroundTransparency = 0.34
 	customJumpBtn.BorderSizePixel = 0
 	customJumpBtn.Text = ""
 	customJumpBtn.AutoButtonColor = false
 	customJumpBtn.Parent = gui
 	ensureFullCircle(customJumpBtn)
-	local jumpStroke = ensureStroke(customJumpBtn, ShdUiTheme.Colors.PostureCyan, 1.3, 0.24)
+	local jumpStroke = ensureStroke(customJumpBtn, ShdUiTheme.Colors.HairlineBright, 1.2, 0.56)
 
-	-- Crisp Upward Chevron + Base Bar Icon matching Mockup v2 Pilihan 1
+	-- Bold upward chevron + base bar icon matching Option 2 Stealth Glass Rings
 	local jumpIconBox = Instance.new("Frame")
-	jumpIconBox.AnchorPoint = Vector2.new(0.5, 0)
-	jumpIconBox.Position = UDim2.new(0.5, 0, 0, 7)
-	jumpIconBox.Size = UDim2.fromOffset(14, 11)
+	jumpIconBox.AnchorPoint = Vector2.new(0.5, 0.5)
+	jumpIconBox.Position = UDim2.new(0.5, 0, 0.37, 0)
+	jumpIconBox.Size = UDim2.fromOffset(18, 16)
 	jumpIconBox.BackgroundTransparency = 1
 	jumpIconBox.Parent = customJumpBtn
 
 	local chevL = Instance.new("Frame")
 	chevL.AnchorPoint = Vector2.new(0.5, 0.5)
-	chevL.Position = UDim2.fromOffset(5, 4)
-	chevL.Size = UDim2.fromOffset(7, 2)
+	chevL.Position = UDim2.fromOffset(6, 5)
+	chevL.Size = UDim2.fromOffset(9, 3)
 	chevL.Rotation = -40
-	chevL.BackgroundColor3 = ShdUiTheme.Colors.PostureCyan
+	chevL.BackgroundColor3 = ShdUiTheme.Colors.TextPrimary
 	chevL.BorderSizePixel = 0
 	chevL.Parent = jumpIconBox
 
 	local chevR = Instance.new("Frame")
 	chevR.AnchorPoint = Vector2.new(0.5, 0.5)
-	chevR.Position = UDim2.fromOffset(9, 4)
-	chevR.Size = UDim2.fromOffset(7, 2)
+	chevR.Position = UDim2.fromOffset(12, 5)
+	chevR.Size = UDim2.fromOffset(9, 3)
 	chevR.Rotation = 40
-	chevR.BackgroundColor3 = ShdUiTheme.Colors.PostureCyan
+	chevR.BackgroundColor3 = ShdUiTheme.Colors.TextPrimary
 	chevR.BorderSizePixel = 0
 	chevR.Parent = jumpIconBox
 
 	local jumpBaseLine = Instance.new("Frame")
 	jumpBaseLine.AnchorPoint = Vector2.new(0.5, 1)
-	jumpBaseLine.Position = UDim2.new(0.5, 0, 1, 0)
-	jumpBaseLine.Size = UDim2.fromOffset(10, 2)
-	jumpBaseLine.BackgroundColor3 = ShdUiTheme.Colors.PostureCyan
+	jumpBaseLine.Position = UDim2.new(0.5, 0, 1, -1)
+	jumpBaseLine.Size = UDim2.fromOffset(12, 2.5)
+	jumpBaseLine.BackgroundColor3 = ShdUiTheme.Colors.TextPrimary
 	jumpBaseLine.BorderSizePixel = 0
 	jumpBaseLine.Parent = jumpIconBox
 
 	local jumpTextLbl = Instance.new("TextLabel")
 	jumpTextLbl.AnchorPoint = Vector2.new(0.5, 1)
-	jumpTextLbl.Position = UDim2.new(0.5, 0, 1, -6)
-	jumpTextLbl.Size = UDim2.new(1, -4, 0, 12)
+	jumpTextLbl.Position = UDim2.new(0.5, 0, 1, -5)
+	jumpTextLbl.Size = UDim2.new(1, -6, 0, 11)
 	jumpTextLbl.BackgroundTransparency = 1
-	jumpTextLbl.Font = ShdUiTheme.Fonts.Heavy
+	jumpTextLbl.Font = ShdUiTheme.Fonts.Body
 	jumpTextLbl.TextSize = 8
-	jumpTextLbl.TextColor3 = ShdUiTheme.Colors.PostureCyan
+	jumpTextLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 	jumpTextLbl.Text = "JUMP"
-	ShdUiTheme.StyleWorldText(jumpTextLbl)
+	ShdUiTheme.StyleHoloText(jumpTextLbl, 0.72)
 	jumpTextLbl.Parent = customJumpBtn
 
 	local activeJumpInput: InputObject? = nil
 
 	local function setJumpVisualPressed(pressed: boolean)
-		local col = if pressed then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.PostureCyan
+		local iconCol = if pressed then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.TextPrimary
 		customJumpBtn.BackgroundColor3 = if pressed
-			then Color3.fromRGB(48, 28, 12)
+			then Color3.fromRGB(14, 12, 10)
 			else ShdUiTheme.Colors.Obsidian
-		customJumpBtn.BackgroundTransparency = if pressed then 0.06 else 0.14
-		jumpStroke.Color = col
-		jumpStroke.Transparency = if pressed then 0.04 else 0.24
-		jumpTextLbl.TextColor3 = col
-		chevL.BackgroundColor3 = col
-		chevR.BackgroundColor3 = col
-		jumpBaseLine.BackgroundColor3 = col
+		customJumpBtn.BackgroundTransparency = if pressed then 0.22 else 0.34
+		jumpStroke.Color = if pressed then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.HairlineBright
+		jumpStroke.Transparency = if pressed then 0.08 else 0.56
+		jumpStroke.Thickness = if pressed then 1.6 else 1.2
+		jumpTextLbl.TextColor3 = if pressed then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.TextSecondary
+		chevL.BackgroundColor3 = iconCol
+		chevR.BackgroundColor3 = iconCol
+		jumpBaseLine.BackgroundColor3 = iconCol
 	end
 
 	local function tryTriggerHumanoidJump()

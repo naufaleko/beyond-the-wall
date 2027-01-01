@@ -284,6 +284,20 @@ local function readPieceMeta(piece: Model): (Model?, LimbRegion?, string?, numbe
 	return ownerRef.Value :: Model, rawRegion :: LimbRegion, rootLimb, expiresAt
 end
 
+local function setDownedActionTarget(char: Model, target: Model?)
+	for _, child in char:GetChildren() do
+		if child.Name == "DownedActionTarget" and child:IsA("ObjectValue") then
+			child:Destroy()
+		end
+	end
+	if target then
+		local val = Instance.new("ObjectValue")
+		val.Name = "DownedActionTarget"
+		val.Value = target
+		val.Parent = char
+	end
+end
+
 local function clearAttachHold(player: Player)
 	local prev = attachHolds[player]
 	attachHolds[player] = nil
@@ -300,10 +314,14 @@ local function clearAttachHold(player: Player)
 		table.insert(charsToClean, curChar)
 	end
 	for _, char in charsToClean do
-		if char:GetAttribute(ATTR.DownedActorAction) == "Reattach" then
+		local cur = char:GetAttribute(ATTR.DownedActorAction)
+		if cur == "Reattach" then
 			char:SetAttribute(ATTR.DownedActorAction, "")
 			char:SetAttribute("SurvivalReattachIsSelf", false)
 			char:SetAttribute("SurvivalReattachIsMobile", false)
+			setDownedActionTarget(char, nil)
+		elseif cur ~= "Revive" and cur ~= "Rob" then
+			setDownedActionTarget(char, nil)
 		end
 	end
 end
@@ -712,6 +730,15 @@ function LimbReattachService.Start(survivalRemotes: SurvivalRemoteBundle)
 				if not actorChar or not actorChar.Parent then
 					return
 				end
+				local prevHold = attachHolds[player]
+				if
+					prevHold
+					and prevHold.TargetChar ~= ownerChar
+					and prevHold.TargetChar.Parent
+					and prevHold.TargetChar:GetAttribute(ATTR.BeingTreatedBy) == tostring(player.UserId)
+				then
+					prevHold.TargetChar:SetAttribute(ATTR.BeingTreatedBy, "")
+				end
 				attachHolds[player] = {
 					ActorChar = actorChar,
 					Piece = piece,
@@ -724,6 +751,8 @@ function LimbReattachService.Start(survivalRemotes: SurvivalRemoteBundle)
 				}
 				-- Hold patient completely still while their severed limb is being reattached
 				ownerChar:SetAttribute(ATTR.BeingTreatedBy, tostring(player.UserId))
+				-- Set ally target before action attribute so clients and observers resolve approach on frame 1
+				setDownedActionTarget(actorChar, if isSelf then nil else ownerChar)
 				-- Stamp "Reattach" even during Crawl so Audio Batch 2 plays stapler SFX while ActiveRagdollController guards Crawl motion
 				actorChar:SetAttribute("SurvivalReattachIsSelf", isSelf)
 				actorChar:SetAttribute("SurvivalReattachIsMobile", isMobile)

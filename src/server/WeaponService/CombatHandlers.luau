@@ -11,6 +11,7 @@ local MonsterComponentService = require(ServerRoot:WaitForChild('survival'):Wait
 
 local SkillHandlers = require(script.Parent:WaitForChild('SkillHandlers'))
 local Wounds = require(script.Parent:WaitForChild('Wounds'))
+local GroundFractureService = require(script.Parent:WaitForChild('GroundFractureService'))
 local MeleeService = require(ServerRoot:WaitForChild('survival'):WaitForChild('MeleeService'))
 local MasteryService = require(ServerRoot:WaitForChild('survival'):WaitForChild('MasteryService'))
 local DuelConfig = require(ReplicatedStorage.Shared:WaitForChild('survival'):WaitForChild('DuelConfig'))
@@ -92,8 +93,9 @@ end
 local function applyDamageToTarget(player, tool, targetModel, dir, damage, weaponId, info)
 	local damageMult, tearMult, pierce = MeleeService.GetDamageBonuses(player, tool)
 	local modBon = WorkbenchConfig.EvaluateToolModBonuses(tool)
+	local calDef = WorkbenchConfig.EvaluateToolCalibration(tool)
 	local mBon = MasteryService.GetBonuses(player)
-	local coreScale = if modBon.CoreElementTag then mBon.SkillCorePotencyMult else 1.0
+	local coreScale = if modBon.CoreElementTag then mBon.SkillCorePotencyMult * calDef.SkillPotencyMult else 1.0
 	local dealt = (damage + modBon.DamageAdd * coreScale) * damageMult
 	targetModel:SetAttribute('LastServerDmg', dealt)
 	targetModel:SetAttribute('LastServerDmgWeapon', weaponId)
@@ -103,6 +105,9 @@ local function applyDamageToTarget(player, tool, targetModel, dir, damage, weapo
 		if typeof(curStam) == 'number' and typeof(maxStam) == 'number' then
 			player.Character:SetAttribute('SurvivalStamina', math.min(maxStam, curStam + modBon.StaminaRefundOnHit * 0.35))
 		end
+	end
+	if targetModel:GetAttribute('InvulnerableNpc') == true or targetModel:GetAttribute('ShelterNpcShopId') ~= nil then
+		return false
 	end
 	if targetModel:GetAttribute('IsMonster') == true then
 		local hitPos = info.HitPos or targetModel:GetPivot().Position
@@ -202,6 +207,9 @@ function CombatHandlers.bind(hitRemote, slamRemote, vfxBroadcast)
 			else 0.0
 		task.delay(if heavyHit then 0.11 else 0.06, function()
 			if not targetModel.Parent or not tHrp.Parent then return end
+			if targetModel:GetAttribute('InvulnerableNpc') == true or targetModel:GetAttribute('ShelterNpcShopId') ~= nil then
+				return
+			end
 			if targetModel:GetAttribute('IsMonster') == true then
 				applyMonsterImpact(targetModel, tHrp, impulse, staggerSec)
 			elseif not tHrp.Anchored then
@@ -280,6 +288,11 @@ function CombatHandlers.bind(hitRemote, slamRemote, vfxBroadcast)
 				end
 			end
 		end
+
+		-- Only carve real Asphalt/Concrete Terrain; mesh roads, interiors and props stay untouched.
+		-- The service snapshots the voxel region and restores it after a short destruction window.
+		GroundFractureService.Apply(hitPos, if finiteVector(groundNormal) then groundNormal else Vector3.yAxis, wCfg, sc, ch)
+
 		vfxBroadcast:FireAllClients(player, 'slam', weaponId, hitPos, if finiteVector(groundNormal) then groundNormal else Vector3.yAxis, matName, sc)
 	end)
 

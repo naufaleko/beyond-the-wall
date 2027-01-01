@@ -172,8 +172,8 @@ local function pickFinisherStyle(
 end
 
 local function startFinisher(actor: Player, actorChar: Model, victim: Model)
-	if helpers.isInShelter(actorChar) or helpers.isInShelter(victim) then
-		helpers.toast(actor, "Info", "Executions are not possible inside the Safe Shelter.")
+	if helpers.isShelterProtected(actor, actorChar, victim) then
+		helpers.toast(actor, "Info", "In Safe Shelter you can only execute an Outlaw.")
 		return
 	end
 	if state.FinishersByActor[actor] or state.FinisherVictims[victim] then

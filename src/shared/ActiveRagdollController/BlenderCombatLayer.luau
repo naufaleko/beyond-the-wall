@@ -17,6 +17,7 @@ local RigUtils = require(Shared:WaitForChild("RigUtils"))
 local ProceduralArmIK = require(Shared:WaitForChild("ProceduralArmIK"))
 local ProceduralFootIK = require(Shared:WaitForChild("ProceduralFootIK"))
 local WeaponAnimations = require(Shared:WaitForChild("WeaponAnimations"))
+local TwoHandGripSolver = require(Shared:WaitForChild("TwoHandGripSolver"))
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
 local SurvivalShared = Shared:WaitForChild("survival")
 local MedicalConfig = require(SurvivalShared:WaitForChild("MedicalConfig"))
@@ -411,6 +412,9 @@ function ActiveRagdollController:_evalBlenderWorldOverride(lowerBodyOnly: boolea
 		local anyArmIntact = not leftArmSevered or not rightArmSevered
 		local bothLegsIntact = not self.HealthLeftSevered and not self.HealthRightSevered
 		if (actorAction == "Revive" or actorAction == "Rob") and bothArmsIntact and bothLegsIntact then
+			if self:_evalDownedActionApproach(actorAction :: string) then
+				return false
+			end
 			return true
 		elseif actorAction == "CarryPickUp" and anyArmIntact and bothLegsIntact then
 			return true
@@ -419,9 +423,14 @@ function ActiveRagdollController:_evalBlenderWorldOverride(lowerBodyOnly: boolea
 			if isSelfReattach then
 				return if lowerBodyOnly then false else anyArmIntact
 			elseif bothArmsIntact and bothLegsIntact then
+				if self:_evalDownedActionApproach("Reattach") then
+					return false
+				end
 				return true
 			end
 		end
+	elseif self.DownedApproachAction ~= "" or self.DownedApproachTarget ~= nil or self.DownedApproachDroveMove then
+		self:_resetDownedApproachState()
 	end
 	if self.CarveMonsterActive or (not self.IsLocalOwner and self.Character:GetAttribute(SURVIVAL_ATTR.CarvingMonster) == true) then
 		return true
@@ -775,6 +784,111 @@ local function suppressDefaultActionTracks(self: ActiveRagdollController)
 	end
 end
 
+-- Last clip pose per joint, for frames where the Animator did not write and Transform still holds our own result
+local lastClipTransform: { [TrackedJoint]: CFrame } = setmetatable({}, { __mode = "k" }) :: any
+local gripBlend: { [ActiveRagdollController]: { Weight: number, At: number } } = setmetatable({}, { __mode = "k" }) :: any
+
+function ActiveRagdollController:_fitTwoHandGrip(tool: Tool)
+	local joints = self.JointsByName
+	local function clipTransform(joint: TrackedJoint): CFrame
+		local current = joint.Constraint.Transform
+		local cached = lastClipTransform[joint]
+		if cached and joint.LastWrittenTransform and current:FuzzyEq(joint.LastWrittenTransform, 1e-5) then
+			return cached
+		end
+		lastClipTransform[joint] = current
+		return current
+	end
+	local rs, re, rw = joints.RightShoulder, joints.RightElbow, joints.RightWrist
+	local ls, le, lw = joints.LeftShoulder, joints.LeftElbow, joints.LeftWrist
+	if not (rs and re and rw and ls and le and lw) then
+		return
+	end
+	local body = TwoHandGripSolver.ReadBody(self.Character, tool)
+	if not body then
+		return
+	end
+	local right, left, clipHold = TwoHandGripSolver.Solve(
+		body,
+		{ Shoulder = clipTransform(rs), Elbow = clipTransform(re), Wrist = clipTransform(rw) },
+		{ Shoulder = clipTransform(ls), Elbow = clipTransform(le), Wrist = clipTransform(lw) }
+	)
+	-- Crossfading two grip clips pulls the raw hands apart, so only a shared clip (dodge, parry) may release the grip
+	local activeKey = self.BlenderActiveClipKey
+	local sharedClipPlaying = self.BlenderActiveTrack ~= nil
+		and self.BlenderActiveTrack.IsPlaying
+		and activeKey ~= nil
+		and string.find(activeKey, "GS_", 1, true) ~= 1
+	local target = if sharedClipPlaying then clipHold else 1.0
+	local now = os.clock()
+	local state = gripBlend[self]
+	if not state or now - state.At > 0.25 then
+		state = { Weight = target, At = now }
+		gripBlend[self] = state
+	end
+	state.Weight += math.clamp(target - state.Weight, -(now - state.At) / 0.1, (now - state.At) / 0.1)
+	state.At = now
+	local weight = state.Weight
+	self:_blendOverlayAbsolute(rs, right.Shoulder, weight)
+	self:_blendOverlayAbsolute(re, right.Elbow, weight)
+	self:_blendOverlayAbsolute(rw, right.Wrist, weight)
+	self:_blendOverlayAbsolute(ls, left.Shoulder, weight)
+	self:_blendOverlayAbsolute(le, left.Elbow, weight)
+	self:_blendOverlayAbsolute(lw, left.Wrist, weight)
+end
+
+-- These clips are two-handed with the right hand leading, so a left-hand swap falls back to the shared set.
+function ActiveRagdollController:_getOwnDuelClipWeaponId(): string?
+	if self.Character:GetAttribute(SURVIVAL_ATTR.MeleeHand) == "Left" then
+		return nil
+	end
+	local tool = self.Character:FindFirstChildOfClass("Tool")
+	local weaponId = if tool then tool:GetAttribute("WeaponId") else nil
+	if typeof(weaponId) == "string" and WeaponAnimations.HasOwnDuelClips(weaponId) then
+		return weaponId
+	end
+	return nil
+end
+
+-- Tells the locomotion layer when a duel clip owns the legs. Walking input would drag the planted feet across the floor
+-- mid-swing, so it waits until the swing is over.
+function ActiveRagdollController:_syncDuelFootwork()
+	if not self.IsLocalPlayer then
+		return
+	end
+	local swinging, standing = false, false
+	if self.DuelLocked and self.InternalState == "ActiveWalk" and self:_getOwnDuelClipWeaponId() ~= nil then
+		local track = self.BlenderActiveTrack
+		local key = self.BlenderActiveClipKey
+		local actionPlaying = track ~= nil and track.IsPlaying
+		swinging = self.DuelAttackActive
+			and actionPlaying
+			and key ~= nil
+			and string.find(key, "GS_DuelAttack_", 1, true) == 1
+		standing = not actionPlaying and self.BlenderStanceMode == "Duel" and self.DuelStanceAlpha > 0.5
+	end
+	local function set(name: string, value: boolean)
+		if (self.Character:GetAttribute(name) == true) ~= value then
+			self.Character:SetAttribute(name, value)
+		end
+	end
+	set("DuelActionLocked", swinging)
+	set("DuelCombatStance", swinging or standing)
+end
+
+function ActiveRagdollController:_stopDuelGuardTracks(fadeOutSec: number, keepKeys: { [string]: boolean }?)
+	for key, track in self.BlenderStanceTracks do
+		local isDuelTrack = string.find(key, "DuelGuard_", 1, true) or string.find(key, "DuelStance_", 1, true)
+		if isDuelTrack and not (keepKeys and keepKeys[key]) then
+			pcall(function()
+				track:Stop(fadeOutSec)
+			end)
+			self.BlenderStanceTracks[key] = nil
+			self.BlenderStanceWeights[key] = nil
+		end
+	end
+end
+
 function ActiveRagdollController:_stepBlenderMeleeStanceLayer(
 	duelLocked: boolean,
 	leftHanded: boolean,
@@ -824,12 +938,26 @@ function ActiveRagdollController:_stepBlenderMeleeStanceLayer(
 			end
 		end
 
-		local cTop = WeaponAnimations.GetDuelGuardClip("Top")
-		local cLeft = WeaponAnimations.GetDuelGuardClip("Left")
-		local cRight = WeaponAnimations.GetDuelGuardClip("Right")
+		local ownWeaponId = self:_getOwnDuelClipWeaponId()
+		local cTop = WeaponAnimations.GetDuelGuardClip("Top", ownWeaponId)
+		local cLeft = WeaponAnimations.GetDuelGuardClip("Left", ownWeaponId)
+		local cRight = WeaponAnimations.GetDuelGuardClip("Right", ownWeaponId)
 		if not cTop or not cLeft or not cRight then
 			return false
 		end
+		-- Swapping weapons while locked on would otherwise leave the old guard set blending underneath
+		local keep = { [cTop.Key] = true, [cLeft.Key] = true, [cRight.Key] = true }
+		local stances = {
+			{ Clip = WeaponAnimations.GetDuelStanceClip("Top", ownWeaponId), Weight = self.DuelGuardWeightTop },
+			{ Clip = WeaponAnimations.GetDuelStanceClip("Left", ownWeaponId), Weight = self.DuelGuardWeightLeft },
+			{ Clip = WeaponAnimations.GetDuelStanceClip("Right", ownWeaponId), Weight = self.DuelGuardWeightRight },
+		}
+		for _, stance in stances do
+			if stance.Clip then
+				keep[stance.Clip.Key] = true
+			end
+		end
+		self:_stopDuelGuardTracks(0.14, keep)
 		local tTop = self:_ensureBlenderStanceTrack(cTop, leftHanded)
 		local tLeft = self:_ensureBlenderStanceTrack(cLeft, leftHanded)
 		local tRight = self:_ensureBlenderStanceTrack(cRight, leftHanded)
@@ -844,21 +972,20 @@ function ActiveRagdollController:_stepBlenderMeleeStanceLayer(
 		setWeight(cTop.Key, tTop, wTop * inv, 0.05)
 		setWeight(cLeft.Key, tLeft, wLeft * inv, 0.05)
 		setWeight(cRight.Key, tRight, wRight * inv, 0.05)
+		-- Walking hands hips and legs back to the gait; standing still settles into the weapon's own stance
+		self.DuelStanceAlpha = 1.0 - math.clamp((planarSpeed - 0.8) / 2.2, 0.0, 1.0)
+		for _, stance in stances do
+			local track = if stance.Clip then self:_ensureBlenderStanceTrack(stance.Clip, leftHanded) else nil
+			if stance.Clip and track then
+				setWeight(stance.Clip.Key, track, math.max(stance.Weight, 0.001) * inv * self.DuelStanceAlpha, 0.12)
+			end
+		end
 		self.BlenderStanceMode = "Duel"
 		return tTop.Length > 0.01 and tLeft.Length > 0.01 and tRight.Length > 0.01
 	end
 
 	if self.BlenderStanceMode == "Duel" then
-		for _, k in { "DuelGuard_Top", "DuelGuard_Left", "DuelGuard_Right" } do
-			local oldTrack = self.BlenderStanceTracks[k]
-			if oldTrack then
-				pcall(function()
-					oldTrack:Stop(0.14)
-				end)
-				self.BlenderStanceTracks[k] = nil
-				self.BlenderStanceWeights[k] = nil
-			end
-		end
+		self:_stopDuelGuardTracks(0.14)
 	end
 
 	local cIdle = WeaponAnimations.GetClip("Melee_IdleGuard")
@@ -1064,6 +1191,11 @@ function ActiveRagdollController:_blendOverlayAbsolute(joint: TrackedJoint?, tar
 end
 
 function ActiveRagdollController:_holdCurrentDeadPose(dampingScale: number)
+	if self.SoftLimitState ~= nil then
+		self:_enterSoftLimitRagdoll("Dead")
+		return
+	end
+
 	local s = math.clamp(dampingScale, 0.0, 1.0)
 	table.clear(self.BulletTouchedJoints)
 
@@ -1497,7 +1629,7 @@ function ActiveRagdollController:SetDuelState(locked: boolean, guardDir: string?
 		if
 			activeKey ~= nil
 			and (
-				string.sub(activeKey, 1, 11) == "DuelAttack_"
+				string.find(activeKey, "DuelAttack_", 1, true) ~= nil
 				or string.sub(activeKey, 1, 12) == "DuelRiposte_"
 				or string.sub(activeKey, 1, 10) == "DuelReact_"
 			)
@@ -1551,6 +1683,7 @@ function ActiveRagdollController:TriggerDuelAttack(
 	-- Seed elapsed time from synced server clock so remote enemy swings align with the HUD contracting ring
 	self.DuelAttackElapsed = math.clamp(initialElapsedSec or 0.0, 0.0, self.DuelAttackDuration * 0.55)
 	self.DuelAttackActive = true
+	self.DuelAttackClock = os.clock()
 	-- Immediately cancel lingering ParryRiposte / BlockRecoil reaction so Counter-Attack animations play on frame 0
 	self.DuelReactionKind = "None"
 	self.DuelReactionElapsed = 99.0
@@ -1559,7 +1692,13 @@ function ActiveRagdollController:TriggerDuelAttack(
 	self.MeleeHitStopRemaining = 0.0
 
 	self:_stopBlenderCombatAnim(0.06)
-	local duelClip = WeaponAnimations.GetDuelAttackClip(safeDir, isHeavy, isRiposte == true, self.DuelAttackComboStep)
+	local duelClip = WeaponAnimations.GetDuelAttackClip(
+		safeDir,
+		isHeavy,
+		isRiposte == true,
+		self.DuelAttackComboStep,
+		self:_getOwnDuelClipWeaponId()
+	)
 	if duelClip then
 		local targetTotalDur = math.max(self.DuelAttackDuration + self.DuelAttackRecoveryTail, 0.28)
 		local speed = math.clamp(duelClip.BaseDurationSec / targetTotalDur, 0.5, 2.2)
@@ -1643,6 +1782,7 @@ function ActiveRagdollController:TriggerFinisher(
 	self.MeleeDashActive = false
 	self.DuelAttackActive = false
 	self.CarveMonsterActive = false
+	self:_resetDownedApproachState()
 	self:_stopBlenderWorldLoopTrack(0.06)
 	self:_setCarveCleaverPropActive(false)
 	self:_setEquippedToolHidden(false)
@@ -1772,6 +1912,7 @@ function ActiveRagdollController:CancelTacticalWorldAction(): boolean
 		self.WasReattachActionActive = false
 		self.WasCarryPickUpHold = false
 		self.CarryPickUpRemaining = 0.0
+		self:_resetDownedApproachState()
 		cancelledAny = true
 		if
 			self.BlenderActiveClipKey == "Limb_ReattachSelf"

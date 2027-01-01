@@ -1,0 +1,383 @@
+diff --git a/src/shared/survival/BackpackConfig.luau b/src/shared/survival/BackpackConfig.luau
+--- a/src/shared/survival/BackpackConfig.luau
++++ b/src/shared/survival/BackpackConfig.luau
+@@ -46,4 +46,4 @@
+ local BackpackConfig = {}
+ 
+-BackpackConfig.MaxHotbarSlots = 3
++BackpackConfig.MaxHotbarSlots = 5
+ 
+diff --git a/src/server/survival/BackpackService.luau b/src/server/survival/BackpackService.luau
+--- a/src/server/survival/BackpackService.luau
++++ b/src/server/survival/BackpackService.luau
+@@ -780,5 +780,29 @@
+ 		end
+ 		syncPlayer(player)
++	elseif rawAction == "SwapHotbarSlots" then
++		if not isFiniteNumber(arg1) or not isFiniteNumber(arg2) or isCharacterBusyWithCombatAction(char) then
++			return
++		end
++		local a, b = math.floor(arg1 :: number), math.floor(arg2 :: number)
++		local first, second = state.HotbarWeapons[a], state.HotbarWeapons[b]
++		if not first or not second or a == b then
++			return
++		end
++		state.HotbarWeapons[a], state.HotbarWeapons[b] = second, first
++		ensureHotbarToolsOnPlayer(player)
++		syncPlayer(player)
++	elseif rawAction == "StowWeapon" then
++		if typeof(arg1) ~= "string" or isCharacterBusyWithCombatAction(char) or findSpecialToolTemplate(arg1) then
++			return
++		end
++		local pos = table.find(state.HotbarWeapons, arg1)
++		if not pos then
++			return
++		end
++		table.remove(state.HotbarWeapons, pos)
++		table.insert(state.ReserveWeapons, arg1)
++		ensureHotbarToolsOnPlayer(player)
++		syncPlayer(player)
+ 	elseif rawAction == "DropWeapon" then
+ 		if typeof(arg1) ~= "string" or not char or isCharacterBusyWithCombatAction(char) then
+ 			return
+diff --git a/src/client/LimbHUD.luau b/src/client/LimbHUD.luau
+--- a/src/client/LimbHUD.luau
++++ b/src/client/LimbHUD.luau
+@@ -37,2 +37,3 @@
+ local ShdInventoryView = require(LimbUiFolder:WaitForChild("ShdInventoryView"))
++local ShdWeaponBoard = require(LimbUiFolder:WaitForChild("ShdWeaponBoard"))
+ local ShdTerminalHolo = require(LimbUiFolder:WaitForChild("ShdTerminalHolo"))
+@@ -2400,3 +2400,3 @@
+ 		if not self.IsTouch then
+-			ShdInventoryView.Weapons(self.BagContentScroll, bag, liveSlots, self.WeaponStrip, self.SurvivalRemotes, function()
++			ShdWeaponBoard.Render(self.BagContentScroll, bag, liveSlots, self.WeaponStrip, self.SurvivalRemotes, function()
+ 				if self.IsTerminalOpen then
+diff --git a/src/client/ui/ShdStageAtmosphere.luau b/src/client/ui/ShdStageAtmosphere.luau
+--- a/src/client/ui/ShdStageAtmosphere.luau
++++ b/src/client/ui/ShdStageAtmosphere.luau
+@@ -77,1 +77,1 @@
+-	local avatarPartPairs: { { Source: BasePart, View: BasePart } } = {}
++	local avatarPartPairs: { { Source: BasePart, View: BasePart, Idle: CFrame } } = {}
+@@ -155,2 +155,35 @@
++	-- Neutral standing pose from the rig attachments, ignoring whatever animation is playing
++	local function computeIdlePose(subject: Model, root: BasePart): { [BasePart]: CFrame }
++		local pose: { [BasePart]: CFrame } = { [root] = CFrame.identity }
++		local changed = true
++		while changed do
++			changed = false
++			for _, joint in subject:GetDescendants() do
++				if not (joint:IsA("Motor6D") or joint:IsA("Weld") or joint:IsA("WeldConstraint")) then
++					continue
++				end
++				local j = joint :: any
++				local a: BasePart?, b: BasePart? = j.Part0, j.Part1
++				if not a or not b then
++					continue
++				end
++				if pose[a] and not pose[b] then
++					local pa = a:FindFirstChild(joint.Name .. "RigAttachment")
++					local ca = b:FindFirstChild(joint.Name .. "RigAttachment")
++					if joint:IsA("Motor6D") and pa and ca and pa:IsA("Attachment") and ca:IsA("Attachment") then
++						pose[b] = pose[a] * pa.CFrame * ca.CFrame:Inverse()
++					else
++						pose[b] = pose[a] * a.CFrame:ToObjectSpace(b.CFrame)
++					end
++					changed = true
++				elseif pose[b] and not pose[a] then
++					pose[a] = pose[b] * b.CFrame:ToObjectSpace(a.CFrame)
++					changed = true
++				end
++			end
++		end
++		return pose
++	end
++
+ 	local function buildArmoryAvatar(parentFolder: Folder, subject: Model)
+ 		armorySource = subject
+@@ -194,8 +194,14 @@
+ 		local clone = cloneResult
+ 		clone.Name = "ShdArmoryAvatar"
++		local idlePose: { [BasePart]: CFrame } = {}
++		if srcRoot and srcRoot:IsA("BasePart") then
++			idlePose = computeIdlePose(subject, srcRoot)
++		end
+ 		for _, sourcePart in subject:GetDescendants() do
+ 			if sourcePart:IsA("BasePart") then
+ 				local viewPart = findCloneDescendant(subject, clone, sourcePart)
+ 				if viewPart and viewPart:IsA("BasePart") then
+-					table.insert(avatarPartPairs, { Source = sourcePart, View = viewPart })
++					local idle = idlePose[sourcePart]
++						or (if srcRoot and srcRoot:IsA("BasePart") then srcRoot.CFrame:ToObjectSpace(sourcePart.CFrame) else CFrame.identity)
++					table.insert(avatarPartPairs, { Source = sourcePart, View = viewPart, Idle = idle })
+ 				end
+@@ -550,3 +550,3 @@
+ 				if pair.Source.Parent and pair.View.Parent then
+-					pair.View.CFrame = stageRootCFrame * sourceRoot.CFrame:ToObjectSpace(pair.Source.CFrame)
++					pair.View.CFrame = stageRootCFrame * pair.Idle
+ 					pair.View.Transparency = pair.Source.Transparency
+diff --git a/src/client/SmoothCameraController.luau b/src/client/SmoothCameraController.luau
+--- a/src/client/SmoothCameraController.luau
++++ b/src/client/SmoothCameraController.luau
+@@ -800,6 +800,6 @@
+ 	if viewMode == "Backpack" then
+-		-- Orbit 164 deg behind the agent's right shoulder to showcase the SHD Backpack on the left
+-		goalYawBias = math.rad(164.0)
+-		goalDistMult = 0.72
+-		goalHeightBias = 0.58
++		-- Face the agent head-on while the inventory is open
++		goalYawBias = 0.0
++		goalDistMult = 0.96
++		goalHeightBias = 0.24
+ 		goalNormX = if UserInputService.TouchEnabled then 0.20 else 0.19
+diff --git a/src/client/ui/limb/ShdWeaponBoard.luau b/src/client/ui/limb/ShdWeaponBoard.luau
+new file mode 100644
+--- /dev/null
++++ b/src/client/ui/limb/ShdWeaponBoard.luau
+@@ -0,0 +1,247 @@
++--!strict
++-- PC weapon board: 5 equipped slots + backpack, per-row buttons, drag and drop
++local GuiService = game:GetService("GuiService")
++local ReplicatedStorage = game:GetService("ReplicatedStorage")
++local UserInputService = game:GetService("UserInputService")
++
++local Theme = require(script.Parent.Parent:WaitForChild("ShdUiTheme"))
++local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("survival"):WaitForChild("BackpackConfig"))
++local C = Theme.Colors
++
++local Board = {}
++local selected = ""
++
++local function make(class: string, parent: Instance, props: { [string]: any }): any
++	local o = Instance.new(class) :: any
++	if o:IsA("GuiObject") then
++		o.BorderSizePixel = 0
++	end
++	for k, v in props do
++		o[k] = v
++	end
++	o.Parent = parent
++	return o
++end
++
++local function text(parent: Instance, str: string, x: number, y: number, size: number, color: Color3, rightPad: number?): TextLabel
++	return make("TextLabel", parent, {
++		BackgroundTransparency = 1,
++		Position = UDim2.fromOffset(x, y),
++		Size = UDim2.new(1, -x - (rightPad or 8), 0, size + 4),
++		Font = Theme.Fonts.Bold,
++		TextSize = size,
++		TextColor3 = color,
++		Text = str,
++		TextXAlignment = Enum.TextXAlignment.Left,
++		TextTruncate = Enum.TextTruncate.AtEnd,
++	})
++end
++
++local function contains(gui: GuiObject, p: Vector3): boolean
++	local a, s = gui.AbsolutePosition, gui.AbsoluteSize
++	return p.X >= a.X and p.X <= a.X + s.X and p.Y >= a.Y and p.Y <= a.Y + s.Y
++end
++
++function Board.Render(container: GuiObject, bag: any, live: any, strip: any, remotes: any, refresh: () -> (), height: number)
++	local root = make("Frame", container, { Size = UDim2.new(1, -8, 0, height), BackgroundTransparency = 1 })
++	local list = make("ScrollingFrame", root, {
++		Size = UDim2.new(0.6, -8, 1, 0),
++		BackgroundTransparency = 1,
++		ScrollBarThickness = 3,
++		AutomaticCanvasSize = Enum.AutomaticSize.Y,
++		CanvasSize = UDim2.fromOffset(0, 0),
++	})
++	local detail = make("Frame", root, {
++		Position = UDim2.fromScale(0.6, 0),
++		Size = UDim2.fromScale(0.4, 1),
++		BackgroundColor3 = C.SmokeGlass,
++		BackgroundTransparency = 0.08,
++	})
++
++	local function send(action: string, a: any, b: any)
++		if remotes then
++			remotes.BackpackAction:FireServer(action, a, b)
++		end
++	end
++
++	local slotRows: { GuiObject } = {}
++	local conns: { RBXScriptConnection } = {}
++	local drag: { Id: string, Slot: number?, Start: Vector3, Ghost: TextLabel? }? = nil
++
++	local function endDrag()
++		if drag and drag.Ghost then
++			drag.Ghost:Destroy()
++		end
++		drag = nil
++	end
++
++	local function row(y: number, id: string?, slot: number?): TextButton
++		local def = if id then Config.GetWeaponEntry(id) else nil
++		local inHand = slot ~= nil and live[slot] ~= nil and live[slot].IsEquipped == true
++		local b: TextButton = make("TextButton", list, {
++			Position = UDim2.fromOffset(0, y),
++			Size = UDim2.new(1, -8, 0, 52),
++			BackgroundColor3 = if inHand then C.SurfaceAlt else C.Surface,
++			BackgroundTransparency = if def then 0.05 else 0.6,
++			Text = "",
++			AutoButtonColor = false,
++		})
++		if id and selected == id then
++			Theme.AddStroke(b, C.SignalOrange, 1.5, 0)
++		end
++		local prefix = if slot then string.format("[%d] ", slot) else ""
++		if not def or not id then
++			text(b, prefix .. "EMPTY", 10, 17, 13, C.TextMuted)
++			return b
++		end
++		text(b, prefix .. def.DisplayName, 10, 8, 14, C.TextPrimary, 190)
++		text(b, string.format("DMG %d  TEAR %d  %s", def.DamageLabel, def.TearLabel, def.RangeLabel), 10, 29, 11, C.TextMuted, 190)
++
++		local actions: { { any } } = {}
++		if slot then
++			table.insert(actions, { "DRAW", function()
++				if strip and not inHand then
++					strip:EquipSlot(slot)
++					task.delay(0.1, refresh)
++				end
++			end })
++			table.insert(actions, { "STOW", function()
++				send("StowWeapon", id, nil)
++			end })
++		else
++			table.insert(actions, { "EQUIP", function()
++				-- first free slot, or slot 5 when full
++				send("SwapReserveToSlot", id, math.min(#bag.HotbarWeapons + 1, Config.MaxHotbarSlots))
++			end })
++		end
++		table.insert(actions, { "DROP", function()
++			send("DropWeapon", id, nil)
++		end })
++		for i, action in actions do
++			local btn = make("TextButton", b, {
++				Position = UDim2.new(1, -(#actions - i + 1) * 60, 0, 11),
++				Size = UDim2.fromOffset(54, 30),
++				BackgroundColor3 = if i == 1 then C.SignalOrange else C.SurfaceAlt,
++				TextColor3 = if i == 1 then C.OrangeInk else C.TextPrimary,
++				Font = Theme.Fonts.Heavy,
++				TextSize = 11,
++				Text = action[1],
++			})
++			btn.Activated:Connect(action[2])
++		end
++
++		b.InputBegan:Connect(function(input: InputObject)
++			if input.UserInputType == Enum.UserInputType.MouseButton1 then
++				drag = { Id = id, Slot = slot, Start = input.Position, Ghost = nil }
++			end
++		end)
++		return b
++	end
++
++	text(list, "EQUIPPED", 0, 0, 12, C.SignalOrange)
++	for s = 1, Config.MaxHotbarSlots do
++		slotRows[s] = row(20 + (s - 1) * 58, bag.HotbarWeapons[s], s)
++	end
++	local bagY = 20 + Config.MaxHotbarSlots * 58 + 8
++	text(list, "BACKPACK", 0, bagY, 12, C.SignalOrange)
++	for i, id in bag.ReserveWeapons do
++		row(bagY + 20 + (i - 1) * 58, id, nil)
++	end
++
++	local function showDetail(id: string?)
++		for _, child in detail:GetChildren() do
++			child:Destroy()
++		end
++		local def = if id then Config.GetWeaponEntry(id) else nil
++		if def then
++			text(detail, def.DisplayName, 12, 10, 17, C.TextPrimary)
++			text(detail, def.RoleTag, 12, 34, 11, C.SignalOrange)
++			text(detail, "DMG " .. def.DamageLabel, 12, 58, 13, C.TextPrimary)
++			text(detail, "TEAR " .. def.TearLabel, 12, 78, 13, C.TextPrimary)
++			text(detail, "RANGE " .. def.RangeLabel, 12, 98, 13, C.TextPrimary)
++			local ammo = def.AmmoType
++			text(detail, if ammo then string.format("Ammo %s: %d reserve", ammo, bag.AmmoReserve[ammo] or 0) else "Melee, no ammo", 12, 122, 12, C.TextSecondary)
++		end
++
++		text(detail, "CURRENT ACTIVE", 12, 160, 12, C.SignalOrange)
++		local active: any = nil
++		for _, snap in live do
++			if snap.IsEquipped then
++				active = snap
++			end
++		end
++		local activeDef = if active then Config.GetWeaponEntry(active.WeaponId) else nil
++		text(detail, if activeDef then activeDef.DisplayName elseif active then active.ShortName else "UNARMED", 12, 182, 16, C.TextPrimary)
++		if active then
++			local ammoLine = if active.IsMelee then "MELEE" else string.format("MAG %d/%d  RSV %d", active.AmmoInMag, active.MagSize, active.AmmoReserve)
++			text(detail, string.format("SLOT %d  %s", active.Slot, ammoLine), 12, 206, 12, C.TextSecondary)
++		end
++	end
++	showDetail(if Config.GetWeaponEntry(selected) then selected else bag.HotbarWeapons[1])
++
++	table.insert(conns, UserInputService.InputChanged:Connect(function(input: InputObject)
++		local d = drag
++		if not d or input.UserInputType ~= Enum.UserInputType.MouseMovement then
++			return
++		end
++		if not d.Ghost then
++			if (input.Position - d.Start).Magnitude < 8 then
++				return
++			end
++			d.Ghost = make("TextLabel", container:FindFirstAncestorOfClass("ScreenGui") :: Instance, {
++				Size = UDim2.fromOffset(200, 34),
++				BackgroundColor3 = C.SignalOrange,
++				TextColor3 = C.OrangeInk,
++				Font = Theme.Fonts.Heavy,
++				TextSize = 12,
++				ZIndex = 100,
++			})
++		end
++		local ghost = d.Ghost :: TextLabel
++		local inset = GuiService:GetGuiInset()
++		ghost.Position = UDim2.fromOffset(input.Position.X + inset.X + 12, input.Position.Y + inset.Y + 8)
++		local def = Config.GetWeaponEntry(d.Id)
++		ghost.Text = if contains(root, input.Position) then (if def then def.DisplayName else d.Id) else "LEPAS UNTUK DROP"
++	end))
++
++	table.insert(conns, UserInputService.InputEnded:Connect(function(input: InputObject)
++		local d = drag
++		if not d or input.UserInputType ~= Enum.UserInputType.MouseButton1 then
++			return
++		end
++		local dragged = d.Ghost ~= nil
++		endDrag()
++		if not dragged then
++			selected = d.Id
++			refresh()
++			return
++		end
++		if not contains(root, input.Position) then
++			send("DropWeapon", d.Id, nil)
++			return
++		end
++		for s, target in slotRows do
++			if contains(target, input.Position) then
++				if not d.Slot then
++					send("SwapReserveToSlot", d.Id, s)
++				elseif d.Slot ~= s then
++					send("SwapHotbarSlots", d.Slot, s)
++				end
++				return
++			end
++		end
++		-- equipped weapon released below the slots goes back to the backpack
++		if d.Slot and contains(list, input.Position) and input.Position.Y > slotRows[#slotRows].AbsolutePosition.Y + slotRows[#slotRows].AbsoluteSize.Y then
++			send("StowWeapon", d.Id, nil)
++		end
++	end))
++
++	root.Destroying:Connect(function()
++		endDrag()
++		for _, c in conns do
++			c:Disconnect()
++		end
++	end)
++end
++
++return Board

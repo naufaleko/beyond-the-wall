@@ -1,0 +1,13 @@
+diff --git a/src/server/survival/ThrowableService.luau b/src/server/survival/ThrowableService.luau
+index a38265c..99bd5ee 100644
+--- a/src/server/survival/ThrowableService.luau
++++ b/src/server/survival/ThrowableService.luau
+@@ -173,6 +173,8 @@ end
+ type AcidPool = { Thrower: Player, Position: Vector3, ExpiresAt: number, NextTick: number }
+ 
+ local acidPools: { AcidPool } = {}
++local LIMBS = { "LeftLowerLeg", "RightLowerLeg", "LowerTorso", "UpperTorso" }
++
+ -- Living players and NPCs (not monsters) inside the radius
+ local function findVictims(thrower: Player, origin: Vector3, radius: number): { Model }
+ 	local seen: { [Model]: boolean } = {}

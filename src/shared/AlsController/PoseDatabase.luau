@@ -7,13 +7,14 @@ local PoseDatabase = {}
 -- Local R15 axes: -Z forward, +Z back, -X left, +X right.
 local CLIP_META = {
 	Idle          = { dir = Vector2.new(0, 0),  refSpeed = 0.0,  crouch = 0, oneShot = false },
-	Walk_Fwd      = { dir = Vector2.new(0, -1), refSpeed = 9.5,  crouch = 0, oneShot = false },
-	Walk_Bwd      = { dir = Vector2.new(0, 1),  refSpeed = 8.2,  crouch = 0, oneShot = false, reverse = true, sourceKey = 'Walk_Fwd' },
+	-- playRef is the speed the clip's stride covers at rate 1, lower than the speed it is picked at
+	Walk_Fwd      = { dir = Vector2.new(0, -1), refSpeed = 9.5,  playRef = 6.0, crouch = 0, oneShot = false },
+	Walk_Bwd      = { dir = Vector2.new(0, 1),  refSpeed = 8.2,  playRef = 6.0, crouch = 0, oneShot = false, reverse = true, sourceKey = 'Walk_Fwd' },
 	Run_Fwd       = { dir = Vector2.new(0, -1), refSpeed = 15.5, crouch = 0, oneShot = false },
 	Sprint_Fwd    = { dir = Vector2.new(0, -1), refSpeed = 22.0, crouch = 0, oneShot = false },
 	Run_Bwd       = { dir = Vector2.new(0, 1),  refSpeed = 16.5, crouch = 0, oneShot = false },
-	Strafe_L      = { dir = Vector2.new(-1, 0), refSpeed = 10.5, crouch = 0, oneShot = false },
-	Strafe_R      = { dir = Vector2.new(1, 0),  refSpeed = 10.5, crouch = 0, oneShot = false },
+	Strafe_L      = { dir = Vector2.new(-1, 0), refSpeed = 10.5, playRef = 5.5, crouch = 0, oneShot = false },
+	Strafe_R      = { dir = Vector2.new(1, 0),  refSpeed = 10.5, playRef = 5.5, crouch = 0, oneShot = false },
 	Crouch_Idle   = { dir = Vector2.new(0, 0),  refSpeed = 0.0,  crouch = 1, oneShot = false },
 	Crouch_Walk_F = { dir = Vector2.new(0, -1), refSpeed = 7.5,  crouch = 1, oneShot = false },
 	Crouch_Walk_B = { dir = Vector2.new(0, 1),  refSpeed = 7.5,  crouch = 1, oneShot = false },

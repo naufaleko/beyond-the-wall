@@ -17,7 +17,8 @@ type LegChain = Types.LegChain
 local ProceduralFootIK = {} :: ProceduralFootIKImpl
 ProceduralFootIK.__index = ProceduralFootIK
 
-local BASE_STANCE_HALF_WIDTH = 0.60
+-- Added outside each hip socket, so wide and narrow pelvises both get a natural stance
+local STANCE_BEYOND_HIP = 0.19
 local DANGER_STANCE_EXTRA_WIDTH = 0.24
 local STEP_TRIGGER_IDLE = 0.78
 local STEP_TRIGGER_MOVING = 0.80
@@ -27,6 +28,7 @@ local OVERSTRETCH_EMERGENCY_DIST = 2.05
 local VELOCITY_SMOOTH_RATE = 10.0
 -- Ground checks flicker for a frame or two, especially on replicated NPCs
 local AIRBORNE_GRACE = 0.15
+local AIR_LEG_EXTENSION = 0.90
 
 function ProceduralFootIK.new(character: Model, rootPart: BasePart, lowerTorso: BasePart): ProceduralFootIK?
 	local rootJoint = lowerTorso:FindFirstChild("Root")
@@ -67,6 +69,8 @@ function ProceduralFootIK.new(character: Model, rootPart: BasePart, lowerTorso: 
 		FkStanceCalibrated = false,
 		SmoothedVelXZ = Vector3.zero,
 		AirTime = 0.0,
+		StandLift = 0.0,
+		DragFilterVersion = 0,
 		WasUnevenTerrain = false,
 		LiveLegScale = initScale,
 		LastMetricsRefreshClock = os.clock(),
@@ -119,16 +123,43 @@ function ProceduralFootIK:Reset()
 	self.FkStanceCalibrated = false
 	self.SmoothedVelXZ = Vector3.zero
 	self.AirTime = 0.0
+	self.StandLift = 0.0
+end
+
+-- Root centre to sole for this exact avatar; Humanoid.HipHeight already carries its body scale
+function ProceduralFootIK:_getStandHeight(): number
+	local humanoid = self.Character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.HipHeight > 0.05 then
+		return humanoid.HipHeight + self.RootPart.Size.Y * 0.5
+	end
+	return LegSolver.RAY_FALLBACK_BELOW_ROOT * math.max(self.LiveLegScale, 0.5)
+end
+
+-- Loose limbs hang their weight on the root, so Humanoid rides lower than its standing height in ragdoll modes.
+-- Returns how far to raise the pelvis so the legs stand instead of squatting.
+function ProceduralFootIK:GetStandLift(dt: number, isGrounded: boolean): number
+	local target = 0.0
+	if isGrounded and self.LeftLeg.Initialized and self.RightLeg.Initialized then
+		local floorY = 0.5 * (self.LeftLeg.PlantedPos.Y + self.RightLeg.PlantedPos.Y)
+		local sag = self:_getStandHeight() - (self.RootPart.Position.Y - floorY)
+		target = math.clamp(sag, 0.0, 0.30 * (self.LeftLeg.ThighLength + self.LeftLeg.ShinLength))
+	end
+	self.StandLift += (target - self.StandLift) * (1.0 - math.exp(-12.0 * dt))
+	return self.StandLift
 end
 
 function ProceduralFootIK:_sampleFoothold(xzPos: Vector3, refY: number): (Vector3, Vector3, boolean)
+	self.DragFilterVersion = LegSolver.filterDraggedBodies(self.RayParams, self.Character, self.DragFilterVersion)
 	local s = math.max(self.LiveLegScale, 0.5)
 	local origin = Vector3.new(xzPos.X, refY + LegSolver.RAY_ORIGIN_ABOVE_ROOT * s, xzPos.Z)
-	local result = LegSolver.raycastSolidFloor(origin, LegSolver.RAY_CAST_DIST * s, self.RayParams)
+	local standHeight = self:_getStandHeight()
+	local supportY = self.RootPart.Position.Y - standHeight
+	local castDist = math.max(LegSolver.RAY_CAST_DIST * s, LegSolver.RAY_ORIGIN_ABOVE_ROOT * s + standHeight * 1.4)
+	local result = LegSolver.raycastSolidFloor(origin, castDist, self.RayParams, supportY)
 	if result then
 		return result.Position, result.Normal, true
 	end
-	return Vector3.new(xzPos.X, refY - LegSolver.RAY_FALLBACK_BELOW_ROOT * s, xzPos.Z), Vector3.yAxis, false
+	return Vector3.new(xzPos.X, supportY, xzPos.Z), Vector3.yAxis, false
 end
 
 function ProceduralFootIK:_updateLegFoothold(
@@ -145,10 +176,13 @@ function ProceduralFootIK:_updateLegFoothold(
 	slopeAngleDeg: number,
 	legInjury: number,
 	otherInjury: number,
-	jitterScale: number
+	jitterScale: number,
+	captureBias: Vector3
 ): (Vector3, Vector3, boolean)
 	local scale = math.clamp(self.LiveLegScale, 0.50, 2.20)
-	local stanceHalfWidth = (BASE_STANCE_HALF_WIDTH + danger * DANGER_STANCE_EXTRA_WIDTH + legInjury * 0.16) * scale
+	local hipHalfWidth = math.max(math.abs(leg.HipAttach0.Position.X), 0.12 * scale)
+	local stanceHalfWidth = hipHalfWidth
+		+ (STANCE_BEYOND_HIP + danger * DANGER_STANCE_EXTRA_WIDTH + legInjury * 0.16) * scale
 	local speed = velXZ.Magnitude
 	local reliefBias = math.max(0.0, otherInjury - legInjury)
 	local leadScale = if legInjury > 0.0 then (1.0 - legInjury * 0.78) else (1.0 + reliefBias * 0.16)
@@ -165,19 +199,24 @@ function ProceduralFootIK:_updateLegFoothold(
 		else Vector3.zero
 
 	local function keepOnOwnSide(xz: Vector3): Vector3
-		local minSide = 0.35 * scale
+		local minSide = hipHalfWidth * 0.85
 		local side = (xz - rootPos):Dot(rightFlat) * leg.SideSign
 		return if side < minSide then xz + rightFlat * (leg.SideSign * (minSide - side)) else xz
 	end
 
 	local restXZ = rootPos + (rightFlat * (leg.SideSign * stanceHalfWidth)) + idleUnloadBias
-	local idealXZ = restXZ + leadVec + slopeBias
-	local groundPos, groundNormal, hitFloor = self:_sampleFoothold(idealXZ, rootPos.Y)
+	local idealXZ = restXZ + leadVec + slopeBias + captureBias
+	local groundPos, groundNormal = self:_sampleFoothold(idealXZ, rootPos.Y)
 
-	if not isGrounded or not hitFloor then
+	-- A missed ray while the Humanoid stands (ledge, odd collision) keeps the leg at standing height
+	if not isGrounded then
 		leg.IsStepping = false
 		leg.StepProgress = 0.0
-		local airTarget = restXZ - Vector3.new(0.0, 2.2 * scale, 0.0)
+		local hipDrop = self.RootAttach0.Position.Y - self.RootAttach1.Position.Y + leg.HipAttach0.Position.Y
+		local hangLength = (leg.ThighLength + leg.ShinLength) * AIR_LEG_EXTENSION + leg.SoleOffset
+		local airTarget = restXZ + Vector3.new(0.0, hipDrop - hangLength, 0.0)
+		-- Carry the target with the body, or a fast fall leaves the feet behind and folds the knees
+		leg.PlantedPos += self.RootPart.AssemblyLinearVelocity * dt
 		leg.PlantedPos = leg.PlantedPos:Lerp(airTarget, 1.0 - math.exp(-10.0 * dt))
 		leg.PlantedNormal = Vector3.yAxis
 		leg.Initialized = false
@@ -306,12 +345,19 @@ function ProceduralFootIK:Step(
 	danger: number,
 	downhillDir: Vector3,
 	slopeAngleDeg: number,
-	limpProfile: LimpStepProfile?
+	limpProfile: LimpStepProfile?,
+	captureOffset: Vector3?
 ): LegIKTransforms
 	local leftInjury = if limpProfile then math.clamp(limpProfile.LeftInjury, 0.0, 1.0) else 0.0
 	local rightInjury = if limpProfile then math.clamp(limpProfile.RightInjury, 0.0, 1.0) else 0.0
 	local jitterScale = if limpProfile then math.clamp(limpProfile.JitterScale, 0.0, 1.0) else 1.0
 	self:GetLegScale()
+
+	-- Reach toward the point where a planted foot would stop the fall
+	local captureBias = Vector3.zero
+	if captureOffset and captureOffset.Magnitude > 0.05 then
+		captureBias = captureOffset.Unit * math.min(captureOffset.Magnitude * 0.35, 0.55 * self.LiveLegScale)
+	end
 
 	local rootCF = self.RootPart.CFrame
 	local rootPos = rootCF.Position
@@ -337,7 +383,8 @@ function ProceduralFootIK:Step(
 		slopeAngleDeg,
 		leftInjury,
 		rightInjury,
-		jitterScale
+		jitterScale,
+		captureBias
 	)
 
 	local rightAnkleTarget, rightNormal, rightPlanted = self:_updateLegFoothold(
@@ -354,7 +401,8 @@ function ProceduralFootIK:Step(
 		slopeAngleDeg,
 		rightInjury,
 		leftInjury,
-		jitterScale
+		jitterScale,
+		captureBias
 	)
 
 	local leftSwingArc = if self.LeftLeg.IsStepping then math.sin(self.LeftLeg.StepProgress * math.pi) else 0.0

@@ -45,15 +45,6 @@ local REGEN_IDLE_DELAY_SEC = 14.0
 local REGEN_PER_SEC = 18.0
 local ACID_GRAVITY = 32.0
 
-local VISOR_IDLE = Color3.fromRGB(255, 168, 54)
-local VISOR_GOLIATH_IDLE = Color3.fromRGB(255, 130, 32)
-local VISOR_GOLIATH_MAGMA = Color3.fromRGB(255, 84, 18)
-local VISOR_WENDIGO_IDLE = Color3.fromRGB(230, 38, 34)
-local VISOR_WENDIGO_OVERDRIVE = Color3.fromRGB(255, 78, 22)
-local VISOR_MELEE = Color3.fromRGB(255, 42, 56)
-local VISOR_SHRIEK = Color3.fromRGB(255, 118, 24)
-local VISOR_SPIT = Color3.fromRGB(148, 248, 56)
-local VISOR_DEAD = Color3.fromRGB(52, 56, 62)
 
 
 local SHELTER_BUFFER_STUDS = 7.5
@@ -71,15 +62,6 @@ local WorldHelpers = {
 	REGEN_IDLE_DELAY_SEC = REGEN_IDLE_DELAY_SEC,
 	REGEN_PER_SEC = REGEN_PER_SEC,
 	ACID_GRAVITY = ACID_GRAVITY,
-	VISOR_IDLE = VISOR_IDLE,
-	VISOR_GOLIATH_IDLE = VISOR_GOLIATH_IDLE,
-	VISOR_GOLIATH_MAGMA = VISOR_GOLIATH_MAGMA,
-	VISOR_WENDIGO_IDLE = VISOR_WENDIGO_IDLE,
-	VISOR_WENDIGO_OVERDRIVE = VISOR_WENDIGO_OVERDRIVE,
-	VISOR_MELEE = VISOR_MELEE,
-	VISOR_SHRIEK = VISOR_SHRIEK,
-	VISOR_SPIT = VISOR_SPIT,
-	VISOR_DEAD = VISOR_DEAD,
 }
 
 function WorldHelpers.bind(state: ServiceState)
@@ -327,6 +309,9 @@ local function isValidPlayerTarget(player: Player?, allowSafeShelter: boolean?):
 	if not char or not char:IsDescendantOf(Workspace) then
 		return false, nil
 	end
+	if LimbHealthService.IsCreative(char) then
+		return false, nil
+	end
 	local hum = char:FindFirstChildOfClass("Humanoid")
 	if not hum or hum.Health <= 0 then
 		return false, nil
@@ -345,15 +330,18 @@ local function isValidPlayerTarget(player: Player?, allowSafeShelter: boolean?):
 end
 
 local function isSpineCoreBroken(rt: MonsterRuntime): boolean
-	local sc = rt.Components.SpineCore
-	if sc and sc.Broken then
-		return true
+	-- Cores never set Broken, because a shattered core still has to take crits
+	local core = rt.Components.SpineCore or rt.Components.ReactorCore
+	return core ~= nil and core.Hp <= 0.0
+end
+
+-- Only blind hunters carry an AcousticCrest, so sighted species keep their full senses
+local function getSenseMult(slot: Types.MonsterSlot): number
+	local rig = slot.Rig
+	if rig and rig.Model:GetAttribute("Deafened") == true then
+		return MonsterConfig.DeafenedSenseMult
 	end
-	local rc = rt.Components.ReactorCore
-	if rc and rc.Broken then
-		return true
-	end
-	return false
+	return 1.0
 end
 
 local function isShoulderPlateBroken(rt: MonsterRuntime, isLeft: boolean): boolean
@@ -375,6 +363,7 @@ end
 		isValidPlayerTarget = isValidPlayerTarget,
 		isSpineCoreBroken = isSpineCoreBroken,
 		isShoulderPlateBroken = isShoulderPlateBroken,
+		getSenseMult = getSenseMult,
 	}
 end
 

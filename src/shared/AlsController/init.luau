@@ -12,6 +12,7 @@ local AnimationRig = require(script:WaitForChild('AnimationRig'))
 local TerrainSensor = require(script:WaitForChild('TerrainSensor'))
 local LocomotionStep = require(script:WaitForChild('LocomotionStep'))
 local ClipMixer = require(script:WaitForChild('ClipMixer'))
+local ClimbGuard = require(script:WaitForChild('ClimbGuard'))
 
 local STANCE_TRANSITIONS = {
 	['Stand->Crouch'] = 'Stance_StandToCrouch',
@@ -39,6 +40,7 @@ function ALSController.new(character)
 	self.prone = false
 	self.prevStance = 'Stand'
 	self._syncingStance = false
+	self.keyboardSprinting = false
 	self.sprinting = false
 	self.destroyed = false
 	character:SetAttribute('SurvivalIsWalkToggled', false)
@@ -75,6 +77,7 @@ function ALSController.new(character)
 	self.lastSteerDir = Vector3.zero
 	self.lastSteerSpeed = 0
 	self.braking = false
+	self.blockedTime = 0
 	self.brakeDir = Vector3.zero
 	self.brakeSpeed = 0
 	self.brakeDecelRate = 8.0
@@ -156,6 +159,7 @@ function ALSController:setStance(nextStance, playTransition)
 	self.crouching = (target == 'Crouch')
 	self.prone = (target == 'Prone')
 	if target ~= 'Stand' then
+		self.keyboardSprinting = false
 		self.sprinting = false
 	end
 	if self.humanoid and self.humanoid.Parent then
@@ -189,6 +193,20 @@ local function isRagdollBlockingAls(character: Model): boolean
 	if character:GetAttribute('RagdollStaggering') == true then
 		return true
 	end
+	if character:GetAttribute('ActiveRagdollRecovering') == true then
+		return true
+	end
+	if character:GetAttribute('ActiveIsCrawling') == true then
+		return true
+	end
+	local activeLimp = character:GetAttribute('ActiveLimpSide')
+	if type(activeLimp) == 'string' and activeLimp ~= '' and activeLimp ~= 'None' then
+		return true
+	end
+	local simLimp = character:GetAttribute('ActiveSimulatedLimp')
+	if type(simLimp) == 'string' and simLimp ~= '' and simLimp ~= 'None' then
+		return true
+	end
 	local downed = character:GetAttribute('SurvivalDownedState')
 	if type(downed) == 'string' and downed ~= '' and downed ~= 'None' then
 		return true
@@ -220,7 +238,8 @@ function ALSController:bindEvents()
 	table.insert(self.conns, UserInputService.InputBegan:Connect(function(input, processed)
 		if processed or self.destroyed then return end
 		local plr = Players.LocalPlayer
-		if plr ~= nil and plr:GetAttribute('ShdTerminalOpen') == true then return end
+		if plr ~= nil and (plr:GetAttribute('ShdTerminalOpen') == true or plr:GetAttribute('IsInVehicle') == true or plr:GetAttribute('IsDrivingVehicle') == true or plr:GetAttribute('ShdDownedMenuOpen') == true) then return end
+		if self.humanoid.SeatPart ~= nil then return end
 		if input.KeyCode == Enum.KeyCode.Z then
 			if self.paused or isRagdollBlockingAls(self.character) then return end
 			self:setStance(if self.crouching then 'Stand' else 'Crouch', true)
@@ -229,6 +248,7 @@ function ALSController:bindEvents()
 			self:setStance(if self.prone then 'Stand' else 'Prone', true)
 		elseif input.KeyCode == Enum.KeyCode.LeftShift then
 			if not self.crouching and not self.prone then
+				self.keyboardSprinting = true
 				self.sprinting = true
 			end
 		end
@@ -250,7 +270,7 @@ function ALSController:bindEvents()
 
 	table.insert(self.conns, UserInputService.InputEnded:Connect(function(input)
 		if input.KeyCode == Enum.KeyCode.LeftShift then
-			self.sprinting = false
+			self.keyboardSprinting = false
 		end
 	end))
 
@@ -271,13 +291,17 @@ function ALSController:step(dt)
 	if self.destroyed or not self.character.Parent or self.humanoid.Health <= 0 then
 		return
 	end
-	if isRagdollBlockingAls(self.character) then
+	local isSeatedInVehicle = self.humanoid.Sit
+		or self.humanoid.SeatPart ~= nil
+		or self.character:GetAttribute('IsDrivingVehicle') == true
+	if isRagdollBlockingAls(self.character) or isSeatedInVehicle then
 		if self.crouching or self.prone then
 			self:setStance('Stand', false)
 		end
 		if self.character:GetAttribute('ALSSprinting') == true then
 			self.character:SetAttribute('ALSSprinting', false)
 		end
+		ClimbGuard.release(self)
 		AnimationRig.setPaused(self, true)
 		return
 	elseif self.paused then
@@ -286,12 +310,15 @@ function ALSController:step(dt)
 
 	local plr = Players.LocalPlayer
 	local isAiming = plr ~= nil and plr:GetAttribute('ShdIsAiming') == true
-	local effSprint = self.sprinting and not self.crouching and not self.prone and not isAiming
+	local wantMobileSprint = self.character:GetAttribute('MobileSprintRequested') == true
+	local effSprint = (self.keyboardSprinting or wantMobileSprint) and not self.crouching and not self.prone and not isAiming
+	self.sprinting = effSprint
 	if self.character:GetAttribute('ALSSprinting') ~= effSprint then
 		self.character:SetAttribute('ALSSprinting', effSprint)
 	end
 
 	local stepDt = math.clamp(dt, 1 / 240, 0.1)
+	ClimbGuard.step(self, stepDt)
 	if self.strayCheckUntil and os.clock() < self.strayCheckUntil then
 		local animate = self.character:FindFirstChild('Animate')
 		if animate and animate:IsA('BaseScript') and animate.Enabled then
@@ -320,6 +347,7 @@ end
 
 function ALSController:destroy()
 	self.destroyed = true
+	ClimbGuard.release(self)
 	if self.useCameraLock and self.humanoid and self.humanoid.Parent then
 		self.humanoid.AutoRotate = true
 	end

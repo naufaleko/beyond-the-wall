@@ -6,7 +6,6 @@ local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
@@ -940,7 +939,7 @@ function MonsterFocusClient.new(
 		dSlot.Label.TextTransparency = 0.0
 		dSlot.Label.TextStrokeTransparency = 0.20
 		local tag = OUTCOME_TAGS[outcome] or ""
-		dSlot.Label.Text = if tag ~= "" then string.format("%d // %s", damage, tag) else tostring(damage)
+		dSlot.Label.Text = if tag ~= "" then string.format("%d %s", damage, tag) else tostring(damage)
 		dSlot.Bill.Enabled = true
 	end
 
@@ -1137,17 +1136,7 @@ function MonsterFocusClient.new(
 			return
 		end
 		lastPingSfxAt = nowClock
-		local s = Instance.new("Sound")
-		s.SoundId = "rbxasset://sounds/electronicpingshort.wav"
-		s.Volume = if isThreat then 0.36 else 0.24
-		s.PlaybackSpeed = if isThreat then 1.48 else 1.88
-		s.Parent = SoundService
-		s:Play()
-		task.delay(1.2, function()
-			if s.Parent then
-				s:Destroy()
-			end
-		end)
+		SwordAudioClient.PlayFocusDetectPing(isThreat)
 	end
 
 	local function resolveStyleForComponentKind(kind: string): HighlightStyleSpec?
@@ -1275,7 +1264,7 @@ function MonsterFocusClient.new(
 					then "CORE!"
 					elseif typeof(armIntact) == "number" and armIntact > 0 then string.format("ARM %d", math.floor(armIntact))
 					else "WEAKPOINT"
-				br.Tag.Text = string.format("PULSE // %dm | %s", meters, weakSuffix)
+				br.Tag.Text = string.format("SCAN %dm | %s", meters, weakSuffix)
 
 				local candParts: { { Part: BasePart, Kind: string, Prio: number } } = {}
 				for _, desc in entry.Model:GetDescendants() do
@@ -1431,18 +1420,6 @@ function MonsterFocusClient.new(
 
 	local function triggerScanInternal(): boolean
 		local now = os.clock()
-		-- Temporary test toggle: pressing C while active turns Focus Scan OFF immediately
-		if now < scanActiveUntil then
-			scanActiveUntil = 0.0
-			scanCooldownUntil = 0.0
-			localPlayer:SetAttribute("ShdFocusScanActiveUntil", 0.0)
-			localPlayer:SetAttribute("ShdFocusScanCooldownUntil", 0.0)
-			stopContourWave(true)
-			setFocusGrading(false, false)
-			hideAllTrackDots()
-			clearAllHighlights(false)
-			return false
-		end
 		if now < scanCooldownUntil then
 			return false
 		end
@@ -1455,8 +1432,8 @@ function MonsterFocusClient.new(
 			return false
 		end
 
-		scanActiveUntil = now + 60.0
-		scanCooldownUntil = scanActiveUntil + 0.5
+		scanActiveUntil = now + MonsterConfig.FocusScanDurationSec
+		scanCooldownUntil = scanActiveUntil + MonsterConfig.FocusScanCooldownSec
 
 		if onLocalScan then
 			onLocalScan()
@@ -1548,9 +1525,9 @@ function MonsterFocusClient.new(
 						if outcome == "Deflect" then
 							SwordAudioClient.PlayMonsterDeflect(pos, hitWeaponId)
 						elseif outcome == "Crit" then
-							SwordAudioClient.PlayMonsterWeakpointCrit(pos)
+							SwordAudioClient.PlayMonsterWeakpointCrit(pos, speciesId)
 						elseif outcome == "Body" then
-							SwordAudioClient.PlayMonsterBodyHit(pos, hitWeaponId)
+							SwordAudioClient.PlayMonsterBodyHit(pos, hitWeaponId, speciesId)
 						end
 					end
 				end
@@ -1572,10 +1549,10 @@ function MonsterFocusClient.new(
 				SwordAudioClient.PlayMonsterTelegraph(pos, atkKind, speciesId)
 			elseif kind == "Aggro" and pos then
 				local explicitSpecies = if typeof(a3) == "string" then a3 :: string else speciesId
-				SwordAudioClient.PlayMonsterAggro(pos, explicitSpecies)
+				SwordAudioClient.PlayMonsterAggro(pos, explicitSpecies, model)
 			elseif kind == "AttackImpact" and pos then
 				local impactKind = if typeof(a3) == "string" then a3 :: string else "BiteSnap"
-				SwordAudioClient.PlayMonsterAttackImpact(pos, impactKind)
+				SwordAudioClient.PlayMonsterAttackImpact(pos, impactKind, speciesId)
 			elseif kind == "AcidSpit" and pos then
 				SwordAudioClient.PlayMonsterAcidSpit(pos)
 			elseif kind == "AcidSplash" and pos then

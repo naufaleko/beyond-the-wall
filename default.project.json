@@ -20,6 +20,9 @@
       "$ignoreUnknownInstances": true,
       "Shared": {
         "$path": "src/shared"
+      },
+      "SinanjayaNaturePack": {
+        "$path": "assets/roblox/sinanjaya_nature/Sinanjaya_ForestCurated.rbxmx"
       }
     },
     "ServerScriptService": {

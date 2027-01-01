@@ -1,0 +1,482 @@
+--!strict
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local SurvivalShared = Shared:WaitForChild("survival")
+local EndingConfig = require(SurvivalShared:WaitForChild("EndingConfig"))
+local SurvivalRemotes = require(SurvivalShared:WaitForChild("SurvivalRemotes"))
+
+local MissionService = require(script.Parent:WaitForChild("MissionService"))
+local MonsterAiService = require(script.Parent:WaitForChild("MonsterAiService"))
+
+type FinalePhase = EndingConfig.FinalePhase
+type EndingEventPayload = EndingConfig.EndingEventPayload
+
+local EndingService = {}
+
+local started = false
+local currentPhase: FinalePhase = "Idle"
+local beaconPos = Vector3.new(EndingConfig.BeaconXZ.X, 40.0, EndingConfig.BeaconXZ.Y)
+local beaconModel: Model? = nil
+local beaconPrompt: ProximityPrompt? = nil
+local beaconBeamPart: BasePart? = nil
+local activeHeliModel: Model? = nil
+local heliAnimConn: RBXScriptConnection? = nil
+
+local eventRemote: RemoteEvent? = nil
+local actionRemote: RemoteEvent? = nil
+local toastRemote: RemoteEvent? = nil
+local rewardXpCallback: ((player: Player, breakerXp: number, scoutXp: number) -> ())? = nil
+
+local function sendToast(player: Player, category: string, message: string)
+	if toastRemote and player.Parent then
+		toastRemote:FireClient(player, category, message)
+	end
+end
+
+local function sampleGroundY(x: number, z: number): number
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { Workspace.Terrain }
+	local hit = Workspace:Raycast(Vector3.new(x, 600.0, z), Vector3.new(0, -1200.0, 0), params)
+	if hit then
+		return hit.Position.Y
+	end
+	return 24.0
+end
+
+local function collectNearbyParticipants(): { Player }
+	local list: { Player } = {}
+	for _, plr in Players:GetPlayers() do
+		local char = plr.Character
+		local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
+		if hrp and hrp:IsA("BasePart") then
+			if (hrp.Position - beaconPos).Magnitude <= EndingConfig.ParticipationRadiusStuds then
+				table.insert(list, plr)
+			end
+		end
+	end
+	return list
+end
+
+local function broadcastToParticipants(participants: { Player }, payload: EndingEventPayload)
+	if not eventRemote then
+		return
+	end
+	for _, plr in participants do
+		if plr.Parent then
+			eventRemote:FireClient(plr, payload)
+		end
+	end
+end
+
+local function cleanupHeli()
+	if heliAnimConn then
+		heliAnimConn:Disconnect()
+		heliAnimConn = nil
+	end
+	if activeHeliModel and activeHeliModel.Parent then
+		activeHeliModel:Destroy()
+	end
+	activeHeliModel = nil
+end
+
+-- Builds a stylized tactical SHD Extraction Helicopter model with spinning main & tail rotors + searchlights.
+local function createExtractionHeli(startPos: Vector3): (Model, BasePart, BasePart)
+	local model = Instance.new("Model")
+	model.Name = "ShdExtractionHeli"
+
+	local fuselage = Instance.new("Part")
+	fuselage.Name = "Fuselage"
+	fuselage.Size = Vector3.new(7.5, 5.2, 16.0)
+	fuselage.Color = Color3.fromRGB(28, 34, 42)
+	fuselage.Material = Enum.Material.Metal
+	fuselage.Anchored = true
+	fuselage.CanCollide = false
+	fuselage.CFrame = CFrame.new(startPos)
+	fuselage.Parent = model
+
+	local cockpit = Instance.new("Part")
+	cockpit.Name = "CockpitGlass"
+	cockpit.Size = Vector3.new(6.6, 3.2, 5.2)
+	cockpit.Color = Color3.fromRGB(48, 178, 224)
+	cockpit.Material = Enum.Material.Glass
+	cockpit.Transparency = 0.25
+	cockpit.Anchored = true
+	cockpit.CanCollide = false
+	cockpit.CFrame = fuselage.CFrame * CFrame.new(0, 0.3, -8.2)
+	cockpit.Parent = model
+
+	local tailBoom = Instance.new("Part")
+	tailBoom.Name = "TailBoom"
+	tailBoom.Size = Vector3.new(2.2, 2.2, 14.0)
+	tailBoom.Color = Color3.fromRGB(24, 30, 38)
+	tailBoom.Material = Enum.Material.Metal
+	tailBoom.Anchored = true
+	tailBoom.CanCollide = false
+	tailBoom.CFrame = fuselage.CFrame * CFrame.new(0, 0.8, 13.5)
+	tailBoom.Parent = model
+
+	local tailFin = Instance.new("Part")
+	tailFin.Name = "TailFin"
+	tailFin.Size = Vector3.new(0.8, 5.4, 3.2)
+	tailFin.Color = Color3.fromRGB(230, 128, 38)
+	tailFin.Material = Enum.Material.Metal
+	tailFin.Anchored = true
+	tailFin.CanCollide = false
+	tailFin.CFrame = fuselage.CFrame * CFrame.new(0, 2.8, 20.0)
+	tailFin.Parent = model
+
+	for _, side in { -1, 1 } do
+		local skid = Instance.new("Part")
+		skid.Name = "LandingSkid"
+		skid.Size = Vector3.new(0.65, 0.65, 13.0)
+		skid.Color = Color3.fromRGB(46, 52, 60)
+		skid.Material = Enum.Material.Metal
+		skid.Anchored = true
+		skid.CanCollide = false
+		skid.CFrame = fuselage.CFrame * CFrame.new(side * 3.8, -3.6, -0.5)
+		skid.Parent = model
+	end
+
+	local mainRotor = Instance.new("Part")
+	mainRotor.Name = "MainRotor"
+	mainRotor.Size = Vector3.new(28.0, 0.35, 1.4)
+	mainRotor.Color = Color3.fromRGB(20, 22, 26)
+	mainRotor.Material = Enum.Material.Metal
+	mainRotor.Anchored = true
+	mainRotor.CanCollide = false
+	mainRotor.CFrame = fuselage.CFrame * CFrame.new(0, 3.8, 0)
+	mainRotor.Parent = model
+
+	local tailRotor = Instance.new("Part")
+	tailRotor.Name = "TailRotor"
+	tailRotor.Size = Vector3.new(0.25, 5.2, 0.7)
+	tailRotor.Color = Color3.fromRGB(226, 85, 85)
+	tailRotor.Material = Enum.Material.Neon
+	tailRotor.Anchored = true
+	tailRotor.CanCollide = false
+	tailRotor.CFrame = fuselage.CFrame * CFrame.new(1.1, 2.8, 20.0)
+	tailRotor.Parent = model
+
+	local searchLight = Instance.new("SpotLight")
+	searchLight.Face = Enum.NormalId.Bottom
+	searchLight.Angle = 55
+	searchLight.Range = 95
+	searchLight.Brightness = 6
+	searchLight.Color = Color3.fromRGB(255, 224, 168)
+	searchLight.Parent = fuselage
+
+	local strobe = Instance.new("PointLight")
+	strobe.Color = Color3.fromRGB(56, 189, 248)
+	strobe.Range = 36
+	strobe.Brightness = 4
+	strobe.Parent = cockpit
+
+	model.PrimaryPart = fuselage
+	model.Parent = Workspace
+	return model, mainRotor, tailRotor
+end
+
+local function moveHeliRig(heli: Model, targetCF: CFrame, mainRotor: BasePart, tailRotor: BasePart, rotorAngle: number)
+	local oldCF = heli:GetPivot()
+	heli:PivotTo(targetCF)
+	-- Spin rotors smoothly around their local axes after pivot update.
+	mainRotor.CFrame = targetCF * CFrame.new(0, 3.8, 0) * CFrame.Angles(0, rotorAngle, 0)
+	tailRotor.CFrame = targetCF * CFrame.new(1.1, 2.8, 20.0) * CFrame.Angles(rotorAngle * 1.8, 0, 0)
+	local _ = oldCF
+end
+
+local function startCinematicExtraction(participants: { Player }, heli: Model, mainRotor: BasePart, tailRotor: BasePart)
+	currentPhase = "CinematicEnding"
+	local survivorNames: { string } = {}
+	for _, plr in participants do
+		if plr.Parent then
+			table.insert(survivorNames, plr.DisplayName)
+			MissionService.SetEndingCompleted(plr, true)
+			plr:SetAttribute(EndingConfig.TitleAttribute, EndingConfig.RewardTitle)
+			if rewardXpCallback then
+				rewardXpCallback(plr, EndingConfig.RewardBreakerXp, EndingConfig.RewardScoutXp)
+			end
+		end
+	end
+
+	local padCF = CFrame.new(beaconPos + Vector3.new(0, 14.0, 0))
+	local liftStart = os.clock()
+	local rotorAngle = 0.0
+
+	if heliAnimConn then
+		heliAnimConn:Disconnect()
+	end
+	heliAnimConn = RunService.Heartbeat:Connect(function(dt: number)
+		if not heli.Parent then
+			return
+		end
+		rotorAngle += dt * 24.0
+		local elapsed = os.clock() - liftStart
+		local u = math.clamp(elapsed / EndingConfig.CinematicDurationSec, 0, 1)
+		local ease = u * u
+		local liftPos = padCF.Position + Vector3.new(ease * 70.0, ease * 150.0, ease * 110.0)
+		local pitch = math.rad(-14.0 * math.min(1.0, u * 2.0))
+		local yaw = math.rad(28.0 * ease)
+		moveHeliRig(heli, CFrame.new(liftPos) * CFrame.Angles(pitch, yaw, 0), mainRotor, tailRotor, rotorAngle)
+	end)
+
+	broadcastToParticipants(participants, {
+		Phase = "CinematicEnding",
+		BeaconPos = beaconPos,
+		HeliPos = padCF.Position,
+		RadioLine = "EVAC-01: ALL AGENTS ABOARD. LIFTING OFF FROM GROUND ZERO.",
+		Survivors = survivorNames,
+		TitleReward = EndingConfig.RewardTitle,
+		XpReward = EndingConfig.RewardBreakerXp + EndingConfig.RewardScoutXp,
+	})
+
+	task.delay(EndingConfig.CinematicDurationSec + 2.0, function()
+		cleanupHeli()
+		currentPhase = "Cooldown"
+		task.delay(EndingConfig.FinaleCooldownSec, function()
+			currentPhase = "Idle"
+			if beaconPrompt then
+				beaconPrompt.Enabled = true
+				beaconPrompt.ActionText = "Activate Extraction Beacon"
+			end
+			if beaconBeamPart then
+				beaconBeamPart.Color = Color3.fromRGB(235, 118, 36)
+			end
+		end)
+	end)
+end
+
+local function launchExtractionHeli(participants: { Player })
+	currentPhase = "ExtractionIncoming"
+	if beaconBeamPart then
+		beaconBeamPart.Color = Color3.fromRGB(67, 176, 122)
+	end
+
+	local startPos = beaconPos + Vector3.new(-110.0, 165.0, -90.0)
+	local padPos = beaconPos + Vector3.new(0, 14.0, 0)
+	local heli, mainRotor, tailRotor = createExtractionHeli(startPos)
+	activeHeliModel = heli
+
+	broadcastToParticipants(participants, {
+		Phase = "ExtractionIncoming",
+		BeaconPos = beaconPos,
+		HeliPos = padPos,
+		RadioLine = "APEX NEUTRALIZED! EVAC-01 ON FINAL APPROACH. HOLD GROUND ZERO!",
+	})
+
+	local t0 = os.clock()
+	local rotorAngle = 0.0
+	local touchedDown = false
+	heliAnimConn = RunService.Heartbeat:Connect(function(dt: number)
+		if not heli.Parent then
+			return
+		end
+		rotorAngle += dt * 22.0
+		local elapsed = os.clock() - t0
+		local u = math.clamp(elapsed / EndingConfig.HeliDescendDurationSec, 0, 1)
+		local easeOut = 1.0 - (1.0 - u) * (1.0 - u)
+		local curPos = startPos:Lerp(padPos, easeOut) + Vector3.new(0, math.sin(elapsed * 2.2) * 0.6 * (1 - u), 0)
+		local yaw = math.rad((1 - easeOut) * 35.0)
+		local pitch = math.rad(10.0 * (1 - easeOut))
+		moveHeliRig(heli, CFrame.new(curPos) * CFrame.Angles(pitch, yaw, 0), mainRotor, tailRotor, rotorAngle)
+
+		if u >= 1.0 and not touchedDown then
+			touchedDown = true
+			task.delay(EndingConfig.HeliBoardWaitSec, function()
+				local latestParticipants = collectNearbyParticipants()
+				if #latestParticipants == 0 then
+					latestParticipants = participants
+				end
+				startCinematicExtraction(latestParticipants, heli, mainRotor, tailRotor)
+			end)
+		end
+	end)
+end
+
+local function findActiveApexBoss(): Model?
+	for _, child in Workspace:GetChildren() do
+		if child:IsA("Model") and child:GetAttribute("IsMonster") == true then
+			local sp = child:GetAttribute("MonsterSpecies")
+			if sp == EndingConfig.ApexBossSpecies and child:GetAttribute("MonsterAlive") ~= false then
+				return child
+			end
+		end
+	end
+	return nil
+end
+
+local function startFinaleSequence(initiator: Player)
+	if currentPhase ~= "Idle" then
+		sendToast(initiator, "Info", "Ground Zero Extraction sequence is already in progress.")
+		return
+	end
+	if MissionService.GetUnlockedRings(initiator) < EndingConfig.RequiredUnlockedRings then
+		sendToast(
+			initiator,
+			"Danger",
+			"Complete Ring 1, Ring 2, and Ring 3 missions first to decrypt the Extraction Beacon."
+		)
+		return
+	end
+
+	currentPhase = "BossFight"
+	if beaconPrompt then
+		beaconPrompt.Enabled = false
+	end
+	if beaconBeamPart then
+		beaconBeamPart.Color = Color3.fromRGB(226, 62, 62)
+	end
+
+	local participants = collectNearbyParticipants()
+	if not table.find(participants, initiator) then
+		table.insert(participants, initiator)
+	end
+
+	broadcastToParticipants(participants, {
+		Phase = "BossFight",
+		BeaconPos = beaconPos,
+		BossName = EndingConfig.ApexBossDisplayName,
+		RadioLine = "SIGNAL LOCKED! APEX CINDER GOLIATH INBOUND. DEFEAT IT TO CLEAR EVAC AIRSPACE!",
+	})
+
+	-- Spawn Apex Boss near the Ground Zero Beacon
+	local bossSpawnPos = beaconPos + Vector3.new(0, 4.0, -34.0)
+	pcall(function()
+		MonsterAiService.SpawnDevMonster(EndingConfig.ApexBossSpecies, bossSpawnPos, 0, "LiveAI")
+	end)
+
+	task.spawn(function()
+		task.wait(1.0)
+		local boss = findActiveApexBoss()
+		if not boss then
+			-- Fallback if boss could not spawn: hold brief tension then call in EVAC-01.
+			task.wait(6.0)
+			launchExtractionHeli(participants)
+			return
+		end
+
+		local startWait = os.clock()
+		while currentPhase == "BossFight" do
+			if not boss.Parent or boss:GetAttribute("MonsterAlive") == false then
+				break
+			end
+			local hum = boss:FindFirstChildOfClass("Humanoid")
+			if hum and hum.Health <= 0 then
+				break
+			end
+			-- Safety timeout (10 minutes) so server finale state never deadlocks
+			if os.clock() - startWait > 600.0 then
+				break
+			end
+			task.wait(0.5)
+		end
+
+		if currentPhase == "BossFight" then
+			local survivors = collectNearbyParticipants()
+			if #survivors == 0 then
+				survivors = participants
+			end
+			launchExtractionHeli(survivors)
+		end
+	end)
+end
+
+local function buildExtractionBeacon()
+	if beaconModel and beaconModel.Parent then
+		return
+	end
+	local gy = sampleGroundY(EndingConfig.BeaconXZ.X, EndingConfig.BeaconXZ.Y)
+	beaconPos = Vector3.new(EndingConfig.BeaconXZ.X, gy, EndingConfig.BeaconXZ.Y)
+
+	local model = Instance.new("Model")
+	model.Name = "GroundZeroExtractionBeacon"
+
+	local base = Instance.new("Part")
+	base.Name = "BeaconPad"
+	base.Size = Vector3.new(10.0, 1.2, 10.0)
+	base.Color = Color3.fromRGB(30, 36, 44)
+	base.Material = Enum.Material.Metal
+	base.Anchored = true
+	base.CFrame = CFrame.new(beaconPos + Vector3.new(0, 0.6, 0))
+	base.Parent = model
+
+	local pylon = Instance.new("Part")
+	pylon.Name = "BeaconCore"
+	pylon.Size = Vector3.new(2.2, 7.5, 2.2)
+	pylon.Color = Color3.fromRGB(235, 118, 36)
+	pylon.Material = Enum.Material.Neon
+	pylon.Anchored = true
+	pylon.CFrame = CFrame.new(beaconPos + Vector3.new(0, 4.8, 0))
+	pylon.Parent = model
+
+	local beam = Instance.new("Part")
+	beam.Name = "BeaconSkyBeam"
+	beam.Size = Vector3.new(1.2, 240.0, 1.2)
+	beam.Color = Color3.fromRGB(235, 118, 36)
+	beam.Material = Enum.Material.Neon
+	beam.Transparency = 0.58
+	beam.Anchored = true
+	beam.CanCollide = false
+	beam.CanQuery = false
+	beam.CFrame = CFrame.new(beaconPos + Vector3.new(0, 124.0, 0))
+	beam.Parent = model
+	beaconBeamPart = beam
+
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "ExtractionBeaconPrompt"
+	prompt.ActionText = "Activate Extraction Beacon"
+	prompt.ObjectText = "GROUND ZERO FINALE"
+	prompt.HoldDuration = 1.2
+	prompt.MaxActivationDistance = 14
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = pylon
+	beaconPrompt = prompt
+
+	prompt.Triggered:Connect(function(player: Player)
+		startFinaleSequence(player)
+	end)
+
+	model.PrimaryPart = base
+	model.Parent = Workspace
+	beaconModel = model
+end
+
+function EndingService.SetRewardXpCallback(fn: (player: Player, breakerXp: number, scoutXp: number) -> ())
+	rewardXpCallback = fn
+end
+
+function EndingService.Start()
+	if started then
+		return
+	end
+	started = true
+
+	local survRemotes = SurvivalRemotes.EnsureServerRemotes()
+	toastRemote = survRemotes.SurvivalToast
+	local ev, act = EndingConfig.EnsureRemotes(survRemotes.Folder)
+	eventRemote = ev
+	actionRemote = act
+
+	task.defer(buildExtractionBeacon)
+
+	act.OnServerEvent:Connect(function(player: Player, cmd: unknown)
+		if cmd == "ReturnToShelter" then
+			-- Optional post-ending free-roam return to Safe Shelter without anchoring HRP.
+			local char = player.Character
+			if char and char.Parent then
+				local spawn = Workspace:FindFirstChildOfClass("SpawnLocation")
+				if spawn then
+					char:PivotTo(spawn.CFrame + Vector3.new(0, 4.0, 0))
+				end
+			end
+		end
+	end)
+end
+
+return EndingService

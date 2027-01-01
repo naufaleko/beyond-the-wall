@@ -12,6 +12,7 @@ LegSolver.RAY_ORIGIN_ABOVE_ROOT = 1.6
 LegSolver.RAY_CAST_DIST = 7.2
 LegSolver.RAY_FALLBACK_BELOW_ROOT = 2.6
 LegSolver.TELEPORT_RESET_DIST = 6.0
+local SUPPORT_TOLERANCE = 0.5
 
 function LegSolver.buildFlatBasis(cf: CFrame): (Vector3, Vector3)
 	local rightFlat = Vector3.new(cf.RightVector.X, 0.0, cf.RightVector.Z)
@@ -100,15 +101,66 @@ function LegSolver.buildLegChain(character: Model, side: "Left" | "Right"): LegC
 	}
 end
 
--- Skip invisible hitboxes and non-collidable VFX parts so feet never plant on hidden geometry
-function LegSolver.raycastSolidFloor(origin: Vector3, maxDist: number, rayParams: RaycastParams): RaycastResult?
-	local curOrigin = origin
-	local remaining = maxDist
-	for _ = 1, 3 do
-		if remaining <= 0.05 then
-			break
+local draggedBodies: { Model } = {}
+local draggedVersion = 0
+local draggedScanAt = -1.0
+local DRAGGED_SCAN_INTERVAL = 0.15
+
+-- Every body currently being dragged. One scan is shared by all characters so each leg solver stays cheap.
+local function getDraggedBodies(): ({ Model }, number)
+	local now = os.clock()
+	if now - draggedScanAt < DRAGGED_SCAN_INTERVAL then
+		return draggedBodies, draggedVersion
+	end
+	draggedScanAt = now
+	local found: { Model } = {}
+	for _, child in workspace:GetChildren() do
+		if child:IsA("Model") then
+			local carriedBy = child:GetAttribute("SurvivalBeingCarriedBy")
+			if typeof(carriedBy) == "string" and carriedBy ~= "" then
+				table.insert(found, child)
+			end
 		end
-		local hit = Workspace:Raycast(curOrigin, Vector3.new(0.0, -remaining, 0.0), rayParams)
+	end
+	local changed = #found ~= #draggedBodies
+	for idx, body in found do
+		changed = changed or draggedBodies[idx] ~= body
+	end
+	if changed then
+		draggedBodies = found
+		draggedVersion += 1
+	end
+	return draggedBodies, draggedVersion
+end
+
+-- Feet must never treat a dragged body as floor. Returns the version to pass back on the next call.
+function LegSolver.filterDraggedBodies(rayParams: RaycastParams, character: Model, seenVersion: number): number
+	local bodies, version = getDraggedBodies()
+	if version == seenVersion then
+		return seenVersion
+	end
+	local filters: { Instance } = { character }
+	for _, body in bodies do
+		if body ~= character then
+			table.insert(filters, body)
+		end
+	end
+	rayParams.FilterDescendantsInstances = filters
+	return version
+end
+
+-- Faded or invisible parts are usually hitboxes, so prefer a visible floor below them.
+-- They still count when the Humanoid itself is standing on them (supportY) or nothing else is there.
+function LegSolver.raycastSolidFloor(
+	origin: Vector3,
+	maxDist: number,
+	rayParams: RaycastParams,
+	supportY: number?
+): RaycastResult?
+	local params = rayParams
+	local fadedHit: RaycastResult? = nil
+	for _ = 1, 4 do
+		local hit = Workspace:Raycast(origin, Vector3.new(0.0, -maxDist, 0.0), params)
 		if not hit then
 			break
 		end
@@ -116,11 +168,23 @@ function LegSolver.raycastSolidFloor(origin: Vector3, maxDist: number, rayParams
 		if inst == Workspace.Terrain or (inst.CanCollide and inst.Transparency < 0.8) then
 			return hit
 		end
-		local stepDown = (curOrigin.Y - hit.Position.Y) + 0.05
-		curOrigin = Vector3.new(origin.X, hit.Position.Y - 0.05, origin.Z)
-		remaining -= stepDown
+		if inst.CanCollide then
+			if supportY and math.abs(hit.Position.Y - supportY) <= SUPPORT_TOLERANCE then
+				return hit
+			end
+			fadedHit = hit
+		end
+		-- Exclude the part instead of restarting below it: a ray that starts inside Terrain never hits it
+		local nextParams = RaycastParams.new()
+		nextParams.FilterType = Enum.RaycastFilterType.Exclude
+		nextParams.FilterDescendantsInstances = params.FilterDescendantsInstances
+		nextParams.IgnoreWater = params.IgnoreWater
+		nextParams.RespectCanCollide = params.RespectCanCollide
+		nextParams.CollisionGroup = params.CollisionGroup
+		nextParams:AddToFilter(inst)
+		params = nextParams
 	end
-	return nil
+	return fadedHit
 end
 
 function LegSolver.refreshLegMetrics(leg: LegChain): number
@@ -284,7 +348,7 @@ function LegSolver.sampleEnvironmentGround(
 ): (Vector3, Vector3, boolean, BasePart?)
 	local s = math.max(legScale, 0.5)
 	local origin = Vector3.new(xzPos.X, rootY + LegSolver.RAY_ORIGIN_ABOVE_ROOT * s, xzPos.Z)
-	local hit = LegSolver.raycastSolidFloor(origin, LegSolver.RAY_CAST_DIST * s, rayParams)
+	local hit = LegSolver.raycastSolidFloor(origin, LegSolver.RAY_CAST_DIST * s, rayParams, fallbackY)
 	if hit and hit.Instance.CanCollide and hit.Normal.Y >= 0.45 then
 		local model = hit.Instance:FindFirstAncestorWhichIsA("Model")
 		if not model or model:FindFirstChildOfClass("Humanoid") == nil then

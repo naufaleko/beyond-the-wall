@@ -68,6 +68,30 @@ export type WeaponUpgradeTierDef = {
 	Costs: { [string]: number },
 }
 
+export type WeaponCalibrationId = "Standard" | "Lightweight" | "ArmorCracker" | "Stabilized" | "Overcharged"
+
+export type WeaponCalibrationDef = {
+	Id: WeaponCalibrationId,
+	DisplayName: string,
+	RoleTag: string,
+	ProsLabel: string,
+	ConsLabel: string,
+	DamageMult: number,
+	TearMult: number,
+	ArmorPierceBonus: number,
+	SpeedMult: number,
+	RecoilMultDelta: number,
+	StaminaCostMult: number,
+	WeakpointMult: number,
+	PostureBreakMult: number,
+	MagCapMult: number,
+	SkillPotencyMult: number,
+	SkillCooldownMultDelta: number,
+	GoldCost: number,
+	ArtisanXp: number,
+	Costs: { [string]: number },
+}
+
 local WorkbenchConfig = {}
 
 -- Workspace folder & remote names (self-registered under SurvivalSystemRemotes so zero remote-table conflicts occur)
@@ -92,8 +116,6 @@ WorkbenchConfig.CrateVisualOffset = Vector3.new(0.0, 0.96, -0.04)
 WorkbenchConfig.WorkbenchInteractRangeStuds = 13.5
 
 -- Scouting Focus Scan [C], Hold [E] Cache Pry, and Unsecured Salvage Extraction rules
-WorkbenchConfig.MaxUnsecuredItems = 8
-WorkbenchConfig.GearClankItemThreshold = 4
 WorkbenchConfig.GearClankNoiseRadiusStuds = 42.0
 WorkbenchConfig.GearClankIntervalSec = 1.35
 
@@ -172,7 +194,9 @@ WorkbenchConfig.RecipesOrder = table.freeze({
 	"Craft_Halberd",
 	"Craft_Greatsword",
 	"Craft_Warhammer",
+	"Craft_TacticalCombatKnife",
 	"Craft_TacticalHatchet",
+	"Craft_ScrapGreatHammer",
 	"Craft_BlockSMG",
 	"Craft_BlockShotgun",
 	"Craft_FrontierRifle",
@@ -353,7 +377,7 @@ WorkbenchConfig.Recipes = table.freeze({
 		DisplayName = "Cast Alloy Weapon Blank",
 		Category = "mold",
 		RoleTag = "Stage 2 Mold Cast (Alloy -> Weapon Blank)",
-		Summary = "Pours Smelted Alloy Charge into a precision SHD weapon mold to form a reinforced blade/receiver blank.",
+		Summary = "Pours Smelted Alloy Charge into a precision weapon mold to form a reinforced blade/receiver blank.",
 		OutputLabel = "+1 Cast Alloy Weapon Blank",
 		OutputKind = "GrantMaterial",
 		PermanentHoldForge = false,
@@ -385,20 +409,55 @@ WorkbenchConfig.Recipes = table.freeze({
 			MoltenScrapAlloy_R2 = 1,
 		}),
 	}) :: WorkbenchRecipeDef,
+	Craft_TacticalCombatKnife = table.freeze({
+		Id = "Craft_TacticalCombatKnife",
+		DisplayName = "Tactical Combat Knife",
+		Category = "weapons",
+		RoleTag = "Ultra-Fast Bleed Blade (1.15 Bleed, 1.4x Weakpoint, 0.34s)",
+		Summary = "Stage 3 Forge: Assemble from Smelted Alloy Charge and Distilled Bio-Resin for rapid close-quarters combos and deep arterial bleed.",
+		OutputLabel = "Permanent Weapon Unlock",
+		OutputKind = "UnlockWeapon",
+		PermanentHoldForge = true,
+		TargetWeaponId = "TacticalCombatKnife",
+		ArtisanXp = 40,
+		Costs = table.freeze({
+			MoltenScrapAlloy_R2 = 1,
+			DistilledBioResin_R1 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+
 	Craft_TacticalHatchet = table.freeze({
 		Id = "Craft_TacticalHatchet",
 		DisplayName = "Tactical Hatchet",
 		Category = "weapons",
 		RoleTag = "Fast Tear Blade (24 Tear, 0.44s swing)",
-		Summary = "Short high-velocity breaching axe built to sever Comp_AcidSac and leg tendons cleanly before monsters retaliate.",
+		Summary = "Stage 3 Forge: Assemble from a Cast Alloy Weapon Blank and Distilled Bio-Resin to sever monster components cleanly.",
 		OutputLabel = "Permanent Weapon Unlock",
 		OutputKind = "UnlockWeapon",
 		PermanentHoldForge = true,
 		TargetWeaponId = "TacticalHatchet",
-		ArtisanXp = 45,
+		ArtisanXp = 50,
 		Costs = table.freeze({
-			ScrapReceiver_T1 = 2,
-			StalkerSinew_T1 = 2,
+			MoldedWeaponBlank_R2 = 1,
+			DistilledBioResin_R1 = 1,
+		}),
+	}) :: WorkbenchRecipeDef,
+
+	Craft_ScrapGreatHammer = table.freeze({
+		Id = "Craft_ScrapGreatHammer",
+		DisplayName = "Scrap Great Hammer",
+		Category = "weapons",
+		RoleTag = "Heavy Armor Breaker (38 Tear, 24 Limb DMG, 8.4m)",
+		Summary = "Stage 3 Forge: Assemble from Cast Alloy Weapon Blanks, Smelted Alloy Charge, and Molded Bio-Polymer. Shatters monster armor plates with crushing stagger.",
+		OutputLabel = "Permanent Weapon Unlock",
+		OutputKind = "UnlockWeapon",
+		PermanentHoldForge = true,
+		TargetWeaponId = "ScrapGreatHammer",
+		ArtisanXp = 85,
+		Costs = table.freeze({
+			MoldedWeaponBlank_R2 = 2,
+			MoltenScrapAlloy_R2 = 1,
+			RefinedBioPolymer_R2 = 1,
 		}),
 	}) :: WorkbenchRecipeDef,
 
@@ -407,16 +466,16 @@ WorkbenchConfig.Recipes = table.freeze({
 		DisplayName = "Scrap Compact SMG",
 		Category = "weapons",
 		RoleTag = "9mm Auto Crowd Shredder (24 mag, 135m noise)",
-		Summary = "Close-quarters automatic firearm for breaking pack ambushes. Compatible with Improvised Suppressor.",
+		Summary = "Stage 3 Forge: Assemble from a Cast Alloy Weapon Blank, Smelted Alloy Charge, and Distilled Bio-Resin. Compatible with Improvised Suppressor.",
 		OutputLabel = "Permanent Weapon Unlock",
 		OutputKind = "UnlockWeapon",
 		PermanentHoldForge = true,
 		TargetWeaponId = "BlockSMG",
-		ArtisanXp = 60,
+		ArtisanXp = 65,
 		Costs = table.freeze({
-			ScrapReceiver_T1 = 3,
-			TemperedSpring_T1 = 2,
-			StalkerSinew_T1 = 2,
+			MoldedWeaponBlank_R2 = 1,
+			MoltenScrapAlloy_R2 = 1,
+			DistilledBioResin_R1 = 1,
 		}),
 	}) :: WorkbenchRecipeDef,
 
@@ -425,16 +484,15 @@ WorkbenchConfig.Recipes = table.freeze({
 		DisplayName = "Scrap Breacher Shotgun",
 		Category = "weapons",
 		RoleTag = "12G Point-Blank Stopper (6 shell, 210m noise)",
-		Summary = "Shatters armor plates and severs limbs at point-blank range (<= 10.5 studs). Extremely loud.",
+		Summary = "Stage 3 Forge: Assemble from Cast Alloy Weapon Blanks and Smelted Alloy Charge. Shatters armor and severs limbs at point-blank range.",
 		OutputLabel = "Permanent Weapon Unlock",
 		OutputKind = "UnlockWeapon",
 		PermanentHoldForge = true,
 		TargetWeaponId = "BlockShotgun",
-		ArtisanXp = 70,
+		ArtisanXp = 75,
 		Costs = table.freeze({
-			ScrapReceiver_T1 = 4,
-			TemperedSpring_T1 = 2,
-			HoundChitinPlate_T1 = 2,
+			MoldedWeaponBlank_R2 = 2,
+			MoltenScrapAlloy_R2 = 1,
 		}),
 	}) :: WorkbenchRecipeDef,
 
@@ -443,17 +501,15 @@ WorkbenchConfig.Recipes = table.freeze({
 		DisplayName = "Frontier Rifle .308",
 		Category = "weapons",
 		RoleTag = "Precision Weakpoint Rifle (8 mag, 215m noise)",
-		Summary = "Mid-to-long range .308 marksman rifle tuned to punish exposed thermal WeakpointCore organs.",
+		Summary = "Stage 3 Forge: Assemble from Cast Alloy Weapon Blanks and Molded Bio-Polymer. Tuned to punish exposed thermal WeakpointCore organs.",
 		OutputLabel = "Permanent Weapon Unlock",
 		OutputKind = "UnlockWeapon",
 		PermanentHoldForge = true,
 		TargetWeaponId = "FrontierRifle",
-		ArtisanXp = 85,
+		ArtisanXp = 90,
 		Costs = table.freeze({
-			ScrapReceiver_T1 = 4,
-			TemperedSpring_T1 = 3,
-			StalkerTendon_T1 = 2,
-			AcidGland_T1 = 1,
+			MoldedWeaponBlank_R2 = 2,
+			RefinedBioPolymer_R2 = 1,
 		}),
 	}) :: WorkbenchRecipeDef,
 
@@ -462,17 +518,16 @@ WorkbenchConfig.Recipes = table.freeze({
 		DisplayName = "APEX .50 BMG",
 		Category = "weapons",
 		RoleTag = "Anti-Materiel 6x Scope (5 mag, 98 Tear)",
-		Summary = "Heavy bolt-action .50 BMG rifle capable of stripping monster armor plating in a single round.",
+		Summary = "Stage 3 Forge: Assemble from Cast Alloy Weapon Blanks, Molded Bio-Polymer, and a Stabilized Reactor Cell to strip monster armor plating in a single round.",
 		OutputLabel = "Permanent Weapon Unlock",
 		OutputKind = "UnlockWeapon",
 		PermanentHoldForge = true,
 		TargetWeaponId = "HeavySniper",
-		ArtisanXp = 120,
+		ArtisanXp = 125,
 		Costs = table.freeze({
-			HeavyAlloyBarrel_T2 = 2,
-			TemperedSpring_T1 = 3,
-			BehemothCoreShard_T2 = 1,
-			BehemothCarapace_T2 = 1,
+			MoldedWeaponBlank_R2 = 2,
+			RefinedBioPolymer_R2 = 2,
+			StabilizedReactorCell_R2 = 1,
 		}),
 	}) :: WorkbenchRecipeDef,
 
@@ -815,7 +870,7 @@ WorkbenchConfig.WeaponMods = table.freeze({
 		Id = "ThermalOptic",
 		Slot = "Optic",
 		AppliesTo = "Firearm",
-		DisplayName = "SHD Thermal Optic",
+		DisplayName = "Thermal Optic",
 		Summary = "+10 Damage, +4 Armor Tear, and steady core tracking.",
 		DamageAdd = 10,
 		TearAdd = 4,
@@ -1092,6 +1147,158 @@ end
 
 function WorkbenchConfig.GetWeaponUpgradeTier(tier: number): WeaponUpgradeTierDef?
 	return (WorkbenchConfig.WeaponUpgradeTiers :: { [number]: WeaponUpgradeTierDef })[tier]
+end
+
+WorkbenchConfig.CalibrationGoldCost = 60
+
+WorkbenchConfig.WeaponCalibrationsOrder = table.freeze({
+	"Standard",
+	"Lightweight",
+	"ArmorCracker",
+	"Stabilized",
+	"Overcharged",
+}) :: { WeaponCalibrationId }
+
+WorkbenchConfig.WeaponCalibrations = table.freeze({
+	Standard = table.freeze({
+		Id = "Standard",
+		DisplayName = "Standard Factory",
+		RoleTag = "Balanced",
+		ProsLabel = "Factory baseline balance",
+		ConsLabel = "No trade-off penalty",
+		DamageMult = 1.0,
+		TearMult = 1.0,
+		ArmorPierceBonus = 0,
+		SpeedMult = 1.0,
+		RecoilMultDelta = 0.0,
+		StaminaCostMult = 1.0,
+		WeakpointMult = 1.0,
+		PostureBreakMult = 1.0,
+		MagCapMult = 1.0,
+		SkillPotencyMult = 1.0,
+		SkillCooldownMultDelta = 0.0,
+		GoldCost = 0,
+		ArtisanXp = 0,
+		Costs = table.freeze({}),
+	}) :: WeaponCalibrationDef,
+	Lightweight = table.freeze({
+		Id = "Lightweight",
+		DisplayName = "Lightweight Frame",
+		RoleTag = "Skirmisher",
+		ProsLabel = "+18% Speed, -15% Recoil & Stamina",
+		ConsLabel = "-10% Base Damage",
+		DamageMult = 0.90,
+		TearMult = 1.0,
+		ArmorPierceBonus = 0,
+		SpeedMult = 1.18,
+		RecoilMultDelta = -0.15,
+		StaminaCostMult = 0.85,
+		WeakpointMult = 1.0,
+		PostureBreakMult = 1.0,
+		MagCapMult = 1.0,
+		SkillPotencyMult = 1.0,
+		SkillCooldownMultDelta = 0.0,
+		GoldCost = 60,
+		ArtisanXp = 20,
+		Costs = table.freeze({
+			TemperedSpring_T1 = 1,
+			StalkerSinew_T1 = 1,
+		}),
+	}) :: WeaponCalibrationDef,
+	ArmorCracker = table.freeze({
+		Id = "ArmorCracker",
+		DisplayName = "Armor-Cracker",
+		RoleTag = "Breaker",
+		ProsLabel = "+28% Armor Tear, +15 Armor Pierce",
+		ConsLabel = "-12% Speed, +15% Recoil & Stamina",
+		DamageMult = 1.0,
+		TearMult = 1.28,
+		ArmorPierceBonus = 15,
+		SpeedMult = 0.88,
+		RecoilMultDelta = 0.15,
+		StaminaCostMult = 1.15,
+		WeakpointMult = 1.0,
+		PostureBreakMult = 1.10,
+		MagCapMult = 1.0,
+		SkillPotencyMult = 1.0,
+		SkillCooldownMultDelta = 0.0,
+		GoldCost = 60,
+		ArtisanXp = 22,
+		Costs = table.freeze({
+			ScrapReceiver_T1 = 2,
+			AcidGland_T1 = 1,
+		}),
+	}) :: WeaponCalibrationDef,
+	Stabilized = table.freeze({
+		Id = "Stabilized",
+		DisplayName = "Stabilized Precision",
+		RoleTag = "Marksman / Duelist",
+		ProsLabel = "-28% Recoil, +18% Weakpoint, +20% Posture",
+		ConsLabel = "-12% Mag Cap, -8% Body Damage",
+		DamageMult = 0.92,
+		TearMult = 1.0,
+		ArmorPierceBonus = 6,
+		SpeedMult = 1.0,
+		RecoilMultDelta = -0.28,
+		StaminaCostMult = 1.0,
+		WeakpointMult = 1.18,
+		PostureBreakMult = 1.20,
+		MagCapMult = 0.88,
+		SkillPotencyMult = 1.0,
+		SkillCooldownMultDelta = 0.0,
+		GoldCost = 60,
+		ArtisanXp = 22,
+		Costs = table.freeze({
+			ScrapReceiver_T1 = 1,
+			TemperedSpring_T1 = 2,
+		}),
+	}) :: WeaponCalibrationDef,
+	Overcharged = table.freeze({
+		Id = "Overcharged",
+		DisplayName = "Overcharged Conduit",
+		RoleTag = "Resonator",
+		ProsLabel = "+25% Skill [V] Potency, -15% Skill CD",
+		ConsLabel = "-10% Base Damage, +18% Stamina Cost",
+		DamageMult = 0.90,
+		TearMult = 1.0,
+		ArmorPierceBonus = 0,
+		SpeedMult = 1.0,
+		RecoilMultDelta = 0.0,
+		StaminaCostMult = 1.18,
+		WeakpointMult = 1.0,
+		PostureBreakMult = 1.0,
+		MagCapMult = 1.0,
+		SkillPotencyMult = 1.25,
+		SkillCooldownMultDelta = -0.15,
+		GoldCost = 60,
+		ArtisanXp = 25,
+		Costs = table.freeze({
+			SalvagedPowder_T1 = 2,
+			TemperedSpring_T1 = 1,
+		}),
+	}) :: WeaponCalibrationDef,
+})
+
+function WorkbenchConfig.GetWeaponCalibration(calId: string?): WeaponCalibrationDef
+	if typeof(calId) == "string" then
+		local found = (WorkbenchConfig.WeaponCalibrations :: { [string]: WeaponCalibrationDef })[calId]
+		if found then
+			return found
+		end
+	end
+	return WorkbenchConfig.WeaponCalibrations.Standard
+end
+
+function WorkbenchConfig.IsValidCalibration(calId: unknown): boolean
+	return typeof(calId) == "string" and (WorkbenchConfig.WeaponCalibrations :: { [string]: WeaponCalibrationDef })[calId] ~= nil
+end
+
+function WorkbenchConfig.EvaluateToolCalibration(tool: Instance?): WeaponCalibrationDef
+	if not tool then
+		return WorkbenchConfig.WeaponCalibrations.Standard
+	end
+	local raw = tool:GetAttribute("WeaponCalibration")
+	return WorkbenchConfig.GetWeaponCalibration(if typeof(raw) == "string" then raw else nil)
 end
 
 function WorkbenchConfig.GetRecipe(recipeId: string): WorkbenchRecipeDef?

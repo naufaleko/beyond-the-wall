@@ -82,10 +82,12 @@ local CANONICAL_PRIORITY: { [string]: number } = table.freeze({
 	HeavySniper = 5,
 	FrontierRifle = 6,
 	TacticalHatchet = 7,
-	Greatsword = 8,
-	Warhammer = 9,
-	Halberd = 10,
-	TwinKatanas = 11,
+	TacticalCombatKnife = 8,
+	ScrapGreatHammer = 9,
+	Greatsword = 10,
+	Warhammer = 11,
+	Halberd = 12,
+	TwinKatanas = 13,
 })
 
 local KEYCODE_TO_SLOT: { [Enum.KeyCode]: number } = table.freeze({
@@ -177,7 +179,7 @@ local function createBuiltInMobileWeaponLayout(
 	heroName.Size = UDim2.new(1, -86, 0, 14)
 	heroName.BackgroundTransparency = 1
 	heroName.Font = ShdUiTheme.Fonts.Heavy
-	heroName.TextSize = 10
+	heroName.TextSize = 12
 	heroName.TextXAlignment = Enum.TextXAlignment.Left
 	heroName.TextTruncate = Enum.TextTruncate.AtEnd
 	heroName.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -190,7 +192,7 @@ local function createBuiltInMobileWeaponLayout(
 	heroReadout.Size = UDim2.fromOffset(50, 14)
 	heroReadout.BackgroundTransparency = 1
 	heroReadout.Font = ShdUiTheme.Fonts.Mono
-	heroReadout.TextSize = 10
+	heroReadout.TextSize = 12
 	heroReadout.TextXAlignment = Enum.TextXAlignment.Right
 	heroReadout.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	heroReadout.Text = "--"
@@ -258,7 +260,7 @@ local function createBuiltInMobileWeaponLayout(
 	heroSub.Size = UDim2.new(1, -13, 0, 11)
 	heroSub.BackgroundTransparency = 1
 	heroSub.Font = ShdUiTheme.Fonts.Mono
-	heroSub.TextSize = 8
+	heroSub.TextSize = 10
 	heroSub.TextXAlignment = Enum.TextXAlignment.Left
 	heroSub.TextTruncate = Enum.TextTruncate.AtEnd
 	heroSub.TextColor3 = ShdUiTheme.Colors.TextMuted
@@ -326,7 +328,7 @@ local function createBuiltInMobileWeaponLayout(
 		codeLbl.Size = UDim2.new(1, -4, 0, 10)
 		codeLbl.BackgroundTransparency = 1
 		codeLbl.Font = ShdUiTheme.Fonts.Bold
-		codeLbl.TextSize = 7
+		codeLbl.TextSize = 9
 		codeLbl.TextXAlignment = Enum.TextXAlignment.Center
 		codeLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 		codeLbl.Text = "--"
@@ -337,7 +339,7 @@ local function createBuiltInMobileWeaponLayout(
 		subLbl.Size = UDim2.new(1, -4, 0, 10)
 		subLbl.BackgroundTransparency = 1
 		subLbl.Font = ShdUiTheme.Fonts.Mono
-		subLbl.TextSize = 7
+		subLbl.TextSize = 9
 		subLbl.TextXAlignment = Enum.TextXAlignment.Center
 		subLbl.TextColor3 = ShdUiTheme.Colors.CriticalRed
 		subLbl.Text = "EMPTY"
@@ -454,7 +456,8 @@ local function createBuiltInMobileWeaponLayout(
 					heroStroke.Color = ShdUiTheme.Colors.HairlineBright
 					heroCard.BackgroundColor3 = ShdUiTheme.Colors.SmokeGlass
 					local skillName = if spCfg.skill then string.upper(spCfg.skill.name) else "SKILL"
-					heroSub.Text = "TAP | " .. skillName
+					local skillMode = if spCfg.skill and spCfg.skill.kind == "solarWave" then "HOLD SKILL" else "SKILL"
+					heroSub.Text = "ATK | " .. skillMode .. ": " .. skillName
 					updateHeroGlyph(activeSnap.WeaponId, spCfg.primaryColor)
 				else
 					heroReadout.Visible = true
@@ -782,6 +785,16 @@ function ShdWeaponStripClient.new(options: WeaponStripOptions?): ShdWeaponStripC
 			currentEquippedSlot = 0
 		end
 
+		local slotIds: { string } = {}
+		for i = 1, MAX_SLOTS do
+			local snap = snaps[i]
+			slotIds[i] = if snap then snap.WeaponId else ""
+		end
+		local joinedIds = table.concat(slotIds, ",")
+		if localPlayer:GetAttribute("ShdHotbarWeaponIds") ~= joinedIds then
+			localPlayer:SetAttribute("ShdHotbarWeaponIds", joinedIds)
+		end
+
 		activeLayout:Refresh(snaps :: any, activeSnap :: any)
 	end
 
@@ -952,7 +965,12 @@ function ShdWeaponStripClient.new(options: WeaponStripOptions?): ShdWeaponStripC
 			if slot then
 				equipSlotInternal(slot)
 			elseif input.KeyCode == Enum.KeyCode.Q then
-				equipLastInternal()
+				-- Q is heavy attack and parry while a melee weapon is in hand, so never quick-swap it away.
+				local curChar = localPlayer.Character
+				local curTool = if curChar then curChar:FindFirstChildOfClass("Tool") else nil
+				if not (curTool and MeleeConfig.IsDuelBlade(curTool)) then
+					equipLastInternal()
+				end
 			end
 		end)
 	)
@@ -996,6 +1014,7 @@ function ShdWeaponStripClient.new(options: WeaponStripOptions?): ShdWeaponStripC
 			activeLayout:SetVisible(
 				localPlayer:GetAttribute("ShdTerminalOpen") ~= true
 					and localPlayer:GetAttribute("ShdScopeZoomActive") ~= true
+					and localPlayer:GetAttribute("IsDrivingVehicle") ~= true
 			)
 		end)
 	)

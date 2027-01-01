@@ -13,7 +13,37 @@ local WeaponAssets: { [string]: number } = table.freeze({
 	ScrapCleaverBlade_MetalnessImage = 102143405175944,
 	ScrapCleaverBlade_RoughnessImage = 85861419873150,
 
-	-- Batch 1: P0 Firearms + 1K 4-Map PBR Family (Firearms)
+	-- Melee Weapons + 1K 4-Map PBR Family (TacticalHatchet)
+	TacticalHatchet = 126202388559848,
+	TacticalHatchet_AlbedoDecal = 122166285875929,
+	TacticalHatchet_NormalDecal = 83906123598626,
+	TacticalHatchet_MetalnessDecal = 100700800782231,
+	TacticalHatchet_RoughnessDecal = 135139676172171,
+	TacticalHatchet_AlbedoImage = 81241345973309,
+	TacticalHatchet_NormalImage = 133107256734427,
+	TacticalHatchet_MetalnessImage = 82512350207582,
+	TacticalHatchet_RoughnessImage = 71937840281650,
+
+	-- Melee Weapons + 1K 4-Map PBR Family (TacticalCombatKnife)
+	TacticalCombatKnife = 123426510803531,
+	TacticalCombatKnife_AlbedoDecal = 129917315449370,
+	TacticalCombatKnife_NormalDecal = 81315466459079,
+	TacticalCombatKnife_MetalnessDecal = 72136314803388,
+	TacticalCombatKnife_RoughnessDecal = 105244159896374,
+	TacticalCombatKnife_AlbedoImage = 135945375071259,
+	TacticalCombatKnife_NormalImage = 75988100013714,
+	TacticalCombatKnife_MetalnessImage = 92563043025497,
+	TacticalCombatKnife_RoughnessImage = 96794477950510,
+
+	-- Melee Weapons + 1K 4-Map PBR Family (ScrapGreatHammer)
+	ScrapGreatHammer = 74135745250975,
+	ScrapGreatHammer_AlbedoDecal = 86149891390196,
+	ScrapGreatHammer_AlbedoImage = 120255456272841,
+	ScrapGreatHammer_NormalImage = 86817922627419,
+	ScrapGreatHammer_MetalnessImage = 117132224673365,
+	ScrapGreatHammer_RoughnessImage = 130384342358058,
+
+	-- Batch 1: P0 Firearms + 1K 4-Map PBR Family (Firearms & ServicePistol9mm)
 	Firearms_AlbedoDecal = 115749398196701,
 	Firearms_NormalDecal = 120638686961079,
 	Firearms_MetalnessDecal = 110453548448488,
@@ -22,8 +52,14 @@ local WeaponAssets: { [string]: number } = table.freeze({
 	Firearms_NormalImage = 108481747134550,
 	Firearms_MetalnessImage = 121272864091898,
 	Firearms_RoughnessImage = 132977187097146,
-	BlockPistol = 102111606933806,
-	BlockPistol_AlbedoDecal = 115749398196701,
+	ServicePistol9mm = 90104122073451,
+	ServicePistol9mm_AlbedoDecal = 82476550034094,
+	ServicePistol9mm_AlbedoImage = 133533062293402,
+	ServicePistol9mm_NormalImage = 87889026056334,
+	ServicePistol9mm_MetalnessImage = 123441973279000,
+	ServicePistol9mm_RoughnessImage = 121283634668526,
+	BlockPistol = 90104122073451,
+	BlockPistol_AlbedoDecal = 82476550034094,
 	BlockShotgun = 131789510234403,
 	BlockShotgun_AlbedoDecal = 115749398196701,
 	BlockSMG = 110322293730882,
@@ -43,8 +79,8 @@ local WeaponAssets: { [string]: number } = table.freeze({
 	MutantBeast_EmissiveImage = 79988957061012,
 	Monsters_AlbedoDecal = 88650542877817,
 
-	StalkerHound = 97788370748354,
-	NocturnalAlphaHound = 97788370748354,
+	StalkerHound = 124741856358616,
+	NocturnalAlphaHound = 124741856358616,
 	RukoLurker = 79811236468443,
 	CiliwungCrawler = 93963233873830,
 	WendigoWalker = 133653860321144,
@@ -90,11 +126,11 @@ local WeaponAssets: { [string]: number } = table.freeze({
 	CinderGoliath_RoughnessImage = 104068362996896,
 	CinderGoliath_EmissiveImage = 121851898233233,
 	StalkerHound_AlbedoDecal = 116675686268340,
-	StalkerHound_AlbedoImage = 105597803976081,
-	StalkerHound_NormalImage = 80898992951197,
-	StalkerHound_MetalnessImage = 70985391272481,
-	StalkerHound_RoughnessImage = 102766973512832,
-	StalkerHound_EmissiveImage = 124830959984338,
+	StalkerHound_AlbedoImage = 136177025928289,
+	StalkerHound_NormalImage = 93046455583310,
+	StalkerHound_MetalnessImage = 72293927520117,
+	StalkerHound_RoughnessImage = 92817355651296,
+	StalkerHound_EmissiveImage = 121524603330602,
 
 	ArmoredBehemoth = 105020996822356,
 	ArmoredBehemoth_AlbedoImage = 111548781375990,
@@ -316,6 +352,24 @@ local WeaponAssets: { [string]: number } = table.freeze({
 	JakartaTerrain_CrackedLava_AlbedoImage = 80362348195876,
 	JakartaTerrain_CrackedLava_NormalImage = 135406178980012,
 	JakartaTerrain_CrackedLava_RoughnessImage = 130009349228872,
+
+	-- Batch 12: Post-Apocalyptic Armored Pickup 4x4 (Hilux) + 4-Map PBR
+	Pickup4x4_Body = 80192770743006,
+	Pickup4x4_Wheel = 121883842749360,
+	Pickup4x4_AlbedoDecal = 97441231278954,
+	Pickup4x4_ColorImage = 77492416518583,
+	Pickup4x4_NormalImage = 88564602026903,
+	Pickup4x4_MetalnessImage = 124881262786200,
+	Pickup4x4_RoughnessImage = 95655766472000,
+
+	-- Batch 13: Armored Tactical Loot Trailer + 4-Map PBR
+	LootTrailer_Body = 122395558665106,
+	LootTrailer_Wheel = 82071339920239,
+	LootTrailer_AlbedoDecal = 95040773812718,
+	LootTrailer_AlbedoImage = 136930240735823,
+	LootTrailer_NormalImage = 80013686508118,
+	LootTrailer_MetalnessImage = 103604162719687,
+	LootTrailer_RoughnessImage = 91836116797892,
 })
 
 return WeaponAssets

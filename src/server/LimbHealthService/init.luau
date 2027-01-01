@@ -11,6 +11,8 @@ local LimbConfig = require(Shared:WaitForChild("LimbConfig"))
 local LimbTypes = require(Shared:WaitForChild("LimbTypes"))
 local RagdollConfig = require(Shared:WaitForChild("RagdollConfig"))
 local SurvivalShared = Shared:WaitForChild("survival")
+local CrimeConfig = require(SurvivalShared:WaitForChild("CrimeConfig"))
+local DevAccessConfig = require(SurvivalShared:WaitForChild("DevAccessConfig"))
 local MedicalConfig = require(SurvivalShared:WaitForChild("MedicalConfig"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 
@@ -90,6 +92,7 @@ local deathObservers: { DeathObserver } = {}
 local combatTagEndsAtByPlayer: { [Player]: number } = {}
 
 local BLEED_TICK_INTERVAL = 0.20
+local AGONY_BLEED_TEMPO = 0.42
 local COMBAT_TAG_DURATION_SEC = 15.0
 
 -- Server-derived downed state so clients and survival services share one source instead of re-deriving leg/trauma rules
@@ -284,6 +287,18 @@ local function syncTraumaAttributes(character: Model, trauma: TraumaState)
 	refreshDownedAttribute(character)
 end
 
+-- Whole seconds until a Downed character dies; 0 means Downed but not bleeding, nil means not Downed
+local function syncBleedOutTimer(character: Model, trauma: TraumaState)
+	local remaining: number? = nil
+	if trauma.IsAgonyCurl and not trauma.IsMortallyDying then
+		local drain = if trauma.IsBleeding then trauma.BleedRate * AGONY_BLEED_TEMPO else 0.0
+		remaining = if drain > 0.0 and trauma.VitalityFloor <= 0.0 then math.max(1, math.ceil(trauma.Vitality / drain)) else 0
+	end
+	if character:GetAttribute(SURVIVAL_ATTR.BleedOutSec) ~= remaining then
+		character:SetAttribute(SURVIVAL_ATTR.BleedOutSec, remaining)
+	end
+end
+
 local function setDefaultHealthRegenEnabled(character: Model, enabled: boolean)
 	-- Pause Roblox's default Health regen script while wounded so Humanoid.Health accurately reflects trauma & bleeding
 	local regenScript = character:FindFirstChild("Health")
@@ -402,7 +417,16 @@ local function ensureBleedLoopStarted()
 				continue
 			end
 
-			if not trauma.IsBleeding or trauma.BleedRate <= 0.0 then
+			if trauma.IsAgonyCurl then
+				-- Whoever downed the victim keeps credit until the death, even past the attribution timeout
+				local record = lastAttackers[character]
+				if record and (os.clock() - record.At) <= CrimeConfig.AttackerAttributionTimeoutSec then
+					record.At = os.clock()
+				end
+			end
+			syncBleedOutTimer(character, trauma)
+
+			if not trauma.IsBleeding or trauma.BleedRate <= 0.0 or LimbHealthService.IsCreative(character) then
 				continue
 			end
 
@@ -412,10 +436,15 @@ local function ensureBleedLoopStarted()
 				continue
 			end
 
-			-- Slow bleed tempo during AgonyCurl (and even slower while being dragged) so Finishers, Revives, and Carries have a reliable window
+			-- Pause bleedout HP drain completely while being dragged/carried or actively revived
 			local beingCarried = character:GetAttribute(SURVIVAL_ATTR.BeingCarriedBy)
 			local isDragged = typeof(beingCarried) == "string" and beingCarried ~= ""
-			local bleedTempo = if isDragged then 0.22 elseif trauma.IsAgonyCurl then 0.42 else 1.0
+			local beingTreated = character:GetAttribute(SURVIVAL_ATTR.BeingTreatedBy)
+			local isBeingRevived = typeof(beingTreated) == "string" and beingTreated ~= ""
+			if isDragged or isBeingRevived then
+				continue
+			end
+			local bleedTempo = if trauma.IsAgonyCurl then AGONY_BLEED_TEMPO else 1.0
 			local drain = trauma.BleedRate * bleedTempo * stepDt
 			local floor = math.clamp(trauma.VitalityFloor, 0.0, LimbConfig.MaxVitality)
 			trauma.Vitality = math.max(floor, trauma.Vitality - drain)
@@ -457,7 +486,7 @@ local function ensureBleedLoopStarted()
 
 			syncLowHpLimp(character, ratio)
 
-			-- Enter AgonyCurl at <= 25% vitality, or a random low-HP limp at <= 32% vitality while bleeding out
+			-- Enter AgonyCurl at <= 5% vitality, or a low-HP stumble/limp at <= 10% vitality while bleeding out
 			if not trauma.IsAgonyCurl and ratio <= LimbConfig.CriticalCurlThresholdRatio then
 				trauma.IsAgonyCurl = true
 				syncTraumaAttributes(character, trauma)
@@ -618,7 +647,18 @@ local function getRegionalArmorAndStatScale(character: Model, region: LimbRegion
 	return math.clamp(scale, 0.25, 1.0)
 end
 
+function LimbHealthService.IsCreative(character: Model): boolean
+	local player = Players:GetPlayerFromCharacter(character)
+	return player ~= nil and player:GetAttribute(DevAccessConfig.CreativeModeAttribute) == true
+end
+
 function LimbHealthService.ApplyLimbDamage(character: Model, limbName: LimbName, amount: number): boolean
+	if LimbHealthService.IsCreative(character) then
+		return false
+	end
+	if character:GetAttribute("InvulnerableNpc") == true or character:GetAttribute("ShelterNpcShopId") ~= nil then
+		return false
+	end
 	local state = characterStates[character] or LimbHealthService.RegisterCharacter(character)
 	if not state then
 		return false
@@ -667,6 +707,9 @@ function LimbHealthService.ApplyBulletWound(
 	bleedRateOverride: number?,
 	ignoreRegionFloor: boolean?
 ): boolean
+	if LimbHealthService.IsCreative(character) then
+		return false
+	end
 	local state = characterStates[character] or LimbHealthService.RegisterCharacter(character)
 	if not state then
 		return false
@@ -706,6 +749,19 @@ function LimbHealthService.ApplyBulletWound(
 	local floor = math.clamp(trauma.VitalityFloor, 0.0, LimbConfig.MaxVitality)
 	local wasAgony = trauma.IsAgonyCurl
 	trauma.Vitality = math.max(floor, trauma.Vitality - vitDmg)
+
+	-- VIT 20 Undying: survive lethal blow at 15% Vitality once every 90s
+	local nowSec = os.clock()
+	if not wasAgony and trauma.Vitality <= 0.0 and character:GetAttribute("BpVitUndying") == true then
+		local nextReady = character:GetAttribute("VitUndyingReadyAt")
+		if typeof(nextReady) ~= "number" or nowSec >= nextReady then
+			character:SetAttribute("VitUndyingReadyAt", nowSec + 90.0)
+			trauma.Vitality = LimbConfig.MaxVitality * 0.15
+			trauma.BleedRate = 0.0
+			trauma.IsBleeding = false
+		end
+	end
+
 	-- Downed death-gate: non-headshot overkill blows drop standing foes into AgonyCurl (14% HP), and Player victims in PvP/world also get Downed Gate on intact-head shots
 	local isPlayerVictim = Players:GetPlayerFromCharacter(character) ~= nil
 	local victimPlr = Players:GetPlayerFromCharacter(character)
@@ -718,8 +774,25 @@ function LimbHealthService.ApplyBulletWound(
 		trauma.IsAgonyCurl = true
 	end
 	if floor <= 0.0 or trauma.Vitality > floor + 0.001 then
-		trauma.BleedRate = math.min(LimbConfig.MaxBleedRate, trauma.BleedRate + bleedAdd)
-		trauma.IsBleeding = true
+		-- VIT 10 Last Stand: at critical vitality (<25%), pause arterial bleed buildup for 3s (45s CD)
+		local skipBleed = false
+		if character:GetAttribute("BpVitLastStand") == true and trauma.Vitality <= LimbConfig.MaxVitality * 0.25 then
+			local lsUntil = character:GetAttribute("VitLastStandUntil")
+			local lsReady = character:GetAttribute("VitLastStandReadyAt")
+			if typeof(lsUntil) == "number" and nowSec < lsUntil then
+				skipBleed = true
+			elseif typeof(lsReady) ~= "number" or nowSec >= lsReady then
+				character:SetAttribute("VitLastStandUntil", nowSec + 3.0)
+				character:SetAttribute("VitLastStandReadyAt", nowSec + 45.0)
+				trauma.BleedRate = 0.0
+				trauma.IsBleeding = false
+				skipBleed = true
+			end
+		end
+		if not skipBleed then
+			trauma.BleedRate = math.min(LimbConfig.MaxBleedRate, trauma.BleedRate + bleedAdd)
+			trauma.IsBleeding = true
+		end
 	else
 		trauma.BleedRate = 0.0
 		trauma.IsBleeding = false
@@ -739,7 +812,7 @@ function LimbHealthService.ApplyBulletWound(
 		return true
 	end
 
-	if ratio <= LimbConfig.CriticalCurlThresholdRatio then
+	if trauma.IsAgonyCurl or ratio <= LimbConfig.CriticalCurlThresholdRatio then
 		trauma.IsAgonyCurl = true
 		syncTraumaAttributes(character, trauma)
 		RagdollRigSetup.SetCharacterMode(character, "FullRagdoll")
@@ -758,6 +831,10 @@ function LimbHealthService.SeverLimb(
 	throwSpeed: number?,
 	silentRestore: boolean?
 ): boolean
+	-- A silent restore rebuilds wounds from the saved profile, so it still has to run
+	if silentRestore ~= true and LimbHealthService.IsCreative(character) then
+		return false
+	end
 	local chain = SEVER_CHAIN_BY_LIMB[limbName]
 	if not chain then
 		return false
@@ -946,7 +1023,13 @@ function LimbHealthService.SeverLimb(
 	if limbName == "RightUpperArm" or limbName == "RightLowerArm" or limbName == "RightHand" then
 		local equippedTool = character:FindFirstChildOfClass("Tool")
 		local isBlade = equippedTool ~= nil
-			and (equippedTool:GetAttribute("IsMeleeBlade") == true or equippedTool.Name == "ScrapCleaverBlade" or equippedTool.Name == "TacticalHatchet")
+			and (
+				equippedTool:GetAttribute("IsMeleeBlade") == true
+				or equippedTool.Name == "ScrapCleaverBlade"
+				or equippedTool.Name == "TacticalHatchet"
+				or equippedTool.Name == "TacticalCombatKnife"
+				or equippedTool.Name == "ScrapGreatHammer"
+			)
 		local leftRatio, leftSevered = computeArmWorstRatio(character, LimbConfig.LeftArmNames)
 		local canSwapLeft = isBlade and not leftSevered and leftRatio > ARM_SWAP_THRESHOLD
 		if not canSwapLeft then
@@ -1234,6 +1317,9 @@ end
 
 -- Used by Execute; reuses the same collapse path as headshots so death replication and corpse cleanup stay identical
 function LimbHealthService.ForceMortalCollapse(character: Model, durationSec: number?): boolean
+	if LimbHealthService.IsCreative(character) then
+		return false
+	end
 	local trauma = traumaStates[character]
 	if not trauma or trauma.IsMortallyDying or not isAliveTracked(character) then
 		return false

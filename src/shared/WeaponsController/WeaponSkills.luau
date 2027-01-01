@@ -55,6 +55,9 @@ function WeaponSkills.start(self, dir)
 	self.character:SetAttribute('WeaponAttacking', true)
 	self.character:SetAttribute('LastAttackType', sk.name)
 	Audio.playWindup(self.hrp.Position, self.weaponCfg.mass)
+	if self.actionRemote then
+		self.actionRemote:FireServer('skillStart', self.weaponId, 0)
+	end
 
 	if sk.kind == 'solarWave' then
 		self.wskill.phase = 'charge'
@@ -100,6 +103,9 @@ local function stepSolar(self, s, dt)
 			s.stopHum()
 			s.stopHum = nil
 			send(self, 'cast', self.hrp.Position, s.dir, charge)
+			if self.actionRemote then
+				self.actionRemote:FireServer('skillCast', self.weaponId, 0)
+			end
 			-- Cooldown counts from the release, matching the server.
 			self.slamCooldownEnd = os.clock() + sk_cooldown(self)
 			self.skillReady[self.weaponId] = self.slamCooldownEnd

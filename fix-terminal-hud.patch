@@ -1,0 +1,163 @@
+diff --git a/src/client/survival/WorkbenchClient.luau b/src/client/survival/WorkbenchClient.luau
+index 0fcab32..093df30 100644
+--- a/src/client/survival/WorkbenchClient.luau
++++ b/src/client/survival/WorkbenchClient.luau
+@@ -270,8 +270,8 @@ function WorkbenchClient.Start()
+ 	stripFrame.BackgroundTransparency = 1
+ 	stripFrame.Parent = hudGui
+ 	local function syncStripVisible()
+-		local covered = stripSpec.Compact
+-			and (localPlayer:GetAttribute("ShdTerminalOpen") == true or localPlayer:GetAttribute("ShdDownedMenuOpen") == true)
++		local covered = localPlayer:GetAttribute("ShdTerminalOpen") == true
++			or (stripSpec.Compact and localPlayer:GetAttribute("ShdDownedMenuOpen") == true)
+ 		stripFrame.Visible = not GuiService.MenuIsOpen and not covered
+ 	end
+ 	syncStripVisible()
+diff --git a/src/client/ui/ShdStageAtmosphere.luau b/src/client/ui/ShdStageAtmosphere.luau
+index fe12b9a..46c27ba 100644
+--- a/src/client/ui/ShdStageAtmosphere.luau
++++ b/src/client/ui/ShdStageAtmosphere.luau
+@@ -162,7 +162,21 @@ function ShdStageAtmosphere.new(): ShdStageAtmosphere
+ 		local srcRoot = subject:FindFirstChild("HumanoidRootPart")
+ 		if srcRoot and srcRoot:IsA("BasePart") then
+ 			stageOrigin = Vector3.new(srcRoot.Position.X, srcRoot.Position.Y + STAGE_ELEVATION_Y, srcRoot.Position.Z)
+-			stageRootCFrame = CFrame.new(stageOrigin + Vector3.new(0, 3.0, 0))
++			-- A fixed height sinks tall avatars, so measure root-to-sole per character
++			local standHeight = 3.0
++			local humanoid = subject:FindFirstChildOfClass("Humanoid")
++			if humanoid then
++				standHeight = humanoid.HipHeight + srcRoot.Size.Y * 0.5
++			end
++			for _, footName in { "LeftFoot", "RightFoot" } do
++				local foot = subject:FindFirstChild(footName)
++				if foot and foot:IsA("BasePart") then
++					local cf, size = foot.CFrame, foot.Size
++					local halfY = (math.abs(cf.RightVector.Y) * size.X + math.abs(cf.UpVector.Y) * size.Y + math.abs(cf.LookVector.Y) * size.Z) * 0.5
++					standHeight = math.max(standHeight, srcRoot.Position.Y - (cf.Position.Y - halfY))
++				end
++			end
++			stageRootCFrame = CFrame.new(stageOrigin + Vector3.new(0, standHeight, 0))
+ 		end
+ 		local wasArchivable = subject.Archivable
+ 		subject.Archivable = true
+diff --git a/src/client/ui/limb/LimbHudPcLayout.luau b/src/client/ui/limb/LimbHudPcLayout.luau
+index eedc778..89342dc 100644
+--- a/src/client/ui/limb/LimbHudPcLayout.luau
++++ b/src/client/ui/limb/LimbHudPcLayout.luau
+@@ -104,14 +104,14 @@ LimbHudPcLayout.Spec = {
+ 	BleedPrompt = "ACTIVE BLEEDING // CLICK OR [H] BANDAGE",
+ 	FracturePrompt = "FRACTURE DETECTED // CLICK OR [G] SPLINT",
+ 	DamagePrompt = "TISSUE DAMAGE // CLICK OR [J] MEDKIT",
+-	ResolveStageViewMode = function(_tab: TerminalTabId): string
+-		return "AR"
++	ResolveStageViewMode = function(tab: TerminalTabId): string
++		return if tab == "Arsenal" then "Backpack" else "AR"
+ 	end,
+-	ApplyWorkspaceBounds = function(workspaceFrame: Frame, _tab: TerminalTabId, _safeTopY: number): string
++	ApplyWorkspaceBounds = function(workspaceFrame: Frame, tab: TerminalTabId, _safeTopY: number): string
+ 		workspaceFrame.AnchorPoint = Vector2.zero
+ 		workspaceFrame.Position = UDim2.fromOffset(0, 54)
+ 		workspaceFrame.Size = UDim2.new(1, 0, 1, -54)
+-		return "AR"
++		return if tab == "Arsenal" then "Backpack" else "AR"
+ 	end,
+ } :: LimbLayoutSpec
+ 
+@@ -126,8 +126,8 @@ function LimbHudPcLayout.CreateShellNavigation(
+ 
+ 	local closeBtn = Instance.new("TextButton")
+ 	closeBtn.Name = "CloseTerminalButton"
+-	closeBtn.AnchorPoint = Vector2.new(1, 0)
+-	closeBtn.Position = UDim2.new(1, -20, 0, math.max(14, safeTopY))
++	-- Top-left, under the Roblox buttons: the holo panel owns the right side
++	closeBtn.Position = UDim2.fromOffset(22, math.max(14, safeTopY) + 56)
+ 	closeBtn.Size = UDim2.fromOffset(132, 44)
+ 	closeBtn.BackgroundColor3 = Color3.fromRGB(12, 16, 24)
+ 	closeBtn.BackgroundTransparency = 0.06
+diff --git a/src/client/ui/waist/ShdWaistHudPcLayout.luau b/src/client/ui/waist/ShdWaistHudPcLayout.luau
+index 4994c81..08af788 100644
+--- a/src/client/ui/waist/ShdWaistHudPcLayout.luau
++++ b/src/client/ui/waist/ShdWaistHudPcLayout.luau
+@@ -83,11 +83,29 @@ type WaistSlotTile = {
+ local ShdWaistHudPcLayout = {}
+ 
+ local MED_ORDER: { MedicalItemId } = { "Bandage", "Splint", "FieldMedkit" }
+-local MED_INITIAL: { [MedicalItemId]: string } = {
+-	Bandage = "B",
+-	Splint = "S",
+-	FieldMedkit = "M",
++local MED_SHORT: { [MedicalItemId]: string } = {
++	Bandage = "BND",
++	Splint = "SPL",
++	FieldMedkit = "KIT",
+ }
++-- Must match the hotkeys in ShdWaistHudClient
++local MED_KEY: { [MedicalItemId]: string } = {
++	Bandage = "H",
++	Splint = "G",
++	FieldMedkit = "J",
++}
++
++local function addKeyHint(parent: Instance, text: string)
++	local hint = Instance.new("TextLabel")
++	hint.Position = UDim2.fromOffset(0, 27)
++	hint.Size = UDim2.new(1, 0, 0, 12)
++	hint.BackgroundTransparency = 1
++	hint.Font = ShdUiTheme.Fonts.Body
++	hint.TextSize = 10
++	hint.TextColor3 = ShdUiTheme.Colors.TextSecondary
++	hint.Text = text
++	hint.Parent = parent
++end
+ 
+ ShdWaistHudPcLayout.Spec = {
+ 	TopRightSize = Vector2.new(264, 190),
+@@ -285,20 +303,21 @@ function ShdWaistHudPcLayout.CreateHoloExtras(
+ 		local st = ShdUiTheme.AddStroke(mb, ShdUiTheme.Colors.HairlineBright, 1, 0.35)
+ 
+ 		local kLbl = Instance.new("TextLabel")
+-		kLbl.Position = UDim2.fromOffset(6, 0)
+-		kLbl.Size = UDim2.fromOffset(20, 36)
++		kLbl.Position = UDim2.fromOffset(6, 5)
++		kLbl.Size = UDim2.fromOffset(34, 20)
+ 		kLbl.BackgroundTransparency = 1
+ 		kLbl.Font = ShdUiTheme.Fonts.Heavy
+ 		kLbl.TextSize = 14
+ 		kLbl.TextXAlignment = Enum.TextXAlignment.Left
+ 		kLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
+-		kLbl.Text = MED_INITIAL[itemId]
++		kLbl.Text = MED_SHORT[itemId]
+ 		kLbl.Parent = mb
++		addKeyHint(mb, "PRESS " .. MED_KEY[itemId])
+ 
+ 		local cLbl = Instance.new("TextLabel")
+ 		cLbl.AnchorPoint = Vector2.new(1, 0)
+-		cLbl.Position = UDim2.new(1, -6, 0, 0)
+-		cLbl.Size = UDim2.fromOffset(34, 36)
++		cLbl.Position = UDim2.new(1, -6, 0, 5)
++		cLbl.Size = UDim2.fromOffset(20, 20)
+ 		cLbl.BackgroundTransparency = 1
+ 		cLbl.Font = ShdUiTheme.Fonts.Heavy
+ 		cLbl.TextSize = 14
+@@ -327,10 +346,20 @@ function ShdWaistHudPcLayout.CreateHoloExtras(
+ 	waistMBtn.Font = ShdUiTheme.Fonts.Heavy
+ 	waistMBtn.TextSize = 14
+ 	waistMBtn.TextColor3 = ShdUiTheme.Colors.SignalOrange
+-	waistMBtn.Text = "[M]"
++	waistMBtn.Text = ""
+ 	waistMBtn.AutoButtonColor = false
+ 	ShdUiTheme.AddStroke(waistMBtn, ShdUiTheme.Colors.SignalOrange, 1.5, 0.12)
+ 	waistMBtn.Parent = pcMedsRow
++	local menuLbl = Instance.new("TextLabel")
++	menuLbl.Position = UDim2.fromOffset(0, 5)
++	menuLbl.Size = UDim2.new(1, 0, 0, 20)
++	menuLbl.BackgroundTransparency = 1
++	menuLbl.Font = ShdUiTheme.Fonts.Heavy
++	menuLbl.TextSize = 14
++	menuLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
++	menuLbl.Text = "MENU"
++	menuLbl.Parent = waistMBtn
++	addKeyHint(waistMBtn, "PRESS M")
+ 	waistMBtn.Activated:Connect(callbacks.OnOpenTerminal)
+ 
+ 	local carryBtn = Instance.new("TextButton")

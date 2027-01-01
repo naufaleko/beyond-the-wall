@@ -40,15 +40,6 @@ local WENDIGO_ENRAGE_ATTR = WorldHelpers.WENDIGO_ENRAGE_ATTR
 local MELEE_HIT_LIMBS = WorldHelpers.MELEE_HIT_LIMBS
 local SLAM_CHARGE_LIMBS = WorldHelpers.SLAM_CHARGE_LIMBS
 local ACID_GRAVITY = WorldHelpers.ACID_GRAVITY
-local VISOR_IDLE = WorldHelpers.VISOR_IDLE
-local VISOR_GOLIATH_IDLE = WorldHelpers.VISOR_GOLIATH_IDLE
-local VISOR_GOLIATH_MAGMA = WorldHelpers.VISOR_GOLIATH_MAGMA
-local VISOR_WENDIGO_IDLE = WorldHelpers.VISOR_WENDIGO_IDLE
-local VISOR_WENDIGO_OVERDRIVE = WorldHelpers.VISOR_WENDIGO_OVERDRIVE
-local VISOR_MELEE = WorldHelpers.VISOR_MELEE
-local VISOR_SHRIEK = WorldHelpers.VISOR_SHRIEK
-local VISOR_SPIT = WorldHelpers.VISOR_SPIT
-local VISOR_DEAD = WorldHelpers.VISOR_DEAD
 
 return function(state: ServiceState, wh: any)
 local function makeUnitMeshBlob(
@@ -319,7 +310,8 @@ local function applyPlayerTrauma(
 	attackKind: string?,
 	evadeSet: { [Player]: boolean }?
 )
-	if ZoneService.IsInSafeShelter(victimChar) then
+	-- Also stops the knockback and stumble that come with the hit
+	if ZoneService.IsInSafeShelter(victimChar) or LimbHealthService.IsCreative(victimChar) then
 		return
 	end
 
@@ -628,7 +620,7 @@ local function retireAcidProjectile(proj: AcidProjectile)
 	Debris:AddItem(proj.Model, 0.85)
 end
 
-local function spawnAcidGlob(slot: MonsterSlot, targetPos: Vector3, damageScale: number?)
+local function spawnAcidGlob(slot: MonsterSlot, targetPos: Vector3, damageScale: number?, options: Types.AcidGlobOptions?)
 	clearSpitChargeVfx(slot)
 	local rig = slot.Rig
 	if not rig then
@@ -638,7 +630,7 @@ local function spawnAcidGlob(slot: MonsterSlot, targetPos: Vector3, damageScale:
 	local origin = rig.HeadPivot.Position + Vector3.new(0, 0.35, 0)
 	local toTarget = targetPos - origin
 	local dist = math.max(1.5, toTarget.Magnitude)
-	local flightTime = math.clamp(dist / slot.Species.SpitProjectileSpeed, 0.25, 1.8)
+	local flightTime = math.clamp(dist / (if options then options.Speed else slot.Species.SpitProjectileSpeed), 0.25, 1.8)
 	local launchVel = Vector3.new(
 		toTarget.X / flightTime,
 		(toTarget.Y + 0.5 * ACID_GRAVITY * flightTime * flightTime) / flightTime,
@@ -807,8 +799,10 @@ local function spawnAcidGlob(slot: MonsterSlot, targetPos: Vector3, damageScale:
 		Damage = slot.Species.SpitDamage * dmgMult,
 		LimbDamage = slot.Species.SpitLimbDamage * dmgMult,
 		BleedRate = slot.Species.SpitBleedRate,
-		SplashRadius = slot.Species.SpitSplashRadius,
+		SplashRadius = if options then options.SplashRadius else slot.Species.SpitSplashRadius,
 		ExpiresAt = nowClock + 3.0,
+		PoolSec = if options then options.PoolSec else nil,
+		OnLanded = if options then options.OnLanded else nil,
 	}
 	updateAcidGlobTransform(proj, nowClock)
 	table.insert(state.AcidProjectiles, proj)
@@ -1286,7 +1280,10 @@ local function detonateAcidGlob(
 		poolNormal = Vector3.yAxis
 	end
 
-	spawnAcidSplashPool(poolPos, poolNormal, proj.Velocity, proj.SplashRadius, proj.BaseColor)
+	spawnAcidSplashPool(poolPos, poolNormal, proj.Velocity, proj.SplashRadius, proj.BaseColor, proj.PoolSec)
+	if proj.OnLanded then
+		proj.OnLanded(poolPos)
+	end
 
 	local bundle = state.RemotesRef
 	if bundle then

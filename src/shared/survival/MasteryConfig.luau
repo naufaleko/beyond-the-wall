@@ -64,6 +64,12 @@ export type PerkDefinition = {
 	CanProcessRaw: boolean?,
 }
 
+export type StatBreakpointDef = {
+	Threshold: number,
+	Title: string,
+	Description: string,
+}
+
 export type StatDefinition = {
 	Id: AgentStatId,
 	DisplayName: string,
@@ -78,11 +84,17 @@ MasteryConfig.MaxLevel = 20
 MasteryConfig.MaxAgentLevel = 30
 MasteryConfig.MaxActivePerks = 2 -- Max equipped Tier 3 Diamond Keystones
 
--- Stat point progression economy (VIT/END/STR/PRC/AGI)
+-- Strict build budget (~65 SP at endgame) with Soft Cap at 12 and Hard Cap at 20
 MasteryConfig.StarterStatPoints = 5
-MasteryConfig.StatPointsPerAgentLevel = 2
-MasteryConfig.StatPointsPerMasteryLevel = 2
-MasteryConfig.MaxPointsPerStat = 15
+MasteryConfig.StatPointsPerAgentLevel = 1
+MasteryConfig.AgentMaxLevelBonusStatPoints = 1
+MasteryConfig.TrackLevelsPerStatPoint = 3
+MasteryConfig.StatPointsPerMasteryLevel = 0 -- Legacy alias kept for UI compatibility
+MasteryConfig.MaxPointsPerStat = 20
+MasteryConfig.SoftCapThreshold = 12
+MasteryConfig.PostSoftCapScale = 0.55
+MasteryConfig.RespecGoldCost = 150
+MasteryConfig.BreakpointThresholds = table.freeze({ 5, 10, 15, 20 })
 
 -- Global Mastery Point (MP) pool economy for unlocking 70-node talent web
 MasteryConfig.StarterMasteryPoints = 3
@@ -119,6 +131,9 @@ MasteryConfig.StatOrder = table.freeze({
 	"STR",
 	"PRC",
 	"AGI",
+	"RES",
+	"COM",
+	"TAC",
 }) :: { AgentStatId }
 
 MasteryConfig.StatSet = table.freeze({
@@ -127,6 +142,9 @@ MasteryConfig.StatSet = table.freeze({
 	STR = true,
 	PRC = true,
 	AGI = true,
+	RES = true,
+	COM = true,
+	TAC = true,
 })
 
 MasteryConfig.StatDefinitions = table.freeze({
@@ -134,37 +152,109 @@ MasteryConfig.StatDefinitions = table.freeze({
 		Id = "VIT",
 		DisplayName = "Vitality",
 		ShortCode = "VIT",
-		PerPointSummary = "+4 Max Vitality & -3% Bleed Rate",
+		PerPointSummary = "+4 Max Vitality & -2.5% Bleed Rate",
 		MaxPoints = MasteryConfig.MaxPointsPerStat,
 	}) :: StatDefinition,
 	END = table.freeze({
 		Id = "END",
 		DisplayName = "Endurance",
 		ShortCode = "END",
-		PerPointSummary = "+5 Max Stamina & -2.5% Limb Fracture DMG",
+		PerPointSummary = "+5 Max Stamina & -2.2% Limb Fracture DMG",
 		MaxPoints = MasteryConfig.MaxPointsPerStat,
 	}) :: StatDefinition,
 	STR = table.freeze({
 		Id = "STR",
 		DisplayName = "Strength",
 		ShortCode = "STR",
-		PerPointSummary = "+4% Melee Damage & +4% Armor TearPower",
+		PerPointSummary = "+3.5% Melee DMG & +3.5% Armor Tear",
 		MaxPoints = MasteryConfig.MaxPointsPerStat,
 	}) :: StatDefinition,
 	PRC = table.freeze({
 		Id = "PRC",
 		DisplayName = "Precision",
 		ShortCode = "PRC",
-		PerPointSummary = "+4% Weakpoint Crit & +2% Reload Speed",
+		PerPointSummary = "+3.5% Weakpoint Crit & +2% Reload Speed",
 		MaxPoints = MasteryConfig.MaxPointsPerStat,
 	}) :: StatDefinition,
 	AGI = table.freeze({
 		Id = "AGI",
 		DisplayName = "Agility",
 		ShortCode = "AGI",
-		PerPointSummary = "+2% Move/Sprint Speed & -3% Dodge Stamina",
+		PerPointSummary = "+1.8% Move/Sprint Speed & -2.5% Dodge Stamina",
 		MaxPoints = MasteryConfig.MaxPointsPerStat,
 	}) :: StatDefinition,
+	RES = table.freeze({
+		Id = "RES",
+		DisplayName = "Resonance",
+		ShortCode = "RES",
+		PerPointSummary = "+3.5% Skill [V] Potency & -1.8% Skill CD",
+		MaxPoints = MasteryConfig.MaxPointsPerStat,
+	}) :: StatDefinition,
+	COM = table.freeze({
+		Id = "COM",
+		DisplayName = "Composure",
+		ShortCode = "COM",
+		PerPointSummary = "+3.5% Stumble Resist & -2% Block Posture DMG",
+		MaxPoints = MasteryConfig.MaxPointsPerStat,
+	}) :: StatDefinition,
+	TAC = table.freeze({
+		Id = "TAC",
+		DisplayName = "Tactics",
+		ShortCode = "TAC",
+		PerPointSummary = "-2.2% Stealth Noise & +2.5% Field Action Speed",
+		MaxPoints = MasteryConfig.MaxPointsPerStat,
+	}) :: StatDefinition,
+})
+
+MasteryConfig.StatBreakpoints = table.freeze({
+	VIT = table.freeze({
+		table.freeze({ Threshold = 5, Title = "Field Conditioning", Description = "+10% Bandage and Medkit healing potency." }),
+		table.freeze({ Threshold = 10, Title = "Last Stand", Description = "At critical vitality, arterial bleed pauses for 3s." }),
+		table.freeze({ Threshold = 15, Title = "Reinforced Frame", Description = "+15% max Limb HP (harder to fracture or sever)." }),
+		table.freeze({ Threshold = 20, Title = "Undying", Description = "1x per 90s survive lethal damage at 15 Vitality." }),
+	}) :: { StatBreakpointDef },
+	END = table.freeze({
+		table.freeze({ Threshold = 5, Title = "Steady Breath", Description = "+12% passive Stamina regeneration rate." }),
+		table.freeze({ Threshold = 10, Title = "Marathon Stride", Description = "-15% Sprint stamina drain." }),
+		table.freeze({ Threshold = 15, Title = "Iron Lung", Description = "Keep 45% Stamina regen even while limping or bleeding." }),
+		table.freeze({ Threshold = 20, Title = "Second Wind", Description = "-40% recovery delay after exhausting Stamina." }),
+	}) :: { StatBreakpointDef },
+	STR = table.freeze({
+		table.freeze({ Threshold = 5, Title = "Crushing Weight", Description = "+10% Heavy Attack melee damage." }),
+		table.freeze({ Threshold = 10, Title = "Bone Rattler", Description = "Heavy Attacks inflict stronger ragdoll micro-stumble." }),
+		table.freeze({ Threshold = 15, Title = "Guard Crusher", Description = "+15% Guard Posture Break against blocking foes." }),
+		table.freeze({ Threshold = 20, Title = "Colossus", Description = "Shattering a monster Armor Plate refunds +25 Stamina." }),
+	}) :: { StatBreakpointDef },
+	PRC = table.freeze({
+		table.freeze({ Threshold = 5, Title = "Steady Barrel", Description = "-10% firearm recoil kick." }),
+		table.freeze({ Threshold = 10, Title = "Exposed Mark", Description = "3 Weakpoint hits mark target (+15% DMG and Tear for 4s)." }),
+		table.freeze({ Threshold = 15, Title = "Surgical Pierce", Description = "+20 Armor Pierce on Weakpoint strikes and shots." }),
+		table.freeze({ Threshold = 20, Title = "Deadeye", Description = "25% chance Weakpoint hits refund ammo or melee cooldown." }),
+	}) :: { StatBreakpointDef },
+	AGI = table.freeze({
+		table.freeze({ Threshold = 5, Title = "Quick Draw", Description = "+8% weapon swap and handling speed." }),
+		table.freeze({ Threshold = 10, Title = "Counter Haste", Description = "Perfect Dodge grants +12% Attack/Reload speed for 3s." }),
+		table.freeze({ Threshold = 15, Title = "Evasive Roll", Description = "+0.08s invulnerability frames on Stage 2 Dodge Roll." }),
+		table.freeze({ Threshold = 20, Title = "Phantom Step", Description = "Perfect Dodge refills +20 Stamina and trims Skill [V] CD by 2s." }),
+	}) :: { StatBreakpointDef },
+	RES = table.freeze({
+		table.freeze({ Threshold = 5, Title = "Volatile Charge", Description = "+12% Throwable damage and blast radius." }),
+		table.freeze({ Threshold = 10, Title = "Shatter Conduit", Description = "Breaking an Armor Plate trims remaining Skill [V] CD by 25%." }),
+		table.freeze({ Threshold = 15, Title = "Resonant Surge", Description = "+18% Skill [V] blast radius and Elemental Core bonus." }),
+		table.freeze({ Threshold = 20, Title = "Overdrive", Description = "Skill [V] casts emit an extra kinetic stagger pulse." }),
+	}) :: { StatBreakpointDef },
+	COM = table.freeze({
+		table.freeze({ Threshold = 5, Title = "Anchored Guard", Description = "-15% Posture damage taken while blocking." }),
+		table.freeze({ Threshold = 10, Title = "Deflect Poise", Description = "Successful Parry refills +18 Stamina and extends stagger." }),
+		table.freeze({ Threshold = 15, Title = "Quick Recovery", Description = "Recover from Ragdoll and Stumble 30% faster." }),
+		table.freeze({ Threshold = 20, Title = "Unshakeable", Description = "Light hyper-armor during Heavy Attack windups." }),
+	}) :: { StatBreakpointDef },
+	TAC = table.freeze({
+		table.freeze({ Threshold = 5, Title = "Long-Range Ping", Description = "+18% Focus Scan [C] detection range." }),
+		table.freeze({ Threshold = 10, Title = "Muffled Rig", Description = "-25% Gear Clank and footstep noise radius." }),
+		table.freeze({ Threshold = 15, Title = "Rapid Fieldcraft", Description = "+25% Bandage, Splint, Revive, and Carve speed." }),
+		table.freeze({ Threshold = 20, Title = "Ghost Quartermaster", Description = "+3 bag slots and +15% Carve drop chance." }),
+	}) :: { StatBreakpointDef },
 })
 
 -- Normalized 0..1 coordinates for the 14-node 3-branch + cross-link web layout
@@ -750,6 +840,14 @@ function MasteryConfig.GetAgentXpForNextLevel(agentLevel: number): number
 	return 120 + (clamped - 1) * 75
 end
 
+function MasteryConfig.GetEffectiveStatPoints(rawPoints: number): number
+	local clamped = math.clamp(math.floor(rawPoints or 0), 0, MasteryConfig.MaxPointsPerStat)
+	if clamped <= MasteryConfig.SoftCapThreshold then
+		return clamped
+	end
+	return MasteryConfig.SoftCapThreshold + (clamped - MasteryConfig.SoftCapThreshold) * MasteryConfig.PostSoftCapScale
+end
+
 function MasteryConfig.CreateDefaultStats(): AgentStatAllocation
 	return {
 		VIT = 0,
@@ -757,6 +855,9 @@ function MasteryConfig.CreateDefaultStats(): AgentStatAllocation
 		STR = 0,
 		PRC = 0,
 		AGI = 0,
+		RES = 0,
+		COM = 0,
+		TAC = 0,
 	}
 end
 
@@ -803,26 +904,190 @@ function MasteryConfig.CreateDefaultBonuses(): MasteryBonuses
 		CanCraftWeaponMods = false,
 		CanCraftSkillCores = false,
 		CanProcessRaw = false,
+		StaminaRegenMult = 1.0,
+		SprintStaminaMult = 1.0,
+		HeavyAttackDamageMult = 1.0,
+		WeaponSwapSpeedMult = 1.0,
+		ThrowablePowerMult = 1.0,
+		StumbleResistMult = 1.0,
+		BlockPostureDamageMult = 1.0,
+		RagdollRecoverySpeedMult = 1.0,
+		NoiseRadiusMult = 1.0,
+		FieldActionSpeedMult = 1.0,
+		UnsecuredBagBonus = 0,
+		LimbHealthMult = 1.0,
+		MedHealMult = 1.0,
+		ArmorPierceBonus = 0,
+		DodgeRollIFrameAdd = 0.0,
+		BpVitLastStand = false,
+		BpVitUndying = false,
+		BpEndInjuredRegen = false,
+		BpEndSecondWind = false,
+		BpStrMicroStumble = false,
+		BpStrColossus = false,
+		BpPrcExposedMark = false,
+		BpPrcDeadeye = false,
+		BpAgiPerfectDodgeHaste = false,
+		BpAgiPhantomStep = false,
+		BpResPlateCdReset = false,
+		BpResOverdrivePulse = false,
+		BpComParryRefill = false,
+		BpComUnshakeable = false,
+		BpTacGhostQuartermaster = false,
 	}
 end
 
 function MasteryConfig.ApplyStatsToBonuses(bonuses: MasteryBonuses, stats: AgentStatAllocation)
-	local vit = math.clamp(stats.VIT or 0, 0, MasteryConfig.MaxPointsPerStat)
-	local endu = math.clamp(stats.END or 0, 0, MasteryConfig.MaxPointsPerStat)
-	local str = math.clamp(stats.STR or 0, 0, MasteryConfig.MaxPointsPerStat)
-	local prc = math.clamp(stats.PRC or 0, 0, MasteryConfig.MaxPointsPerStat)
-	local agi = math.clamp(stats.AGI or 0, 0, MasteryConfig.MaxPointsPerStat)
+	local vitRaw = math.clamp(math.floor(stats.VIT or 0), 0, MasteryConfig.MaxPointsPerStat)
+	local endRaw = math.clamp(math.floor(stats.END or 0), 0, MasteryConfig.MaxPointsPerStat)
+	local strRaw = math.clamp(math.floor(stats.STR or 0), 0, MasteryConfig.MaxPointsPerStat)
+	local prcRaw = math.clamp(math.floor(stats.PRC or 0), 0, MasteryConfig.MaxPointsPerStat)
+	local agiRaw = math.clamp(math.floor(stats.AGI or 0), 0, MasteryConfig.MaxPointsPerStat)
+	local resRaw = math.clamp(math.floor(stats.RES or 0), 0, MasteryConfig.MaxPointsPerStat)
+	local comRaw = math.clamp(math.floor(stats.COM or 0), 0, MasteryConfig.MaxPointsPerStat)
+	local tacRaw = math.clamp(math.floor(stats.TAC or 0), 0, MasteryConfig.MaxPointsPerStat)
 
+	local vit = MasteryConfig.GetEffectiveStatPoints(vitRaw)
+	local endu = MasteryConfig.GetEffectiveStatPoints(endRaw)
+	local str = MasteryConfig.GetEffectiveStatPoints(strRaw)
+	local prc = MasteryConfig.GetEffectiveStatPoints(prcRaw)
+	local agi = MasteryConfig.GetEffectiveStatPoints(agiRaw)
+	local res = MasteryConfig.GetEffectiveStatPoints(resRaw)
+	local com = MasteryConfig.GetEffectiveStatPoints(comRaw)
+	local tac = MasteryConfig.GetEffectiveStatPoints(tacRaw)
+
+	-- Continuous per-point scaling (full up to Soft Cap 12, 55% from 13..20)
 	bonuses.MaxVitalityAdd += vit * 4.0
-	bonuses.BleedResistMult *= math.clamp(1.0 - vit * 0.03, 0.45, 1.0)
+	bonuses.BleedResistMult *= math.clamp(1.0 - vit * 0.025, 0.45, 1.0)
 	bonuses.MaxStaminaAdd += endu * 5.0
-	bonuses.FractureResistMult *= math.clamp(1.0 - endu * 0.025, 0.55, 1.0)
-	bonuses.MeleeDamageMult += str * 0.04
-	bonuses.TearPowerMult += str * 0.04
-	bonuses.WeakpointDamageMult += prc * 0.04
+	bonuses.FractureResistMult *= math.clamp(1.0 - endu * 0.022, 0.55, 1.0)
+	bonuses.MeleeDamageMult += str * 0.035
+	bonuses.TearPowerMult += str * 0.035
+	bonuses.WeakpointDamageMult += prc * 0.035
 	bonuses.ReloadSpeedMult += prc * 0.02
-	bonuses.MoveSpeedMult += agi * 0.02
-	bonuses.DodgeStaminaMult *= math.clamp(1.0 - agi * 0.03, 0.55, 1.0)
+	bonuses.MoveSpeedMult += agi * 0.018
+	bonuses.DodgeStaminaMult *= math.clamp(1.0 - agi * 0.025, 0.50, 1.0)
+	bonuses.SkillCorePotencyMult += res * 0.035
+	bonuses.SkillCooldownMult = math.clamp(bonuses.SkillCooldownMult - res * 0.018, 0.45, 1.0)
+	bonuses.StumbleResistMult += com * 0.035
+	bonuses.BlockPostureDamageMult = math.clamp(bonuses.BlockPostureDamageMult - com * 0.02, 0.45, 1.0)
+	bonuses.NoiseRadiusMult = math.clamp(bonuses.NoiseRadiusMult - tac * 0.022, 0.40, 1.0)
+	bonuses.FieldActionSpeedMult += tac * 0.025
+
+	-- Breakpoints: VIT (5/10/15/20)
+	if vitRaw >= 5 then
+		bonuses.MedHealMult += 0.10
+	end
+	if vitRaw >= 10 then
+		bonuses.BpVitLastStand = true
+	end
+	if vitRaw >= 15 then
+		bonuses.LimbHealthMult += 0.15
+	end
+	if vitRaw >= 20 then
+		bonuses.BpVitUndying = true
+	end
+
+	-- Breakpoints: END (5/10/15/20)
+	if endRaw >= 5 then
+		bonuses.StaminaRegenMult += 0.12
+	end
+	if endRaw >= 10 then
+		bonuses.SprintStaminaMult = math.clamp(bonuses.SprintStaminaMult - 0.15, 0.50, 1.0)
+	end
+	if endRaw >= 15 then
+		bonuses.BpEndInjuredRegen = true
+	end
+	if endRaw >= 20 then
+		bonuses.BpEndSecondWind = true
+	end
+
+	-- Breakpoints: STR (5/10/15/20)
+	if strRaw >= 5 then
+		bonuses.HeavyAttackDamageMult += 0.10
+	end
+	if strRaw >= 10 then
+		bonuses.BpStrMicroStumble = true
+	end
+	if strRaw >= 15 then
+		bonuses.PostureBreakMult += 0.15
+	end
+	if strRaw >= 20 then
+		bonuses.BpStrColossus = true
+	end
+
+	-- Breakpoints: PRC (5/10/15/20)
+	if prcRaw >= 5 then
+		bonuses.GunRecoilMult = math.clamp(bonuses.GunRecoilMult - 0.10, 0.35, 1.5)
+	end
+	if prcRaw >= 10 then
+		bonuses.BpPrcExposedMark = true
+	end
+	if prcRaw >= 15 then
+		bonuses.ArmorPierceBonus += 20
+	end
+	if prcRaw >= 20 then
+		bonuses.BpPrcDeadeye = true
+	end
+
+	-- Breakpoints: AGI (5/10/15/20)
+	if agiRaw >= 5 then
+		bonuses.WeaponSwapSpeedMult += 0.08
+	end
+	if agiRaw >= 10 then
+		bonuses.BpAgiPerfectDodgeHaste = true
+	end
+	if agiRaw >= 15 then
+		bonuses.DodgeRollIFrameAdd += 0.08
+	end
+	if agiRaw >= 20 then
+		bonuses.BpAgiPhantomStep = true
+	end
+
+	-- Breakpoints: RES (5/10/15/20)
+	if resRaw >= 5 then
+		bonuses.ThrowablePowerMult += 0.12
+	end
+	if resRaw >= 10 then
+		bonuses.BpResPlateCdReset = true
+	end
+	if resRaw >= 15 then
+		bonuses.SkillBlastRadiusMult += 0.18
+	end
+	if resRaw >= 20 then
+		bonuses.BpResOverdrivePulse = true
+	end
+
+	-- Breakpoints: COM (5/10/15/20)
+	if comRaw >= 5 then
+		bonuses.BlockPostureDamageMult = math.clamp(bonuses.BlockPostureDamageMult - 0.15, 0.40, 1.0)
+	end
+	if comRaw >= 10 then
+		bonuses.BpComParryRefill = true
+	end
+	if comRaw >= 15 then
+		bonuses.RagdollRecoverySpeedMult += 0.30
+	end
+	if comRaw >= 20 then
+		bonuses.BpComUnshakeable = true
+	end
+
+	-- Breakpoints: TAC (5/10/15/20)
+	if tacRaw >= 5 then
+		bonuses.FocusRangeMult += 0.18
+	end
+	if tacRaw >= 10 then
+		bonuses.NoiseRadiusMult = math.clamp(bonuses.NoiseRadiusMult - 0.25, 0.35, 1.0)
+	end
+	if tacRaw >= 15 then
+		bonuses.FieldActionSpeedMult += 0.25
+		bonuses.ReviveSpeedMult += 0.25
+	end
+	if tacRaw >= 20 then
+		bonuses.UnsecuredBagBonus += 3
+		bonuses.CarveBonusChance += 0.15
+		bonuses.BpTacGhostQuartermaster = true
+	end
 end
 
 return table.freeze(MasteryConfig)

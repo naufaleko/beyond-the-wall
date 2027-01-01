@@ -2,6 +2,8 @@
 
 Daftar menyeluruh kebutuhan **Sound Effects (SFX), Foley, UI Audio, dan World Ambience** untuk proyek *Beyond the Wall* berdasarkan registri terpusat [SoundAssets.luau](src/shared/SoundAssets.luau) dan engine audio [SwordAudioClient.luau](src/client/survival/SwordAudioClient.luau).
 
+**Catatan 2027-01-01**: semua suara di registri kini buatan ElevenLabs, umumnya 4 variasi per suara. ID aset lama di dokumen ini sudah tidak dipakai. Sumber ID: `assets/audio/elevenlabs/manifest_sounds.json`.
+
 Status Progres Saat Ini:
 - **Selesai & Aktif (`[x]`, `87` Slot Aktif - Seluruh `P0` & `P1` Tuntas `100%`)**:
   - **Melee, Core Duel 3-Arah & Dodge** (`15` slot)

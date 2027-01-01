@@ -14,18 +14,30 @@ local ProceduralMeleeAnim = require(SurvivalShared:WaitForChild("ProceduralMelee
 local SurvivalRemotes = require(SurvivalShared:WaitForChild("SurvivalRemotes"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 
+local BleedOutClient = require(script.Parent:WaitForChild("BleedOutClient"))
+local CraterPortalClient = require(script.Parent:WaitForChild("CraterPortalClient"))
 local DownedActionWheelClient = require(script.Parent:WaitForChild("DownedActionWheelClient"))
+local DevVehicleController = require(script.Parent:WaitForChild("DevVehicleController"))
 local DuelClient = require(script.Parent:WaitForChild("DuelClient"))
 local DuelGuardWidgetClient = require(script.Parent:WaitForChild("DuelGuardWidgetClient"))
+local ForestCullingClient = require(script.Parent:WaitForChild("ForestCullingClient"))
 local FreeFlowTargetClient = require(script.Parent:WaitForChild("FreeFlowTargetClient"))
+local HubAmbientAudioClient = require(script.Parent:WaitForChild("HubAmbientAudioClient"))
 local LimbReattachClient = require(script.Parent:WaitForChild("LimbReattachClient"))
 local MeleeClient = require(script.Parent:WaitForChild("MeleeClient"))
 local MobileControlsClient = require(script.Parent:WaitForChild("MobileControlsClient"))
 local MonsterAnimClient = require(script.Parent:WaitForChild("MonsterAnimClient"))
+local LurkerFxClient = require(script.Parent:WaitForChild("LurkerFxClient"))
+local CrawlerFxClient = require(script.Parent:WaitForChild("CrawlerFxClient"))
+local BehemothFxClient = require(script.Parent:WaitForChild("BehemothFxClient"))
+local MonsterEyeClient = require(script.Parent:WaitForChild("MonsterEyeClient"))
 local MonsterFocusClient = require(script.Parent:WaitForChild("MonsterFocusClient"))
 local MonsterHudClient = require(script.Parent:WaitForChild("MonsterHudClient"))
 local MonsterTelegraphClient = require(script.Parent:WaitForChild("MonsterTelegraphClient"))
+local OutlawBoardClient = require(script.Parent:WaitForChild("OutlawBoardClient"))
 local PartyHudClient = require(script.Parent:WaitForChild("PartyHudClient"))
+local PlayerVitalHudClient = require(script.Parent:WaitForChild("PlayerVitalHudClient"))
+local ProceduralFoliageClient = require(script.Parent:WaitForChild("ProceduralFoliageClient"))
 local QuickDodgeClient = require(script.Parent:WaitForChild("QuickDodgeClient"))
 local ShoulderLightClient = require(script.Parent:WaitForChild("ShoulderLightClient"))
 local SurvivalAudioWatcherClient = require(script.Parent:WaitForChild("SurvivalAudioWatcherClient"))
@@ -126,14 +138,21 @@ export type SurvivalClientHandle = {
 	DownedWheel: DownedActionWheelClient.DownedActionWheelClient,
 	LimbReattach: LimbReattachClient.LimbReattachClient,
 	MonsterAnim: MonsterAnimClient.MonsterAnimClient,
+	LurkerFx: LurkerFxClient.LurkerFxClient,
+	CrawlerFx: CrawlerFxClient.CrawlerFxClient,
+	BehemothFx: BehemothFxClient.BehemothFxClient,
+	MonsterEye: MonsterEyeClient.MonsterEyeClient,
 	MonsterFocus: MonsterFocusClient.MonsterFocusClient,
 	MonsterHud: MonsterHudClient.MonsterHudClient,
 	MonsterTelegraph: MonsterTelegraphClient.MonsterTelegraphClient,
+	ForestCulling: ForestCullingClient.ForestCullingClient,
+	ProceduralFoliage: ProceduralFoliageClient.ProceduralFoliageClient,
 	QuickDodge: QuickDodgeClient.QuickDodgeClient,
 	AudioWatcher: SurvivalAudioWatcherClient.SurvivalAudioWatcherClient,
 	Hud: SurvivalHudClient.SurvivalHudClient,
 	IsacBeacon: IsacShoulderBeaconClient.IsacShoulderBeaconClient,
 	PartyHud: PartyHudClient.PartyHudClient,
+	PlayerVitalHud: PlayerVitalHudClient.PlayerVitalHudClient,
 	WeaponStrip: ShdWeaponStripClient.ShdWeaponStripClient,
 	WaistHud: ShdWaistHudClient.ShdWaistHudClient,
 	WorldAr: ShdWorldArClient.ShdWorldArClient,
@@ -156,6 +175,8 @@ function SurvivalClientBootstrap.Start(
 
 	local freeFlowTarget = FreeFlowTargetClient.new()
 	local guardWidget = DuelGuardWidgetClient.new()
+	local forestCulling = ForestCullingClient.new()
+	local proceduralFoliage = ProceduralFoliageClient.new()
 
 	local meleeRef: MeleeClient.MeleeClient? = nil
 	local activeCarvePrompt: ProximityPrompt? = nil
@@ -217,6 +238,10 @@ function SurvivalClientBootstrap.Start(
 	local monsterAnim = MonsterAnimClient.new({
 		OnCameraTremor = opts.OnMeleeCameraKick,
 	})
+	local lurkerFx = LurkerFxClient.new(survivalRemotes)
+	local crawlerFx = CrawlerFxClient.new(survivalRemotes)
+	local behemothFx = BehemothFxClient.new(survivalRemotes, opts.OnMeleeCameraKick)
+	local monsterEye = MonsterEyeClient.new()
 	local monsterFocus = MonsterFocusClient.new(survivalRemotes, opts.OnLocalFocusScan)
 	local monsterHud = MonsterHudClient.new(survivalRemotes, monsterFocus)
 	local monsterTelegraph = MonsterTelegraphClient.new(survivalRemotes, {
@@ -324,6 +349,8 @@ function SurvivalClientBootstrap.Start(
 
 	local limbReattach = LimbReattachClient.new(survivalRemotes)
 	local audioWatcher = SurvivalAudioWatcherClient.new(charRemotes)
+	local hubAmbientAudio = HubAmbientAudioClient.new()
+	local devVehicleController = DevVehicleController.new(survivalRemotes)
 	task.spawn(ShoulderLightClient.Start)
 
 	local downedWheel = DownedActionWheelClient.new(survivalRemotes, {
@@ -373,24 +400,47 @@ function SurvivalClientBootstrap.Start(
 		IsTerminalOpen = opts.IsCharacterTerminalOpen,
 	})
 	local partyHud = PartyHudClient.new(survivalRemotes.Folder)
-	local devConsole = if DevAccessConfig.IsAuthorizedUserId(localPlayer.UserId)
-		then DevToolsConsoleClient.new()
-		else nil
-	if devConsole then
-		devConsole:BindRemotes(survivalRemotes)
+	local outlawBoard = OutlawBoardClient.new(survivalRemotes.Folder)
+	local bleedOut = BleedOutClient.new(survivalRemotes)
+	local craterPortal = CraterPortalClient.new()
+	local playerVitalHud = PlayerVitalHudClient.new(survivalRemotes, {
+		IsTerminalOpen = opts.IsCharacterTerminalOpen,
+	})
+	local devConsole: DevToolsConsoleClient.DevToolsConsoleClient? = nil
+	local function ensureDevConsole()
+		if devConsole then
+			return
+		end
+		local created = DevToolsConsoleClient.new()
+		created:BindRemotes(survivalRemotes)
+		devConsole = created
+	end
+	if DevAccessConfig.IsAuthorizedUserId(localPlayer.UserId) or localPlayer:GetAttribute("DevIsAdmin") == true then
+		ensureDevConsole()
 	end
 	if opts.OnSurvivalUiReady then
 		opts.OnSurvivalUiReady(survivalRemotes, weaponStrip, partyHud)
 	end
 	local promptConnections: { RBXScriptConnection } = {}
-	if devConsole then
-		table.insert(
-			promptConnections,
-			localPlayer:GetAttributeChangedSignal("ShdFloatingDevConsoleToggle"):Connect(function()
+	table.insert(
+		promptConnections,
+		localPlayer:GetAttributeChangedSignal("DevIsAdmin"):Connect(function()
+			if localPlayer:GetAttribute("DevIsAdmin") == true then
+				ensureDevConsole()
+			elseif devConsole then
+				devConsole:Destroy()
+				devConsole = nil
+			end
+		end)
+	)
+	table.insert(
+		promptConnections,
+		localPlayer:GetAttributeChangedSignal("ShdFloatingDevConsoleToggle"):Connect(function()
+			if devConsole then
 				devConsole:Toggle()
-			end)
-		)
-	end
+			end
+		end)
+	)
 
 	local function setLocalCarveActive(active: boolean)
 		local char = localPlayer.Character
@@ -476,14 +526,21 @@ function SurvivalClientBootstrap.Start(
 		DownedWheel = downedWheel,
 		LimbReattach = limbReattach,
 		MonsterAnim = monsterAnim,
+		LurkerFx = lurkerFx,
+		CrawlerFx = crawlerFx,
+		BehemothFx = behemothFx,
+		MonsterEye = monsterEye,
 		MonsterFocus = monsterFocus,
 		MonsterHud = monsterHud,
 		MonsterTelegraph = monsterTelegraph,
+		ForestCulling = forestCulling,
+		ProceduralFoliage = proceduralFoliage,
 		QuickDodge = quickDodge,
 		AudioWatcher = audioWatcher,
 		Hud = hud,
 		IsacBeacon = isacBeacon,
 		PartyHud = partyHud,
+		PlayerVitalHud = playerVitalHud,
 		WeaponStrip = weaponStrip,
 		WaistHud = waistHud,
 		WorldAr = worldAr,
@@ -505,15 +562,27 @@ function SurvivalClientBootstrap.Start(
 			self.DownedWheel:Destroy()
 			self.LimbReattach:Destroy()
 			self.QuickDodge:Destroy()
+			self.ProceduralFoliage:Destroy()
+			self.ForestCulling:Destroy()
 			self.MonsterTelegraph:Destroy()
 			self.MonsterHud:Destroy()
 			self.MonsterFocus:Destroy()
+			self.LurkerFx:Destroy()
+			self.CrawlerFx:Destroy()
+			self.BehemothFx:Destroy()
+			self.MonsterEye:Destroy()
 			self.MonsterAnim:Destroy()
 			self.AudioWatcher:Destroy()
+			hubAmbientAudio:Destroy()
+			devVehicleController:Destroy()
 			self.WorldAr:Destroy()
 			self.WaistHud:Destroy()
 			self.WeaponStrip:Destroy()
 			self.PartyHud:Destroy()
+			outlawBoard:Destroy()
+			bleedOut:Destroy()
+			craterPortal:Destroy()
+			self.PlayerVitalHud:Destroy()
 			if devConsole then
 				devConsole:Destroy()
 			end

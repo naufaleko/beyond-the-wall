@@ -717,6 +717,10 @@ local function executeParrySuccess(
 		-- Clean 1-tier Parry reward: +20 Stamina and brief +15% counter window on next Light or Heavy strike
 		defender.Stamina = math.min(getFighterMaxStamina(defender), defender.Stamina + DuelConfig.Stamina.ParryRewardStamina)
 	end
+	local defBonuses = if defender.Player and defender.Player.Parent then MasteryService.GetBonuses(defender.Player) else nil
+	if defBonuses and defBonuses.BpComParryRefill then
+		defender.Stamina = math.min(getFighterMaxStamina(defender), defender.Stamina + 18.0)
+	end
 	defender.ParryCounterUntil = now + DuelConfig.Timing.ParryCounterWindowSec
 	defender.ParryCounterTarget = attackerModel
 	defender.ParryInvulnUntil = now + DuelConfig.Timing.AutoParryGraceSec
@@ -724,9 +728,12 @@ local function executeParrySuccess(
 
 	local exhaustedNow = attacker.Stamina <= 0.0
 	local tCfg = DuelConfig.Timing
-	local parryStagger = if exhaustedNow
+	local baseStagger = if exhaustedNow
 		then 0.0
 		else DuelConfig.ScaleByFatigue(tCfg.ParryStaggerMinSec, tCfg.ParryStaggerMaxSec, attacker.Stamina)
+	local parryStagger = if baseStagger > 0.0 and defBonuses and defBonuses.BpComParryRefill
+		then baseStagger + 0.25
+		else baseStagger
 
 	if serviceState.SurvivalRemotesRef then
 		serviceState.SurvivalRemotesRef.DuelEvent:FireAllClients(

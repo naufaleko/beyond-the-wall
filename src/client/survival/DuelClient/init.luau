@@ -30,6 +30,13 @@ type DuelGuardWidget = DuelGuardWidgetClient.DuelGuardWidgetClient
 type FreeFlowTarget = FreeFlowTargetClient.FreeFlowTargetClient
 type SurvivalRemoteBundle = SurvivalTypes.SurvivalRemoteBundle
 
+type CutHit = {
+	Contacted: boolean,
+	Shown: boolean,
+	Pending: (() -> ())?,
+	Burst: ((Vector3) -> ())?,
+}
+
 export type DuelClientOptions = {
 	FreeFlowTarget: FreeFlowTarget?,
 	GuardWidget: DuelGuardWidget,
@@ -107,7 +114,7 @@ local function isLivingOpponent(localChar: Model, candidate: Model?): boolean
 	if candidate:GetAttribute(LimbConfig.IsMortallyDyingAttribute) == true then
 		return false
 	end
-	if RigUtils.AreInSameParty(localChar, candidate) then
+	if RigUtils.AreInSameParty(localChar, candidate) and not RigUtils.AreInSameDuelRing(localChar, candidate) then
 		return false
 	end
 	return getRootPart(candidate) ~= nil
@@ -115,6 +122,8 @@ end
 
 
 local DuelVfx = require(script.DuelVfx)
+local SolarCutVfx = require(Shared:WaitForChild("WeaponsController"):WaitForChild("Vfx"):WaitForChild("SolarCutVfx"))
+local WeaponAnimations = require(Shared:WaitForChild("WeaponAnimations"))
 local WeaponsFolder = Shared:WaitForChild("WeaponsController")
 local WeaponsConfig = require(WeaponsFolder:WaitForChild("Config"))
 local WeaponsVFX = require(WeaponsFolder:WaitForChild("Vfx"))
@@ -261,9 +270,167 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 	local pendingGuardSync: GuardDirection? = nil
 	local incomingByAttacker: { [Model]: DuelGuardWidgetClient.IncomingThreatInfo } = {}
 	local activeSwingSeqByAttacker: { [Model]: number } = {}
+	-- Ties hit effects to the frame the blade touches; the server's verdict comes before or after it depending on frame rate
+	local cutHits: { [Model]: CutHit } = {}
+	local dodgeSeenAt: { [Model]: number } = {}
+
+	local function playHitFeel(isHeavy: boolean, isCounterHit: boolean, comboCount: number)
+		if options.OnHitStop then
+			options.OnHitStop(
+				if isCounterHit or comboCount >= 3 then 0.080 elseif isHeavy then 0.070 elseif comboCount == 2 then 0.060 else 0.052
+			)
+		end
+		local root = getRootPart(localPlayer.Character)
+		if options.OnCameraPunch and root then
+			options.OnCameraPunch(
+				-root.CFrame.LookVector,
+				if isCounterHit or comboCount >= 3 then 0.42 elseif isHeavy then 0.36 elseif comboCount == 2 then 0.28 else 0.22
+			)
+		end
+	end
+
+	local function playSpecialHit(attacker: Model?, defender: Model?, hitPos: Vector3, wCfg: any, isHeavy: boolean, strong: boolean)
+		if defender then
+			WeaponsFeel.flashTarget(defender, wCfg.primaryColor, if isHeavy or strong then 0.3 else 0.2)
+		end
+		local from = getRootPart(attacker)
+		local toward = if from then from.Position - hitPos else Vector3.zero
+		local flat = Vector3.new(toward.X, 0, toward.Z)
+		local normal = if flat.Magnitude > 0.05 then flat.Unit else Vector3.yAxis
+		local heavyFx = isHeavy or strong or wCfg.mass >= 22
+		WeaponsVFX.spawnHitFX(hitPos, normal, wCfg, heavyFx)
+		WeaponsAudio.playHit(hitPos, wCfg.element, heavyFx)
+	end
+
+	-- The server waits past the contact so a late parry still counts. This is its hit test on what the client can see.
+	local function predictHitPoint(attacker: Model, target: Model?, dir: GuardDirection, isRiposte: boolean): Vector3?
+		local from, to = getRootPart(attacker), getRootPart(target)
+		local hum = if target then target:FindFirstChildOfClass("Humanoid") else nil
+		if not target or not from or not to or not hum or hum.Health <= 0 then
+			return nil
+		end
+		local torso = target:FindFirstChild("UpperTorso")
+		local center = if torso and torso:IsA("BasePart") then torso.Position else to.Position
+		local delta = from.Position - center
+		if delta.Magnitude > DuelConfig.LockOn.EngageReachStuds + 1.2 + (if isRiposte then 2.2 else 0) then
+			return nil
+		end
+		if target:GetAttribute(ATTR.DuelGuard) == DuelConfig.MirrorDirection(dir) then
+			return nil
+		end
+		if os.clock() - (dodgeSeenAt[target] or -math.huge) < DuelConfig.Timing.RollDodgeDurationSec then
+			return nil
+		end
+		return center + delta.Unit * 0.8
+	end
 	local mouseLockBinding = "DuelMouseLock_" .. tostring(math.floor(os.clock() * 1000))
 	local isMouseLockBound = false
 	local destroyed = false
+	local resultBannerGui: ScreenGui? = nil
+	local resultBannerSeq = 0
+
+	local function showDuelRingResultBanner(outcome: string, oppTag: string, myScore: number, oppScore: number, ringTitle: string)
+		local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+		if not playerGui then
+			return
+		end
+		if not resultBannerGui or not resultBannerGui.Parent then
+			local sg = Instance.new("ScreenGui")
+			sg.Name = "DuelRingResultGui"
+			sg.ResetOnSpawn = false
+			sg.IgnoreGuiInset = true
+			sg.DisplayOrder = 45
+			sg.Parent = playerGui
+			resultBannerGui = sg
+		end
+		local sg = resultBannerGui :: ScreenGui
+		sg:ClearAllChildren()
+
+		local isWin = outcome == "Win"
+		local accent = if isWin then Color3.fromRGB(67, 176, 122) else Color3.fromRGB(226, 85, 85)
+
+		local card = Instance.new("Frame")
+		card.Name = "ResultCard"
+		card.AnchorPoint = Vector2.new(0.5, 0.5)
+		card.Position = UDim2.fromScale(0.5, 0.24)
+		card.Size = UDim2.fromOffset(376, 112)
+		card.BackgroundColor3 = Color3.fromRGB(10, 14, 22)
+		card.BackgroundTransparency = 0.08
+		card.BorderSizePixel = 0
+		card.Active = false
+		card.Parent = sg
+
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 8)
+		corner.Parent = card
+
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = accent
+		stroke.Thickness = 2.0
+		stroke.Transparency = 0.1
+		stroke.Parent = card
+
+		local topBar = Instance.new("Frame")
+		topBar.Size = UDim2.new(1, 0, 0, 4)
+		topBar.BackgroundColor3 = accent
+		topBar.BorderSizePixel = 0
+		topBar.Parent = card
+
+		local scale = Instance.new("UIScale")
+		scale.Scale = 0.88
+		scale.Parent = card
+
+		local titleLbl = Instance.new("TextLabel")
+		titleLbl.Position = UDim2.fromOffset(16, 14)
+		titleLbl.Size = UDim2.new(1, -32, 0, 42)
+		titleLbl.BackgroundTransparency = 1
+		titleLbl.Font = Enum.Font.GothamBlack
+		titleLbl.TextSize = 36
+		titleLbl.TextColor3 = accent
+		titleLbl.Text = if isWin then "YOU WIN" else "YOU LOSE"
+		titleLbl.Parent = card
+
+		local scoreLbl = Instance.new("TextLabel")
+		scoreLbl.Position = UDim2.fromOffset(16, 58)
+		scoreLbl.Size = UDim2.new(1, -32, 0, 24)
+		scoreLbl.BackgroundTransparency = 1
+		scoreLbl.Font = Enum.Font.GothamBold
+		scoreLbl.TextSize = 16
+		scoreLbl.TextColor3 = Color3.fromRGB(240, 245, 250)
+		scoreLbl.Text = string.format("VS %s   |   SCORE %d - %d", oppTag, myScore, oppScore)
+		scoreLbl.Parent = card
+
+		local ringLbl = Instance.new("TextLabel")
+		ringLbl.Position = UDim2.fromOffset(16, 84)
+		ringLbl.Size = UDim2.new(1, -32, 0, 18)
+		ringLbl.BackgroundTransparency = 1
+		ringLbl.Font = Enum.Font.Code
+		ringLbl.TextSize = 12
+		ringLbl.TextColor3 = Color3.fromRGB(168, 182, 198)
+		ringLbl.Text = string.upper(ringTitle)
+		ringLbl.Parent = card
+
+		resultBannerSeq += 1
+		local mySeq = resultBannerSeq
+		TweenService:Create(scale, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.0 }):Play()
+
+		task.delay(3.6, function()
+			if resultBannerSeq ~= mySeq or not card.Parent then
+				return
+			end
+			TweenService:Create(card, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { BackgroundTransparency = 1 }):Play()
+			TweenService:Create(stroke, TweenInfo.new(0.32), { Transparency = 1 }):Play()
+			TweenService:Create(topBar, TweenInfo.new(0.32), { BackgroundTransparency = 1 }):Play()
+			TweenService:Create(titleLbl, TweenInfo.new(0.32), { TextTransparency = 1 }):Play()
+			TweenService:Create(scoreLbl, TweenInfo.new(0.32), { TextTransparency = 1 }):Play()
+			TweenService:Create(ringLbl, TweenInfo.new(0.32), { TextTransparency = 1 }):Play()
+			task.delay(0.36, function()
+				if resultBannerSeq == mySeq and sg.Parent then
+					sg:ClearAllChildren()
+				end
+			end)
+		end)
+	end
 
 	local function isTouchOnlyDevice(): boolean
 		return UserInputService.TouchEnabled and not UserInputService.MouseEnabled
@@ -557,7 +724,7 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 		end
 		if isLocalExhausted(char) then
 			widget:PulseExhaustScreen()
-			widget:ShowCallout("ENERGI HABIS! TUNGGU PULIH", "Hit", 0.85)
+			widget:ShowCallout("OUT OF STAMINA! RECOVERING", "Hit", 0.85)
 			return
 		end
 		if tryBeginOneStepApproach(char, lockedTarget, false) then
@@ -580,7 +747,7 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 		end
 		if isLocalExhausted(char) then
 			widget:PulseExhaustScreen()
-			widget:ShowCallout("ENERGI HABIS! TUNGGU PULIH", "Hit", 0.85)
+			widget:ShowCallout("OUT OF STAMINA! RECOVERING", "Hit", 0.85)
 			return
 		end
 		-- Flush any queued rapid guard flick before firing Parry so server receives the exact latest direction
@@ -627,7 +794,7 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 		local char = localPlayer.Character
 		if isLocalExhausted(char) then
 			widget:PulseExhaustScreen()
-			widget:ShowCallout("ENERGI HABIS! TUNGGU PULIH", "Hit", 0.85)
+			widget:ShowCallout("OUT OF STAMINA! RECOVERING", "Hit", 0.85)
 			return
 		end
 		local nowClock = os.clock()
@@ -673,10 +840,9 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 			then
 				return
 			end
-			-- Tab and Space are marked gameProcessed by Roblox Leaderboard / Jump, so handle Duel bindings before gameProcessed gate
+			-- LeftAlt/MMB and Space can be marked gameProcessed by Roblox camera/Jump, so handle Duel bindings before gameProcessed gate
 			if
 				input.KeyCode == Enum.KeyCode.LeftAlt
-				or input.KeyCode == Enum.KeyCode.Tab
 				or input.UserInputType == Enum.UserInputType.MouseButton3
 			then
 				if equippedBlade and localPlayer.Character and equippedBlade.Parent == localPlayer.Character then
@@ -852,6 +1018,52 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 						local whipRatio = ProceduralMeleeAnim.GetDuelWhipStartRatio(isHeavy, comboStep, isRiposte)
 						local animElapsed = if attacker == localChar then 0.0 else initialElapsed
 						local whipDelay = math.max(0.0, duration * whipRatio - animElapsed - 0.025)
+						-- Clips with a baked blade path carry their own cut effect; the generic wave does not know which way the blade goes
+						local cutClip = if wid and WeaponAnimations.HasOwnDuelClips(wid) and attacker:GetAttribute(ATTR.MeleeHand) ~= "Left"
+							then WeaponAnimations.GetDuelAttackClip(dir, isHeavy, isRiposte, comboStep, wid)
+							else nil
+						local cutPath = if cutClip then SolarCutVfx.GetPath(cutClip.Key) else nil
+						local cutRoot = getRootPart(attacker)
+						if cutClip and cutPath and cutRoot and wCfg then
+							local total = math.max(duration + ProceduralMeleeAnim.GetDuelRecoveryTailSec(isHeavy), 0.28)
+							local speed = math.clamp(cutClip.BaseDurationSec / total, 0.5, 2.2)
+							whipDelay = math.max(0.0, SolarCutVfx.GetWhipDelay(speed) - animElapsed)
+							local hit: CutHit = { Contacted = false, Shown = false }
+							cutHits[attacker] = hit
+							hit.Burst = SolarCutVfx.Play({
+								Character = attacker,
+								Root = cutRoot,
+								Path = cutPath,
+								AssetId = cutClip.RightAssetId,
+								Speed = speed,
+								Elapsed = animElapsed,
+								Scale = if isRiposte then 1.25 elseif comboStep >= 3 then 1.15 else 1.0,
+								PrimaryColor = wCfg.primaryColor,
+								CoreColor = wCfg.coreColor,
+								SecondaryColor = wCfg.secondaryColor,
+								IsCurrent = function()
+									return not destroyed and activeSwingSeqByAttacker[attacker] == nextSeq
+								end,
+								OnContact = function()
+									hit.Contacted = true
+									if hit.Pending then
+										hit.Pending()
+										return
+									end
+									local point = if attacker == localChar then predictHitPoint(attacker, target, dir, isRiposte) else nil
+									if point and not hit.Shown then
+										hit.Shown = true
+										playSpecialHit(attacker, target, point, wCfg, false, isRiposte or comboStep >= 3)
+										if hit.Burst then
+											hit.Burst(point)
+										end
+										playHitFeel(false, isRiposte, comboStep)
+									end
+								end,
+							})
+						else
+							cutHits[attacker] = nil
+						end
 						local function fireWhipEffects()
 							if destroyed or not attacker.Parent or activeSwingSeqByAttacker[attacker] ~= nextSeq then
 								return
@@ -870,8 +1082,10 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 							if wid and wCfg and spec then
 								local scale = if isRiposte then 1.3 elseif isHeavy then 1.2 else 1.0
 								WeaponsAudio.playSwing(liveRoot.Position, spec.swingBank, wCfg.mass)
-								WeaponsVFX.spawnSlashWave(liveRoot.CFrame, wCfg, spec, scale)
-								setSpecialTrails(attacker, true)
+								if not cutPath then
+									WeaponsVFX.spawnSlashWave(liveRoot.CFrame, wCfg, spec, scale)
+									setSpecialTrails(attacker, true)
+								end
 								task.delay(duration * 0.36, function()
 									if activeSwingSeqByAttacker[attacker] == nextSeq then
 										setSpecialTrails(attacker, false)
@@ -948,7 +1162,7 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 					local expectedDir = if DuelConfig.IsValidDirection(a3) then a3 :: GuardDirection else nil
 					if defender == localChar and reason == "WrongSide" and expectedDir then
 						widget:PulseParryAttempt(false)
-						widget:ShowCallout("PARRY SALAH ARAH: " .. string.upper(expectedDir), "Hit")
+						widget:ShowCallout("WRONG PARRY SIDE: " .. string.upper(expectedDir), "Hit")
 					end
 				elseif kind == "BlockClash" then
 					local defender = if typeof(a1) == "Instance" and a1:IsA("Model") then a1 :: Model else nil
@@ -988,7 +1202,7 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 							or (if isHeavy then DuelConfig.Timing.BlockedHeavyRecoverySec else DuelConfig.Timing.BlockedLightRecoverySec)
 						localAttackLockUntil = os.clock() + recoilSec
 						local blockedSide = DuelConfig.MirrorDirection(dir)
-						widget:ShowCallout("TERTANGKIS (" .. string.upper(blockedSide) .. ")", "Feint")
+						widget:ShowCallout("BLOCKED (" .. string.upper(blockedSide) .. ")", "Feint")
 						if options.OnHitStop then
 							options.OnHitStop(0.05)
 						end
@@ -1012,8 +1226,8 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 							options.OnFreeFlowDeflected(DuelConfig.Timing.FreeFlowDeflectRecoilCooldownSec)
 						end
 						local hintMsg = if isTouchOnlyDevice()
-							then "TERTANGKIS! TAP LOCK UNTUK DUEL"
-							else "TERTANGKIS! LOCK-ON [TAB/ALT] UNTUK TEMBUS GUARD"
+							then "DEFLECTED! TAP LOCK TO DUEL"
+							else "DEFLECTED! LOCK-ON [ALT/MMB] TO BREAK GUARD"
 						widget:ShowCallout(hintMsg, "Feint", 1.75)
 						if options.OnLocalDuelReaction then
 							options.OnLocalDuelReaction("BlockRecoil", DuelConfig.Timing.BlockRecoilDurationSec)
@@ -1026,7 +1240,7 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 							options.OnCameraPunch(-atkRoot.CFrame.LookVector, 0.30)
 						end
 					elseif defender == localChar then
-						widget:ShowCallout("AUTO-TANGKIS (FREE-FLOW)", "Block", 1.2)
+						widget:ShowCallout("AUTO-DEFLECT (FREE-FLOW)", "Block", 1.2)
 						if options.OnLocalDuelReaction then
 							options.OnLocalDuelReaction("BlockRecoil", DuelConfig.Timing.BlockRecoilDurationSec)
 						end
@@ -1080,7 +1294,7 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 						end
 					elseif attacker == localChar then
 						localAttackLockUntil = os.clock() + parryStaggerSec
-						widget:ShowCallout(string.format("KENA PARRY (%.1fs)", parryStaggerSec), "Hit")
+						widget:ShowCallout(string.format("PARRIED (%.1fs)", parryStaggerSec), "Hit")
 						if options.OnLocalDuelReaction then
 							options.OnLocalDuelReaction("ParriedStagger", parryStaggerSec)
 						end
@@ -1116,7 +1330,7 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 					if exhaustedChar == localChar then
 						localAttackLockUntil = os.clock() + durSec
 						widget:TriggerLocalExhaustStumble(durSec)
-						widget:ShowCallout("SHIELD BREAK! ENERGI HABIS", "Hit", 1.65)
+						widget:ShowCallout("GUARD BROKEN! OUT OF STAMINA", "Hit", 1.65)
 						if options.OnLocalDuelReaction then
 							options.OnLocalDuelReaction("ShieldBreakStumble", durSec)
 						end
@@ -1138,7 +1352,7 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 					elseif exhaustedChar and exhaustedChar == lockedTarget then
 						widget:ClearIncomingById(nil)
 						widget:TriggerEnemyExhaustStumble(durSec)
-						widget:ShowCallout("SHIELD BREAK LAWAN! SERANG!", "Parry", 1.55)
+						widget:ShowCallout("ENEMY GUARD BROKEN! STRIKE!", "Parry", 1.55)
 						if options.OnHitStop then
 							options.OnHitStop(0.085)
 						end
@@ -1153,6 +1367,9 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 					local dodger = if typeof(a1) == "Instance" and a1:IsA("Model") then a1 :: Model else nil
 					local dodgeDir = a2
 					local evadedAttacker = if typeof(a3) == "Instance" and a3:IsA("Model") then a3 :: Model else nil
+					if dodger and dodgeDir ~= "Evaded" then
+						dodgeSeenAt[dodger] = os.clock()
+					end
 					local dodgeStage = if typeof(a3) == "number" and a3 == 2 then 2 else 1
 					local dodgeDur = if dodgeStage == 2
 						then DuelConfig.Timing.RollDodgeDurationSec
@@ -1198,48 +1415,41 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 						incomingByAttacker[attacker] = nil
 					end
 					local _, atkCfg = getSpecialWeaponInfo(attacker)
-					if atkCfg and defender then
-						WeaponsFeel.flashTarget(defender, atkCfg.primaryColor, if isHeavy or isCounterHit or comboCount >= 3 then 0.3 else 0.2)
-					end
-					if hitPos then
-						if atkCfg then
-							local from = getRootPart(attacker)
-							local toward = if from then from.Position - hitPos else Vector3.zero
-							local flat = Vector3.new(toward.X, 0, toward.Z)
-							local normal = if flat.Magnitude > 0.05 then flat.Unit else Vector3.yAxis
-							local heavyFx = isHeavy or isCounterHit or comboCount >= 3 or atkCfg.mass >= 22
-							WeaponsVFX.spawnHitFX(hitPos, normal, atkCfg, heavyFx)
-							WeaponsAudio.playHit(hitPos, atkCfg.element, heavyFx)
-						else
-							DuelVfx.spawnFleshImpactVfx(hitPos, isHeavy, isCounterHit or comboCount >= 3)
-							SwordAudioClient.PlayFleshHit(hitPos, isHeavy, isCounterHit or comboCount >= 3, hitLimb)
+					local strong = isCounterHit or comboCount >= 3
+					local cut = if attacker and atkCfg then cutHits[attacker] else nil
+					local function showHit()
+						if atkCfg and hitPos then
+							playSpecialHit(attacker, defender, hitPos, atkCfg, isHeavy, strong)
+							if cut and cut.Burst then
+								cut.Burst(hitPos)
+							end
+						elseif hitPos then
+							DuelVfx.spawnFleshImpactVfx(hitPos, isHeavy, strong)
+							SwordAudioClient.PlayFleshHit(hitPos, isHeavy, strong, hitLimb)
 						end
+						if attacker == localChar then
+							playHitFeel(isHeavy, isCounterHit, comboCount)
+						end
+					end
+					if not cut or (cut.Contacted and not cut.Shown) then
+						showHit()
+					elseif not cut.Shown then
+						local function showOnce()
+							if not cut.Shown and not destroyed then
+								cut.Shown = true
+								showHit()
+							end
+						end
+						cut.Pending = showOnce
+						-- A clip that was cut short never reaches the contact, but the hit still counts
+						task.delay(0.3, showOnce)
 					end
 					if attacker == localChar then
 						localAttackLockUntil = os.clock() + DuelConfig.Timing.PostAttackGuardLockSec
-						if options.OnHitStop then
-							local stopSec = if isCounterHit or comboCount >= 3
-								then 0.080
-								elseif isHeavy then 0.070
-								elseif comboCount == 2 then 0.060
-								else 0.052
-							options.OnHitStop(stopSec)
-						end
-						if options.OnCameraPunch and localChar then
-							local r = getRootPart(localChar)
-							if r then
-								local punch = if isCounterHit or comboCount >= 3
-									then 0.42
-									elseif isHeavy then 0.36
-									elseif comboCount == 2 then 0.28
-									else 0.22
-								options.OnCameraPunch(-r.CFrame.LookVector, punch)
-							end
-						end
 						if isCounterHit then
 							widget:ShowCallout("COUNTER! (+15% DMG)", "Parry")
 						elseif isSpamDir then
-							widget:ShowCallout("SPAM ARAH (-20% DMG)", "Feint")
+							widget:ShowCallout("SAME-SIDE SPAM (-20% DMG)", "Feint")
 						elseif comboCount >= 3 then
 							widget:ShowCallout("3 HIT FINISHER! (+10% DMG)", "Parry")
 						elseif comboCount == 2 then
@@ -1248,10 +1458,18 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 					elseif defender == localChar then
 						widget:ClearIncomingById(nil)
 						widget:ShowCallout(
-							if isCounterHit then "KENA COUNTER" else "TERKENA " .. string.upper(dir),
+							if isCounterHit then "COUNTERED" else "HIT " .. string.upper(dir),
 							"Hit"
 						)
 					end
+				elseif kind == "DuelRingResult" then
+					local outcome = if typeof(a1) == "string" then a1 else "Lose"
+					local oppTag = if typeof(a2) == "string" then a2 else "@Opponent"
+					local myScore = if typeof(a3) == "number" then math.floor(a3) else 0
+					local oppScore = if typeof(a4) == "number" then math.floor(a4) else 0
+					local ringTitle = if typeof(a5) == "string" then a5 else "DUEL RING"
+					setLockedTarget(nil)
+					showDuelRingResultBanner(outcome, oppTag, myScore, oppScore, ringTitle)
 				end
 			end
 		)
@@ -1320,6 +1538,10 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 		end
 		table.clear(connections)
 		table.clear(activeSwingSeqByAttacker)
+		if resultBannerGui then
+			resultBannerGui:Destroy()
+			resultBannerGui = nil
+		end
 	end
 
 	return self

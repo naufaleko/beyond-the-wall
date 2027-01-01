@@ -1,0 +1,147 @@
+diff --git a/src/client/survival/ThrowableFx.luau b/src/client/survival/ThrowableFx.luau
+index b980633..12213e0 100644
+--- a/src/client/survival/ThrowableFx.luau
++++ b/src/client/survival/ThrowableFx.luau
+@@ -259,7 +259,7 @@ function ThrowableFx.shockBlast(pos: Vector3, radius: number)
+ 
+ 	burst(f, center, "rbxasset://textures/particles/sparkles_main.dds", SHOCK_HOT, 90, 48, 0.55, 0.9, 1)
+ 
+-	if (Workspace.CurrentCamera :: Camera).CFrame.Position:Distance(pos) < radius * 2.5 then
++	if ((Workspace.CurrentCamera :: Camera).CFrame.Position - pos).Magnitude < radius * 2.5 then
+ 		local cc = Instance.new("ColorCorrectionEffect")
+ 		cc.Brightness = 0.3
+ 		cc.Saturation = -0.5
+diff --git a/src/client/survival/WorkbenchClient.luau b/src/client/survival/WorkbenchClient.luau
+index 7d08b37..886a26c 100644
+--- a/src/client/survival/WorkbenchClient.luau
++++ b/src/client/survival/WorkbenchClient.luau
+@@ -983,7 +983,6 @@ function WorkbenchClient.Start()
+ 		local kind: ThrowableKind = toKind(rawKind)
+ 		local shockCnt = getIntAttr(localPlayer, WorkbenchConfig.ShockCountAttribute, 0)
+ 		local curCnt = if kind == "AcidVial" then acidCnt elseif kind == "ShockBomb" then shockCnt else decoyCnt
+-		local capCnt = (WorkbenchConfig.ThrowableCaps :: { [string]: number })[kind]
+ 
+ 		swapBtn.Text = stripSpec.SwapText
+ 		if kind == "AcidVial" then
+@@ -1009,7 +1008,7 @@ function WorkbenchClient.Start()
+ 			throwBtnStroke.Color = SHOCK_COLOR
+ 			throwQtyLbl.TextColor3 = SHOCK_COLOR
+ 		end
+-		throwQtyLbl.Text = string.format("%d/%d", curCnt, capCnt)
++		throwQtyLbl.Text = string.format("x%d", curCnt)
+ 	end
+ 
+ 	-- =========================================================================
+@@ -1398,7 +1397,7 @@ function WorkbenchClient.Start()
+ 			local attr = if tKind == "AcidVial" then ATTR.ThrowableAcidCount elseif tKind == "ShockBomb" then WorkbenchConfig.ShockCountAttribute else ATTR.ThrowableDecoyCount
+ 			local cap = (WorkbenchConfig.ThrowableCaps :: { [string]: number })[tKind]
+ 			local cur = getIntAttr(localPlayer, attr, 0)
+-			local stockTxt = string.format("%d / %d", cur, cap)
++			local stockTxt = string.format("x%d", cur)
+ 			if cur >= cap then
+ 				return stockTxt, "Pouch Full", false, COLORS.PostureCyan
+ 			end
+diff --git a/src/server/survival/MonsterComponentService/DropsAndCarve.luau b/src/server/survival/MonsterComponentService/DropsAndCarve.luau
+index 3920275..4462094 100644
+--- a/src/server/survival/MonsterComponentService/DropsAndCarve.luau
++++ b/src/server/survival/MonsterComponentService/DropsAndCarve.luau
+@@ -128,7 +128,8 @@ return function(svcState: any, helpers: any)
+ local function spawnPhysicalComponentDrop(
+ 	state: MonsterRuntime,
+ 	comp: MonsterComponentState,
+-	hitNormal: Vector3
++	hitNormal: Vector3,
++	atFeet: boolean?
+ )
+ 	local part = comp.Part
+ 	if not part or not part.Parent then
+@@ -190,8 +191,28 @@ local function spawnPhysicalComponentDrop(
+ 		dropPart:SetNetworkOwner(nil)
+ 	end)
+ 	dropPart.Parent = helpers.getDropsFolder()
+-	local safeCF = snapPhysicalLootToGround(dropPart, originCF, state.Model)
+-	maintainPhysicalLoot(dropPart, safeCF, state.Model)
++	if atFeet then
++		-- Lay it on the floor under the monster and pin it there so blasts and ragdolls cannot move it.
++		-- The ray starts at body height, so a roof overhead is never picked as the floor.
++		local stand = state.Rig.LowerTorso.Position
++		local at = stand + Vector3.new(math.random(-20, 20) / 10, 0, math.random(-20, 20) / 10)
++		local params = RaycastParams.new()
++		params.FilterType = Enum.RaycastFilterType.Exclude
++		params.FilterDescendantsInstances = { state.Model, helpers.getDropsFolder() }
++		params.RespectCanCollide = true
++		params.IgnoreWater = true
++		local hit = Workspace:Raycast(at, Vector3.new(0, -60, 0), params)
++		local groundY = if hit then hit.Position.Y else stand.Y - state.Rig.HipHeight
++		local size = dropPart.Size
++		local rot = originCF.Rotation
++		local halfHeight = 0.5 * (math.abs(rot.RightVector.Y) * size.X + math.abs(rot.UpVector.Y) * size.Y + math.abs(rot.LookVector.Y) * size.Z)
++		dropPart.Anchored = true
++		dropPart.CanCollide = false
++		dropPart.CFrame = CFrame.new(at.X, groundY + halfHeight + 0.05, at.Z) * rot
++	else
++		local safeCF = snapPhysicalLootToGround(dropPart, originCF, state.Model)
++		maintainPhysicalLoot(dropPart, safeCF, state.Model)
++	end
+ 
+ 	-- Controlled physical launch strictly scaled by part.Mass (never AssemblyMass)
+ 	local away = if hitNormal.Magnitude > 0.1
+@@ -202,8 +223,10 @@ local function spawnPhysicalComponentDrop(
+ 	end
+ 	local launchDir = (away + Vector3.new(0, 0.95, 0)).Unit
+ 	local dropMass = math.max(dropPart.Mass, 0.25)
+-	dropPart:ApplyImpulse(launchDir * (dropMass * 18.0))
+-	dropPart:ApplyAngularImpulse(Vector3.new(math.random(-6, 6), math.random(-6, 6), math.random(-6, 6)) * dropMass)
++	if not atFeet then
++		dropPart:ApplyImpulse(launchDir * (dropMass * 18.0))
++		dropPart:ApplyAngularImpulse(Vector3.new(math.random(-6, 6), math.random(-6, 6), math.random(-6, 6)) * dropMass)
++	end
+ 
+ 	-- Soft pickup prompt awarding Gold + Mastery XP now (swappable to Expedition Satchel in Phase 3)
+ 	local prompt = Instance.new("ProximityPrompt")
+diff --git a/src/server/survival/MonsterComponentService/init.luau b/src/server/survival/MonsterComponentService/init.luau
+index d116360..0f99391 100644
+--- a/src/server/survival/MonsterComponentService/init.luau
++++ b/src/server/survival/MonsterComponentService/init.luau
+@@ -615,7 +615,7 @@ local function shockTearComponents(model: Model, state: any, attacker: Player?,
+ 		if comp.Def.Id == "AcousticCrest" then
+ 			model:SetAttribute("Deafened", true)
+ 		end
+-		dropsAndCarve.spawnPhysicalComponentDrop(state, comp, position - origin)
++		dropsAndCarve.spawnPhysicalComponentDrop(state, comp, position - origin, true)
+ 		fireMonsterEvent(if comp.Def.Kind == "LegTendon" then "LegCripple" else "PartTorn", model, position, attacker, comp.Def.DisplayName, comp.Def.Id)
+ 	end
+ end
+diff --git a/src/server/survival/ThrowableService.luau b/src/server/survival/ThrowableService.luau
+index 0c8c794..5d5a7f2 100644
+--- a/src/server/survival/ThrowableService.luau
++++ b/src/server/survival/ThrowableService.luau
+@@ -297,7 +297,8 @@ local function flingLooseParts(origin: Vector3)
+ 	local seen: { [BasePart]: boolean } = {}
+ 	for _, part in Workspace:GetPartBoundsInRadius(origin, WorkbenchConfig.ShockRadiusStuds) do
+ 		local root = part.AssemblyRootPart
+-		if part.Anchored or not root or root.Anchored or seen[root] then
++		-- Loot drops stay put so they are not scattered out of reach
++		if part.Anchored or not root or root.Anchored or seen[root] or part:GetAttribute(ATTR.MonsterDropMaterialId) ~= nil then
+ 			continue
+ 		end
+ 		local protected = false
+diff --git a/src/shared/survival/WorkbenchConfig.luau b/src/shared/survival/WorkbenchConfig.luau
+index 8713610..d045901 100644
+--- a/src/shared/survival/WorkbenchConfig.luau
++++ b/src/shared/survival/WorkbenchConfig.luau
+@@ -113,10 +113,11 @@ WorkbenchConfig.SuppressorCompatibleWeapons = table.freeze({
+ 	BlockSMG = true,
+ })
+ 
++-- Effectively uncapped; 9999 only keeps saved values sane
+ WorkbenchConfig.ThrowableCaps = table.freeze({
+-	DecoyCan = 3,
+-	AcidVial = 2,
+-	ShockBomb = 2,
++	DecoyCan = 9999,
++	AcidVial = 9999,
++	ShockBomb = 9999,
+ })
+ 
+ WorkbenchConfig.ThrowCooldownSec = 0.85

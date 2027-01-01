@@ -41,22 +41,57 @@ local PERKS: { [string]: PerkDefinition } = MasteryConfig.Perks :: any
 local profiles: { [Player]: PlayerMastery } = {}
 local remotes: SurvivalRemoteBundle? = nil
 local onProfileChangedCallbacks: { (player: Player) -> () } = {}
+local goldSpender: ((player: Player, amount: number) -> boolean)? = nil
+local xpListener: ((player: Player, track: MasteryTrack, gain: number) -> ())? = nil
+-- Mission steps need the real action; XP alone also comes from selling, salvaging and mission rewards
+export type PlayerActivity = "Craft" | "PointSpent" | "Harvest"
+local activityListener: ((player: Player, activity: PlayerActivity) -> ())? = nil
 local started = false
 
+function MasteryService.SetActivityListener(fn: (player: Player, activity: PlayerActivity) -> ())
+	activityListener = fn
+end
+
+function MasteryService.ReportActivity(player: Player, activity: PlayerActivity)
+	if activityListener then
+		activityListener(player, activity)
+	end
+end
+
+function MasteryService.SetGoldSpender(fn: (player: Player, amount: number) -> boolean)
+	goldSpender = fn
+end
+
+function MasteryService.SetXpListener(fn: (player: Player, track: MasteryTrack, gain: number) -> ())
+	xpListener = fn
+end
+
 local function computeTotalStatPoints(profile: PlayerMastery): number
+	local agentBonus = if profile.AgentLevel >= MasteryConfig.MaxAgentLevel
+		then MasteryConfig.AgentMaxLevelBonusStatPoints
+		else 0
 	local total = MasteryConfig.StarterStatPoints
 		+ math.max(0, profile.AgentLevel - 1) * MasteryConfig.StatPointsPerAgentLevel
+		+ agentBonus
+	local step = math.max(1, MasteryConfig.TrackLevelsPerStatPoint)
 	for _, track in MasteryConfig.TrackList do
 		local st = profile.Tracks[track]
 		if st and st.Level > 1 then
-			total += (st.Level - 1) * MasteryConfig.StatPointsPerMasteryLevel
+			total += math.floor((st.Level - 1) / step)
 		end
 	end
 	return total
 end
 
 local function computeSpentStatPoints(stats: AgentStatAllocation): number
-	return (stats.VIT or 0) + (stats.END or 0) + (stats.STR or 0) + (stats.PRC or 0) + (stats.AGI or 0)
+	return (stats.VIT or 0)
+		+ (stats.END or 0)
+		+ (stats.STR or 0)
+		+ (stats.PRC or 0)
+		+ (stats.AGI or 0)
+		+ (stats.RES or 0)
+		+ (stats.COM or 0)
+		+ (stats.TAC or 0)
 end
 
 local function computeAvailableStatPoints(profile: PlayerMastery): number
@@ -226,7 +261,12 @@ end
 local function applyCharacterStatAttributes(player: Player)
 	local profile = getProfile(player)
 	local bonuses = MasteryService.GetBonuses(player)
+	local agentNextXp = if profile.AgentLevel >= MasteryConfig.MaxAgentLevel
+		then 0
+		else MasteryConfig.GetAgentXpForNextLevel(profile.AgentLevel)
 	player:SetAttribute(ATTR.AgentLevel, profile.AgentLevel)
+	player:SetAttribute(ATTR.AgentXp, profile.AgentXp)
+	player:SetAttribute(ATTR.AgentNextXp, agentNextXp)
 	player:SetAttribute("SurvivalFocusRangeMult", bonuses.FocusRangeMult)
 	player:SetAttribute("SurvivalTrackScanner", bonuses.TrackScanner)
 	player:SetAttribute("MasteryPointsAvailable", computeAvailableMasteryPoints(profile))
@@ -234,12 +274,25 @@ local function applyCharacterStatAttributes(player: Player)
 	local char = player.Character
 	if char and char.Parent then
 		char:SetAttribute(ATTR.AgentLevel, profile.AgentLevel)
+		char:SetAttribute(ATTR.AgentXp, profile.AgentXp)
+		char:SetAttribute(ATTR.AgentNextXp, agentNextXp)
 		char:SetAttribute(ATTR.MaxVitality, math.floor(100 + bonuses.MaxVitalityAdd + 0.5))
 		char:SetAttribute(ATTR.MaxStamina, math.floor(100 + bonuses.MaxStaminaAdd + 0.5))
 		char:SetAttribute("SurvivalBleedResistMult", bonuses.BleedResistMult)
 		char:SetAttribute("SurvivalFractureResistMult", bonuses.FractureResistMult)
 		char:SetAttribute("SurvivalBanditDamageReduction", bonuses.BanditDamageReduction)
 		char:SetAttribute(ATTR.GunRecoilMult, bonuses.GunRecoilMult)
+		char:SetAttribute("SurvivalStaminaRegenMult", bonuses.StaminaRegenMult)
+		char:SetAttribute("SurvivalSprintStaminaMult", bonuses.SprintStaminaMult)
+		char:SetAttribute("SurvivalStumbleResistMult", bonuses.StumbleResistMult)
+		char:SetAttribute("SurvivalRagdollRecoveryMult", bonuses.RagdollRecoverySpeedMult)
+		char:SetAttribute("SurvivalNoiseRadiusMult", bonuses.NoiseRadiusMult)
+		char:SetAttribute("SurvivalFieldActionSpeedMult", bonuses.FieldActionSpeedMult)
+		char:SetAttribute("SurvivalLimbHealthMult", bonuses.LimbHealthMult)
+		char:SetAttribute("SurvivalDodgeIFrameAdd", bonuses.DodgeRollIFrameAdd)
+		char:SetAttribute("BpVitLastStand", bonuses.BpVitLastStand)
+		char:SetAttribute("BpVitUndying", bonuses.BpVitUndying)
+		char:SetAttribute("BpComUnshakeable", bonuses.BpComUnshakeable)
 	end
 
 	for _, cb in onProfileChangedCallbacks do
@@ -279,6 +332,9 @@ function MasteryService.GetSnapshot(player: Player): MasterySnapshot
 			STR = profile.Stats.STR,
 			PRC = profile.Stats.PRC,
 			AGI = profile.Stats.AGI,
+			RES = profile.Stats.RES,
+			COM = profile.Stats.COM,
+			TAC = profile.Stats.TAC,
 		},
 	}
 end
@@ -306,6 +362,9 @@ function MasteryService.AddXp(player: Player, track: MasteryTrack, amount: numbe
 	local gain = math.floor(amount)
 	if gain <= 0 then
 		return
+	end
+	if xpListener then
+		xpListener(player, track, gain)
 	end
 	local profile = getProfile(player)
 	local state = profile.Tracks[track]
@@ -345,15 +404,18 @@ function MasteryService.AddXp(player: Player, track: MasteryTrack, amount: numbe
 	end
 
 	if trackLeveledTo then
+		local step = math.max(1, MasteryConfig.TrackLevelsPerStatPoint)
+		local earnedSp = ((trackLeveledTo - 1) % step) == 0
+		local spText = if earnedSp then ", +1 SP" else ""
 		toast(
 			player,
 			"Mastery",
 			string.format(
-				"%s Mastery Lv %d (+%d MP, +%d SP).",
+				"%s Mastery Lv %d (+%d MP%s).",
 				track,
 				trackLeveledTo,
 				MasteryConfig.MasteryPointsPerTrackLevel,
-				MasteryConfig.StatPointsPerMasteryLevel
+				spText
 			)
 		)
 	end
@@ -440,6 +502,7 @@ function MasteryService.UnlockNode(player: Player, perkId: string): boolean
 		toast(player, "Mastery", string.format("Unlocked Mastery node: %s.", perk.DisplayName))
 	end
 	syncPlayer(player)
+	MasteryService.ReportActivity(player, "PointSpent")
 	return true
 end
 
@@ -546,8 +609,15 @@ local function handleStatAdjustRequest(player: Player, rawAction: unknown, rawAr
 		if computeSpentStatPoints(profile.Stats) <= 0 then
 			return
 		end
+		local respecCost = MasteryConfig.RespecGoldCost
+		if respecCost > 0 and goldSpender then
+			if not goldSpender(player, respecCost) then
+				toast(player, "Danger", string.format("Need %d Gold to reset Agent Stats.", respecCost))
+				return
+			end
+		end
 		profile.Stats = MasteryConfig.CreateDefaultStats()
-		toast(player, "Mastery", "Agent Stats reset. All Stat Points refunded.")
+		toast(player, "Mastery", string.format("Agent Stats reset (-%d Gold). All Stat Points refunded.", respecCost))
 		syncPlayer(player)
 		return
 	end
@@ -570,17 +640,13 @@ local function handleStatAdjustRequest(player: Player, rawAction: unknown, rawAr
 		local statsMap: { [string]: number } = profile.Stats :: any
 		statsMap[statKey] = curVal + 1
 		syncPlayer(player)
+		MasteryService.ReportActivity(player, "PointSpent")
 	elseif rawAction == "Sub" then
-		if not inShelter then
-			toast(player, "Info", "Return to Safe Shelter to refund invested Stat Points.")
-			return
-		end
-		if curVal <= 0 then
-			return
-		end
-		local statsMap: { [string]: number } = profile.Stats :: any
-		statsMap[statKey] = curVal - 1
-		syncPlayer(player)
+		toast(
+			player,
+			"Info",
+			string.format("Use Reset All (%d Gold) inside Safe Shelter to respec Agent Stats.", MasteryConfig.RespecGoldCost)
+		)
 	end
 end
 
@@ -606,6 +672,9 @@ function MasteryService.ExportProfileData(player: Player): { [string]: any }
 			STR = profile.Stats.STR,
 			PRC = profile.Stats.PRC,
 			AGI = profile.Stats.AGI,
+			RES = profile.Stats.RES,
+			COM = profile.Stats.COM,
+			TAC = profile.Stats.TAC,
 		},
 	}
 end

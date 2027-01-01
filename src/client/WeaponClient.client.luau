@@ -8,7 +8,10 @@ local WeaponController = require(WeaponsFolder)
 local WeaponVFX = require(WeaponsFolder:WaitForChild('Vfx'))
 local WeaponAudio = require(WeaponsFolder:WaitForChild('Audio'))
 local Feel = require(WeaponsFolder:WaitForChild('Feel'))
+local RemoteObserver = require(WeaponsFolder:WaitForChild('RemoteObserver'))
 local WeaponHUD = require(script.Parent:WaitForChild('ui'):WaitForChild('WeaponHud'))
+
+RemoteObserver.start()
 
 local player = Players.LocalPlayer
 local curCtrl = nil

@@ -737,9 +737,11 @@ function PistolService.Start(remotes: RemoteBundle)
 				local upgTier = if typeof(upgRaw) == "number" then math.floor(upgRaw) else 0
 				local upgDef = if upgTier > 0 then WorkbenchConfig.GetWeaponUpgradeTier(upgTier) else nil
 				local modBon = WorkbenchConfig.EvaluateToolModBonuses(gunTool)
-				local dmgMult = if upgDef then upgDef.DamageMult else 1.0
-				local tearMult = if upgDef then upgDef.TearMult else 1.0
-				local pierceBonus = if upgDef then upgDef.ArmorPierceBonus else 0
+				local calDef = WorkbenchConfig.EvaluateToolCalibration(gunTool)
+				local mBon = MasteryService.GetBonuses(shooter)
+				local dmgMult = (if upgDef then upgDef.DamageMult else 1.0) * calDef.DamageMult
+				local tearMult = (if upgDef then upgDef.TearMult else 1.0) * calDef.TearMult
+				local pierceBonus = (if upgDef then upgDef.ArmorPierceBonus else 0) + calDef.ArmorPierceBonus + mBon.ArmorPierceBonus
 				local evaluated = WeaponConfig.EvaluateShot(stats, "Torso", shotDistance)
 				local perPelletTear = ((stats.TearPower + modBon.TearAdd) * tearMult) / math.max(1, pelletCount)
 				local perPelletDmg = (evaluated.LimbDamage + modBon.DamageAdd / math.max(1, pelletCount)) * dmgMult
@@ -751,7 +753,7 @@ function PistolService.Start(remotes: RemoteBundle)
 					perPelletDmg,
 					perPelletTear,
 					stats.ArmorPierce + pierceBonus,
-					stats.WeakpointMult,
+					stats.WeakpointMult * calDef.WeakpointMult,
 					hitPoint,
 					hitNormal,
 					stats.WeaponId
@@ -823,7 +825,18 @@ function PistolService.Start(remotes: RemoteBundle)
 				local upgTierH = if typeof(upgRawH) == "number" then math.floor(upgRawH) else 0
 				local upgDefH = if upgTierH > 0 then WorkbenchConfig.GetWeaponUpgradeTier(upgTierH) else nil
 				local modBonH = WorkbenchConfig.EvaluateToolModBonuses(gunTool)
-				local dmgMultH = if upgDefH then upgDefH.DamageMult else 1.0
+				local calDefH = WorkbenchConfig.EvaluateToolCalibration(gunTool)
+				local mBonH = MasteryService.GetBonuses(shooter)
+				local calWeakH = if region == "Head" and not grazeInfo.Grazed then calDefH.WeakpointMult else 1.0
+				local dmgMultH = (if upgDefH then upgDefH.DamageMult else 1.0) * calDefH.DamageMult * calWeakH
+
+				-- PRC 20 Deadeye: 25% chance headshot refunds 1 round into magazine
+				if region == "Head" and not grazeInfo.Grazed and pelletIdx == 1 and mBonH.BpPrcDeadeye and math.random() < 0.25 then
+					local curMag = gunTool:GetAttribute(SurvivalTypes.Attributes.AmmoInMag)
+					if typeof(curMag) == "number" and curMag < stats.MagSize then
+						gunTool:SetAttribute(SurvivalTypes.Attributes.AmmoInMag, curMag + 1)
+					end
+				end
 
 				LimbHealthService.ApplyBulletWound(
 					hitCharacter,

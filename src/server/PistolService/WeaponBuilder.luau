@@ -63,9 +63,9 @@ type CustomFirearmSpec = {
 
 local CUSTOM_FIREARM_SPECS: { [string]: CustomFirearmSpec } = table.freeze({
 	BlockPistol = table.freeze({
-		TargetLengthStuds = 1.822,
-		MeshOffsetFromHandle = Vector3.new(0.0, 0.105, -0.5288),
-		MuzzleFromHandle = Vector3.new(0.0, 0.58, -1.44),
+		TargetLengthStuds = 1.680,
+		MeshOffsetFromHandle = Vector3.new(0.0, 0.0849, -0.48),
+		MuzzleFromHandle = Vector3.new(0.0, 0.54, -1.32),
 	}),
 	BlockShotgun = table.freeze({
 		TargetLengthStuds = 3.570,
@@ -140,12 +140,33 @@ local function tryAttachCustomFirearmMesh(tool: Tool, handle: BasePart, weaponId
 		meshPart.Parent = tool
 		weld(handle, meshPart)
 	else
-		local pivotOrigin = rawParts[1].Position
+		local minV = Vector3.new(math.huge, math.huge, math.huge)
+		local maxV = Vector3.new(-math.huge, -math.huge, -math.huge)
+		for _, part in rawParts do
+			local half = part.Size * 0.5
+			local cf = part.CFrame
+			for _, sx in { -1, 1 } do
+				for _, sy in { -1, 1 } do
+					for _, sz in { -1, 1 } do
+						local corner = cf:PointToWorldSpace(Vector3.new(half.X * sx, half.Y * sy, half.Z * sz))
+						minV = Vector3.new(math.min(minV.X, corner.X), math.min(minV.Y, corner.Y), math.min(minV.Z, corner.Z))
+						maxV = Vector3.new(math.max(maxV.X, corner.X), math.max(maxV.Y, corner.Y), math.max(maxV.Z, corner.Z))
+					end
+				end
+			end
+		end
+
+		local boundsCenter = (minV + maxV) * 0.5
+		local rawLen = math.max(maxV.Z - minV.Z, 0.01)
+		local scale = if math.abs(rawLen - spec.TargetLengthStuds) > 0.10 then (spec.TargetLengthStuds / rawLen) else 1.0
+		uniformScale = scale
+
 		for idx, part in rawParts do
-			local relPos = part.Position - pivotOrigin
+			local relPos = (part.Position - boundsCenter) * scale
 			local rotOnly = part.CFrame.Rotation
 			part.Name = string.format("%sPart_%d", weaponId, idx)
-			part.CFrame = handle.CFrame * CFrame.new(spec.MeshOffsetFromHandle) * flipForward * CFrame.new(relPos) * rotOnly
+			part.Size = part.Size * scale
+			part.CFrame = handle.CFrame * CFrame.new(spec.MeshOffsetFromHandle * scale) * flipForward * CFrame.new(relPos) * rotOnly
 			part.CanCollide = false
 			part.CanQuery = false
 			part.CanTouch = false
@@ -329,7 +350,7 @@ end
 local function buildHeavySniperTool(): Tool
 	local tool = Instance.new("Tool")
 	tool.Name = "HeavySniper"
-	tool.ToolTip = "Apex .50 BMG Anti-Materiel Sniper (6x SHD Scope & High Tear)"
+	tool.ToolTip = "Apex .50 BMG Anti-Materiel Sniper (6x Scope & High Tear)"
 	tool.RequiresHandle = true
 	tool.Grip = CFrame.new(0, -0.22, -0.18)
 

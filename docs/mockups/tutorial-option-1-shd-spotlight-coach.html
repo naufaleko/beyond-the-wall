@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Option 1: SHD Tactical Spotlight Coach - Beyond the Wall</title>
+<style>
+  :root {
+    --bg: #080d14;
+    --surface: #0e1622;
+    --surface-alt: #152030;
+    --accent: #ff7a1a;
+    --accent-soft: rgba(255, 122, 26, 0.16);
+    --cyan: #38bdf8;
+    --emerald: #22c55e;
+    --text: #f3f7fc;
+    --text-muted: #9fb2c8;
+    --border: rgba(148, 174, 204, 0.24);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #05080d;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    background: #0b111b;
+    border-bottom: 1px solid var(--border);
+  }
+  .toolbar-title { font-weight: 700; font-size: 15px; letter-spacing: 0.04em; }
+  .toolbar-title span { color: var(--accent); }
+  .toolbar-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-toggle {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-toggle:hover { background: var(--surface-alt); border-color: var(--accent); }
+  .btn-toggle.active { background: var(--accent); color: #090c10; border-color: var(--accent); }
+  .btn-toggle:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .stage-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .viewport {
+    position: relative;
+    width: 100%;
+    max-width: 1120px;
+    height: 640px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background:
+      radial-gradient(circle at 50% 35%, rgba(38, 60, 82, 0.45), rgba(8, 13, 20, 0.96)),
+      linear-gradient(180deg, #1b2838 0%, #101823 55%, #0c121a 100%);
+    transition: max-width 0.25s ease, height 0.25s ease;
+  }
+  .viewport.mobile {
+    max-width: 412px;
+    height: 760px;
+  }
+
+  /* Simulated Game HUD */
+  .sim-world-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.16);
+    pointer-events: none;
+    text-transform: uppercase;
+  }
+  .hud-el {
+    position: absolute;
+    background: rgba(14, 22, 34, 0.88);
+    border: 1px solid rgba(148, 174, 204, 0.35);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 2;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  #hud-minimap { top: 18px; right: 18px; width: 140px; height: 110px; display: flex; flex-direction: column; justify-content: space-between; }
+  #hud-weapon { bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; }
+  .slot { padding: 8px 12px; border: 1px solid var(--border); border-radius: 4px; background: #131f2e; font-size: 13px; }
+  #hud-scan { bottom: 92px; right: 24px; min-height: 44px; display: flex; align-items: center; gap: 8px; }
+  #hud-workbench { top: 44%; left: 50%; transform: translate(-50%, -50%); min-height: 44px; display: flex; align-items: center; gap: 8px; }
+  .keycap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 7px;
+    border-radius: 4px;
+    background: #1e2d40;
+    border: 1px solid rgba(255,255,255,0.28);
+    color: #fff;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* Scrim + Spotlight Cutout */
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 7, 12, 0.72);
+    z-index: 10;
+    pointer-events: none;
+  }
+  .spotlight-ring {
+    position: absolute;
+    z-index: 15;
+    border-radius: 10px;
+    border: 3px solid var(--accent);
+    box-shadow: 0 0 0 9999px rgba(4, 7, 12, 0.70), 0 0 28px rgba(255, 122, 26, 0.55);
+    pointer-events: none;
+    transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s ease, height 0.28s ease;
+  }
+  .spotlight-ring::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 14px;
+    border: 2px solid var(--accent);
+    opacity: 0.7;
+    animation: pulseRing 1.6s ease-out infinite;
+  }
+  .spotlight-tag {
+    position: absolute;
+    top: -34px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    background: var(--accent);
+    color: #080d14;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .spotlight-arrow {
+    position: absolute;
+    width: 0;
+    height: 0;
+    left: 50%;
+    top: -10px;
+    transform: translateX(-50%);
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 9px solid var(--accent);
+  }
+  .hud-el.is-target {
+    z-index: 14;
+    border-color: var(--accent);
+  }
+
+  @keyframes pulseRing {
+    0% { transform: scale(0.98); opacity: 0.85; }
+    100% { transform: scale(1.12); opacity: 0; }
+  }
+
+  /* Popup Card */
+  .coach-card {
+    position: absolute;
+    z-index: 20;
+    width: 400px;
+    max-width: calc(100% - 28px);
+    background: var(--surface);
+    border: 1px solid rgba(255, 122, 26, 0.55);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    transition: left 0.28s ease, top 0.28s ease;
+  }
+  .viewport.mobile .coach-card {
+    left: 14px !important;
+    top: 16px !important;
+    width: calc(100% - 28px);
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .step-pill {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .btn-skip {
+    min-height: 36px;
+    padding: 0 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-skip:hover { color: var(--text); border-color: var(--text-muted); }
+
+  /* Screenshot Example Preview */
+  .shot-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: linear-gradient(135deg, #132132, #0b131e);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .shot-caption {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    background: rgba(8, 13, 20, 0.86);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .shot-graphic {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .card-title { font-size: 19px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .card-desc { font-size: 15px; color: var(--text-muted); margin-bottom: 14px; }
+
+  .action-hint {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .dots { display: flex; gap: 6px; }
+  .dot {
+    width: 24px;
+    height: 6px;
+    border-radius: 3px;
+    background: #233246;
+    transition: background 0.2s ease;
+  }
+  .dot.done { background: var(--emerald); }
+  .dot.active { background: var(--accent); }
+
+  .btn-group { display: flex; gap: 8px; }
+  .btn-sec, .btn-pri {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-sec {
+    background: var(--surface-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-pri {
+    background: var(--accent);
+    color: #090d12;
+  }
+  .btn-pri:hover { filter: brightness(1.08); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-title">OPTION 1: <span>SHD TACTICAL SPOTLIGHT COACH</span> (Cutout Highlight + Arrow + Screenshot)</div>
+    <div class="toolbar-controls">
+      <button class="btn-toggle active" id="btnDesktop" type="button">Desktop View</button>
+      <button class="btn-toggle" id="btnMobile" type="button">Mobile View</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="viewport" id="viewport">
+      <div class="sim-world-label">LIVE 3D GAME VIEWPORT (SAFE SHELTER / TRAINING GROUND)</div>
+
+      <div class="hud-el" id="hud-minimap">
+        <span style="color:#38bdf8;font-size:11px;">RADAR // RING 1</span>
+        <span style="color:#9fb2c8;font-size:12px;">Tap [M] Open Map</span>
+      </div>
+
+      <div class="hud-el" id="hud-workbench">
+        <span class="keycap">E</span>
+        <span>Open Artisan Workbench</span>
+      </div>
+
+      <div class="hud-el" id="hud-scan">
+        <span class="keycap">C</span>
+        <span>Focus Scan</span>
+      </div>
+
+      <div class="hud-el" id="hud-weapon">
+        <div class="slot">[1] Cleaver</div>
+        <div class="slot">[2] Pistol</div>
+        <div class="slot">[RMB] Guard</div>
+      </div>
+
+      <div class="spotlight-ring" id="spotlight">
+        <div class="spotlight-tag" id="spotTag">PRESS HERE</div>
+        <div class="spotlight-arrow"></div>
+      </div>
+
+      <div class="coach-card" id="coachCard" role="dialog" aria-labelledby="cardTitle">
+        <div class="card-top">
+          <span class="step-pill" id="stepPill">STEP 1 OF 4</span>
+          <button class="btn-skip" id="skipBtn" type="button">Skip tutorial</button>
+        </div>
+
+        <div class="shot-box">
+          <div class="shot-graphic" id="shotGraphic"></div>
+          <div class="shot-caption" id="shotCaption">Example Screenshot Slot (rbxassetid://...)</div>
+        </div>
+
+        <h2 class="card-title" id="cardTitle">Equip Weapon and Guard</h2>
+        <p class="card-desc" id="cardDesc">Select your melee weapon from the bottom strip, then use LMB to strike and RMB to parry Raider attacks.</p>
+
+        <div class="action-hint" id="actionHint">
+          <span class="keycap" id="hintKey">1</span>
+          <span id="hintText">Press [1] to draw weapon, then defeat 1 Raider</span>
+        </div>
+
+        <div class="card-footer">
+          <div class="dots" id="dots"></div>
+          <div class="btn-group">
+            <button class="btn-sec" id="prevBtn" type="button">Back</button>
+            <button class="btn-pri" id="nextBtn" type="button">Next step</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const steps = [
+    {
+      pill: "STEP 1 OF 4 // COMBAT",
+      title: "Equip Weapon and Parry",
+      desc: "Draw your weapon from the bottom strip. Attack with LMB and time RMB right before a Raider hits to parry.",
+      key: "1",
+      hint: "Tap slot [1] or press key 1 on your keyboard",
+      targetId: "hud-weapon",
+      spotLabel: "TAP WEAPON SLOT [1]",
+      cardPos: { left: 28, top: 28 },
+      caption: "Screenshot: Combat Duel Guard & Parry Timing",
+      svg: `<svg viewBox="0 0 320 160" width="100%" height="100%">
+        <rect x="8" y="8" width="304" height="144" rx="8" fill="#0d1724" stroke="#26384f"/>
+        <circle cx="110" cy="82" r="26" fill="none" stroke="#38bdf8" stroke-width="3"/>
+        <text x="110" y="86" fill="#38bdf8" font-size="11" text-anchor="middle" font-weight="700">PLAYER</text>
+        <circle cx="215" cy="82" r="26" fill="none" stroke="#ef4444" stroke-width="3"/>
+        <text x="215" y="86" fill="#ef4444" font-size="11" text-anchor="middle" font-weight="700">RAIDER</text>
+        <path d="M142 82 L182 82" stroke="#ff7a1a" stroke-width="4" stroke-dasharray="6 4"/>
+        <rect x="122" y="18" width="76" height="24" rx="4" fill="#ff7a1a"/>
+        <text x="160" y="34" fill="#080d14" font-size="11" text-anchor="middle" font-weight="800">PARRY [RMB]</text>
+      </svg>`
+    },
+    {
+      pill: "STEP 2 OF 4 // MONSTER HUNT",
+      title: "Focus Scan Weakpoints",
+      desc: "Activate Focus Scan to reveal glowing monster armor plates. Breaking weakpoints drops rare crafting parts.",
+      key: "C",
+      hint: "Press [C] to scan the monster before attacking",
+      targetId: "hud-scan",
+      spotLabel: "PRESS [C] FOCUS SCAN",
+      cardPos: { left: 28, top: 28 },
+      caption: "Screenshot: Highlighted Monster Weakpoints",
+      svg: `<svg viewBox="0 0 320 160" width="100%" height="100%">
+        <rect x="8" y="8" width="304" height="144" rx="8" fill="#0d1724" stroke="#26384f"/>
+        <ellipse cx="160" cy="84" rx="70" ry="42" fill="#172638" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 5"/>
+        <circle cx="145" cy="70" r="12" fill="#ff7a1a"/>
+        <circle cx="185" cy="92" r="10" fill="#ff7a1a"/>
+        <text x="160" y="30" fill="#ff7a1a" font-size="12" text-anchor="middle" font-weight="800">WEAKPOINT DETECTED (+200% DMG)</text>
+      </svg>`
+    },
+    {
+      pill: "STEP 3 OF 4 // CRAFTING",
+      title: "Use Artisan Workbench",
+      desc: "Walk up to the Workbench inside Safe Shelter and hold [E] to craft medkits or calibrate weapon stats.",
+      key: "E",
+      hint: "Hold [E] near the highlighted Workbench prompt",
+      targetId: "hud-workbench",
+      spotLabel: "HOLD [E] WORKBENCH",
+      cardPos: { left: 28, top: 28 },
+      caption: "Screenshot: Workbench Craft & Calibration Menu",
+      svg: `<svg viewBox="0 0 320 160" width="100%" height="100%">
+        <rect x="8" y="8" width="304" height="144" rx="8" fill="#0d1724" stroke="#26384f"/>
+        <rect x="28" y="36" width="110" height="88" rx="6" fill="#162436" stroke="#38bdf8"/>
+        <text x="83" y="84" fill="#f3f7fc" font-size="11" text-anchor="middle" font-weight="700">RECIPE LIST</text>
+        <rect x="156" y="36" width="136" height="44" rx="6" fill="#162436" stroke="#26384f"/>
+        <rect x="156" y="92" width="136" height="32" rx="6" fill="#ff7a1a"/>
+        <text x="224" y="112" fill="#080d14" font-size="12" text-anchor="middle" font-weight="800">CRAFT ITEM</text>
+      </svg>`
+    },
+    {
+      pill: "STEP 4 OF 4 // DEPLOY",
+      title: "Check Tactical Map & Deploy",
+      desc: "Open the Tactical Map [M] to track Ring 1 unlock missions and extraction beacons. Click Finish when ready.",
+      key: "M",
+      hint: "Press [M] anytime to check Ring boundaries & missions",
+      targetId: "hud-minimap",
+      spotLabel: "OPEN MAP [M]",
+      cardPos: { left: 28, top: 28 },
+      caption: "Screenshot: Tactical Map & Ring Unlock Zones",
+      svg: `<svg viewBox="0 0 320 160" width="100%" height="100%">
+        <rect x="8" y="8" width="304" height="144" rx="8" fill="#0d1724" stroke="#26384f"/>
+        <circle cx="160" cy="84" r="54" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 4"/>
+        <circle cx="160" cy="84" r="30" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="2"/>
+        <text x="160" y="88" fill="#22c55e" font-size="11" text-anchor="middle" font-weight="800">SAFE SHELTER</text>
+      </svg>`
+    }
+  ];
+
+  let idx = 0;
+  const vp = document.getElementById("viewport");
+  const spotlight = document.getElementById("spotlight");
+  const spotTag = document.getElementById("spotTag");
+  const coachCard = document.getElementById("coachCard");
+
+  function render() {
+    const s = steps[idx];
+    document.getElementById("stepPill").textContent = s.pill;
+    document.getElementById("cardTitle").textContent = s.title;
+    document.getElementById("cardDesc").textContent = s.desc;
+    document.getElementById("hintKey").textContent = s.key;
+    document.getElementById("hintText").textContent = s.hint;
+    document.getElementById("shotCaption").textContent = s.caption;
+    document.getElementById("shotGraphic").innerHTML = s.svg;
+    spotTag.textContent = s.spotLabel;
+
+    document.getElementById("prevBtn").disabled = idx === 0;
+    document.getElementById("prevBtn").style.opacity = idx === 0 ? "0.45" : "1";
+    document.getElementById("nextBtn").textContent = idx === steps.length - 1 ? "Finish & Deploy" : "Next step";
+
+    const dots = document.getElementById("dots");
+    dots.innerHTML = "";
+    steps.forEach((_, i) => {
+      const d = document.createElement("div");
+      d.className = "dot" + (i < idx ? " done" : i === idx ? " active" : "");
+      dots.appendChild(d);
+    });
+
+    document.querySelectorAll(".hud-el").forEach(el => el.classList.remove("is-target"));
+    const target = document.getElementById(s.targetId);
+    target.classList.add("is-target");
+
+    const vpRect = vp.getBoundingClientRect();
+    const tRect = target.getBoundingClientRect();
+    const pad = 8;
+    spotlight.style.left = (tRect.left - vpRect.left - pad) + "px";
+    spotlight.style.top = (tRect.top - vpRect.top - pad) + "px";
+    spotlight.style.width = (tRect.width + pad * 2) + "px";
+    spotlight.style.height = (tRect.height + pad * 2) + "px";
+
+    coachCard.style.left = s.cardPos.left + "px";
+    coachCard.style.top = s.cardPos.top + "px";
+  }
+
+  document.getElementById("nextBtn").onclick = () => {
+    if (idx < steps.length - 1) { idx++; render(); }
+    else { alert("Tutorial completed! Ready to deploy."); }
+  };
+  document.getElementById("prevBtn").onclick = () => { if (idx > 0) { idx--; render(); } };
+  document.getElementById("skipBtn").onclick = () => alert("Tutorial skipped.");
+
+  document.getElementById("btnDesktop").onclick = () => {
+    vp.classList.remove("mobile");
+    document.getElementById("btnDesktop").classList.add("active");
+    document.getElementById("btnMobile").classList.remove("active");
+    setTimeout(render, 260);
+  };
+  document.getElementById("btnMobile").onclick = () => {
+    vp.classList.add("mobile");
+    document.getElementById("btnMobile").classList.add("active");
+    document.getElementById("btnDesktop").classList.remove("active");
+    setTimeout(render, 260);
+  };
+
+  window.addEventListener("resize", render);
+  render();
+</script>
+</body>
+</html>

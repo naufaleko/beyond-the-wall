@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beyond the Wall - HD Rumble Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge mono">BTW LAB</span>
+        <div>
+          <h1 class="brand-title">HD Rumble Oscilloscope</h1>
+          <p class="brand-sub">Samsung S10+ tactile testbench for Beyond the Wall</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="role-switch" role="group" aria-label="Device role">
+          <button type="button" class="role-btn" id="rolePcBtn" aria-pressed="true">PC Studio</button>
+          <button type="button" class="role-btn" id="rolePhoneBtn" aria-pressed="false">S10+ Receiver</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="offlineBanner" class="alert-banner hidden" role="alert">
+      <div class="alert-text">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
+        <span id="offlineMessage">WebSocket link offline. Local testing remains available.</span>
+      </div>
+      <button type="button" class="btn btn-sm" id="btnReconnect">Reconnect</button>
+    </div>
+
+    <section class="kpi-grid" aria-label="Live telemetry summary">
+      <button type="button" class="kpi-card" id="kpiDeviceCard" title="Focus connection helper">
+        <span class="kpi-label">Device Link</span>
+        <span class="kpi-value ok" id="kpiLinkValue">Connecting...</span>
+        <span class="kpi-sub mono" id="kpiLinkSub">0 phones / 0 PCs</span>
+      </button>
+
+      <div class="kpi-card">
+        <span class="kpi-label">WS Latency</span>
+        <span class="kpi-value mono" id="kpiLatencyValue">-- ms</span>
+        <span class="kpi-sub" id="kpiLatencySub">Ping loop active</span>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Active Duration</span>
+        <span class="kpi-value mono" id="kpiDurationValue">122 ms</span>
+        <span class="kpi-sub" id="kpiDurationSub">Scaled waveform</span>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">PWM Bursts</span>
+        <span class="kpi-value mono" id="kpiBurstValue">3 bursts</span>
+        <span class="kpi-sub" id="kpiVibrateSub">Checking motor API</span>
+      </div>
+    </section>
+
+    <section class="scope-panel" aria-label="PWM Oscilloscope">
+      <div class="scope-header">
+        <div>
+          <h2 class="section-title" id="scopeCueName">Parry Deflect</h2>
+          <p class="section-sub" id="scopeCueNotes">For Honor directional parry timing confirmation.</p>
+        </div>
+        <div class="scope-meta">
+          <span class="tag-pill" id="scopeCueGroup">Combat</span>
+          <span class="mono pattern-readout" id="scopePatternReadout">[18, 14, 48, 20, 22]</span>
+        </div>
+      </div>
+
+      <div class="canvas-shell">
+        <canvas id="scopeCanvas" width="960" height="168" aria-label="Haptic envelope and PWM waveform"></canvas>
+      </div>
+      <div class="scope-legend mono">
+        <span class="legend-item"><span class="legend-swatch env"></span>Target PS5 Envelope</span>
+        <span class="legend-item"><span class="legend-swatch pwm"></span>Compiled S10+ LRA PWM</span>
+      </div>
+
+      <div class="scope-actions">
+        <div class="action-group">
+          <button type="button" class="btn btn-primary" id="btnFirePrimary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 3l14 9-14 9V3z" />
+            </svg>
+            <span id="firePrimaryLabel">Fire pulse</span>
+          </button>
+          <button type="button" class="btn" id="btnStopMotor">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="6" y="6" width="12" height="12" rx="1" />
+            </svg>
+            <span>Stop motor</span>
+          </button>
+        </div>
+
+        <div class="action-group">
+          <button type="button" class="btn" id="btnRawDiag">
+            <span>Test raw 300ms</span>
+          </button>
+          <button type="button" class="btn" id="btnArmPhone">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="7" y="2" width="10" height="20" rx="2" />
+              <path stroke-linecap="round" d="M11 18h2" />
+            </svg>
+            <span id="armPhoneLabel">Arm S10+ haptics</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="diag-strip mono" id="diagStrip" aria-live="polite">
+        Checking browser vibration support...
+      </div>
+    </section>
+
+    <div class="bench-grid">
+      <section class="panel" aria-label="Preset cue registry">
+        <div class="panel-head">
+          <h2 class="section-title">Cue Registry</h2>
+          <span class="mono muted-text" id="cueCountLabel">14 cues</span>
+        </div>
+
+        <div class="registry-toolbar">
+          <div class="filter-chips" role="group" aria-label="Filter by category">
+            <button type="button" class="chip" data-group="All" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-group="Combat" aria-pressed="false">Combat</button>
+            <button type="button" class="chip" data-group="Survival" aria-pressed="false">Survival</button>
+            <button type="button" class="chip" data-group="Monster" aria-pressed="false">Monster</button>
+          </div>
+
+          <div class="field search-field">
+            <label for="cueSearch">Filter cues</label>
+            <input id="cueSearch" type="search" placeholder="Parry, roar, heartbeat" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="table-wrap" id="cueTableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="sticky-col">Cue</th>
+                <th>Group</th>
+                <th class="num">Bursts</th>
+                <th class="num">Total</th>
+                <th class="num">Trigger</th>
+              </tr>
+            </thead>
+            <tbody id="cueTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="cueEmptyState" class="empty-state hidden">
+          <p class="empty-title">No matching haptic cues</p>
+          <p class="empty-sub">Clear the search query or switch back to all categories.</p>
+          <button type="button" class="btn" id="btnResetFilters">Reset filters</button>
+        </div>
+      </section>
+
+      <aside class="side-stack">
+        <section class="panel" aria-label="Signal tuning and custom pattern">
+          <h2 class="section-title panel-gap">Signal Tuning</h2>
+
+          <div class="field">
+            <label for="scaleRange">
+              <span>Pulse width scale</span>
+              <span class="mono" id="scaleReadout">100%</span>
+            </label>
+            <input id="scaleRange" type="range" min="50" max="160" step="10" value="100" />
+          </div>
+
+          <div class="field">
+            <label for="gapRange">
+              <span>Pause gap offset</span>
+              <span class="mono" id="gapReadout">0 ms</span>
+            </label>
+            <input id="gapRange" type="range" min="-16" max="20" step="2" value="0" />
+          </div>
+
+          <div class="field">
+            <label for="minPulseRange">
+              <span>S10+ LRA min pulse</span>
+              <span class="mono" id="minPulseReadout">16 ms</span>
+            </label>
+            <input id="minPulseRange" type="range" min="8" max="40" step="2" value="16" />
+          </div>
+
+          <div class="field">
+            <label for="pwmFrameRange">
+              <span>PWM window</span>
+              <span class="mono" id="pwmFrameReadout">24 ms</span>
+            </label>
+            <input id="pwmFrameRange" type="range" min="16" max="60" step="2" value="24" />
+          </div>
+
+          <div class="adaptive-box">
+            <div class="adaptive-head">
+              <span class="adaptive-title">Adaptive Trigger R2 Sim</span>
+              <span class="mono" id="triggerTensionText">0%</span>
+            </div>
+            <div class="tension-track" aria-hidden="true">
+              <div class="tension-fill" id="triggerTensionBar"></div>
+            </div>
+            <button type="button" class="btn btn-hold btn-full" id="btnAdaptiveHold">
+              Hold to draw tension (release to snap)
+            </button>
+          </div>
+
+          <div class="toggle-list">
+            <div class="toggle-row">
+              <span>Sync live via WebSocket</span>
+              <button type="button" class="switch" id="swSync" role="switch" aria-checked="true" aria-label="Sync live via WebSocket">
+                <span class="switch-knob"></span>
+              </button>
+            </div>
+            <div class="toggle-row">
+              <span>Repeat loop test</span>
+              <button type="button" class="switch" id="swLoop" role="switch" aria-checked="false" aria-label="Repeat loop test">
+                <span class="switch-knob"></span>
+              </button>
+            </div>
+            <div class="toggle-row">
+              <span>Audio tactile cue</span>
+              <button type="button" class="switch" id="swAudio" role="switch" aria-checked="true" aria-label="Audio tactile cue">
+                <span class="switch-knob"></span>
+              </button>
+            </div>
+          </div>
+
+          <form id="customForm" class="custom-form" novalidate>
+            <div class="field">
+              <label for="customPatternInput">Custom pattern (ms, alternating on/off)</label>
+              <input id="customPatternInput" type="text" value="20, 12, 60, 18, 30" autocomplete="off" />
+              <p class="field-error hidden" id="customPatternError" role="alert"></p>
+            </div>
+            <button type="submit" class="btn btn-full">Apply and test custom</button>
+          </form>
+        </section>
+
+        <section class="panel" aria-label="Roblox Luau HapticEffect Export">
+          <div class="panel-head">
+            <h2 class="section-title">Roblox Export</h2>
+            <span class="mono muted-text">HapticEffect 0.0-1.0</span>
+          </div>
+          <p class="section-sub panel-gap">Native hardware amplitude waveform for Roblox Mobile (S10+) and DualSense.</p>
+          <pre class="luau-preview mono" id="luauCodePreview"></pre>
+          <div class="export-actions">
+            <button type="button" class="btn" id="btnCopyLuau">Copy cue Luau</button>
+            <button type="button" class="btn btn-primary" id="btnSyncLuauRepo">Write HapticPresets.luau</button>
+          </div>
+          <p class="export-status mono hidden" id="exportStatusText" aria-live="polite"></p>
+        </section>
+
+        <section class="panel" id="connectPanel" aria-label="Samsung S10+ connection guide">
+          <div class="panel-head">
+            <h2 class="section-title">S10+ Connection</h2>
+            <span class="mono muted-text" id="serverPortTag">:4173</span>
+          </div>
+
+          <div id="infoSkeleton" class="skeleton-stack" aria-hidden="true">
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line short"></div>
+          </div>
+
+          <div id="infoContent" class="hidden">
+            <div class="info-block">
+              <span class="info-label">USB ADB Reverse (Recommended)</span>
+              <div class="copy-row">
+                <code class="mono code-box" id="adbCmdText">adb reverse tcp:4173 tcp:4173</code>
+                <button type="button" class="btn btn-sm" id="btnCopyAdb">Copy</button>
+              </div>
+            </div>
+
+            <div class="info-block">
+              <span class="info-label">Wi-Fi LAN URL</span>
+              <div id="lanUrlList" class="lan-list mono"></div>
+            </div>
+
+            <div class="info-block">
+              <span class="info-label">Connected peers</span>
+              <ul id="peerList" class="peer-list"></ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="Recent trigger log">
+          <div class="panel-head">
+            <h2 class="section-title">Trigger Log</h2>
+            <button type="button" class="btn btn-sm" id="btnClearLog">Clear</button>
+          </div>
+          <ul id="triggerLogList" class="log-list">
+            <li class="log-empty">No triggers yet. Click any cue to test.</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

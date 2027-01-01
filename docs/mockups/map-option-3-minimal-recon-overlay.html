@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Option 3: Minimalist Recon Overlay</title>
+<style>
+  :root {
+    --bg: #05070b;
+    --glass: rgba(9, 13, 20, 0.84);
+    --orange: #ff7a18;
+    --cyan: #4de4ff;
+    --emerald: #34d399;
+    --red: #f43f5e;
+    --text: #f3f7fc;
+    --muted: #9aa8bc;
+    --line: rgba(255, 255, 255, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .mono { font-family: "Cascadia Code", "Consolas", monospace; }
+
+  .canvas-wrap {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 48%, #101826 0%, #05070b 78%);
+    cursor: grab;
+  }
+  .canvas-wrap:active { cursor: grabbing; }
+
+  .world {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1200px;
+    height: 820px;
+    transform: translate(-50%, -50%) scale(1);
+    background-image:
+      radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  /* Triple Staggered Holographic Sonar Ping on Player */
+  .player-ping {
+    position: absolute;
+    left: 48%;
+    top: 62%;
+    z-index: 20;
+    pointer-events: none;
+  }
+  .sonar {
+    position: absolute;
+    left: -40px;
+    top: -40px;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 1.5px solid var(--cyan);
+    animation: pingWave 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+  .sonar.s2 { animation-delay: 0.8s; }
+  .sonar.s3 { animation-delay: 1.6s; }
+  .p-dot {
+    position: absolute;
+    left: -7px;
+    top: -7px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--cyan);
+    box-shadow: 0 0 18px rgba(77, 228, 255, 0.9);
+  }
+  .p-ticker {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--cyan);
+    background: rgba(5, 7, 11, 0.78);
+    padding: 2px 7px;
+  }
+
+  @keyframes pingWave {
+    0% { transform: scale(0.2); opacity: 0.9; }
+    100% { transform: scale(1.75); opacity: 0; }
+  }
+
+  .pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    min-width: 44px;
+    min-height: 44px;
+    background: none;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 12;
+  }
+  .pin-circle {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--pcol);
+    border: 2px solid #05070b;
+    box-shadow: 0 0 0 4px rgba(255,255,255,0.08);
+    transition: transform 140ms ease;
+  }
+  .pin.active .pin-circle { transform: scale(1.35); box-shadow: 0 0 0 7px rgba(255, 122, 24, 0.25); }
+  .pin-txt { margin-top: 5px; font-size: 11px; letter-spacing: 0.08em; color: var(--text); text-shadow: 0 1px 4px #000; }
+
+  /* Corner Minimalist Telemetry */
+  .corner-tl {
+    position: fixed;
+    top: 22px;
+    left: 26px;
+    z-index: 30;
+  }
+  .corner-tl h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.06em; }
+  .corner-tl p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .corner-tr {
+    position: fixed;
+    top: 22px;
+    right: 26px;
+    text-align: right;
+    z-index: 30;
+  }
+  .corner-tr .zone { font-size: 16px; font-weight: 700; color: var(--emerald); }
+  .corner-tr .xyz { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Contextual Floating Popover Card (Bottom-Left) */
+  .popover {
+    position: fixed;
+    left: 26px;
+    bottom: 84px;
+    width: 340px;
+    padding: 16px;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--orange);
+    backdrop-filter: blur(8px);
+    z-index: 35;
+  }
+  .pop-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .pop-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; }
+  .pop-name { font-size: 20px; font-weight: 700; margin-top: 4px; }
+  .pop-desc { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .pop-loot { font-size: 13px; color: var(--emerald); margin-top: 6px; }
+  .pop-btn {
+    margin-top: 12px;
+    width: 100%;
+    min-height: 44px;
+    background: var(--orange);
+    color: #0b0e14;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Bottom-Center Floating Dock */
+  .dock {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    z-index: 40;
+  }
+  .d-btn {
+    min-height: 44px;
+    padding: 0 14px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .d-btn.active {
+    background: var(--orange);
+    color: #0b0e14;
+  }
+  .d-sep { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
+
+  .opt-pill {
+    position: fixed;
+    right: 26px;
+    bottom: 84px;
+    padding: 6px 10px;
+    background: rgba(77, 228, 255, 0.12);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 30;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sonar { animation: none; opacity: 0.4; transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+  <div class="canvas-wrap" id="wrap">
+    <div class="world" id="world">
+      <div class="player-ping">
+        <div class="sonar"></div>
+        <div class="sonar s2"></div>
+        <div class="sonar s3"></div>
+        <div class="p-dot"></div>
+        <div class="p-ticker mono">YOU // 014° N</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="corner-tl">
+    <h1 class="mono">RECON OVERLAY // JAKSEL</h1>
+    <p class="mono">95% OPEN CANVAS  |  CLICK MARKER TO INSPECT</p>
+  </div>
+
+  <div class="corner-tr">
+    <div class="zone mono">SAFE SHELTER [D6]</div>
+    <div class="xyz mono">X -180  Y 42  Z 1120</div>
+  </div>
+
+  <div class="popover">
+    <div class="pop-top">
+      <span class="pop-tag mono" id="pTag" style="color:var(--emerald)">RING 0 // SAFE ZONE</span>
+      <span class="mono" id="pDist" style="font-size:12px;color:var(--muted)">42 m</span>
+    </div>
+    <div class="pop-name" id="pName">Safe Shelter</div>
+    <p class="pop-desc" id="pThreat"></p>
+    <p class="pop-loot" id="pLoot"></p>
+    <button class="pop-btn mono" id="pWp">MARK WAYPOINT [F]</button>
+  </div>
+
+  <div class="opt-pill mono">OPTION 3: MINIMALIST RECON OVERLAY</div>
+
+  <div class="dock">
+    <button class="d-btn active mono" data-f="ALL">ALL</button>
+    <button class="d-btn mono" data-f="SAFE">SAFE</button>
+    <button class="d-btn mono" data-f="PERIMETER">RING 1</button>
+    <button class="d-btn mono" data-f="LAWLESS">LAWLESS</button>
+    <button class="d-btn mono" data-f="BOSS">APEX</button>
+    <div class="d-sep"></div>
+    <button class="d-btn mono" id="zOut">-</button>
+    <span class="mono" id="zVal" style="color:var(--orange);min-width:46px;text-align:center;">100%</span>
+    <button class="d-btn mono" id="zIn">+</button>
+    <button class="d-btn mono" id="zMe" style="color:var(--cyan)">CENTER</button>
+  </div>
+
+<script>
+  const POIS = [
+    { id: "SafeShelter", name: "Safe Shelter (Tanjung Barat)", code: "BASE", cat: "SAFE", tag: "RING 0 // SAFE ZONE", x: 48, y: 64, col: "#34d399", dist: "42 m", threat: "PvP disabled. Passive healing, Workbench, and Mastery Respec.", loot: "Stash Banking, Medical Refill, 3-Stage Forging." },
+    { id: "Ring1CP", name: "TB Simatupang Checkpoint", code: "R1-CP", cat: "PERIMETER", tag: "RING 1 // PERIMETER", x: 52, y: 46, col: "#4de4ff", dist: "460 m", threat: "Stalker Hounds, Alpha Hounds, Ruko Lurkers.", loot: "T1 Salvage, Stalker Sinew, Acid Glands." },
+    { id: "Ring2West", name: "Pejaten Abandoned Kampung", code: "R2-W", cat: "LAWLESS", tag: "RING 2 // LAWLESS", x: 33, y: 36, col: "#ff7a18", dist: "840 m", threat: "Armored Behemoths & Lawless PvP.", loot: "T2 Heavy Alloy Barrels & Behemoth Carapace." },
+    { id: "Ring2East", name: "East Kampung & Ciliwung", code: "R2-E", cat: "LAWLESS", tag: "RING 2 // LAWLESS", x: 67, y: 38, col: "#ff7a18", dist: "910 m", threat: "Ciliwung Crawlers & Wendigo Walkers.", loot: "Crawler Bile Glands & Reactor Cores." },
+    { id: "Apex", name: "Ground Zero Apex Crater", code: "APEX", cat: "BOSS", tag: "RING 3 // BOSS ZONE", x: 58, y: 20, col: "#f43f5e", dist: "1490 m", threat: "Cinder Goliath Apex Boss territory.", loot: "Volcanic Slag Barrels & Apex Furnace Cores (T3)." },
+  ];
+  let sel = POIS[0], filter = "ALL", zoom = 1, px = 0, py = 0;
+  const world = document.getElementById("world");
+
+  function render() {
+    document.getElementById("pTag").textContent = sel.tag;
+    document.getElementById("pTag").style.color = sel.col;
+    document.getElementById("pDist").textContent = sel.dist;
+    document.getElementById("pName").textContent = sel.name;
+    document.getElementById("pThreat").textContent = "THREAT: " + sel.threat;
+    document.getElementById("pLoot").textContent = "LOOT: " + sel.loot;
+
+    world.querySelectorAll(".pin").forEach(n => n.remove());
+    POIS.forEach(p => {
+      if (filter !== "ALL" && p.cat !== filter) return;
+      const b = document.createElement("button");
+      b.className = "pin" + (p.id === sel.id ? " active" : "");
+      b.style.left = p.x + "%";
+      b.style.top = p.y + "%";
+      b.style.setProperty("--pcol", p.col);
+      b.innerHTML = `<span class="pin-circle"></span><span class="pin-txt mono">${p.code}</span>`;
+      b.onclick = (e) => { e.stopPropagation(); sel = p; render(); };
+      world.appendChild(b);
+    });
+  }
+
+  function apply() {
+    zoom = Math.max(0.75, Math.min(2.4, zoom));
+    world.style.transform = `translate(calc(-50% + ${px}px), calc(-50% + ${py}px)) scale(${zoom})`;
+    document.getElementById("zVal").textContent = Math.round(zoom * 100) + "%";
+  }
+
+  document.querySelectorAll(".d-btn[data-f]").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".d-btn[data-f]").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    filter = b.dataset.f;
+    render();
+  });
+  document.getElementById("pWp").onclick = () => alert("Waypoint marked: " + sel.name);
+  document.getElementById("zIn").onclick = () => { zoom += 0.2; apply(); };
+  document.getElementById("zOut").onclick = () => { zoom -= 0.2; apply(); };
+  document.getElementById("zMe").onclick = () => { zoom = 1.4; px = 20; py = -100; apply(); };
+
+  const wrap = document.getElementById("wrap");
+  let drag = false, lx = 0, ly = 0;
+  wrap.addEventListener("mousedown", e => { drag = true; lx = e.clientX; ly = e.clientY; });
+  window.addEventListener("mousemove", e => { if (!drag) return; px += e.clientX - lx; py += e.clientY - ly; lx = e.clientX; ly = e.clientY; apply(); });
+  window.addEventListener("mouseup", () => { drag = false; });
+  wrap.addEventListener("wheel", e => { e.preventDefault(); zoom += e.deltaY < 0 ? 0.14 : -0.14; apply(); }, { passive: false });
+
+  render();
+</script>
+</body>
+</html>

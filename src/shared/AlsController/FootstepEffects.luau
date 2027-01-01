@@ -2,96 +2,80 @@
 -- Material-aware custom footstep SFX + pooled dust/fleck particle bursts.
 -- Driven by actual FK foot touchdowns in ProceduralGait (plus landing & pivot scuffs).
 
-local FALLBACK_SFX = 'rbxasset://sounds/action_footsteps_plastic.mp3'
+local ReplicatedStorage = game:GetService('ReplicatedStorage')
+local TweenService = game:GetService('TweenService')
+
+local Shared = ReplicatedStorage:WaitForChild('Shared')
+local SoundAssets = require(Shared:WaitForChild('SoundAssets'))
+local SoundVariants = require(Shared:WaitForChild('SoundVariants'))
+
+local STEP_FADE_DELAY = 0.32
+local STEP_FADE_DURATION = 0.06
+local SILENCED_DEFAULT_SOUNDS = {
+	Running = true,
+	Jumping = true,
+	Landing = true,
+	GettingUp = true,
+}
 
 local MATERIAL_PROFILES = {
 	Concrete = {
-		sounds = {
-			'rbxassetid://87061775498714',
-			'rbxassetid://112240321395589',
-			'rbxassetid://120195545352847',
-		},
+		variants = SoundVariants.ForPrimary(SoundAssets.Ids.StepConcrete) or {},
 		vol = 0.44, pitchMin = 0.92, pitchMax = 1.08,
 		dustColor = Color3.fromRGB(190, 188, 182), dustSize = 0.65, dustCount = 4, dustTrans = 0.58,
 		fleckColor = Color3.fromRGB(130, 128, 122), fleckCount = 2, fleckSpeed = 5.5,
 	},
 	Rock = {
-		sounds = {
-			'rbxassetid://85098154840446',
-			'rbxassetid://135139856111678',
-		},
+		variants = SoundVariants.ForPrimary(SoundAssets.Ids.StepGravel) or {},
 		vol = 0.50, pitchMin = 0.88, pitchMax = 1.08,
 		dustColor = Color3.fromRGB(165, 160, 152), dustSize = 0.80, dustCount = 5, dustTrans = 0.52,
 		fleckColor = Color3.fromRGB(108, 102, 95), fleckCount = 4, fleckSpeed = 7.5,
 	},
 	Grass = {
-		sounds = {
-			'rbxassetid://129956418693357',
-			'rbxassetid://110522236020035',
-			'rbxassetid://135037154891351',
-		},
+		variants = SoundVariants.ForPrimary(SoundAssets.Ids.StepFoliage) or {},
 		vol = 0.42, pitchMin = 0.90, pitchMax = 1.12,
 		dustColor = Color3.fromRGB(115, 128, 86), dustSize = 0.72, dustCount = 4, dustTrans = 0.55,
 		fleckColor = Color3.fromRGB(92, 138, 62), fleckCount = 3, fleckSpeed = 5.0,
 	},
 	Ground = {
-		sounds = {
-			'rbxassetid://135139856111678',
-			'rbxassetid://85098154840446',
-		},
+		variants = SoundVariants.ForPrimary(SoundAssets.Ids.StepGravel) or {},
 		vol = 0.46, pitchMin = 0.88, pitchMax = 1.08,
 		dustColor = Color3.fromRGB(138, 108, 78), dustSize = 0.85, dustCount = 6, dustTrans = 0.48,
 		fleckColor = Color3.fromRGB(92, 70, 50), fleckCount = 4, fleckSpeed = 6.5,
 	},
 	Sand = {
-		sounds = {
-			'rbxassetid://98912102275037',
-			'rbxassetid://105793766638092',
-		},
+		variants = SoundVariants.ForPrimary(SoundAssets.Ids.StepSand) or {},
 		vol = 0.46, pitchMin = 0.90, pitchMax = 1.10,
 		dustColor = Color3.fromRGB(224, 205, 165), dustSize = 0.95, dustCount = 7, dustTrans = 0.46,
 		fleckColor = Color3.fromRGB(210, 190, 145), fleckCount = 3, fleckSpeed = 4.5,
 	},
 	Snow = {
-		sounds = {
-			'rbxassetid://98912102275037',
-			'rbxassetid://105793766638092',
-		},
+		variants = SoundVariants.ForPrimary(SoundAssets.Ids.StepSand) or {},
 		vol = 0.40, pitchMin = 1.06, pitchMax = 1.24,
 		dustColor = Color3.fromRGB(240, 246, 255), dustSize = 0.95, dustCount = 6, dustTrans = 0.42,
 		fleckColor = Color3.fromRGB(255, 255, 255), fleckCount = 3, fleckSpeed = 4.5,
 	},
 	Wood = {
-		sounds = {
-			'rbxassetid://139932856876296',
-			'rbxassetid://135979575304551',
-			'rbxassetid://92705710431057',
-		},
+		variants = SoundVariants.ForPrimary(SoundAssets.Ids.StepWood) or {},
 		vol = 0.46, pitchMin = 0.92, pitchMax = 1.10,
 		dustColor = Color3.fromRGB(178, 142, 102), dustSize = 0.55, dustCount = 3, dustTrans = 0.65,
 		fleckColor = Color3.fromRGB(145, 108, 70), fleckCount = 1, fleckSpeed = 3.5,
 	},
 	Metal = {
-		sounds = {
-			'rbxassetid://139723537411614',
-			'rbxassetid://122668036980895',
-			'rbxassetid://140728903346385',
-		},
+		variants = SoundVariants.ForPrimary(SoundAssets.Ids.StepMetal) or {},
 		vol = 0.44, pitchMin = 0.94, pitchMax = 1.12,
 		dustColor = Color3.fromRGB(185, 190, 198), dustSize = 0.45, dustCount = 2, dustTrans = 0.72,
 		fleckColor = Color3.fromRGB(255, 210, 125), fleckCount = 2, fleckSpeed = 9.0, fleckGlow = true,
 	},
 	Water = {
-		sounds = {
-			'rbxassetid://105793766638092',
-		},
+		variants = SoundVariants.ForPrimary(SoundAssets.Ids.StepWater) or {},
 		vol = 0.48, pitchMin = 0.85, pitchMax = 1.05,
 		dustColor = Color3.fromRGB(210, 232, 248), dustSize = 0.80, dustCount = 6, dustTrans = 0.40,
 		fleckColor = Color3.fromRGB(225, 244, 255), fleckCount = 6, fleckSpeed = 8.5,
 	},
 	Plastic = {
-		sounds = { FALLBACK_SFX },
-		vol = 0.28, pitchMin = 1.0, pitchMax = 1.18, maxDur = 0.16,
+		variants = SoundVariants.ForPrimary(SoundAssets.Ids.StepConcrete) or {},
+		vol = 0.28, pitchMin = 1.0, pitchMax = 1.18,
 		dustColor = Color3.fromRGB(205, 208, 214), dustSize = 0.48, dustCount = 3, dustTrans = 0.70,
 		fleckColor = Color3.fromRGB(180, 185, 195), fleckCount = 1, fleckSpeed = 3.8,
 	},
@@ -196,50 +180,62 @@ function FootstepEffects.new(character, config)
 	self.dust = makeDustEmitter(att)
 	self.flecks = makeFleckEmitter(att)
 
-	-- Silence Roblox's built-in Running loop even if RbxCharacterSounds spawns or updates it later.
+	-- Silence Roblox's built-in locomotion sounds even if RbxCharacterSounds spawns or updates them later.
 	self.destroyed = false
-	self.runningConns = {}
-	self.runningSnd = nil
-	local function silenceRunning(runSnd)
-		if self.destroyed or not runSnd or runSnd.Name ~= 'Running' or not runSnd:IsA('Sound') then
+	self.silencedConns = {}
+	self.silencedSounds = {}
+	local function silenceDefaultSound(snd)
+		if self.destroyed or not snd or not snd:IsA('Sound') or not SILENCED_DEFAULT_SOUNDS[snd.Name] then
 			return
 		end
-		if self.runningSnd == runSnd then return end
-		if self.runningVolConn then
-			self.runningVolConn:Disconnect()
-			self.runningVolConn = nil
+		local name = snd.Name
+		local existing = self.silencedSounds[name]
+		if existing and existing.sound == snd then return end
+		if existing and existing.volConn then
+			existing.volConn:Disconnect()
 		end
-		self.runningSnd = runSnd
-		if runSnd.Volume > 0 then
-			self.origRunningVol = runSnd.Volume
-		elseif self.origRunningVol == nil then
-			self.origRunningVol = 0.65
-		end
-		runSnd.Volume = 0
-		if runSnd.IsPlaying then runSnd:Stop() end
-		self.runningVolConn = runSnd:GetPropertyChangedSignal('Volume'):Connect(function()
-			if not self.destroyed and runSnd.Volume ~= 0 then
-				self.origRunningVol = runSnd.Volume
-				runSnd.Volume = 0
+		local origVol = if snd.Volume > 0
+			then snd.Volume
+			elseif existing and existing.origVol ~= nil then existing.origVol
+			else 0.65
+		snd.Volume = 0
+		if snd.IsPlaying then snd:Stop() end
+		local entry: { sound: Sound, origVol: number, volConn: RBXScriptConnection? } = {
+			sound = snd,
+			origVol = origVol,
+			volConn = nil,
+		}
+		entry.volConn = snd:GetPropertyChangedSignal('Volume'):Connect(function()
+			if not self.destroyed and snd.Volume ~= 0 then
+				entry.origVol = snd.Volume
+				snd.Volume = 0
 			end
 		end)
-		table.insert(self.runningConns, self.runningVolConn)
+		self.silencedSounds[name] = entry
 	end
-	silenceRunning(self.hrp:FindFirstChild('Running'))
-	table.insert(self.runningConns, self.hrp.ChildAdded:Connect(silenceRunning))
+	for name in SILENCED_DEFAULT_SOUNDS do
+		silenceDefaultSound(self.hrp:FindFirstChild(name))
+	end
+	table.insert(self.silencedConns, self.hrp.ChildAdded:Connect(silenceDefaultSound))
 
 	-- Pre-create reusable Sound pools per material variation (eliminates robotic single-sample repetition).
 	for key, prof in MATERIAL_PROFILES do
 		local pool = {}
-		for i, id in prof.sounds do
+		for i, variant in prof.variants do
 			local s = Instance.new('Sound')
 			s.Name = 'Step_' .. key .. '_' .. i
-			s.SoundId = id
-			s.Volume = prof.vol
+			s.SoundId = variant.Id
+			s.Volume = prof.vol * variant.Gain
 			s.RollOffMaxDistance = 65
 			s.RollOffMinDistance = 6
 			s.Parent = att
-			table.insert(pool, s)
+			local slot: { sound: Sound, variant: SoundVariants.SoundVariant, token: number, fadeTween: Tween? } = {
+				sound = s,
+				variant = variant,
+				token = 0,
+				fadeTween = nil,
+			}
+			table.insert(pool, slot)
 		end
 		self.sounds[key] = pool
 		self.lastVariantIdx[key] = 0
@@ -300,11 +296,20 @@ function FootstepEffects:emit(pos, normal, material, intensity, isScuff, side)
 			if idx >= prev then idx += 1 end
 		end
 		self.lastVariantIdx[key] = idx
-		local snd = pool[idx]
-		if snd.SoundId ~= FALLBACK_SFX and not snd.IsLoaded and snd.TimeLength == 0 and self.stepCount >= 3 then
-			snd.SoundId = FALLBACK_SFX
+		local slot = pool[idx]
+		local snd = slot.sound
+		local variant = slot.variant
+		slot.token += 1
+		local myToken = slot.token
+		if slot.fadeTween then
+			slot.fadeTween:Cancel()
+			slot.fadeTween = nil
 		end
-		snd.Volume = math.clamp(prof.vol * power * (self.cfg.volumeScale or 1.0), 0.08, 1.0)
+		if snd.IsPlaying then
+			snd:Stop()
+		end
+		local baseVol = math.clamp(prof.vol * power * (self.cfg.volumeScale or 1.0), 0.08, 1.0)
+		snd.Volume = baseVol * variant.Gain
 		local pitch = self.rng:NextNumber(prof.pitchMin, prof.pitchMax)
 		if side == 'Left' then
 			pitch *= 0.97
@@ -312,17 +317,40 @@ function FootstepEffects:emit(pos, normal, material, intensity, isScuff, side)
 			pitch *= 1.03
 		end
 		if isScuff then pitch *= 0.88 end
-		snd.PlaybackSpeed = pitch
-		snd.TimePosition = 0
+		snd.PlaybackSpeed = math.clamp(pitch, SoundVariants.PITCH_MIN, SoundVariants.PITCH_MAX)
+		local seekSec = variant.Seek or 0
+		if seekSec > 0 and not snd.IsLoaded then
+			snd.TimePosition = 0
+			snd.Loaded:Once(function()
+				if slot.token == myToken and snd.Parent then
+					snd.TimePosition = seekSec
+				end
+			end)
+		else
+			snd.TimePosition = seekSec
+		end
 		snd:Play()
-		if prof.maxDur then
-			local token = self.stepCount + 1
-			task.delay(prof.maxDur, function()
-				if snd.Parent and self.stepCount == token then
+		-- Clips can hold a second step; fade out after one stride beat.
+		task.delay(STEP_FADE_DELAY, function()
+			if slot.token ~= myToken or not snd.Parent or not snd.IsPlaying then
+				return
+			end
+			local tw = TweenService:Create(
+				snd,
+				TweenInfo.new(STEP_FADE_DURATION, Enum.EasingStyle.Linear, Enum.EasingDirection.Out),
+				{ Volume = 0 }
+			)
+			slot.fadeTween = tw
+			tw.Completed:Connect(function(state)
+				if slot.fadeTween == tw then
+					slot.fadeTween = nil
+				end
+				if state == Enum.PlaybackState.Completed and slot.token == myToken and snd.Parent and snd.IsPlaying then
 					snd:Stop()
 				end
 			end)
-		end
+			tw:Play()
+		end)
 	end
 
 	self.stepCount += 1
@@ -346,18 +374,36 @@ end
 
 function FootstepEffects:destroy()
 	self.destroyed = true
-	if self.runningConns then
-		for _, c in self.runningConns do
+	if self.silencedConns then
+		for _, c in self.silencedConns do
 			c:Disconnect()
 		end
-		table.clear(self.runningConns)
+		table.clear(self.silencedConns)
 	end
-	self.runningVolConn = nil
-	local runSnd = self.runningSnd or (self.hrp and self.hrp.Parent and self.hrp:FindFirstChild('Running'))
-	if runSnd and runSnd.Parent and runSnd:IsA('Sound') and self.origRunningVol ~= nil then
-		runSnd.Volume = self.origRunningVol
+	if self.silencedSounds then
+		for name, entry in self.silencedSounds do
+			if entry.volConn then
+				entry.volConn:Disconnect()
+				entry.volConn = nil
+			end
+			local snd = entry.sound or (self.hrp and self.hrp.Parent and self.hrp:FindFirstChild(name))
+			if snd and snd.Parent and snd:IsA('Sound') and entry.origVol ~= nil then
+				snd.Volume = entry.origVol
+			end
+		end
+		table.clear(self.silencedSounds)
 	end
-	self.runningSnd = nil
+	if self.sounds then
+		for _, pool in self.sounds do
+			for _, slot in pool do
+				slot.token += 1
+				if slot.fadeTween then
+					slot.fadeTween:Cancel()
+					slot.fadeTween = nil
+				end
+			end
+		end
+	end
 	if self.fxAtt then
 		self.fxAtt:Destroy()
 		self.fxAtt = nil

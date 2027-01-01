@@ -130,6 +130,20 @@ local function stripRuntimeArtifacts(model: Model)
 	model:SetAttribute(RagdollConfig.ModeAttributeName, nil)
 	model:SetAttribute(RagdollConfig.SimulatedLimpAttributeName, nil)
 	model:SetAttribute(RagdollConfig.PhysicalWeightsAttributeName, nil)
+	-- Clear cloned player Shared.AlsController attributes so ActiveRagdollController ALS & Terrain Foot IK activate on Bandits
+	model:SetAttribute("ALSStance", nil)
+	model:SetAttribute("ALSSprinting", nil)
+	model:SetAttribute("ALSTurning", nil)
+	model:SetAttribute("ALSTurnCount", nil)
+	model:SetAttribute("ALSStepMat", nil)
+	model:SetAttribute("ALSStepCount", nil)
+	model:SetAttribute("ALSSlopeGrade", nil)
+	model:SetAttribute("MMClip", nil)
+	model:SetAttribute("MMPhase", nil)
+	model:SetAttribute("MMCost", nil)
+	model:SetAttribute("MMMeasured", nil)
+	model:SetAttribute("SurvivalIsWalkToggled", nil)
+	model:SetAttribute("SurvivalProneToggled", nil)
 end
 
 local function findGateAnchor(): Vector3

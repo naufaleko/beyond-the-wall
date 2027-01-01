@@ -91,7 +91,7 @@ local MED_SHORT: { [MedicalItemId]: string } = {
 -- Must match the hotkeys in ShdWaistHudClient
 local MED_KEY: { [MedicalItemId]: string } = {
 	Bandage = "H",
-	Splint = "G",
+	Splint = "T",
 	FieldMedkit = "J",
 }
 
@@ -110,13 +110,13 @@ end
 ShdWaistHudPcLayout.Spec = {
 	TopRightSize = Vector2.new(264, 190),
 	StealthEyePos = UDim2.new(0.5, 0, 1, -76),
-	CanvasW = 258,
-	CanvasH = 166,
-	BaseSizeStuds = Vector2.new(0.71, 0.45),
+	CanvasW = 308,
+	CanvasH = 222,
+	BaseSizeStuds = Vector2.new(0.88, 0.63),
 	Interactive = true,
-	ScanTrackY = 110,
+	ScanTrackY = 128,
 	AmmoSubEmpty = "[1-3]",
-	AngularHeightFrac = 0.31,
+	AngularHeightFrac = 0.365,
 	TargetYOffsetFactor = -0.02,
 	BaseTiltYaw = 17.0,
 	ComputeClampBounds = function(halfW: number, halfH: number, planeW: number, planeH: number): (number, number, number, number)
@@ -282,7 +282,7 @@ function ShdWaistHudPcLayout.CreateHoloExtras(
 
 	local pcMedsRow = Instance.new("Frame")
 	pcMedsRow.Name = "ConditionalMedsRow"
-	pcMedsRow.Position = UDim2.fromOffset(0, 112)
+	pcMedsRow.Position = UDim2.fromOffset(0, 170)
 	pcMedsRow.Size = UDim2.new(1, 0, 0, 44)
 	pcMedsRow.BackgroundTransparency = 1
 	pcMedsRow.Visible = false
@@ -364,7 +364,7 @@ function ShdWaistHudPcLayout.CreateHoloExtras(
 
 	local carryBtn = Instance.new("TextButton")
 	carryBtn.Name = "WaistDropCarryBtn"
-	carryBtn.Position = UDim2.fromOffset(0, 112)
+	carryBtn.Position = UDim2.fromOffset(0, 170)
 	carryBtn.Size = UDim2.new(1, 0, 0, 44)
 	carryBtn.BorderSizePixel = 0
 	carryBtn.Font = ShdUiTheme.Fonts.Heavy

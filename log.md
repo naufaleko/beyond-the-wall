@@ -3,26 +3,1020 @@
 ## File yang sedang di-claim
 | File | Agent | Task |
 |---|---|---|
-| `src/server/survival/MonsterRigBuilder/init.luau` | copilot | Add monster smooth joint limit ramp |
-| `src/client/survival/SwordAudioClient/init.luau` | copilot | Preserve local death flatline |
-| `src/replicatedFirst/LoadingScreen.client.luau` | copilot | Cover full screen and rely on server stream |
-| `src/client/survival/SwordAudioClient/init.luau` | copilot | Fix EKG timer nil comparison |
-| `src/client/survival/MonsterAnimClient.luau` | copilot | Fix Studio parse error in Foot IK parameter list |
-| `src/client/survival/VictimFeedbackClient.luau` | lead | Set bleeding vignette to full-display canvas |
-| `src/client/PistolClient.luau` | lead | Fix scope coverage and undefined viewport reference |
-| `src/client/survival/SurvivalClientBootstrap.luau` | lead | Create dev console only for allowlisted users |
-| `src/shared/survival/DevAccessConfig.luau` | lead | Add editable numeric Roblox UserId allowlist |
-| `src/client/ui/ShdStageAtmosphere.luau` | lead | Replace world suppression with a local Armory scene |
-| `src/client/ui/TerminalScanObserverClient.luau` | lead | Render terminal scan HUDs for nearby observers |
-| `src/client/init.client.luau` | lead | Start observer hologram client |
-| `src/shared/ActiveRagdollController.luau` | lead | Preserve server scan pose during terminal view |
-| `src/server/survival/MonsterRigBuilder/BipedAnimLoop.luau` | lead | Match Wendigo animations to pasted simulator |
-| `src/client/survival/MonsterAnimClient.luau` | lead | Match Wendigo foot IK gait to pasted simulator |
-| `src/server/survival/MonsterRigBuilder/MonsterAlsAnimator.luau` | copilot | Map runtime Wendigo poses to attack clips |
-| `assets/blender/Monsters/wendigowalker_bipedal_v7_2k.py` | copilot | Apply supplied Wendigo V7 2K model generator |
-| `assets/blender/Monsters/wendigo_v7_orbit_walk_lookdev.py` | copilot | Build V7 orbit/walk LookDev blend |
+| `assets/blender/Monsters/behemoth_signature_anims.py`, `MonsterAiService/BehemothKit.luau`, `KitCommon.luau`, `SlotStep.luau`, `Types.luau`, `MonsterAlsAnimator.luau`, `MonsterConfig.luau`, `BehemothFxClient.luau`, `SurvivalClientBootstrap.luau`, `MonsterAnimClient.luau`, `MonsterHudClient.luau`, `MonsterEyeClient.luau`, `SwordAudioClient/`, `assets/audio/elevenlabs/`, `batch_upload_monster_anims.py` | claude | Armored Behemoth overhaul |
 
 ## Riwayat Perubahan
+
+### 2027-01-01 - [claude] Ruko Lurker Sheet Prompt Fix
+- `docs/MONSTER_NANO_BANANA_PROMPTS.md`: the full body prompt turned grey areas into armor, but on the Lurker grey is skin. The new model waits for the 8 sheets in `assets/blender/Monsters/nano_banana_results/RukoLurker/`.
+
+### 2027-01-01 - [claude] Stalker Hound Clean-Up Pass and Live Checks
+- Model and texture: tendon cords, clips and round joints reshaped to the sheets. Colors are now read away from the drawn outlines, so the dashed lines and saw edges on tendons and joints are gone. Inner side of the knee, elbow and ankle repeats the outer face. Piston rods no longer sparkle. 8,491 triangles, 23 parts, one material.
+- Uploaded as V3 and set for the Stalker and the Alpha: model 124741856358616, color 136177025928289, normal 93046455583310, metalness 72293927520117, roughness 92817355651296, glow 121524603330602. `JointSpecs.luau` unchanged.
+- Fix in `DropsAndCarve.luau`: the drop launch used a minimum mass of 0.25, so a tendon (mass 0.027) left at 164 studs per second and landed over 100 studs away. It now uses the real mass.
+- Studio test, tearing: both armor plates, both tendons and the acid sac on Stalker and Alpha come off and land within 6 studs. Done by calling `ApplyHit` on monsters built for the test, not with a player weapon.
+- Studio test, live Alpha: 8 clips played, player went from 100 to 1 HP, no script errors. Joints show a short gap (up to 1.4 studs, about 13 frames) on the client only. The server shows none, and the untouched Ruko Lurker has it too, so it is not from this model.
+- Known: front face of the tail collar has a rough light ring, hidden inside the body in game.
+- Not checked: tearing with a player weapon, phones. The place is not published.
+- Undo to the previous version: model 133444068330253, maps 71550090044783 (color), 127177889292107 (normal), 79522351150411 (metalness), 73342616687033 (roughness), 70460020741386 (glow).
+
+### 2027-01-01 - [claude] Ciliwung Crawler Overhaul, Uploaded
+- New `CrawlerKit.luau`: tail sweep (jump over it), bite into a death roll that holds the victim for three turns (35 damage frees the victim), three bile globs in a fan that leave pools. Breaking the bile sac stops the spitting.
+- `KitCommon`: hold can spin the victim (`RollSpeed`), ring warnings, and the ground hazards moved out of `HoundKit` (now shared). `VfxAndProjectiles.spawnAcidGlob` takes options for speed, splash, pool time and a landing callback.
+- Client: new `CrawlerFxClient.luau` (tail streak, dirt), HUD strips, roll sound, paw rest positions measured in Studio. The strip "HOLDING A VICTIM" now shows for every species that pins.
+- `MonsterEyeClient`: Crawler eyes stay red while it attacks. New `Organs`: bile sac and gill core are dim, the sac only glows before it spits.
+- 12 clips from `crawler_signature_anims.py`, film in `assets/blender/Monsters/preview/crawler_pilot/CiliwungCrawler_film.mp4`. Small joint overreach is left: 13 degrees at a front foot for a few frames of the snap, 10 in Stagger, 3 to 5 elsewhere.
+- Sounds: 24 new ElevenLabs takes, recipe `crocodile_voice.py`, 10 events with 4 variations each (new event `Roll`), listening file `assets/audio/elevenlabs/preview_crawler/CiliwungCrawler.mp3`. No Hound, wolf or Lurker recording is used.
+- Uploaded with the user's OK: 12 clips, 40 sounds, 0 rejected. Studio with the live ids: all clips load, 40 of 40 sounds load, every attack ran, no script errors from this work.
+- Not checked: hurt and death sounds through a real kill (played by direct call only), a teammate freeing the victim, ProwlR and Stagger with live ids in a fight, phones. The place is not published.
+- Undo: old clips and ids in `assets/blender/Monsters/backups/crawler_v1/`, old sounds and ids in `assets/audio/elevenlabs/before/crawler_v1/`.
+
+### 2027-01-01 - [claude] Stalker Hound New Model in the Game
+- Uploaded with the user's OK: model 133444068330253 and five 1024 maps, ids in `assets/blender/Monsters/highlow/StalkerHound/StalkerHound_roblox_ids.json`. Set in `WeaponAssets.luau` and `PbrSurfaceAppearances.model.json` for the Stalker and the Alpha.
+- `JointSpecs.luau`: `UpperTorsoBlenderCenter` Y 0.3429 to 0.3075, because the rig is placed from the center of that part.
+- The glow map for Roblox is a grey mask (`StalkerHound_EmissiveMask.png`), `stage_paint.py` writes it too.
+- Studio test: 23 parts load with the new maps, paws within 0.11 studs of the ground, Alpha keeps its dark tint. Live fight outside the shelter: 9 clips played, charge, drag and spit ran, the player took damage, joints stay within 0.001 studs, no script errors.
+- Lookdev turntable: `StalkerHound_lookdev_360.mp4` (15 s, 1600x900).
+- Not checked: tearing parts off, a live Alpha fight, phones, the place is not published.
+- Undo: model 97788370748354, maps 105597803976081 (color), 80898992951197 (normal), 70985391272481 (metalness), 102766973512832 (roughness), 124830959984338 (glow), and Y 0.3429.
+
+### 2027-01-01 - [claude] Stalker Hound Matched to the Reference Sheets
+- Replaces the first fresh version (entry further down). Shapes are modeled from measurements on the 8 sheets, and the sheet art itself is projected onto the texture through 32 fitted cameras.
+- Low poly 8,359 tris (live model 10,248), 23 parts with the same names, 1 material. 1024 maps for the game, `_2K` maps for renders.
+- Run order in `assets/blender/Monsters/highlow/`: `stage_build.py`, `stage_rays.py` (Blender), `stage_project.py`, `stage_paint.py` (system Python), `stage_export.py` (Blender). `stage_high.py` adds the relief to the high poly, `lookdev_360.py` renders the turntable.
+- Checked: part names, bounds within 0.012 studs of the live model, no empty texels, side by side with all 8 sheets (`StalkerHound_comparison.jpg`).
+- Known differences: 62% of the texture is seen in the sheets, the rest is filled from nearby areas on the same piece. Left and right share one texture. Small rough edges remain on the yellow tendon and the servo rims.
+- Not checked: Roblox Studio, rig and clips. Nothing uploaded, the live `StalkerHound.glb` is unchanged. The Alpha shares this mesh.
+
+### 2027-01-01 - [claude] Ruko Lurker Overhaul, Uploaded
+- New `LurkerKit.luau`: two claw rakes, sonar pulse, scream cone, grab after a successful sonar. The Lurker hunts by hearing only (`HeardUntil` on the slot) and sends one sonar before it gives up a lost trail. Gunshots refresh the trail.
+- `KitCommon`: `planLeap` moved out of `AlphaKit` (same code, now shared), `strikePlayers` takes an optional `accept` check.
+- Client: new `LurkerFxClient.luau` (thin ground ring for the sonar, faint arcs for the scream), HUD strips, yellow flutter of the eyes during the sonar, paw rest positions per species.
+- 13 clips from `ruko_signature_anims.py`, film in `assets/blender/Monsters/preview/ruko_pilot/RukoLurker_film.mp4`. Host check: planted paws slide 0.08 studs/s at most. Small joint overreach of 2 to 6 degrees is left in Turn, Pin, Attack1 and Attack2.
+- Claw attack rebuilt after user feedback (no momentum): it sits back on its haunches, throws a hook with the whole body, spins up onto its hind legs and slams down. Claws rise to 4.7 studs (were 2) and move up to 136 studs/s (were 49). Joint overreach 4 degrees at most, for a few frames. In `MonsterConfig` the hits moved to 0.51 and 0.98 s, steps are 2.8 studs, knockback 0.6 and 0.9. `KeepStuds` stops the leap in front of the player. `RukoLurker_film.mp4` still shows the old claws, the new ones are in `RukoLurker_claws.mp4`.
+- Sounds: 27 new ElevenLabs takes, new recipe `lurker_voice.py`, 10 events with 4 variations each, listening file `assets/audio/elevenlabs/preview_lurker/RukoLurker.mp3`. No Hound or wolf voice is used, only the shared servo recording. Old clips and ids are in `before/lurker_v1/`.
+- Revision after user feedback (the ticking was ugly, more horror wanted): all single clicks and the clean sonar tone are gone. 12 new takes (croak, gasp, moan), slowed down with an octave below and a low chest kick. The sonar is now a choking gasp that bursts into a sinking moan. The ticking version is in `before/lurker_v2_ticks/`.
+- Verified: `rojo sourcemap`, `rojo build`, static guardrails, balanced brackets, all kit calls compared by hand with their definitions.
+- Studio test 2027-01-01 with the new clips registered locally: all 293 scripts compile, no script errors in the console. In live fights the sonar, grab and hold, both claw hits and the scream ran and hurt the player. Counters work: a still player is not found, a broken crest stops the sonar, a broken sac stops the scream, 60 damage breaks the hold and the scream wind-up.
+- Fixed from the test: a player who froze for the sonar was still heard up to 11 studs away and attacked 1.6 s later. A still player is now heard within `StillHeardStuds` (5) only, `SlotStep` keeps its 6.5 stud close range for the first detection. Paw rest positions replaced by values measured on the built rig.
+- Uploaded with the user's OK: 13 clips and 40 sounds, ids in `MonsterAnimations.luau`, `SoundAssets.luau` and `SoundVariants.luau`, only RukoLurker rows changed. Checked in Studio with the uploaded assets: all 13 clips have their length, all 40 sounds load, a full fight ran with no script errors.
+- Not verified: how it sounds and how smooth it looks in motion (video capture does not run on this machine), the Hurt and Death sounds in a fight, the knee and paw lock after the new rest values.
+
+### [claude] 2027-01-01 - One Sound Style for Both Hounds [DONE, WAITING FOR USER PLAYTEST]
+- User approved the robotic wolf howl as the standard, with slightly less bass, and asked to replace every hound sound.
+- New `assets/audio/elevenlabs/hound_voice.py`: same layers and low/high balance for all 9 events of `StalkerHound` and `NocturnalAlphaHound`. The howls stay in `alpha_howl.py`. The Stalker is higher, thinner and has a shorter howl (2.3 s). 24 new dry wolf takes from ElevenLabs.
+- 72 clips uploaded, 0 rejected, IDs in `SoundAssets.luau` and `SoundVariants.luau`. Only the 18 hound groups changed.
+- Checked: loudness equal to the old clips, no silent or late starts, all 72 load in Studio, Rojo build passes. Not checked: by ear in a playtest.
+- Undo: old clips, IDs and both Luau files are in `assets/audio/elevenlabs/before/hounds_v1/`.
+
+### 2027-01-01 [claude] Fast turns without sliding, Hound and Alpha
+- New TurnL/TurnR clips for both, made for 4.6 rad/s (`TurnClipRate`). Alpha pivot cap removed, full pivot speed is back (155 degrees in about 0.6 s, both species).
+- New `PawPlanter.luau`: while a Hound or Alpha runs and turns at once, `MonsterAnimClient` plants the paws in the world and aims the IK from the pose that will be shown, because the body moves once more after the IK is solved.
+- Found: the game builds the Alpha rig at the Hound size although `Species.Scale` is 1.14. Alpha clips were solved for the bigger size and its paws floated. All 12 are solved again at the real size.
+- Uploaded: `StalkerHound_TurnL` 130461812899085 and `StalkerHound_TurnR` 74490714607302. All 12 Alpha clips followed after the user approved them (ids in `manifest_monster_animations.json`).
+- Uploaded Alpha clips in Studio: all 12 load in 0.6 s with the right lengths and move the rig. AI fight, 2 rounds of 22 s: claws, leap, pin, prowl and turns played, no script errors.
+- QA on the Roblox rig: turn clips slip at most 0.045 studs, walks at most 0.10. Run, brake, turn in slow motion (equal to 60 fps): planted paws move 0.06 studs per frame on average, 0.19 at worst.
+- Live AI run with the uploaded ids: both turn, chase and hit, no script errors from these files. Studio ran at about 10 fps, so the result was not seen at full speed. Not tested: several players.
+
+### [claude] 2027-01-01 - Alpha Hound Howl Sounds Like a Wolf [DONE, UPLOADED WITH THE ENTRY ABOVE]
+- `NocturnalAlphaHoundRoar` v1 to v4 rebuilt by new `alpha_howl.py`, called from `build_monsters.py`: wolf howl, detuned second throat, glitching machine voice. Four different wolf takes (ElevenLabs, 8 generations).
+- Measured: main pitch about 460 to 690 Hz, energy below 300 Hz 0.1% or less (was 21 to 36%), same loudness as before, 3.4 s (was 2.5 s).
+- `SwordAudioClient.PlayMonsterAggro` lifetime 2.7 to 3.7 s, so the tail is not cut. Rojo build passes.
+- User asked for more glitch: stutters, short dropouts, pitch jumps and crushed parts now cut the whole voice from 0.6 s on (`FAULTS` in `alpha_howl.py`). The smooth version is in `before/alpha_howl_smooth/`.
+- Sixth version, current: the fifth plus bass one and two octaves under the howl, because the user missed low end. The fifth version is in `before/alpha_howl_softer/`.
+- Fifth version: the fourth with about half the drive and a softer final clip, because the user wanted slightly less distortion. The fourth version is in `before/alpha_howl_robotic/`.
+- Fourth version: user wanted more robot. The third version plus a synthesizer voice that follows the howl in fixed pitch steps, stronger ring modulation and a servo layer. The third version is in `before/alpha_howl_close/`.
+- Third version: user found the howl far away and wanted distortion instead of glitch. New dry close takes (4 more generations), no reverb, no glitch, overloaded throat plus breath, 3.2 s. Glitchy version in `before/alpha_howl_glitchy/`. The numbers and recipe in the lines above describe the first two versions.
+- The roar of every monster now follows its head (`followPart` in `AudioPool.luau`). Before, it stayed where the monster stood when it started.
+- Old clips in `assets/audio/elevenlabs/before/alpha_roar/`. Listen file in `preview_alpha_howl/`.
+
+### [claude] 2027-01-01 - Alpha Hound Shoulder and Turn Revision [DONE]
+- Claws: the planted paw lands under its shoulder and the chest twists less. Front shoulders are inside their limit (were 10 degrees past), the largest excess left in the clip is 2 degrees in the paws on the slam.
+- Turn clips rebuilt for 2.6 rad/s with quick steps. Planted paws keep their place and heading. Checked frame by frame on the Roblox rig: 0.00 studs slide and 0 degrees twist in mid stance.
+- Runtime: `TurnClipRate` and `MaxPivotRate` (3.8 rad/s, was up to 7.5) in `MonsterConfig`, set for the Alpha only. `MonsterAlsAnimator` plays the turn clip at the real turn speed and weights it by paw travel. `BipedAnimLoop` measures turn speed in real time, for every monster; it read too high on a slow server.
+- The Alpha now turns around slower, so circling it is a little easier.
+- Limits: paws can still slide while it brakes from a run into a turn, because several clips are mixed there. The uploaded Hound turn clip still has the old slide (about 0.9 studs/s).
+
+### [claude] 2027-01-01 - Nocturnal Alpha Hound Kit [DONE]
+- New `KitCommon.luau` (helpers and player hold shared by the kits) and `AlphaKit.luau`. `HoundKit.luau` now uses `KitCommon`. `SlotStep.luau` picks the kit by species.
+- Alpha: three-hit claw chain, leap onto a turned back with a pin, howl that gives Hounds within 70 studs 10 s of frenzy and sends them at the player. Alone it howls for itself below half health. Settings in `MonsterConfig.AlphaKit`.
+- Counters: face it before it lands, deal 30 damage during the pin, deal 25 damage during the howl wind-up.
+- Frenzied monsters move 1.22x faster, pause half as long (Hounds), and their eyes pulse red. HUD strip warns about the howl.
+- 12 clips from `assets/blender/Monsters/alpha_signature_anims.py` in `rbxmx/alpha_pilot/`. Uploaded 2027-01-01 after the turn and size revision.
+- Fixed while testing: nearby monsters pushed the leap off target (2 of 7 missed a still player). The leap now ignores monster spacing.
+- Studio checks with locally registered clips: claws, leap, pin and release, pin broken by damage, leap blocked by facing it, howl with two Hounds, howl interrupted, lone howl, all three Hound attacks after the refactor. After the fix 8 of 8 leaps hit, 4 of them with a Hound beside the player. No script errors from these files.
+- Shoulder strain and turning slide: fixed in the revision above.
+- Not checked: several players, real guns, the red frenzy pulse by eye, the howl strip by eye, night.
+
+### [claude] 2027-01-01 - Stalker Hound Pilot and Monster Eyes [DONE, WAITING FOR USER PLAYTEST]
+- Hound AI: new `MonsterAiService/HoundKit.luau`. It circles the player, bites the legs (3 s slow), grabs and drags (30 damage frees the victim), and runs past while spilling acid. It no longer spits. Values in `MonsterConfig.HoundKit`.
+- 12 new Hound clips from `assets/blender/Monsters/hound_signature_anims.py`, uploaded with the user's OK, IDs in `MonsterAnimations.luau`. Film: `assets/blender/Monsters/preview/hound_pilot/hound_pilot.mp4`.
+- Foot IK keeps the clip's own foot placement for species with `PlantedClips` (the Hound).
+- Eyes: `MonsterEyeClient` colors the emissive mask of the `OpticVisor` mesh, which the rig builder used to strip. Yellow while searching, red when the player is spotted, blinking on attacks. The Lurker uses its throat sac and the Goliath its head cracks.
+- Alpha Hound has dark armor. Wendigo and Crawler heads are dimmed (`HeadTint`), sunlight blew them out to white and hid the eyes.
+- Studio playtest with an isolated AI instance and the new clips registered locally: all three attacks ran, slow attribute set, drag moved the player 5.6 studs, released on timeout and after 32 damage, no constraint left behind. Eye colors of all seven species checked in daylight.
+- After the upload, in the running game: 11 of 12 clips seen loaded and playing (not Stagger), acid pools cost about 3 health per tick, slow lowers the walk speed from 9.5 to 5.9 and back.
+- The slow lives in `AlsController/LocomotionStep.luau`. That controller owns the walk speed of a healthy player, a first version in `AlsLocomotionLayer` had no effect.
+- Not checked: foot sliding in game (Studio ran at 10 fps), a removed Hound during a drag, real gun input, more than one player, night lighting, the clips at full speed in game.
+
+### [claude] 2027-01-01 - Monster Prompts Based on the Existing Models [DONE]
+- User feedback: outputs still had shading. All 56 prompts now ask for pure albedo and tell the model to ignore the viewport shading of the sheets; added a shading correction prompt.
+- Rendered 48 four-view sheets (full body and seven parts for six meshes) from the current `.glb` files. The Alpha uses the Hound sheets, as in the game.
+- `docs/MONSTER_NANO_BANANA_PROMPTS.md`: 56 image-edit prompts that keep the shape and only add detail, plus three corrections. Replaces both text-only versions.
+- All renders were looked at. Prompts not tested in Nano Banana. No game code or models changed.
+
+### [claude] 2027-01-01 - Monster Prompts Rewritten as Cyborg Animals [DONE]
+- `docs/MONSTER_NANO_BANANA_PROMPTS.md`: 58 prompts plus three correction prompts, replacing the plain mutant version.
+- Not tested in Nano Banana. No game code touched.
+
+### [claude] 2027-01-01 - Nano Banana 3 Prompts for the Seven Monsters [DONE]
+- New `docs/MONSTER_NANO_BANANA_PROMPTS.md`: 56 prompts. Colors from `MonsterConfig.luau`, parts from the 17-part rig and `Comp_*` list.
+- Not tested in Nano Banana. No game code touched.
+
+### [claude] 2027-01-01 - Monster AI Logic Fixes [DONE, WAITING FOR USER PLAYTEST]
+- Gunshots and hits from behind cover: `rememberTargetPos` stores the position on every switch into Chase, and the chase holds for the alert window (14 s). The monster walks to the noise and gives up there if it sees nobody.
+- Wendigo `SpineCore`: 9999 to 180 HP. Breaking it disables shriek and overdrive, staggers, drops nothing, and the core still takes crits. `isSpineCoreBroken` reads `Hp`, because cores never set `Broken`.
+- Goliath slam: 24, 18.5, 13 damage with 0, 1, 2 broken shoulders (`GoliathSlamLossPerShoulder`). It was always 24.
+- Torn Lurker crest: hearing, close sense and gunshot radius x0.35 (`DeafenedSenseMult`).
+- Studio playtest with an isolated AI instance: Hound 103 studs away behind a wall came to 41 studs in 8 s; core broke after 10 hits of 15 and no overdrive at 165 HP (control with intact core at 180 HP did enrage); Lurker at about 19 studs detected the player, the deafened one did not.
+- Not checked: shriek in a live fight, a live Goliath slam (values computed only), real gun input, more than one player.
+
+### [claude] 2027-01-01 - Own Voice for Each Monster [DONE, LISTENING TEST PENDING]
+- Seven species used two voice sets, and all but `ArmoredBehemoth` (the boss too) played the Hound set. Each now has nine own sounds with four variations (252 clips), plus four fuller `MonsterBodyHit` clips. 18 old Hound and Behemoth keys are gone.
+- The generated voices had 0 to 2% of their energy above 4 kHz. `build_monsters.py` stacks voice, slower copy, chest layer and textures, evens out the spectrum and adds a short diffuse tail.
+- Code: `SwordAudioClient.GetMonsterSound(speciesId, event)`; new idle voices within 65 studs; a cry on hit at most every 0.9 s per species; each species has its own step.
+- ElevenLabs hit its daily generation limit, so each voice has one recording and the variations differ in pitch, layers and borrowed voices of the same species. More takes: run the `gMon*` nodes of the flow again, then `take(..., 0, ...)` in `build()` can use other numbers.
+- Studio: 252 of 252 clips load. All event kinds sent through `MonsterEvent` for all seven species played only their own voice. Live Wendigo, Crawler and Lurker checked near the player. Not checked: live Hound, Behemoth, Alpha and Goliath (the test character died first), and how it sounds to a person.
+- Listening page: `assets/audio/elevenlabs/monsters.html`.
+
+### [claude] 2027-01-01 - Solar Cut for the Free-Mode Combo [WAITING FOR USER PLAYTEST]
+- New `WeaponsController/SolarSwing.luau` computes the blade path of `GS_1` to `GS_3` from the clip on the live rig and plays `SolarCutVfx` on it, for the local player and for observed players. It replaces the generic slash wave and trails on these swings. Timing is `solarCut` in `Config.luau`.
+- `SolarCutVfx` and `BladePaths` moved from `DuelClient` to `WeaponsController/Vfx`.
+- `HitDetector`: the front-arc hit test waits for the contact frame. It used to land about 5 clip frames early, with the blade still behind the head, so free-mode damage comes that much later. The blade's own sweep is unchanged.
+- Studio at about 8 fps: one real combo hit at frames 22.4, 22.4, 27.1 (contacts 21, 22, 25), ribbon on the blade tip. Duel checked again after the move.
+- Not checked: normal frame rate, another player's view. Observed players show the ribbon without the big spark burst. Skill, ground slam and air dive keep their own effects.
+
+### [claude] 2027-01-01 - SFX Overhaul with ElevenLabs [DONE, LISTENING TEST PENDING]
+- 12 sounds, 2 takes each on `assets/audio/elevenlabs/listen.html` (9 realistic, 3 stylized). 30 takes made, about 120 credits; an estimate without a set duration is far too high.
+- First takes of `Swish` (only low rumble) and `PistolFireA` (quiet, muffled) were replaced after measuring them; `BulletHitMetal` was redone because one take was almost silent.
+- `clean/*.ogg` is trimmed and loudness matched. Checked: all 24 clips load and all play buttons start playback. Not checked: how they sound, since the agent cannot hear audio.
+- User feedback: Stalker Hound must sound like a mecha monster, Behemoth slam lacks weight. Both are now layered in `mix_layers.py` (Hound: distorted machine roar plus servos; slam: concrete, slowed steel, falling thump, little sub). The old slam had about 80% of its energy below 120 Hz and no hard attack.
+- Full run: 171 sounds, 665 clips uploaded, 0 rejected. 161 sounds have 4 variations; `MedAutoinjectStim`, `GunMagSlap`, `HitTorsoForceful`, `MedAirBurstShort` have 3; `BulletVestCoat`, `MonsterFocusScan`, `AcidSizzle` have 2; heartbeat, campfire and hub wind are single loops.
+- `sync_ids.py` writes the ids from `manifest_sounds.json` and the volumes from `levels.json` into the four Luau files. The earlier files are in `assets/audio/elevenlabs/before/`.
+- Volume per sound follows the old mix, measured with `PlaybackLoudness` in Studio. Hound and Behemoth voices keep at least 0.8, the slam 1.35. Special weapon volumes are set in `WeaponsController/Audio.luau`.
+- Heartbeat is built at exactly 96 BPM because `GetHeartbeatThrob` reads the beat from `TimePosition`.
+- Studio: all 663 ids in the tables load, `Pick` never repeats a clip back to back, and nine monster, dodge and hub sounds played only new clips without errors. Not checked: how it sounds to a person, guns and melee in a real fight, mobile, other players.
+
+### [claude] 2027-01-01 - Solaris Blade Hit Effect Timing [WAITING FOR USER PLAYTEST]
+- Cause 1: below 15 fps the engine caps track time at 1/15 s per frame, so the hit showed at clip frame 28 to 36 while the blade arrives at 39. Cause 2: the server settles the hit at 90% of the swing (parry window), about 0.1 s after the blade at normal frame rates.
+- `SolarCutVfx.luau` reports the contact frame and its spark burst now fires on the target, only on a hit. `DuelClient` plays flash, sparks, sound, hit stop and camera punch at the contact; the server's verdict adds only what was not shown yet. Damage and the parry window are unchanged.
+- `ActiveRagdollController`: duel swings use real time below 15 fps (`DuelAttackClock`).
+- Studio at about 8 fps, 3 attacks: effect at frame 41 to 43 (0.74 to 0.76 s), once each, server verdict 0.76 to 1.01 s. Out of reach: no hit effect. No errors, nothing left over.
+- Known: a parry or dodge in the last 0.1 s, or a target in a no-PvP zone, can still show the attacker sparks. Heavy and Top attacks keep the old timing. Not checked: normal frame rate, second player.
+
+### [claude] 2027-01-01 - ALS walk, sprint stop stance, climbing, other players [SECOND CLIENT TEST PENDING]
+- Sprint stop: at about 8 FPS both feet ended 0.47 to 0.49 studs ahead of the root with the pelvis at 0.10, so the legs slanted and stayed there. `StopSteps.luau` now predicts the stop point per frame and takes closing steps. Edit test: 8 cases (sprint, walk, backward; 8 and 30 FPS) end with the pelvis between the feet, foot slide at most 0.25.
+- Walk and strafe: faster clip rate plus grounded foot lock. Edit test over 1.5 s: walk 2.99 to 0.00 studs, strafe about 13.8 to 2.6 (remaining slide not fixed).
+- New `ClimbGuard.luau` (no climbing on characters) and blocked movement goes to Idle after 0.25 s. Live: walking into the Duel Test Dummy entered Climbing and was released one frame later.
+- New `AlsObserver.luau` repeats the foot solve on other players within `ObserverFootIkMaxDist` (40 studs on High, 0 on Lite and Balanced). Edit test only, no second client.
+- Rojo sourcemap and build exit 0, guardrails clean.
+- Live at about 8 FPS: sprint stop in the open ends with the pelvis at 0.10 and feet at 0.04 and -0.12; walk over 24.6 studs slid 1.4 studs. Braking now ends after 0.1 s when a wall stops the body (`LocomotionStep.luau`), checked live.
+
+
+- **[claude] 2027-01-01 - Left and Right Light Attack with Momentum, Textured Solar Cut [WAITING FOR USER PLAYTEST]**:
+  - Both swings use one whip timing: heave and hold, hips first, blade last. Top tip speed about 184 studs/s at the hit, before 132 (Left) and 101 (Right).
+  - New ids: Left `88139576613904` (way back `77291287870337`), Right `132214021390615` (way back `140560991775774`).
+  - `SolarCutVfx.luau`: textures from `assets/textures/solar_cut/make_textures.py`, preloaded at start; sparks start at fixed places on the blade path, so low frame rates keep them. Cut frames are now 33 to 47.
+  - Checked: build, guardrails, no twitches. Joint check: Right 1 and Left 5 short overshoots inside the fast cut. Ribbon look checked in Studio with the clip held at frame 42.
+  - Spark fix: `VelocityParallel` lays the image's x axis along the flight, so the spark texture was turned (image `81087755471612`), made smaller and more orange.
+  - Studio, about 8 FPS: both real attacks hit the dummy (100 to 88 to 75 HP), clips run to the end, sword tip at most 1.33 studs off the effect path, no effect parts left, no script errors. Path and HP measured before the spark fix; the path did not change after it.
+  - Not checked: normal frame rate, block or parry during the cut, other players' view.
+
+- **[claude] 2027-01-01 - ALS Run to Stop without Foot Sliding [DONE, FULL-SPEED PLAYTEST PENDING]**:
+  - Root cause: `RetargetSolver` unlocked both feet while braking, and the body still coasts about 3.6 studs from a sprint.
+  - New `AlsController/StopSteps.luau`: grounded feet stay locked, each foot takes one step to the predicted stop point, then the idle lock takes over. Braking distance and speed are unchanged. Crouch, prone, duel stance and active weapon poses keep the old path.
+  - Planted feet are aimed back by the body travel of the same frame, because the pose is solved before physics.
+  - **Fixed-step test on the user's avatar** (`tools/als-stop-test/stop_slide_test.luau`, 6 gait phases each, 60 Hz), average grounded foot travel per stop: sprint 5.65 to 0.25, run 4.32 to 0.14, walk 0.66 to 0.08 studs. Also run at 20 and 10 Hz; worst case left is 1.08 in one walk phase at 10 Hz. Measured before the same-frame correction, which this test cannot see.
+  - **Live Play test** at 5 to 10 fps: two sprint stops on open ground, planted feet move at most 0.02 studs, one 0.06 blip for one frame as the brake ends. No script errors. Before the same-frame correction, a stop against a wall was also fine.
+  - `rojo sourcemap` and `rojo build` exit 0, guardrails clean on the 4 files.
+  - **Not tested**: motion at normal frame rate, slopes and stairs, side and backward stops, stop with a weapon in hand. Other players still see the plain `StopPlant` clip, because the foot solve only runs on the owner's client.
+  - **Found, not changed**: the walk clip itself drags feet about 3 studs over 1.5 s of steady walking. One run into an obstacle near spawn kept the run clip at speed 0; not reproduced, cause unknown.
+
+- **[claude] 2026-12-31 - Left Light Attack in the Game, Cut Effect, Weapon Draw Speed [DONE]**:
+  - `GS_DuelAttack_Left` is now asset 77291287870337. Way back: 95508266039106, old file `rbxmx/GS_DuelAttack_Left_old.rbxmx`. `greatsword_light_sheet.py` has `--export` and `--path=`.
+  - New `DuelClient/BladePaths.luau` (generated) and `DuelClient/SolarCutVfx.luau`: the cut follows the baked blade path and the track's TimePosition, so it also holds during hit-stop. Only clips with a path use it, all others keep `spawnSlashWave`.
+  - `PoseDriver.luau`: time step cap 0.05 to 0.1 s. The old cap halved the speed of the weapon draw at 10 fps. `WeaponsController/init.luau` and `RemoteObserver.luau` still cap at 0.05, so combo swings outside duels also slow down below 20 fps.
+  - **Studio test on the user's avatar, locked on the Duel Test Dummy**: clip plays to the end, sword tip within 1.25 studs of the path at frames 30 to 48 (measured before the height correction), no script errors, no leftover effect parts. Draw at 10 fps: hand near its pose after about 0.6 s, before about 0.9 s.
+  - **User playtest (2027-01-01)**: the user approved the feel of the cut and the weapon draw.
+  - **Not tested by claude**: motion at normal frame rate (Studio held 10 fps, video capture unsupported), a block or parry during the cut, another player's view, mouse input for the attack.
+  - **Found**: without lock-on the server accepts a duel attack, but the carry pose hides the clip. The normal client only attacks this way while locked on. The generic wave for Right looks mirrored in the code, not checked on screen.
+
+- **[claude] 2026-12-31 - Solaris Blade Left Light Attack from the Sheet [PREVIEW ONLY]**:
+  - New `greatsword_light_sheet.py`: 67 frames, hit at 40, two endings (Left guard, Right guard). Chest turn of cells 2, 3, 4, 6, 7 comes from the reference poses, because the sheet draws it to the wrong side.
+  - The arm solver now prices the limits of `human_limits.py`, and the lower hand changes its angle on the handle during the swing.
+  - Preview films and `light_left_avatar.blend` in `assets/pose_sheets/greatsword/preview/`.
+  - **Verification on the avatar**: `twitch_check` clean. `human_limits` 2 broken (right forearm 33 degrees at 38 to 42, right foot 9 degrees at 38 to 40), the clip in the game has 6, worst 49. Edge within 8 degrees from pass to hit. Real sword mesh stays 2 studs above the floor and clear of torso, head and legs; it brushes the hair in 8 frames of the wind-up.
+  - **Not done**: no export, upload or Studio test. The clip in the game is unchanged. The game has no logic yet that picks the Right guard ending.
+
+- **[claude] 2026-12-31 - Solaris Blade Light Attack Sheet Prompts [DONE]**: 3 prompts, Left and Right 5 x 4 cells, Top 4 x 3 (the user has 2K at most), one cell every 5 frames of 67. Cell counts and em dashes checked by script. Not tested in the image model yet. Left and Right also have 4 x 3 versions for 2K (`light_*_4x3_prompt.md`). Upload folders `greatsword/upload/light_*` hold 7 pictures and `prompt.txt` each. The old `2_extreme_windup.png` turns to the body's right, so Left never had a matching reference; each direction now has its own guard, wind-up, hit and end picture, rendered from `refs/light_refs.blend`. First Left sheet: cells 3, 4, 5 and 7 turn the chest to the wrong side, cells 19 and 20 lean the blade back; the other 14 are usable. Left and Right prompts now say which shoulder is in front and carry picture 8 for the second ending. `light_left.jpg` and `light_right.jpg` arrived (2720 x 1530). Left, enlarged and read at 4 scales: 264 of 420 joints agree, 70 conflict, 86 missing; the rest is placed by hand. Right, checked by eye only: cells 11 and 16 to 20 turn the chest to the wrong side.
+
+- **[claude] 2026-12-31 - Loading Screen Never Stuck [DONE]**:
+  - Root cause: the client gave up on the profile after 18 s, and that error skipped the code that removes the screen.
+  - `LoadingScreen.client.luau`: a slow profile or spawn now shows a status text and keeps waiting, the saved-position wait is capped at 15 s, and the reveal runs even after a failed step.
+  - `PlayerProfileService.luau`: an error while applying a profile kicks with the existing message, so the client never waits for a profile that cannot arrive.
+  - **Studio test**: a profile slower than 18 s showed the notice, then opened the world; a forced error in the middle also opened it. The position cap and the server kick were not triggered in a test.
+
+- **[claude] 2026-12-31 - Solaris Blade Duel Footwork and Swing Rebuild [DONE, FULL-SPEED PLAYTEST PENDING]**:
+  - **Studio test (2026-12-31)**: the 7 edited Luau files compile. Live in Play on the user's avatar: Top guard stance, Top light and Top heavy play the new clips; `DuelActionLocked` holds WalkSpeed at 0 during the swing and clears after it, on dodge and on unlock; walking fades the stance to the gait and back. Right and Left light checked as frozen hit poses only.
+  - **Not tested**: motion at normal frame rate (Studio held at about 5 fps, scripts cost about 28 of 200 ms per frame, cause not found), Right and Left guard through real mouse input, Left and Right heavy in game.
+  - **Found, fixed in the entry above**: `ReplicatedFirst.LoadingScreen` stops at 30 percent with `Profile did not finish loading` when the profile arrives late, and the screen then never closes.
+  - 9 `GS_Duel*` clips rebuilt and 3 new `GS_DuelStance_*` clips uploaded. Attacks now move the whole body: hips, chest, grip, blade in that order, with a step into the hit.
+  - `BlenderCombatLayer.luau`: stance clips hold hips and legs while standing and fade out with walking speed. `_syncDuelFootwork` sets `DuelCombatStance` and `DuelActionLocked` on the local character.
+  - `RetargetSolver.luau`: in that stance no pelvis reset and no idle plant; during a swing planted feet stay locked to the ground.
+  - Behavior change: the player cannot walk during a Solaris Blade duel swing (lunge and dodge still work).
+  - New `preview_greatsword_duel_on_avatar.py`: renders the clips on the owner's avatar.
+  - **Verification**: `rojo sourcemap` and `rojo build` exit `0` (this does not check Luau syntax), guardrails clean, `twitch_check` clean on 6 attacks, `strike_side` 0 to 5 degrees at the hit. `human_limits`: Top clean; Left and Right still pass the wrist limit for about 10 to 16 frames at the release (up to 22 and 45 degrees), plus shoulder and forearm turn.
+  - **Not done**: Luau compile check and live test. Studio lost its MCP connection.
+
+- **[claude] 2026-12-31 - Mr_MirAcle72 Blender Rig from the Studio .obj Export [DONE]**:
+  - `assets/blender/MyAvatar/make_person.py` rewritten: 15 separate body parts, one bone each, plus jacket, jeans, sneakers and hair as separate layers (`--no-jacket`, `--no-pants`, `--no-shoes`, `--no-hair`). The draft's `--ue` option and procedural jacket are gone.
+  - Source: `avatar_meshes.json` for the body, `export/avatar_full.obj` for head and clothes. Skin under clothes is masked and returns when the layer is hidden with its viewport or render icon.
+  - Studio: added `4_Body_FullOutfit` to `Workspace.AvatarExport_MrMirAcle72` (Edit mode, place not saved by the agent).
+  - **Verification** (Blender 5.2): `body_points.py` and `first_pictures.py` pass on `person.blend`, `person_studs.blend`, `person_base_only.blend`; faces `-Y`, soles at 0. Front, 3/4 and side renders and 4 bent poses checked by eye. `R15Batch1Melee` clips on 420 sampled frames: bone rotations within 0.02 degrees of `R15CombatRig`.
+  - Use `person_studs.blend` for `R15CombatRig` clips: their hip movement is in studs, too large for the 1.8 m file.
+  - Studio numbers mesh groups anew on every export, so a new export needs `HEAD_GROUP` and `LAYERS` checked. Not tested: `pose_from_points.py`, export back to Roblox.
+
+- **[gemini] 2026-12-31 - Avatar Scan & Studio Export Setup for Mr_MirAcle72 [HANDED OFF TO CLAUDE]**:
+  - Scanned `Mr_MirAcle72` (UserId `114232135`) via Studio MCP, spawned clean Edit-mode export variants in `Workspace.AvatarExport_MrMirAcle72` (`1_BaseBody_NoLayered`, `2_Body_JacketOnly`, `3_FullBody_JacketAndRigid`), and saved extracted 14 real R15 meshes + 16 joint pivots to `assets/blender/MyAvatar/avatar_meshes.json`.
+  - Released claim on `assets/blender/MyAvatar/*` so Claude can take over with user-exported `.obj` or custom Blender rebuild.
+
+- **[gemini] 2026-12-31 - Non-Weapon 3D Asset Nano Banana 3 Prompts, bpy Specs & ASSET_PRODUCTION_LIST Sync [DONE]**:
+  - Created `docs/WORLD_ASSETS_NANO_BANANA_BPY_SPECS.md` (81 non-weapon 3D assets/components across 10 categories: `FrontierFort`, `JakartaHighrise`, `JakartaKampungRuko`, `JakartaInfrastructure`, Batch 9 `JakartaTollway`, Batch 10 6-Site Corridor, `JakartaFoliageAndCamp` + pending `GroundZero_Ruins`, `JakartaRock` + dummy kit, active vehicles `Pickup4x4_Hilux` & `LootTrailer`, and medical/gear/NPC outfits). Excludes all weapons, ammo/mags, and monsters.
+  - Updated `ASSET_PRODUCTION_LIST.md` to match `src/shared/WeaponAssets.luau` (added Batches 8-13, Sculta V2/V3/V4 variants, Terrain PBR, updated weapon/monster/carve-drop IDs, Splint `[T]`, and links to the new specs doc).
+  - **Verifikasi**: Python audit confirmed `em_dash=0`, `en_dash=0` on both files, `81` asset entries (`4` intro subsections + `81` assets = `85` H3 headings), and `74/74` AssetIds in `docs/WORLD_ASSETS_NANO_BANANA_BPY_SPECS.md` match `src/shared/WeaponAssets.luau` (`missing=[]`). Docs-only change; no Luau code touched.
+
+- **[gemini + claude] 2026-12-31 - Focus Scan and Detect Ping Sounds [CODE DONE, LISTENING TEST PENDING]**: the scan is now a clean sonar tone with a low swell and a soft whoosh, and the detect ping is the same tone, higher for loot. The old scan was a 100 Hz rumble with a latch click, the old ping a UI button click. New keys `FocusPing` and `FocusScanSwell`, new `PlayFocusDetectPing`. Compile and `rojo build` pass; not played in a playtest.
+
+- **[claude] 2026-12-31 - Two-Hand Grip Fits Every Avatar Size [DONE]**:
+  - Cause: the clips are baked on one rig (shoulders 1.32 studs from center). On a slimmer avatar the same joint angles crossed the hands.
+  - New `src/shared/TwoHandGripSolver.luau`, called by `_fitTwoHandGrip` in `BlenderCombatLayer.luau`: takes the sword direction from the clip and solves both arms each frame from the avatar's own attachments. Only shared clips (dodge, parry) may release the grip, blended over 0.1 s.
+  - **Verification**: 9 clips on 5 body shapes, left hand at most 0.05 studs off the handle, wrist bend at most 78 degrees. Live in Studio on the player avatar: Top guard and Top heavy attack, left hand 0.00 studs off on all 34 sampled frames. Not checked live: Left and Right, light attacks, dodge, parry, a second player. Build exits 0.
+  - Known: on a slim, deep torso an elbow dips up to 0.35 studs into the torso box during the Left attack.
+
+- **[claude] 2026-12-31 - Keep Workbench Scroll Position [DONE]**:
+  - `WorkbenchClient.luau`: both side panels are rebuilt on every click and lost their scroll. The left list now keeps it while the tab stays the same, the right panel while the weapon and slot (or recipe) stay the same.
+  - `ShdWeapon3dStage.luau`: new `GetOpenSlotKey`.
+  - **Verification**: `rojo sourcemap` and `rojo build` exit `0`, guardrails clean, both scripts compile. iPhone 16 simulator: scroll kept after picking a weapon, a slot, the last option card, and a recipe; a new weapon starts its options at the top. No console errors from these scripts. Not tested: a real phone, Smelter and Molding Press.
+
+- **[claude] 2026-12-31 - Solaris Blade Duel Clips [CODE DONE, STUDIO PLAYTEST BY USER PENDING]**:
+  - `assets/blender/R15CombatRig/build_r15_greatsword_duel.py` reads `assets/pose_sheets/greatsword/duel_poses.json`, solves both arms onto the handle on every frame, and exports 9 `GS_Duel*` clips (upper body only).
+  - **Verification** (Blender, every frame, `greatsword_duel_qa.json`): fists stay on the handle, wrist bend at most 57 degrees, forearm turn at most 109, no sword or arm inside torso or head boxes.
+  - Known: the blade edge is 38 to 53 degrees off the travel direction at its worst between pass and hit. The Right wind-up leans toward the head and can read as Top from the front.
+  - Uploaded 9 of 9; ids are in `manifest_animations.json` and `WeaponAnimations.luau`. Older entries are unchanged.
+  - Wiring: `WeaponAnimations.HasOwnDuelClips`, `BlenderCombatLayer`, `WorldActionsAndAim`, `Types`. Special weapons are not tagged `IsMeleeBlade`, so their duel guard never ran before. It now runs in a duel for weapons with their own clips, which is only `Greatsword`. A left-hand swap keeps the shared clips.
+  - `rojo sourcemap` and `rojo build` exit 0, guardrails pass, the 4 scripts compile in Studio.
+  - Warning: `batch_upload_anims.py` does not know the rifle, sniper, and duel prefix code in `WeaponAnimations.luau`. Point `--luau-out` at a scratch file and copy the clips by hand.
+  - Not tested: Studio Play, left hand fit on real avatars, a second player, NPCs.
+
+- **[gemini + claude] 2026-12-31 - Workbench Slot Anchors for Every Weapon [DONE]**:
+  - `ShdWeapon3dStage.luau`: true world extents, broad side faces the camera, measured anchor points for the 10 weapons with a model, labels kept off the weapon and its attachments, outlined dots.
+  - Attachments fit each weapon: grip sleeve follows handle width, weighted head and serrated edge follow hammer depth, thin core rings, and a new scope hides the Apex .50 built-in one.
+  - `WorkbenchClient.luau`: no leftover lines after leaving the Upgrade tab, 14 px phone hint, role line wraps.
+  - **Verification**: `rojo sourcemap` and `rojo build` exit `0`, guardrails clean, compiles in Studio. PC: slot dots on all 13 weapons, the first grip option on all 8 melee weapons, sample edge, core, muzzle, scope and magazine previews. iPhone 16 simulator: Forgebreaker, Hatchet, Pistol. No console errors from these scripts.
+  - Not tested: installing a real attachment (materials missing), every attachment on every weapon, a real phone.
+  - SMG, Breach Shotgun, and Frontier Rifle have no 3D model yet, so their dots sit on plain blocks. Measure anchors again when the models arrive.
+
+- **[gemini + claude] 2026-12-31 - Combat Audio Overhaul and Revive Facing [CODE DONE, LISTENING TEST PENDING]**:
+  - Revive, Rob, and ally Reattach: the server names the victim (`DownedActionTarget`), the actor walks beside the victim, turns to the chest, then kneels.
+  - Audio: new `SoundVariants.luau` (154 sounds, 307 clips, own start time and level each), low impact layer, fade-out, bus EQ and compressor. Rifle and sniper have their own shots. EKG beep and flatline are gone. New sounds for shock, acid, decoy, footsteps, vehicle, siren, and scan ping. The 4 special weapons are untouched.
+  - Clips were chosen by name, description, and measured loudness. Nobody has judged them by ear yet.
+  - Pose references and 8 prompts for the special weapons: `assets/pose_sheets/README.md`.
+  - Open: `WorkbenchClient.luau` still has 5 built-in Roblox sounds (file claimed by the tutorial entry). Custom footsteps run on the local player only.
+  - **Verification**: diff audit, sound table equal to the measured list, no missing sound keys, guardrails on changed files, `rojo sourcemap` and `rojo build` exit 0. Studio: 279 scripts compile, all 307 clips load, every sound function runs, revive walks to 2.4 studs and faces the victim from 4 start directions (dummy, action set by test code). Not done: listening test, a real downed player, and other players on screen.
+
+- **[claude] 2026-12-31 - Outlaw, Downed, Ring, Apex Boss, Crater Portal, Trail, Creative Mode [DONE]**:
+  - 13 rules from `plan.md` implemented. The old ending files are archived in `docs/archive/ending/`. The always-present crater Goliath is removed; only the summoned one remains.
+  - `BackpackService.AddMonsterLoot` call replaced by `AddMaterial`: robbing a scavenger crashed before.
+  - Crater portal, pixel scan, hologram scanner, carved trail (about 3,000 studs), and Dev Console Creative Mode.
+  - **Verifikasi**: `rojo build`, static guardrails, all scripts compile, live Studio with one player. Trail walked up and down over 95 points with no stuck point. Creative ON: HP 100 at 2 studs from a Wendigo, `TakeDamage(40)` ignored, flight on and off. OFF: the same Wendigo downed the player in about 8s. Bleed-out, Give up, Outlaw respawn, bounty board, boss win and wipe also passed.
+  - **Not tested**: a second player, mobile, ReducedMotion scan, the 10 minute boss timeout, Outlaw rejoin, Shelter alert, boss fight after the trail was carved, Creative Mode turned on while already downed.
+  - Studio's `execute_luau` can leave the camera in `Fixed`, which looks like a camera stuck at spawn. Restart Play, or set `CameraType.Custom` after the call ends.
+
+- **[claude] 2026-12-31 - Keep Loot When the Bag Is Full, Tutorial and Bag Mockups [DONE]**:
+  - `BackpackService` (`GetMaterialRoom`), `DropsAndCarve`, `DevVehicleService`: a full bag destroyed monster drops, used up carves, and wiped trailer cargo. The drop, carve, or cargo now stays and the player is told why.
+  - `docs/mockups/onboarding/`: 3 playable mockups of the new tutorial and bag. No tutorial or bag UI code changed.
+  - **Verifikasi**: `rojo sourcemap` and `rojo build` exit `0`, the 3 scripts compile in Studio, Playwright plays all 35 steps in each mockup on PC and phone sizes with `0` failures. Not tested: picking up, carving, and withdrawing with a full bag in Studio Play.
+  - Known gap: despawning a vehicle with more cargo than the bag can hold still loses the rest.
+
+- **[claude] 2026-12-31 - Smooth Stumble for NPCs and Other Players [DONE]**:
+  - New `ActiveRagdollController/ObserverPose.luau`: loose limbs replicate as separate assemblies, so viewers saw them freeze and jump. Viewers now place them in `PreRender` from the pose their own controller computes; only the root comes from the network. Collapse blends into the replicated ragdoll over `0.2` s. Owner physics unchanged.
+  - **Verifikasi**: `rojo build`, guardrails, live Studio with an NPC: frozen limb frames about `40%` -> `0-4%` in Stumble, no joint gaps. Not tested: a real second player, normal frame rate (Studio ran at about 10 FPS).
+
+- **[claude] 2026-12-31 - Drag Key, Drop Position, Drag Jitter, Feet Ignore Dragged Bodies [DONE]**:
+  - Drag key moved from `F` to `L`; `F` is flashlight only. Drop stays on `B`.
+  - `CarryAndTriage`, `RigAndJoints`: the server copy of `LowerTorso` was stale during a client-simulated drag, so the wakeup teleported the body to the drag start. It is rebuilt from the root on drop.
+  - `RecoveryAndSim`: wakeup floor ray skips characters. It used the rescuer as floor and launched the body up to 15 studs.
+  - `ProceduralFootIK/*`, `GaitCalibrator`: one shared filter keeps feet from standing on a dragged body.
+  - `CarryAndTriage`, `WorldActionsAndAim`, `MedicalConfig`: grip follows the average hand position on the carrier root instead of the swinging hand.
+  - **Verifikasi**: `rojo build`, guardrails on 13 files, live Studio drags with an NPC. Teleport of about 19 studs gone, torso shake `1.8` -> about `0.4`. Not tested: dragging a real second player, mobile, slopes.
+
+- **[claude] 2026-12-31 - Fix Folded and Twisted Legs, Scale to Every Avatar [DONE]**:
+  - `ProceduralFootIK/{init,LegSolver,Types}`, `ActiveRagdollController/{InjuryAndStumble,RecoveryAndSim}`, `AlsController/{GaitMath,GaitCalibrator,RetargetSolver,ProceduralGait}`: faded floors handled, `IKControl` replaced by the closed-form solver, rig-based scaling.
+  - **Verifikasi**: `rojo sourcemap` and `rojo build` exit `0`, guardrails pass on 9 files, live client measurement on 4 body scales: Stumble knee `146` -> about `17` deg, idle and walk thigh twist `137` -> max `5` deg, no backwards knee. Not tested: slopes, stairs, weapons, limp, multiplayer observers.
+
+- **[claude] 2026-12-31 - Rebuild Stumble Around a Falling-Body Balancer (GTA IV Euphoria Feel) [DONE]**:
+  - `StumbleBalance`, `InjuryAndStumble`, `RecoveryAndSim`, `init`, `Types` (ActiveRagdollController), `ProceduralFootIK/{init,Types}`, `RagdollConfig`: inverted-pendulum balancer replaces random sway; stronger Core and leg torque; Stumble-only upright `AlignOrientation`; player input blends with catch steps.
+  - **Verifikasi**: `rojo sourcemap` and `rojo build` exit `0`, static guardrails pass on all 8 files, live Studio Play at about 10 fps (4 hit directions, leg burst fall, W held, NPC shove). Root tilt RMS `11` -> `0.00` deg when undisturbed. Multiplayer observers, duels, monsters, and mobile not tested.
+
+- **[gemini] 2026-12-30 - Tune 4x4 Torque Curve (Strong Hill Torque, Progressive Pull, 120 KM/H Limiter) [DONE]**:
+  - `src/shared/survival/VehicleConfig.luau`: `MaxForwardSpeed = 119.0` (`120 KM/H`), `MaxDriveAccel = 56.0`, `AeroDrag = 0.0020` (kept `ReverseAccel = 84.0`, `TireMu = 1.35`).
+  - `src/client/survival/DevVehicleController.luau`: heavy diesel 4x4 torque curve (strong low-range boost + `1.25x` `hillAssist` below `32 studs/s`, smooth progressive taper `(1 - ratio)^1.35`), electronic `120 KM/H` governor, and 5-speed gear shift points (`22/45/70/95 KM/H`).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True`. Live Studio `F5` test drive awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix Vehicle Impact SoundId nil Crash Blocking All Monster/Player/NPC Knockback & Damage [DONE]**:
+  - `src/server/survival/DevVehicleService.luau` & `src/client/survival/DevVehicleController.luau`: fixed `SoundAssets.*` -> `SoundAssets.Ids.*` (+ nil/empty guard in `emit`) after live Studio console output revealed `Unable to assign property SoundId. ContentId expected, got nil` was aborting every vehicle collision BEFORE `LaunchRadial`, `SetCharacterMode`, damage, run-over, and client frame-0 prediction.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), `no_bad_soundassets=True` across all of `src/`, and `ALL_GUARDRAILS_PASS=True`. Live Studio `F5` monster/player ram retest awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix ShoulderLightClient:509 nil localPlayer Crash [DONE]**:
+  - `src/client/survival/ShoulderLightClient.luau`: defined `local lp = Players.LocalPlayer` with a nil check in the `[F]` `InputBegan` handler (fixed undefined `localPlayer` crash).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), static guardrails `PASS=True`. Live Studio `F5` `[F]` flashlight check awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix Dropped Weapon Pickup Crash (MaxHotbarWeapons -> MaxHotbarSlots) & Recover Orphaned Weapons [DONE]**:
+  - `src/server/survival/BackpackService.luau`: replaced `BackpackConfig.MaxHotbarWeapons` (`nil`) with `BackpackConfig.MaxHotbarSlots` (`5`), switched pickup to `getState(who)`, preserved `droppedMag` & `droppedUpgrade`, moved `drop:Destroy()` after insertion, wrapped `buildDroppedVisual` in `pcall`, set explicit `[E]` prompt settings, and added orphan weapon recovery inside `RequestSync`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), static guardrails passed except pre-existing `buildDroppedVisual` `j.C0`/`j.C1` (lines 978-982). Live Studio `F5` drop & pickup test awaits user verification.
+
+- **[gemini] 2026-12-30 - Add Admin Console SYS Tab (In-Game Admin, Give Gold, Give Item, Double-Space Flight) [DONE]**:
+  - `src/shared/survival/DevAccessConfig.luau`, `src/server/survival/SurvivalBootstrap.luau`, `src/client/survival/SurvivalClientBootstrap.luau`: added runtime admin grant/revoke (`DevIsAdmin` attribute, permanent IDs protected), server-validated `SysAction` (`GrantAdmin`/`RevokeAdmin`/`GiveGold`/`GiveItem`/`SetFlight`), and dynamic `[F8]` console unlock for newly promoted players.
+  - `src/client/ui/DevToolsConsoleClient.luau`: added 8th **`SYS`** tab with live player picker, admin buttons, custom/`+500`/`+5,000` Gold sender, `Give Item` (real `BackpackConfig` IDs for `Med`/`Gadget`/`Ammo`/`Weapon`/`Material`), and Minecraft-style double-space flight (`LinearVelocity` + `AlignOrientation`, zero `Anchored = true`).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across all 4 files. Live Studio `F5` multi-player test awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix PlayerVitalHudClient Crash, Tab-Only Segmented Orange Card, Readable Waist HUD & [Tab] Level/XP [DONE]**:
+  - `src/client/survival/PlayerVitalHudClient.luau`: fixed line 711 nil crash (`LimbConfig.VitalityRatioAttribute`), gated card visibility to `[Tab]` open only (`ShdTerminalOpen == true`, below `LeftRail` on PC), switched HP (`10` boxes), XP (`12` boxes), and other players' overhead XP (`8` boxes) to `ShdUiTheme.CreateSegmentedBar`.
+  - `src/client/survival/PartyHudClient.luau` & `src/client/TutorialHud.client.luau`: restored original top-left coordinates.
+  - `src/client/ui/waist/ShdWaistHudPcLayout.luau`, `ShdWaistHudMobileLayout.luau`, `ShdWaistHudClient.luau`, `ShdWaistVitals.luau`: enlarged 3D waist canvas/scale (`308x222` PC / `296x108` Mobile), `68px` vitalsCard, bold readable text + `StyleWorldText` outlines, and 10-box segmented amber XP bar.
+  - `src/client/ui/limb/LimbHudPcLayout.luau`, `LimbHudMobileLayout.luau`, `src/client/LimbHUD.luau`: added live `ScoreXpLbl` + 10-box `ScoreXpBar` inside `[Tab]` `scoreCard`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across all 10 files. Live Studio `F5` check awaits user verification.
+
+- **[gemini] 2026-12-30 - Move Self Level/XP Bar & Popups to Waist HUD, Keep Overhead Billboard for Other Players [DONE]**:
+  - `src/client/survival/PlayerVitalHudClient.luau`: removed overhead `BillboardGui` from `localPlayer`'s head and attached `ShdOtherLevelXpHeadGui` (`LV X`, XP bar, `+XX XP` / `LEVEL UP!`) above every other player's head (`plr ~= localPlayer`). Kept Option 1 orange top-left card (`CoreGuiType.Health = false`).
+  - `src/client/ui/waist/ShdWaistVitals.luau`, `ShdWaistHudPcLayout.luau`, `ShdWaistHudMobileLayout.luau`, `ShdWaistHudClient.luau`: added `WaistLevelXpRow` (`LV X`, XP bar + `%`, floating `+XX XP` / `LEVEL UP!` popup) directly inside the 3D Waist HUD on both PC (`y = 112`, `CanvasH = 192`, `pcMedsRow`/`carryBtn` shifted to `138`) and Mobile (`y = 62`, `CanvasH = 86`), and auto-woke the waist HUD on XP/Level gains.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across all 5 files. Live Studio `F5` multi-player visual check awaits user verification.
+
+- **[gemini] 2026-12-30 - Custom Orange Player Vital HUD (Option 1), Disable Default Health Bar, XP Gain Popups & Overhead Head Level/XP [DONE]**:
+  - `src/shared/survival/SurvivalTypes.luau` & `src/server/survival/MasteryService.luau`: added & replicated `SurvivalAgentXp` and `SurvivalAgentNextXp` on both `player` and `char`.
+  - `src/client/survival/PlayerVitalHudClient.luau`: disabled `CoreGuiType.Health`; built Option 1 orange `#F67420` card (`304x120` PC / `268x108` Mobile) with avatar headshot, `LV X` badge, HP bar + damage ghost trail, Gold chip, full-width bottom XP bar, overhead head `BillboardGui` (`ShdSelfLevelXpHeadGui`), and floating `+XX XP` / `LEVEL UP! LV X` popups on both card and head.
+  - `src/client/survival/SurvivalClientBootstrap.luau`, `src/client/survival/PartyHudClient.luau`, `src/client/TutorialHud.client.luau`: wired lifecycle and shifted `IN SQUAD` & `OPEN TUTORIAL` clear of the vital card.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across all 6 files. Live Studio `F5` visual check awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix Vehicle 4-Player Exit Flip/Launch & Broken Player/Monster Impact Knockback [DONE]**:
+  - `src/server/survival/DevVehicleService.luau`: disabled `DRIVER_COLLISION_GROUP` self-collision; added `isCharacterClearOfVehicle` + `restoreExitCollisionWhenClear` (keeps `Massless = true` & non-colliding until clear of pickup/trailer); excluded all players & moved rear exit fallback behind trailer (`z = 23.0`); returned `NetworkOwner` to `entry.Owner` on driver exit; switched `impactReportRemote` to `findEntryForSeatedPlayer`; restored punchy grounded knockback (`FullRagdoll >= 16.0`, NPC `Physics >= 12.0`).
+  - `src/client/survival/DevVehicleController.luau`: added `raycastGroundOnly` (`RespectCanCollide = true`, `CollisionGroup = "DevVehicleBody"`, all `Players` excluded, retries skipping `Humanoid`/vehicle models) across pickup, trailer, jockey, and observer wheels; lowered victim `Physics` state threshold `48.0 -> 16.0`; synced frame-0 knockback prediction with server.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True`. Live Studio 4-player exit & monster/player ram retest awaits user verification.
+
+- **[gemini] 2026-12-30 - Add Admin UserId 172361566 & Ground Vehicle Bump Launch Physics [DONE]**:
+  - `src/shared/survival/DevAccessConfig.luau`: added `172361566` to `userIds`.
+  - `src/server/survival/DevVehicleService.luau` & `src/client/survival/DevVehicleController.luau`: lowered bump knockback & upward launch identically on server + frame-0 client prediction (slow bump `horiz = speed * 1.05 + 3.5`, `up = 1.5`, `ragdollSec = 0.5`; high speed `horiz = speed * 1.05 + 6.0`, `up = clamp(speed * 0.22 + 4.0, 5.0, 20.0)`, `ragdollSec = clamp(0.9 + speed * 0.025, 1.0, 2.8)`); raised `FullRagdoll` threshold `24.0 -> 26.0 studs/s`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True`. Live Studio `F5` test awaits user verification.
+
+- **[gemini] 2026-12-30 - Show Unsecured Drops, Bought Gadgets & Suppressor in [Tab] Inventory [DONE]**:
+  - Verified server grants (`40` store items, `15` monster drop IDs, `11` workbench IDs, `5` store weapons): `0` missing IDs in `BackpackConfig` / `MaterialsOrder`.
+  - `src/client/LimbHUD.luau`: rendered `bag.UnsecuredLoot` alongside `bag.MonsterLoot` in `ARSENAL -> LOOT` (`[BAG xN]` amber badge + `"BANK AT SHELTER"` state) + `ARSENAL` badge count + `Armor` craft hint; added live rows for `ACOUSTIC DECOY CAN`, `VOLATILE ACID VIAL`, `STORMBURST EMP BOMB`, and `IMPROVISED SUPPRESSOR` inside `ARSENAL -> MED`; subscribed `bindPlayerAttr` to throwable/suppressor/unsecured attributes and requested `BackpackSync` on `[Tab]` open.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True`. Live Studio `F5` buy & loot check awaits user verification.
+
+- **[gemini] 2026-12-30 - Block Driver [G] Throwables & Add Passenger [G] Lean-Out + Drive-By Cam [DONE]**:
+  - `src/client/survival/WorkbenchClient.luau`: blocked `[G]` throwable arming while driving (auto-disarms on switching into driver seat), mirrored `ShdThrowableArmed` onto `Character`, and gated `[C]` Focus Scan while `IsInVehicle == true`.
+  - `src/server/survival/ThrowableService.luau`: rejected server `"Throw"` requests while `IsDrivingVehicle == true` or seated in a `VehicleSeat`.
+  - `src/client/survival/DevVehicleController.luau` & `src/client/ui/ShdWaistHudClient.luau`: treated `ShdThrowableArmed` as a 1-hand GTA lean-out pose (with door-frame grab + camera aim) and pushed outer-shoulder `CameraOffset` clear for passengers aiming `[G]`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and static guardrails passed (`ShdWaistHudClient` pre-existing regex `-1` verified balanced `depth=0`). Live Studio `F5` test awaits user verification.
+
+- **[gemini] 2026-12-30 - Upgrade Vehicle Impact & Run-Over SFX with Layered Body Thud Audio [DONE]**:
+  - `src/server/survival/DevVehicleService.luau`: added `playVehicleBodyThud` using verified `SoundAssets` (`BodyImpact`, `BodyThudHeavy`, `BodyThudCrack`, `MetalImpact`) scaled by speed for both bumper impacts and low-pitched tire run-overs (`kelindes`).
+  - `src/client/survival/DevVehicleController.luau`: added frame-0 `playLocalImpactThud` on bumper contact for zero-lag driver feedback.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across both files. Live Studio `F5` audio check awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix Vehicle Impact Real HP/Vitality Drain & Block Hits on Seated Occupants [DONE]**:
+  - `src/server/survival/DevVehicleService.luau`: added `LimbHealthService.ApplyBulletWound(..., true)` and `RecordAttacker` alongside `ApplyLimbDamage` on both bumper hits (`bleedAdd 0.8..3.0`) and tire run-overs (`bleedAdd 4.5`) so main HP/Vitality actually drops; published `IsInVehicle = true`/`false` authoritatively on server (`Occupant` listener & `DespawnPlayerVehicle`) and checked `hum.SeatPart ~= nil` in both `processVehicleImpact` and tire run-over loop.
+  - `src/client/survival/DevVehicleController.luau`: added `mHum.SeatPart ~= nil` check in client bumper sweep.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across both files. Live Studio `F5` combat retest awaits user verification.
+
+- **[gemini] 2026-12-30 - Limb-Specific Vehicle Impact ("Tubruk"), Tire Run-Over ("Kelindes"), Monster Component Damage & Realtime Prediction [DONE]**:
+  - `src/server/survival/DevVehicleService.luau`: added `VALID_LIMB_MULT` (`Head 1.45x`, `Legs 1.18x`, `Torso 1.0x`, `Arms 0.90x`), `resolveHitLimb`, bumper limb damage (`speed >= 12.0`), per-wheel tire run-over crush check (`speed >= 5.0`, `0.55s` cooldown, 4 pickup + 2 trailer wheels, victim toast), and routed monster bumper hits (`speed >= 8.0`) + run-overs through `MonsterComponentService.ApplyHit` attributed to the active driver.
+  - `src/client/survival/DevVehicleController.luau`: forwarded exact overlapped `limbHitName` in `impactReportRemote` and added frame-0 client knockback prediction (skipping Safe Shelter players) for realtime impact feel.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across both files. Live Studio `F5` combat test awaits user verification.
+
+- **[gemini] 2026-12-30 - Boost 4x4 Low-Range Torque & Hill-Climb Grip from Standstill [DONE]**:
+  - `src/shared/survival/VehicleConfig.luau`: raised `MaxDriveAccel` (`52 -> 82`), `ReverseAccel` (`58 -> 84`), and `TireMu` (`1.00 -> 1.35`).
+  - `src/client/survival/DevVehicleController.luau`: boosted low-end launch multiplier (`0.85` fwd / `0.75` rev), extended `hillAssist` (`planar < 28.0`, `1.15x`), tightened braking flip threshold (`3.5 -> 1.5`), and raised `lowSpeedCrawl` `longCap` to `limit`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across both files. Live Studio `F5` steep hill-climb retest awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix Truck Bouncing Backward on Low-Speed Monster/NPC/Player Bumps [DONE]**:
+  - `src/server/survival/DevVehicleService.luau`: raised `chassis` density (`0.85 -> 4.5`) with zero elasticity (`0.0`); lowered impact threshold from `12.0 -> 2.5 studs/s` across `processVehicleImpact`, `impactReportRemote`, and `Heartbeat` sweep with gentle zero-damage slow-bump knockback (`0.45s` cooldown).
+  - `src/client/survival/DevVehicleController.luau`: lowered client bumper report threshold from `12.0 -> 2.5 studs/s` (`0.4s` cooldown at low speed).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across both files. Live Studio `F5` slow-bump retest awaits user verification.
+
+- **[gemini] 2026-12-30 - Compact Minimal Vehicle HUD (62% Smaller) & Wider Outer Drive-By Camera [DONE]**:
+  - `src/client/survival/DevVehicleController.luau`: shrunk `hudCard` from `420x208` to sleek **`316x104`** (~62% smaller): left telemetry (`KM/H · gear`, surface %, `SEATS x/4`/`BRAKE`/`CARGO`), center 2x2 PUBG seat grid (`DRV`/`FR`/`RL`/`RR`, `OCC` when taken), right stacked `ALL`/`PARTY`/`FRIEND` + `EXIT [E]`.
+  - `src/client/SmoothCameraController.luau` & `src/client/ui/ShdWaistHudClient.luau`: pushed passenger drive-by camera wider & higher (`±4.25 -> ±3.85`, `+1.65 -> +1.75`, `+2.0 -> +1.4` dist; `ShdWaistHudClient` `±4.1, 1.6, 0` armed / `±2.2, 0.85, 0` unarmed).
+  - **Verifikasi**: Live Studio MCP `screen_capture` (`CompactHUD_WiderCam_FR_2`) verified sleek HUD placement and unobstructed right-side sightline; `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and static guardrails passed (`ShdWaistHudClient.luau` pre-existing regex `-1` verified balanced `depth=0`).
+
+- **[gemini] 2026-12-30 - Fix Moving SwitchSeat Self-Hit Ragdoll & Aim Arm Pointing Down [DONE]**:
+  - `src/server/survival/DevVehicleService.luau`: added `switchGraceUntil` (`0.65s`), seat-frame pivot alignment + velocity inheritance during `SwitchSeat`, delayed `switchingChars` clear (`0.25s`), and skipped `switchingChars` / `switchGraceUntil` / `IsInVehicle == true` in `processVehicleImpact` and Heartbeat auto-eject.
+  - `src/client/survival/DevVehicleController.luau`: switched `DevDriveByAimR` from `IKControlType.LookAt` to `IKControlType.Position` (`SmoothTime = 0.03`, `+0.30 Y` lift so barrel sits level with crosshair) and skipped `IsInVehicle == true` in client bumper sweep.
+  - **Verifikasi**: Live Studio MCP playtest + `screen_capture` (`armY -0.64 -> +0.12`, `armDotTarget = 0.982`, `barrelDotTarget = 0.993`, 4 `SeatPrompt_*` prompts, R15 gate guards, 2x2 PUBG HUD), `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True`. Real-VM moving `SwitchSeat` & `+0.30 Y` retest awaits user `F5`.
+
+- **[gemini] 2026-12-30 - Replace Seat Picker Popup with 4 Direct Per-Door Seat Prompts [DONE]**:
+  - `src/server/survival/DevVehicleService.luau`: replaced `PickupEnterPrompt`/`PickupPassengerPrompt` + `OpenSeatPicker` with 4 direct per-door `ProximityPrompt`s (`SeatPrompt_DRV`, `SeatPrompt_FR`, `SeatPrompt_RL`, `SeatPrompt_RR`, `MaxActivationDistance = 7.5`) that immediately sit the player in that seat if unoccupied (and auto-disable when occupied).
+  - `src/client/survival/DevVehicleController.luau`: removed `VehicleSeatPickerGui` popup while keeping the in-vehicle 2x2 PUBG seat grid, `OCCUPIED` state, `[C]` cycle, `[E]` exit, and `EXIT [E]` button.
+  - `src/client/ui/ShdPromptClient.luau`: hid all `SeatPrompt_*` prompts locally while `IsInVehicle == true`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across all 3 files. Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix Passenger Exit Bug + Add 2x2 Seat Picker on Vehicle Entry [DONE]**:
+  - `src/client/survival/DevVehicleController.luau`: fixed passenger `[E]` exit (ignores `gameProcessed` unless typing in a `TextBox`), removed conflicting client teleport, added clickable **`EXIT [E]`** button (`138x44`), moved `SEATS: X / 4` cleanly above the controls, and added `VehicleSeatPickerGui` (2x2 PUBG-style grid with live `OCCUPIED` state, hotkeys `[1]-[4]`, `CANCEL [ESC]`, auto-close > `22` studs, destroyed cleanly in `Destroy()`).
+  - `src/server/survival/DevVehicleService.luau`: hardened `ExitSeat` lookup with `arg1` / `activeByPickupModel` fallback when `hum.SeatPart` already cleared; updated both `[E]` prompts to send `OpenSeatPicker` and added server-authoritative `EnterSeat` validation (`1..4`, distance `<= 22`, access mode, seat open check, `NetworkOwner` for driver).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across both files. Live Studio 2-player playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - Drive-By Aim Arm Tracking, Ragdoll Auto-Eject Failsafe, & GTA Bail-Out Roll + Vehicle Coasting [DONE]**:
+  - `src/client/survival/DevVehicleController.luau`: added `DevDriveByAimR` `IKControl` (`Type = LookAt`) + `DriveByAimTargetAtt` tracking camera look vector (throttled `AimSync` ~10 Hz to server so observers also see the aimed arm); changed `isOwnerParked` handbrake to `curFlatSpeed < 8.0` and synced trailer park brake so moving driverless vehicles coast naturally instead of locking brakes immediately.
+  - `src/server/survival/DevVehicleService.luau`: added `AimSync` handler (`DriveByAimDir` attribute), `0.15s` Heartbeat ragdoll/downed auto-eject failsafe (teleports out seat's own door on `FullRagdoll`/`IsDowned`/`IsMortallyDying`/`IsAgonyCurl`/`Health <= 0`), and GTA moving bail-out roll (`flatSpeed >= 22 studs/s` inherits `62%` car momentum + outward pop, `FullRagdoll`, `impactLaunchRemote`, auto-recover unless downed/dead).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across both files. Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - GTA Over-the-Shoulder Drive-By Camera Offset & Vehicle Raycast Exclude [DONE]**:
+  - `src/client/SmoothCameraController.luau`: pushed shoulder cam outward toward the occupied window side (`RL` left, `FR`/`RR` right), lifted pivot `+1.05..+1.20`, pulled back `+1.6..+1.2` studs, and excluded the occupied vehicle model from `sideHit`/`backHit` raycasts so the cab never slams the camera forward.
+  - `src/client/ui/ShdWaistHudClient.luau`: preserved outer-shoulder `CameraOffset` (`±2.75, 0.9, 0` holding tool, `±1.15, 0.35, 0` unarmed) while `IsVehiclePassenger == true`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), `SmoothCameraController.luau` `PASS=True`; `ShdWaistHudClient.luau` balanced per-line (`depth=0`) with all guardrails passing. Live Studio `F5` check awaits user verification.
+
+- **[gemini] 2026-12-30 - Weapon-Aware Drive-By Pose (2-Hand Long Guns vs 1-Hand Door Grab) & Compact Readable NPC Dialogue [DONE]**:
+  - `src/client/survival/DevVehicleController.luau`: added `isTwoHandedFirearm` so long guns (`BlockSMG`, `BlockShotgun`, `FrontierRifle`, `HeavySniper`, etc.) disable `DevDriveByGripL` (keeping both hands on the weapon) and lean slightly higher/wider (`+0.48 Y`, `+1.28 X`, `34 deg` twist); pistols keep GTA 1-hand lean with `LeftHand` gripping the door frame.
+  - `src/client/ShelterStoreClient.client.luau`: shrunk `ShdNpcShoulderDialogue3D` (`480x200`, `BaseSizeStuds 2.1x0.88`, `planeH 0.30..0.36 * halfH` PC / `0.36..0.42 * halfH` Mobile, `maxW 0.66 * halfW` PC) while bumping internal quote text to `22px` for sharp readability.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across both files. Live Studio `F5` visual check awaits user verification.
+
+- **[gemini] 2026-12-30 - GTA-Style Drive-By Lean-Out Animation & Door-Frame Grip IK [DONE]**:
+  - `src/client/survival/DevVehicleController.luau`: added per-seat door-frame grip `Attachment`s (`DriveByGripAtt_2`/`_3`/`_4`) on `PickupChassis` and all-client `stepAllPassengerDriveByPoses` in `PreSimulation` using AJU `AnimationConstraint.Transform` (`Root`, `Waist`, `Neck`, hips/knees) + `IKControl` (`DevDriveByGripL`) bracing `LeftHand` onto the door sill while leaning out to shoot with `RightHand`.
+  - Added smooth blend on tool equip/unequip, local camera-pitch tracking, and clean reset via `clearDriveByForChar` when leaving the passenger seat.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True`. Live Studio 2-player visual check awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix Passenger->Driver Switch, Hide Vehicle Prompts While Seated, Occupied Seat Check & 2x2 PUBG Seat Grid [DONE]**:
+  - `src/server/survival/DevVehicleService.luau`: fixed `SwitchSeat` -> Driver rebind (`GettingUp` + `task.delay(0.06)` + `SetNetworkOwner` before `targetSeat:Sit(hum)` + `hum.Sit = true`) and guarded `enterPrompt`/`passPrompt` triggers when `tHum.SeatPart ~= nil`.
+  - `src/client/survival/DevVehicleController.luau`: added direct `W/S/A/D` + Arrow fallback when `VehicleSeat.ThrottleFloat`/`SteerFloat` lags after switching; replaced 1x4 seat row with a 2x2 PUBG-style cabin grid (`DRV`/`FR` front row, `RL`/`RR` rear row, `116x44` buttons, `SEATS: X / 4` count) and live `OCCUPIED` non-clickable state.
+  - `src/client/ui/ShdPromptClient.luau`: hid `PickupEnterPrompt`, `PickupPassengerPrompt`, `TrailerHitchPrompt`, and `TrailerCargoPrompt` locally while `IsInVehicle == true`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across all 3 files. Live Studio 2-player playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix Vehicle Exit Stuck Bug (Disable Roof Collision & Guaranteed Exit Teleport) [DONE]**:
+  - `src/server/survival/DevVehicleService.luau`: set `ColRoof` and fallback `CabRoof` `CanCollide = false`; upgraded `placeCharacterAtExitSide` with `±6.6` door clearance, wall-check fallbacks (preferred side -> opposite side -> behind tailgate), downward grounding raycast, `char:PivotTo`, and velocity reset; moved exit teleport into `sObj:GetPropertyChangedSignal("Occupant")` (guarded by `switchingChars` during `SwitchSeat`) and delayed `"Default"` collision group restore (`0.15s`) so `[E]`, `ExitSeat`, `ExitVehicle`, and `Space` jump-out all teleport cleanly out of the vehicle.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True`. Live Studio `F5` retest awaits user verification.
+
+- **[gemini] 2026-12-30 - Lock Fixed Per-NPC Appearances (Remove Boot Randomization) [DONE]**:
+  - `src/shared/survival/ShelterStoreConfig.luau`: added fixed `SkinTone`, `HairId`, and `FaceId` on all 9 shopkeepers.
+  - `src/server/survival/ShelterStoreService.luau` & `src/server/survival/HubPopulatorService.luau`: removed `pickFromPool` and `os.clock()` seed randomization; added fixed `SkinTone`, `HairId`, and `FaceId` on all 10 guard/referee NPCs so every NPC keeps one consistent style across restarts.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across all 3 files. Live Studio `F5` visual check awaits user verification.
+
+- **[gemini] 2026-12-30 - Upgrade Gate/Duel NPCs to R15 & Implement Duel Ring PvP, Scoreboard, TP Out, Win/Lose UI & NPC Announcer [DONE]**:
+  - `src/server/survival/HubPopulatorService.luau`: upgraded all 10 `GUARD_SPECS` NPCs (gate guards, patrols, outlaws, `Instructor Hadi`, `Gora`) to standard R15 with random verified hair/face/skin, tactical outfit accents (+ referee shoulder stripes), looping idle anim `rbxassetid://109188277848034`, `InvulnerableNpc = true`, `CanQuery = false`, `MaxHealth = math.huge`, `Dead` disabled, and `AlignPosition`/`AlignOrientation` pinning; nudged `Instructor Hadi` clear of the Sparring Pit entrance exit lane. Added duel ring Heartbeat loop (`InDuelRingId`, defeat detection before permanent death, per-ring pair score `X - X`, fighter restore, instant teleport out to `ExitCFrame`, overhead referee speech bubble `"Pemenangnya adalah @<username> dengan skor X - X!"` + nearby `SurvivalToast`, `DuelEvent` `"DuelRingResult"`).
+  - `src/server/survival/ZoneService.luau`: added duel ring volume registry (`RegisterDuelRing`, `GetDuelRingAt`, `GetCharacterDuelRingId`, `AreInSameDuelRing`), enabled PvP inside duel rings (even inside `SafeShelter` and same party), and paused `stepShelterHealing` while inside a duel ring.
+  - `src/shared/RigUtils.luau`, `src/server/survival/BountyCrimeService.luau`, `src/server/WeaponService/Wounds.luau`, `src/client/survival/FreeFlowTargetClient.luau`: enabled party-member targeting/PvP inside the same duel ring and suppressed Wanted Level crime tracking inside duel rings.
+  - `src/client/survival/DuelClient/init.luau`: allowed Lock-On against same-party opponents in the same duel ring, unlocked on `"DuelRingResult"`, and added a crisp `"YOU WIN"` / `"YOU LOSE"` result banner UI with opponent `@nickname` and `X - X` score.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across all 7 files. Live Studio 2-player playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix ZoneService.IsPvpAllowed Nil Crash from DevVehicleService [DONE]**:
+  - `src/server/survival/ZoneService.luau`: added nil guard for `attackerChar` and `victimChar` at the start of `ZoneService.IsPvpAllowed` before calling `:GetAttribute(...)`.
+  - `src/server/survival/DevVehicleService.luau`: fixed `ZoneService.IsPvpAllowed(targetPlayer)` (1 arg, `Player`) in `processVehicleImpact` to pass `(driverChar, targetModel)` (both `Model`s, failing safe to `false` when no driver/owner `Model` exists). Also updated `processVehicleImpact` and the Heartbeat sweep exclude list to iterate `entry.Seats` so all 4-seater occupants are excluded from self-hits.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across both files. Live Studio `F5` retest awaits user verification.
+
+- **[gemini] 2026-12-30 - Squad Far Profile Marker + Red Downed Highlight, Pause Carry/Revive Bleed, Downed Control Layer & Carrier FootIK Filter [DONE]**:
+  - `src/client/survival/PartyHudClient.luau`: switches squadmate world marker to a compact circular avatar portrait + HP bar when `> 45 studs` away, and applies red stroke/bar + red `AlwaysOnTop` `Highlight` on downed squadmates (cleaned up automatically).
+  - `src/server/LimbHealthService/init.luau`: paused bleedout HP drain completely (`continue`) while `SurvivalBeingCarriedBy` (drag/carry) or `SurvivalBeingTreatedBy` (revive) is active.
+  - `src/client/survival/DownedActionWheelClient.luau`: published `ShdDownedMenuOpen` for both PC `desktopWheel` and Mobile `mobileWheel`, and blocked conflicting `F`/`Shift`/`Ctrl`/`2xWASD`/`Z`/`X` controls in `ShoulderLightClient.luau`, `QuickDodgeClient.luau`, `src/client/init.client.luau`, and `src/shared/AlsController/init.luau`.
+  - `src/shared/ProceduralFootIK/init.luau` & `TerrainFootIK.luau`: added throttled (`0.25s`) exclude filtering for carried/dragged bodies inside the carrier's Foot IK `RayParams`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across all 9 files. Live Studio 2-player playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - Vehicle Overhaul: Layered Controls, 4-Seater + Seat Switch UI, Drive-By Shooting, Access Modes & All-Client Wheel/Suspension Sync [DONE]**:
+  - `src/shared/survival/VehicleConfig.luau`: added 4-seater `SeatDefs` (`DRV`, `FR`, `RL`, `RR`), `AccessModes` (`All`/`Party`/`Friends`), `VehicleSeatAction` remote, and `AccessMode`/`SteerAngleRad` attributes.
+  - `src/server/survival/DevVehicleService.luau`: spawned all 4 seats + right-side `PickupPassengerPrompt`, enforced server-authoritative `All`/`Party`/`Friends` access (`PartyService` + cached `IsFriendsWith`), handled `SwitchSeat`/`SetAccessMode`/`ExitSeat`/`SteerSync`, per-side exit placement, and clean occupant mass/collision cleanup.
+  - `src/client/survival/DevVehicleController.luau`: fixed floating/frozen vehicles for other players by tracking `allRigs` and running `stepObserverWheelVisuals` (per-client raycast wheel grounding + velocity spin + replicated `VehicleSteerAngleRad` front-wheel/steering-wheel animation); added `IsInVehicle`/`IsDrivingVehicle`/`IsVehiclePassenger`/`VehicleSeatIndex`, clickable 4-seat UI, `[C]` next-seat hotkey, owner `ACCESS` toggle, and Passenger drive-by layout (weapon strip stays visible, HUD lifts above bar, `[R]` reloads instead of flipping).
+  - Gated on-foot controls inside vehicles across `QuickDodgeClient.luau`, `ShoulderLightClient.luau`, `src/client/init.client.luau`, and `src/shared/AlsController/init.luau`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across all 7 files. Live Studio 2-player playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - Make Shelter Shopkeeper NPCs Completely Unhittable & Invulnerable [DONE]**:
+  - `src/server/survival/ShelterStoreService.luau`: marked all 9 shopkeepers `InvulnerableNpc = true`, `CanQuery = false` (bullets/melee raycasts/Focus Scan pass straight through), `MaxHealth/Health = math.huge`, `BreakJointsOnDeath = false`, and disabled `Dead` humanoid state.
+  - Added early-return guards against `InvulnerableNpc == true` / `ShelterNpcShopId ~= nil` across `ZoneService.IsPvpAllowed`, `LimbHealthService.ApplyLimbDamage`, `DevVehicleService.processVehicleImpact`, `WeaponService/CombatHandlers` (damage & delayed impact), `WeaponService/SkillHandlers`, and `ThrowableService.hurt`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across all 7 files. Live Studio `F5` immunity test awaits user verification.
+
+- **[gemini] 2026-12-30 - Upgrade Shelter NPCs to Standard R15 (Random Hair/Face, Role Outfit, Idle Anim) & Single-Specialty Buy/Sell Stores [DONE]**:
+  - `src/server/survival/ShelterStoreService.luau`: switched all 9 Shelter shopkeepers to standard R15 (`CreateHumanoidModelFromDescriptionAsync` + fallback), randomized verified free Roblox hair (`7`), face (`6`), and skin tones (`5`), added role-matched outfits/accents (`Medic` red-cross coat, `Smith` leather apron, `Ordnance` blast vest, `Quartermaster`/`Armory`/`Warden` tac rig, `Broker` belt/tag), looping R15 idle animation `rbxassetid://109188277848034`, and `sellBankedFromWhitelist` buyback handlers.
+  - `src/server/survival/MedicalService.luau`: added `TryConsumeItem(player, itemId, amount): boolean` for safe medical buybacks.
+  - `src/shared/survival/ShelterStoreConfig.luau`: expanded to `40` real items (`75` NPC stock refs, `0` missing) with single-specialty `StoreSectionTitle` and role-specific sell-to-NPC buyback items for all 9 vendors.
+  - `src/client/ShelterStoreClient.client.luau`: removed the 6-tab bar in favor of a single specialty header badge (`TITLE | N ITEMS | BUY & SELL`) and emerald `SELL` button styling.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), `MISSING=`, and `ALL_GUARDRAILS_PASS=True`. Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - Expand NPC Store Variety (31 Real Items, 6 Categories & Unique Per-Vendor Stock) [DONE]**:
+  - `src/shared/survival/ShelterStoreConfig.luau`: expanded from 13 identical items / 5 categories to **31 real items / 6 categories** (`WEAPONS`, `AMMO`, `GADGET`, `MEDICAL`, `MARKET`) with curated role-specific `StockIds` for all 9 Safe Shelter NPCs (`72` refs, `0` missing).
+  - `src/server/survival/ShelterStoreService.luau`: implemented server purchase handlers for all new items, validated NPC `StockIds` ownership, prevented duplicate weapon purchases, and sent `OwnedWeapons` in `OpenDialogue`/`PurchaseResult`.
+  - `src/client/ShelterStoreClient.client.luau`: filtered grid to active NPC `StockIds`, hid empty category tabs per vendor, and showed emerald `OWNED` state on owned weapons.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), `MISSING=0`, and `ALL_GUARDRAILS_PASS=True`. Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - Boost UI Text Readability (Fix Tab Menu Holo Canvas Shrink & Raise Sub-12px Fonts) [DONE]**:
+  - Fixed `[Tab]` menu double-shrink root cause: `src/client/ui/limb/ShdTerminalHolo.luau` (`CANVAS_HEIGHT 900 -> 660`, bounds `0.34..0.96 x 0.105..0.95`, yaw `-12 -> -8 deg`), `src/client/ui/limb/LimbHudPcLayout.luau` (`ContentScale 0.9 -> 1.0`, raised small labels), and `src/client/ui/limb/LimbHudMobileLayout.luau` (`ContentScale 0.92 -> 1.0`, raised tab labels), lifting effective 720p `[Tab]` font scale from `~0.57x` to `~0.92x` (+61%).
+  - Raised sub-12px `TextSize` values in `src/client/LimbHUD.luau` (12 -> `12-13px`), `src/client/ui/limb/ShdMasteryWeb.luau` (3 -> `12-13px`), `src/client/ui/ShdWaistHudClient.luau` (keybinds `10-11 -> 11-13px`, resized `220x366`), `src/client/MissionTracker.client.luau` (6 -> `12-13px`), `src/client/ui/weapons/ShdWeaponStripPcLayout.luau` (`8-10 -> 9-11px`), `src/client/ui/ShdWeaponStripClient.luau` (`7-10 -> 9-12px`), and `src/client/ui/ShdTacticalMapClient.luau` (20 -> `10-13px`, plus fixed UTF-8 mojibake with `\u{00B0}`, `\u{00B7}`, `\u{25B2}`, `\u{25C6}`).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across all 10 files. Live Studio `F5` visual check awaits user verification.
+
+- **[gemini] 2026-12-30 - Replace Observer Stick-Figure Billboard with Fixed 3D Skeleton Loading UI Hologram [DONE]**:
+  - `src/client/ui/TerminalScanObserverClient.luau`: replaced the camera-facing `BillboardGui` stick-figure `"BODY SCAN"` (`LIMB MAP / LINK ACTIVE`) with a fixed world-space double-sided 3D hologram plane positioned straight in front of the menu-browsing player (`(0, 0.92, -2.95)`, tilted `+10 deg` upward toward the player, zero billboarding to observer camera, zero rig welds). Replaced stick figure with a shimmering **skeleton loading UI** (tab bar pills, left profile/item card, 2x2 module cards, bottom progress bar with staggered `UIGradient.Offset` sweep) on both `Front` and translucent `Back` faces.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True`. Live Studio 2-player visual check awaits user verification.
+
+- **[gemini] 2026-12-30 - Tune 3D NPC Dialogue Size to Goldilocks Sweet Spot [DONE]**:
+  - `src/client/ShelterStoreClient.client.luau`: trimmed `ShdNpcShoulderDialogue3D` (`DIALOG_CANVAS 560x290 -> 560x232`, `BaseSizeStuds 2.7x1.12`, `dlgQuote` height `134 -> 96` at `21px`, buttons `58 -> 50px`, `planeH` `0.40..0.48 * halfH` PC / `0.46..0.56 * halfH` Mobile, max width `0.92 * halfW`, and shifted right `+ planeW * 0.68` clear of NPC nameplate).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True`. Live Studio `F5` check awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix NPC OPEN STORE Click Blocking (Hide ShdPrompt While Store/Dialogue Open & SurfaceGui Input Hardening) [DONE]**:
+  - `src/client/ui/ShdPromptClient.luau`: hides & deactivates all `ShdPrompt` `BillboardGui`s (`gui.Enabled = false`, `card.Active = false`) whenever `localPlayer:GetAttribute("ShdStoreOpen") == true`, stopping `[E]` prompt overlays from eating clicks meant for `ShdNpcShoulderDialogue3D` / `ShdQuartermasterStore3D`.
+  - `src/client/ShelterStoreClient.client.luau`: sets `ShdStoreOpen`, disables active `ShelterNpcTalkPrompt` locally while `mode ~= "Closed"` (restored in `closeAll()`), sets explicit `Active = true` and `ZIndex` layering, wires `Activated` + `MouseButton1Click` with `0.18s` debounce via `bindHoloButton`, prevents duplicate `OpenDialogue` from closing an open `Store`, and adds `[1]`/`[Enter]` shortcut to open Store from Dialogue.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` (pre-existing `-- 1)`/`-- 2)` comments explain `paren=-2` in `ShelterStoreClient.client.luau`). Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - Reset All DataStore Saves (v4 Scope + SCHEMA_VERSION 3) [DONE]**:
+  - `src/server/survival/PlayerProfileService.luau`: bumped `STUDIO_SCOPE -> "Studio_v4"`, `LIVE_SCOPE -> "Live_v4"`, `MOCK_SCOPE -> "Mock_v4"`, and `SCHEMA_VERSION -> 3` so all players start with completely clean save data and fresh `SurvivalIsFirstJoin = true`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True`. Live Studio `F5` fresh-join test awaits user verification.
+
+- **[gemini] 2026-12-30 - Hide OPEN TUTORIAL Button Once Tutorial Is Completed [DONE]**:
+  - `src/client/TutorialHud.client.luau`: hid `SafeShelterTutorialBtn` (`OPEN TUTORIAL`) when `currentState.TutorialCompleted` or `SurvivalTutorialCompleted` attribute is `true`, and subscribed to `SurvivalTutorialCompleted` attribute updates.
+  - `src/server/survival/TutorialService.luau`: updated `DismissWelcome` toast text so it no longer points players to `OPEN TUTORIAL` after dismissing/completing the tutorial.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True`. Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - Enlarge 3D NPC Dialogue UI & Add Per-Stage Map Unlock to Dev Console [DONE]**:
+  - `src/client/ShelterStoreClient.client.luau`: enlarged `ShdNpcShoulderDialogue3D` (`DIALOG_CANVAS 560x290`, `BaseSizeStuds 3.1x1.6`, header `16px`, quote `23px` with `LineHeight = 1.25`, buttons `58px` tall at `17px`), raised camera `planeH` to `56%-74%` PC / `62%-80%` Mobile of `halfH` with zoom-out floor `0.85`, clamped width on narrow viewports, and lifted offset clear of the `[E]` prompt.
+  - `src/server/survival/MissionService.luau`: added `DevSetUnlockedRing(player, targetRing)` (`0..3`) syncing `CompletedMissions`, `ActiveMissionId`, `SurvivalUnlockedRings`, unlock banner, and profile save callback.
+  - `src/server/survival/SurvivalBootstrap.luau`: added `SetUnlockedMapRing` handler under `DevToolsAction` (`DevAccessConfig.IsAuthorizedUserId` guarded).
+  - `src/client/ui/DevToolsConsoleClient.luau`: added `MAP` tab (`Ring 1: Perimeter`, `Ring 2: Lawless Frontier`, `Ring 3: Ground Zero + Finale`, `Reset Map Locks`) with live emerald `R1/R2/R3: OPEN` state synced from `SurvivalUnlockedRings`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 HumanoidRootPart.Anchored = true`, `0` em dash, all code parens/braces balanced; raw `-2` in `ShelterStoreClient.client.luau` comes from pre-existing `-- 1)`/`-- 2)` header comments). Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix Tutorial Spotlight Misalignment, PC Weapon Strip Target, Armor Tab Pointer & Combat Scrim [DONE]**:
+  - `src/shared/survival/TutorialConfig.luau`: fixed `Stage5_CombatDuel` targeting mobile-only `ShdWeaponStripMobileHUD` on PC (now targets PC `ShdWeaponSelectorGui` -> `FixedWeaponStrip` with Mobile alt `ShdWeaponStripMobileHUD` -> `FixedWeaponStrip` and tighter fallback `0.50, 0.94`, `260x56`); fixed `TerminalTabGuides.Body.DirectUiTargetName` (`ArmorBodyPane` -> `ArmorLoadoutPane`, matching `LimbHUD.luau:792`); explicitly set `Stage7_ReadyDeploy.SpotlightElementName = "MinimapContainer"`.
+  - `src/client/TutorialHud.client.luau`: switched `resolveSpotlightRectForParams` (`targetObj.AbsolutePosition - spotlightLayer.AbsolutePosition`) and `updateDirectUiPointer` (`pos - hostGui.AbsolutePosition`) to exact container-relative coordinates (fixes topbar/notch inset shift on `IgnoreGuiInset = true` ScreenGuis) and dropped unused `GuiService` import; called `applySpotlightLayout` immediately in `renderTutorialHud` to prevent 1-frame jump; hid the 52% scrim during `Stage5_CombatDuel` once a `Tool` is equipped (label updates to `"SWITCH WEAPON [1-3]"`, wired to `char.ChildAdded`/`ChildRemoved`); cleaned leftover Indonesian strings (`"Visit the Medical Station"`, `"ARRIVED! (%dm)"`).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` on both files. Live Studio `F5` playtest awaits user verification (no Studio connected to MCP).
+
+- **[gemini] 2026-12-30 - Fix Stumble/Ragdoll Physics Explosion (Exclude ShoulderLampArm, Clamp Beta AngularStrength <= 1.0, Damp Root) [DONE]**:
+  - `src/shared/ActiveRagdollController/RigAndJoints.luau`: ignored non-direct-child cosmetic `AnimationConstraint` parts (`limbPart.Parent ~= self.Character`, excluding `SHDShoulderLampArm_Root/Elbow/Head` under `UpperTorso`) and clamped normalized Beta `AngularStrength`/`AngularDamping`/`LinearStrength`/`LinearDamping` to `<= 1.0` on non-kinematic joints (fixing `LowerLimbs.AngularStrength = 1.325` solver spikes in `Stumble`).
+  - `src/shared/ActiveRagdollController/SoftLimitRig.luau`: restricted `collect()` to direct R15 limb children (`14` joints, `0` shoulder lamp joints) and tuned `rootAc` (`IsKinematic = false, MaxForce = 100000, MaxTorque = 600, AngularStrength = 0.9, AngularDamping = 1.0`) so invisible `HRP` tracks `LowerTorso` with `0.00 rad/s` phantom spin.
+  - **Verifikasi**: Live Roblox Studio Play mode telemetry verified (`LocalPlayer` with intact shoulder lamp: `Stumble` stable `maxNonKinAS = 1.000`, `FullRagdoll` settled to `(0.0, 0.0, 0.0)` in `0.5s` with `hrpAV = (0.00, 0.00, 0.00)`; `Mr_MirAcle72 (NPC)` shot `Stumble` + `FullRagdoll` stable), plus `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and `ALL_GUARDRAILS_PASS=True`.
+
+- **[gemini] 2026-12-30 - Fix Uncontrollable Stumble Spinning (AutoRotate Conflict, Stuck CatchStep & NPC MoveTo) [DONE]**:
+  - `src/shared/ActiveRagdollController/InjuryAndStumble.luau`: fixed `_stepLimpMotion` and `_stepDrunkStumbleMotion` forcing `humanoid.AutoRotate = true` every frame during `IsCatchStepping`, `DuelLocked` / `SurvivalDuelLockedOn`, and firearm shoulder-cam aim (which broke CatchStep by rotating the torso into its own sideways step direction in an infinite spin loop).
+  - `src/shared/ActiveRagdollController/LocomotionAndBalance.luau`: added `-0.22s` hard timeout so `IsCatchStepping` never stays permanently stuck when `captureDist > CatchStepStopStuds`, respected external `AutoRotate` owners on exit, suppressed random `IdleStagger` during firearm aim and NPC `PainStumbleUntil`, and normalized `_stepWallBrace` Beta gains (`0.78` / `0.90`).
+  - `src/shared/ActiveRagdollController/init.luau`: guarded `TriggerMicroStaggerStep` against hijacking `LocalPlayer` `Humanoid:Move` while actively steering WASD.
+  - `src/server/NpcWanderService.luau`: replaced `npcHumanoid:MoveTo(rootPart.Position)` during `beingTreated` / `inPainStumble` with `npcHumanoid:Move(Vector3.zero, false)` (outside active `CatchStep`) to prevent shot NPCs spinning in place.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across all 4 files. Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix Jump/Space Lock After Despawning Occupied Vehicle [DONE]**:
+  - `src/client/survival/DevVehicleController.luau`: fixed despawn/removal cleanup so `Workspace.ChildRemoved`, `localPlayer.CharacterRemoving`, and detached `PickupChassis` in `RunService.PreSimulation` call `setDrivingControlsBound(hum, false)` instead of leaving `DevVehicleHandbrakeSink` (`Space` at priority `High + 500`), `IsDrivingVehicle = true`, driver IK/pose, and `Jumping = false` stuck. Added `boundHum` tracking and prone/crawl/limp guard before re-enabling `Enum.HumanoidStateType.Jumping`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True`. Live Studio `F5` despawn-while-seated test awaits user verification (no Studio connected to MCP).
+
+- **[gemini] 2026-12-30 - Upload LootTrailer 3D Models & PBR Maps and Mount in DevVehicleService [DONE]**:
+  - Uploaded 7 LootTrailer assets via Open Cloud Assets v1 API: `LootTrailer_Body` (`122395558665106`), `LootTrailer_Wheel` (`82071339920239`), `LootTrailer_AlbedoDecal` (`95040773812718`), `LootTrailer_AlbedoImage` (`136930240735823`), `LootTrailer_NormalImage` (`80013686508118`), `LootTrailer_MetalnessImage` (`103604162719687`), `LootTrailer_RoughnessImage` (`91836116797892`).
+  - Registered Batch 13 IDs in `src/shared/WeaponAssets.luau`, added `LootTrailer` 4-map PBR `SurfaceAppearance` in `src/shared/PbrSurfaceAppearances.model.json`, and mapped `LootTrailer` keys in `src/server/survival/CloudModelLoader.luau`.
+  - Updated `src/server/survival/DevVehicleService.luau` to preload and mount 3D `LootTrailer_Body` (180 deg Y mirror fix, invisible perimeter colliders, flush brake lights, blockout fallback) and generalized `buildWheelVisual` to mount `LootTrailer_Wheel` alongside `Pickup4x4_Wheel`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), `JSON_VALID=True`, and `ALL_GUARDRAILS_PASS=True`. Live Studio `F5` spawn/driving check awaits user verification (no Studio connected to MCP).
+
+- **[gemini] 2026-12-30 - Fix LootTrailer Cargo Bay Intrusion & Wheel Triangle Budget [DONE]**:
+  - `Python-Scripts/Weapons-gen/Trailer/build_loot_trailer.py`: set `yu = 5.22` (`== yb`) in `front_wall()` so the convex hull back face stays strictly vertical at `y = 5.22` (`> CARGO_MAX[1] = 5.20`), fixing the 4 `SlopedArmoredFrontWall` cargo-bay intrusions (`cargo_volume_intrusions: 4 -> 0`); optimized `build_wheel()` (`16`-segment 6-station tire carcass, `N = 12` staggered tread pairs omitting buried inner quad, `4`-sided beadlock bolts) reducing wheel triangles from `1366` to `974` while preserving exact `1.1 x 3.3 x 3.3` bounds and full rim detail.
+  - **Verifikasi**: Blender 5.2.1 LTS headless run (`exit 0`), `LootTrailer_metrics.json` (`6/6` checks `true`: `body = 4078` tris, `wheel = 974` tris, `cargo_bay_clear = true`, `wheels_clear = true`, exact `7.0 x 3.4 x 14.8` & `1.1 x 3.3 x 3.3`), regenerated `.blend` / `.glb` / atlas PNGs / `preview_loot_trailer.png`, and visually inspected turnaround render.
+
+- **[gemini] 2026-12-30 - Fix Floating/Overlapping Hub Props (SafeShelter Sparring Pit & SmugglerCamp) [DONE]**:
+  - `src/server/survival/HubPopulatorService.luau`: switched `groundAt()` to raycast directly against `Workspace.Terrain` (`Include`) first so props never spawn on tent roofs; relocated colliding `SafeShelter` (`SafeShelterSparringPit -> (48, 2766)`, `Instructor Hadi -> (33, 2766)`, `SafeMarket_*`, `Campfire_SafeCourtyard -> (-16, 2808)`) and `SmugglerCamp` (`SmugglerFightPit -> (2196, 518)`, `Gora -> (2182, 524)`, `SmugglerStall_*`, `SmugglerBountyBoard`, `Campfire_SmugglerSouth -> (2172, 518)`) props to open flat terrain; added `HubLayoutVersion = 2` auto-rebuild check.
+  - **Verifikasi**: Rebuilt directly in Studio Edit mode (`TOTAL_OVERLAPS=0` across all 18 hub props, `SafeShelterSparringPit dY = 0.00`, `SmugglerFightPit dY = -0.01`), `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static Luau guardrails PASS. Stop & restart `F5` in Studio to view updated layout in Play mode.
+
+- **[gemini] 2026-12-30 - Universal Auto Get-Up When Ragdolled Too Long [DONE]**:
+  - `src/shared/RagdollConfig.luau`: added `ManualAutoRecoverDelay = 3.5` and `MaxRagdollDuration = 7.5` to `OverLean`.
+  - `src/shared/ActiveRagdollController/Types.luau` & `init.luau`: added `RagdollElapsed` and `RagdollSettledElapsed` trackers reset on `FullRagdoll` transitions.
+  - `src/shared/ActiveRagdollController/RecoveryAndSim.luau`: upgraded `_stepAutoFallRecovery` so all living `FullRagdoll` states (manual `N`, vehicle impact, server knockback, balance collapse, NPCs) auto get-up once settled on the floor (or after `MaxRagdollDuration` anti-stuck cap) while staying blocked during `IsDead`, `IsMortallyDying`, `IsAgonyCurling`, `BeingCarriedBy`, `BeingTreatedBy`, or `Health <= 0`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and `ALL_GUARDRAILS_PASS=True` across all 4 files. Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - Adapt SoftLimit + Muscle Active Ragdoll into ActiveRagdollController [DONE]**:
+  - Created `src/shared/ActiveRagdollController/SoftLimitConfig.luau`, `SoftLimit.luau`, `Muscle.luau`, and `SoftLimitRig.luau` (ported SoftLimit + Muscle curve, clamped NBP, `1.4x` `BallSocketConstraint.MaxFrictionTorque`, asymmetric attack/release torque smoothing, and clean `saved` state restore; zero `GetUp`/`Stumble`/`StaggerDriver`/`Balance`/`Reflex` dependencies).
+  - Updated `src/shared/ActiveRagdollController/Types.luau`, `init.luau`, `RigAndJoints.luau`, `RecoveryAndSim.luau`, `BlenderCombatLayer.luau`, and `src/client/init.client.luau`: wired SoftLimit + Muscle into `FullRagdoll` `PreSimulation` with `Root` non-kinematic (`MaxForce = 100000`, `MaxTorque = 2`), automatic `Manual`/`Impact`/`Dead` muscle mode mapping (0.35s smoothstep death decay, `N` key -> `Manual`), `HitReactionController` agony/writhe pose preservation, `LimbSevered` & drag-carry safety, and `HRP = LowerTorso` sync before restoring kinematic `Root` on exit/floor recovery.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), `EXCLUDED_DEPS_IN_NEW_MODULES=0`, and `ALL_GUARDRAILS_PASS=True` across all 10 files. Live Roblox Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix Leftward Driver Lean & Stiffen Pickup 4x4 Modal Suspension [DONE]**:
+  - `src/server/survival/DevVehicleService.luau`: added `setCharacterMasslessForSeat` saving and restoring each seated driver part's original `Massless` flag (applied before `seat:Sit`, on `Occupant` change, and restored on exit and `DespawnPlayerVehicle`) so the off-center `DriverSeat` (`X = -1.35`) no longer introduces static leftward roll torque.
+  - `src/shared/survival/VehicleConfig.luau`: stiffened `Pickup` modal suspension (`HeaveFreq = 14.5`, `RollFreq = 15.2`, `PitchFreq = 13.8`, `HeaveDamping = 0.88`, `RollDamping = 0.90`, `PitchDamping = 0.88`, `RollArm = 0.28`), cutting static sag from `~1.41` to `~0.93` studs and boosting roll resistance while keeping ZOH `0.65 / dt` stability.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and `ALL_GUARDRAILS_PASS=True`. Live Studio `F5` driving test awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix Delayed Vehicle Impact Ragdoll & Launch (Monsters, NPCs, Bandits, Players) [DONE]**:
+  - `src/shared/survival/VehicleConfig.luau`: added `VehicleImpactReport` remote name.
+  - `src/server/survival/MonsterAiService/init.luau`: added optional `immediate: boolean?` parameter to `LaunchRadial`; vehicle hits switch monsters straight into `FullRagdoll` via `MonsterRigBuilder.SetPhysicsMode` and apply `AssemblyLinearVelocity` immediately (+ `task.defer` re-apply) without the 150ms delay.
+  - `src/server/survival/DevVehicleService.luau`: extracted validated `processVehicleImpact` shared by instant client `VehicleImpactReport` handler and per-frame Heartbeat fallback (with speed lookahead), switching hit NPCs/Bandits to `Enum.HumanoidStateType.Physics` on `FullRagdoll` and applying `AssemblyLinearVelocity` directly so `Running` ground friction never stalls frame-0 knockback.
+  - `src/client/survival/DevVehicleController.luau`: added `PreSimulation` swept bumper detection with speed lookahead firing `VehicleImpactReport` on frame 0 (0.65s local debounce) and switched `VehicleImpactLaunch` client handler to immediate `AssemblyLinearVelocity` (+ `ChangeState(Physics)` at `>= 48.0`).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and `ALL_GUARDRAILS_PASS=True` across all 4 files. Live Studio `F5` ram test awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix DevVehicleService sendCargoSnapshot Nil Clone & Eliminate Brief Post-Getup Stiff Gap [DONE]**:
+  - `src/server/survival/DevVehicleService.luau`: fixed `sendCargoSnapshot` calling `table.clone` on non-existent `snap.UnsecuredMaterials`/`snap.SecuredMaterials`; switched to `snap.UnsecuredLoot or {}` and `snap.MonsterLoot or {}` matching `BackpackService.GetSnapshot`.
+  - `src/shared/ActiveRagdollController/RecoveryAndSim.luau`: lowered recovery completion threshold from `1.0` to `0.76` for `self.IsLocalPlayer and not bothBroken and targetMode == "ActiveWalk"` (and cleared root linear/angular velocity at completion) so `AlsController` takes over right as the character reaches upright stance instead of pausing stiffly through `t = 0.76..1.00`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and `ALL_GUARDRAILS_PASS=True`. Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-30 - Fix Post-Ragdoll Get-Up Stiff Character (No Animations, Crouch/Prone Blocked) [DONE]**:
+  - `src/shared/ActiveRagdollController/RigAndJoints.luau`: stopped `_setAnimateScriptEnabled` from killing `Shared.AlsController`'s `Idle`/`Movement` tracks when `self.IsLocalPlayer and self.Character:GetAttribute("ALSStance") ~= nil` (only `Core` tracks are stopped; stock `Animate` stays disabled).
+  - `src/shared/ActiveRagdollController/RecoveryAndSim.luau` & `init.luau`: published `ActiveRagdollRecovering` attribute on owner character during `InternalState == "Recovering"`, cleared on recovery finish, immediate `SetMode`, and `Destroy()`.
+  - `src/shared/AlsController/init.luau`: added `ActiveRagdollRecovering == true` check to `isRagdollBlockingAls` so `AlsController` waits until floor recovery finishes before unpausing.
+  - `src/shared/AlsController/AnimationRig.luau`: `setPaused(false)` now replays tracks when `not tr.IsPlaying or tr.WeightTarget <= 0.0001` (prevents `Stop(0.10)` fade-out race on fast ragdoll -> get-up cycles) and preserves `-0.85` speed for `Walk_Bwd`.
+  - `src/shared/AlsController/ClipMixer.luau`: revives stopped target tracks (`not tr.IsPlaying and targetW > minWeight`) with `1.0` speed for static clips or `clipSpeed` for moving clips.
+  - `src/shared/ActiveRagdollController/InjuryAndStumble.luau`: clears `ActiveIsCrawling` attribute when initiating animated stand-up from healed crawl.
+  - `src/client/init.client.luau`: prioritizes waking the local player on `Z` even when `activeTarget` is a controllable NPC.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), `ALL_GUARDRAILS_PASS=True` across all 8 files. Live Roblox Studio `F5` playtest awaits user verification (no Studio instance was connected to MCP).
+
+- **[gemini] 2026-12-30 - Slightly Stiffen Pickup 4x4 Modal Suspension [DONE]**:
+  - Updated `src/shared/survival/VehicleConfig.luau` (`VehicleConfig.Pickup`): `HeaveFreq 10.8 -> 11.8` (~19% stiffer, static sag `1.68 -> 1.41` studs), `HeaveDamping 0.78 -> 0.84`, `RollFreq 10.2 -> 11.6` (~29% stiffer against driver-seat lean), `RollDamping 0.84 -> 0.88`, `PitchFreq 10.0 -> 11.0` (~21% stiffer), `PitchDamping 0.82 -> 0.86`. Mass/density unchanged.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), static Luau guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 HumanoidRootPart.Anchored = true`, `0` em dash, `ParenBal=0`, `BraceBal=0`). Live Roblox Studio `F5` feel test awaits user check (Studio not connected to MCP).
+
+- **[gemini] 2026-12-29 - Fix Pickup 4x4 + Trailer Roll Hopping (ZOH-Stable Modal Suspension) & Seated ActiveRagdoll Exemption [DONE]**:
+  - Updated `src/shared/survival/VehicleConfig.luau`: added modal suspension tuning (`HeaveFreq = 10.8`, `HeaveDamping = 0.78`, `RollFreq = 10.2`, `RollDamping = 0.84`, `PitchFreq = 10.0`, `PitchDamping = 0.82`, `RollArm = 0.38`) for Pickup and (`HeaveFreq = 10.2`, `RollFreq = 9.6`, `RollArm = 0.38`) for Loot Trailer.
+  - Updated `src/client/survival/DevVehicleController.luau`: replaced naive coupled 4-corner spring + unclamped ARB subtraction with an exact orthogonal Hadamard Heave/Roll/Pitch/Warp modal suspension solver using true rigid-body roll/pitch inertia + ZOH `0.65 / dt` stability caps (strictly non-negative per-wheel vertical loads, frame-rate-invariant ride height) for both Pickup and Trailer, plus low-speed banked-slope lateral grip reservation during reverse/hill crawl.
+  - Updated `src/server/survival/DevVehicleService.luau`: applied `DevVehicleDriver` collision group before `seat:Sit(tHum)`, fixed `WheelGripL`/`WheelGripR` `.Parent` ordering before `.WorldCFrame` so hand IK locks onto the steering wheel rim (`0.27 studs`), and lowered `DriverSeat`/`PassengerSeat` to `Y = 1.02` (steering wheel at `(-1.35, 2.25, -2.08)`).
+  - Updated `src/shared/ActiveRagdollController/RecoveryAndSim.luau` & `src/client/SmoothCameraController.luau`: exempted seated/driving characters (`hum.Sit`, `hum.SeatPart ~= nil`, `IsDrivingVehicle == true`) from `Over-lean -> FullRagdoll`, `WallBrace`, `Freefall` collapse, and camera root-CFrame overrides.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), `ALL_GUARDRAILS_PASS=True`, and live Roblox Studio Play mode telemetry verified at 15 FPS (`upY = 0.9984`, `velMag = 0.0001 stud/s`, `angVelMag = 0.000006 rad/s`, `clientDistL/R = 0.27 studs`, `Mode = ActiveWalk`, zero hopping on 18-deg embankment with Trailer attached). Live user `F5` road/slalom driving feel check awaits user playtest.
+
+- **[gemini] 2026-12-29 - Rotating Steering Wheel, Driver Seated Pose + IK Hand Grips, & Hide Weapon Strip While Driving [DONE]**:
+  - Updated `src/server/survival/DevVehicleService.luau`: replaced static `SteeringWheel` mesh with an interactive rotating steering wheel (`SteeringWheelHub` + 10-segment rim + 3 spokes via `RigidConstraint`) at `(-1.35, 2.35, -2.15)` with 9-and-3 o'clock `WheelGripL` & `WheelGripR` attachments.
+  - Updated `src/client/survival/DevVehicleController.luau`: rotates `SteeringWheelAtt` (`±210 deg`) in sync with `A`/`D` steering, attaches driver's `LeftHand`/`RightHand` to `WheelGripL`/`WheelGripR` via native AJU `IKControl`, applies seated hip/knee `AnimationConstraint.Transform` (`+82 deg` / `-80 deg`), auto-unequips tools, and sets `IsDrivingVehicle` attribute.
+  - Updated `src/client/ui/ShdWeaponStripClient.luau`: hides the bottom weapon strip HUD whenever `IsDrivingVehicle == true` so the driving HUD is completely unobstructed.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and `GUARDRAILS=PASS`. Live `F5` visual check awaits user verification.
+
+- **[gemini] 2026-12-29 - Add Speed-Scaled Vehicle Impact Ragdoll & Knockback (Monsters, NPCs, Players) [DONE]**:
+  - Added `VehicleImpactLaunch` remote in `src/shared/survival/VehicleConfig.luau`.
+  - Added server-authoritative 25 Hz box-sweep impact detector in `src/server/survival/DevVehicleService.luau` (`speed >= 12 stud/s`, 0.95s per-target cooldown): launches Monsters via `MonsterAiService.LaunchRadial` + speed-scaled damage, ragdolls/stumbles Players & NPCs via `RagdollRigSetup.SetCharacterMode` (`Stumble` at 12-24 stud/s, `FullRagdoll` at >= 24 stud/s, auto-recovery), applies mass-scaled impulse (`part.Mass`) directly on NPCs and via `VehicleImpactLaunch` on client-owned Players, and respects PvP zone rules via `ZoneService.IsPvpAllowed`.
+  - Added `VehicleImpactLaunch` client handler in `src/client/survival/DevVehicleController.luau`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and `GUARDRAILS=PASS`. Live `F5` collision test awaits user verification.
+
+- **[gemini] 2026-12-29 - Patch User Custom Vehicle Scripts into Rojo Project [DONE]**:
+  - Patched user-authored `VehicleConfig.luau` (`125` lines), `DevVehicleService.luau` (`1019` lines), and `DevVehicleController.luau` (`1087` lines) from `Python-Scripts/Weapons-gen/Truck/` into `src/shared/survival/`, `src/server/survival/`, and `src/client/survival/`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (`Test-map.rbxl`, exit `0`), and static Luau guardrails (`--!strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 HumanoidRootPart.Anchored = true`, `0` em dash across all 3 files). Live Studio sync/playtest awaits Studio connection.
+
+- **[gemini] 2026-12-29 - True 4-Wheel Newtonian Physics & Free-Yaw Upright Stabilizer (Pickup 4x4 + Trailer) [DONE]**:
+  - Updated `src/server/survival/DevVehicleService.luau`: switched Pickup `AlignOrientation` to `PrimaryAxisOnly = true` on `+Y` up-axis (Pitch & Roll stabilized, Yaw 100% free) and mounted 4 midplane (`Y = 0`) per-wheel `VectorForce` actuators (`WheelForce_FL/FR/RL/RR`) plus 2 axle `VectorForce` actuators (`WheelForce_TL/TR`) on the Loot Trailer.
+  - Refactored `src/client/survival/DevVehicleController.luau`: true per-wheel contact velocity (`linVel + angVel x rWheel`), true inner/outer Ackermann steering angles, dynamic front/rear weight transfer, friction circle budget, rear-only `[Space]` handbrake lockup for real counter-steerable drifting, and caster-driven self-straightening trailer tracking.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and `ALL_GUARDRAILS_PASS=True`. Live `F5` test drive awaits user verification.
+
+- **[gemini] 2026-12-29 - Global Save Data Reset (v3 Scope) & First-Join-Only Tutorial Rule [DONE]**:
+  - Updated `src/server/survival/PlayerProfileService.luau`: bumped DataStore scopes to `Studio_v3`, `Live_v3`, `Mock_v3` (`SCHEMA_VERSION = 2`) so all players start with fresh save data, and published `SurvivalIsFirstJoin = (loadedDoc == nil)` before `SurvivalProfileLoaded = true`.
+  - Updated `src/server/survival/TutorialService.luau`: enforced strict first-join-only onboarding (`SurvivalIsFirstJoin == true` after `SurvivalProfileLoaded == true`, 10s wait ceiling) so returning players never get auto-prompted for the tutorial again.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static Luau guardrails (`GUARDRAILS=PASS`). Live `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-29 - Phase 2: Dev-Only Post-Apocalyptic Pickup 4x4 + Articulated Loot Trailer [DONE]**:
+  - Created `src/shared/survival/VehicleConfig.luau`: realistic physics tuning (4-wheel raycast spring-damper suspension at `2.15 Hz`, anti-roll bar, surface-dependent tire grip `Asphalt 100%` vs `Offroad 68%` vs `Mud 54%`, speed-sensitive Ackermann steering `34 deg -> 10.5 deg`, 5-speed torque curve, and 2-wheel articulated trailer limits).
+  - Created `src/server/survival/DevVehicleService.luau`: Studio/Dev-only Hilux/Triton-style double-cab Pickup 4x4 (bullbar, skid plate, snorkel, roof rack + jerry can, rollbar, LED lightbar, brake lights, 4 `RigidConstraint` animated wheels) coupled via anti-jackknife `BallSocketConstraint` to a 2-wheel Loot Trailer with 8 dynamic 3D cargo props, cargo-scaled mass, and server-authoritative `BackpackService` loot storage (returns cargo to backpack on despawn).
+  - Created `src/client/survival/DevVehicleController.luau`: `RunService.PreSimulation` raycast suspension & tire friction solver for both Pickup & Trailer, compact Speedometer/Gear/Traction HUD, `[L]` headlights & automatic brake lights, and clean Tailgate Cargo Stash UI (`[E]` at trailer tailgate).
+  - Wired into `src/client/ui/DevToolsConsoleClient.luau` (`[F8]` -> dedicated `VEH` Vehicles tab), `src/server/survival/SurvivalBootstrap.luau`, and `src/client/survival/SurvivalClientBootstrap.luau`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), static Luau guardrails (`ALL_GUARDRAILS_PASS=True`), and Studio Rojo live-sync verified. Live `F5` driving & trailer cargo playtest awaits user verification.
+
+- **[gemini] 2026-12-29 - Patch BlockPistol 3D Model & 1K PBR Maps with ServicePistol9mm [DONE]**:
+  - Uploaded `ServicePistol9mm.glb` (`90104122073451`), `ServicePistol9mm_Albedo_512.png` Decal (`82476550034094`), and 1K 4-map PBR Images (`Albedo: 133533062293402`, `Normal: 87889026056334`, `Metalness: 123441973279000`, `Roughness: 121283634668526`) via Roblox Open Cloud Assets API.
+  - Updated `src/shared/WeaponAssets.luau`, `src/shared/PbrSurfaceAppearances.model.json`, and `src/server/survival/CloudModelLoader.luau` to register `ServicePistol9mm` and route `BlockPistol` to the new 3D model and dedicated 1K PBR `SurfaceAppearance`.
+  - Updated `src/server/PistolService/WeaponBuilder.luau`: updated `CUSTOM_FIREARM_SPECS.BlockPistol` to `ServicePistol9mm_metrics.json` (`TargetLengthStuds = 1.680`, `MeshOffsetFromHandle = (0, 0.0849, -0.48)`, `MuzzleFromHandle = (0, 0.54, -1.32)`) and upgraded multi-part firearm attachment to use combined bounding-box centering and uniform scaling across all 13 sub-meshes.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), `JSON_VALID=True`, static Luau guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 HumanoidRootPart.Anchored = true`, `0` em dash), and live Studio `InsertService:LoadAsset(90104122073451)` alignment verification (`OUT_MIN = (-0.1700, -0.5222, -1.3200)`, `OUT_MAX = (0.1700, 0.6920, 0.3600)`). Live `F5` equip/fire visual test awaits user verification.
+
+- **[gemini] 2026-12-29 - Phase 1: Living SafeShelter & SmugglerCamp Hubs [DONE]**:
+  - Created `src/server/survival/HubPopulatorService.luau`: builds 6 market stalls, 2 interactive campfires (passive warmth + stamina regen), live Bounty Board, legal Sparring Pit, and 6 AJU-safe Guard NPCs (`AlignPosition`/`AlignOrientation`) in `Area_SafeShelter`, plus 4 black-market stalls, 2 burn-barrel/campfires, Outlaw Bounty Ledger, Underground Fight Pit, and 4 Outlaw Guard NPCs in `Area_SmugglerCamp`.
+  - Updated `src/server/survival/BountyCrimeService.luau`: added `GetActiveBounties()` for live hub bounty boards.
+  - Created `src/client/survival/HubAmbientAudioClient.luau`: spatial campfire crackle loops, hub ambient bed (SafeShelter/SmugglerCamp day/night aware), and smooth distance-culled campfire light flicker.
+  - Wired into `src/server/survival/SurvivalBootstrap.luau` and `src/client/survival/SurvivalClientBootstrap.luau`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), static Luau guardrails (`ALL_GUARDRAILS_PASS=True`), and Studio Edit-mode `BuildInEditor()` verified (`SafePropsModels = 10`, `SmugglerPropsModels = 8`). Live `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-29 - Fix Jakarta Tollway Flyover Gap/Floating Piers & Resolve [G] Medic/Grenade Keybind Overlap [DONE]**:
+  - Updated `src/shared/survival/HighwaySplineData.luau`: fixed East Flyover segments `#1..#11` and `#423..#432` to span the valley smoothly (`PitchRad = +0.0898` Eastbound, `-0.1232` Westbound) instead of plunging to `Y = -18` with 7-stud gaps and 44-69 stud cliff drops.
+  - Updated `src/server/survival/HighwayBuilderService.luau`: compensated deck length for slope pitch (`seg.Length / math.max(0.5, math.cos(seg.PitchRad)) + 0.65`), added `groundPierModelToTerrain` concrete column extension + footing plinth for every `TollwayElevated_PierT` and `Overpass_CrossGirder_TPier`, raised `Overpass_CrossGirder_TPier` to `Y = 64.0`, and rebuilt `Area_JakartaTollway` directly in Studio (`TotalPiers = 41`, `ExtendedPiers = 41`, `FloatingPiersRemaining = 0`, `EastFlyoverGaps = 0`).
+  - Updated Splint HUD/prompt/sign labels from `[G]` to `[T]` in `src/client/ui/waist/ShdWaistHudPcLayout.luau`, `src/client/ui/waist/ShdWaistVitals.luau`, `src/client/ui/limb/LimbHudPcLayout.luau`, `src/client/ui/ShdWaistHudClient.luau`, and `src/server/survival/SandboxWorldBuilder.luau` so `[T]` is Splint and `[G]` is exclusively Throwables/Grenades.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), static Luau guardrails (`ALL_GUARDRAILS_PASS=True`), and live Studio Edit-mode rebuild & raycast verification (`0` floating piers, `0` flyover gaps). Live `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-29 - Fix Warden Aris NPC Blocked by Mission Board, Store UI Hair Clipping, & SellMonsterTrophy Crash [DONE]**:
+  - Updated `src/shared/survival/ShelterStoreConfig.luau`: moved `Warden Aris` to `X = -185.0, Z = 3095.5, YawDeg = 18.0` (front-right open floor facing the entrance) instead of standing directly behind the bounty board at `Z = 3108.0`.
+  - Updated `src/server/survival/SandboxWorldBuilder.luau`: shifted `Shop_WallWardenHQ`'s `OutlawBountyBoard` to `LocalOffset = Vector3.new(-3.2, 0, 4.5)` (back-left side) so the interior doorway and NPC are completely clear.
+  - Updated `src/client/ShelterStoreClient.client.luau`: enabled `AlwaysOnTop = true` (`FrontGui.ZOffset = 2`, `BackGui.ZOffset = 0`) on `dialogHolo` and `storeHolo` so player hair, characters, and walls never clip through the 3D AR dialogue or store terminal.
+  - Fixed `src/server/survival/ShelterStoreService.luau:425`: replaced non-existent `BackpackService.ConsumeMaterial(player, chosenMat, 1)` with `BackpackService.ConsumeMaterials(player, { [chosenMat] = 1 })` when selling monster trophies.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`) and `rojo build` (exit `0`). Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-29 - Faster Loading Terminal Typing + Rendering Trees Gate Before 100% [DONE]**:
+  - Updated `src/replicatedFirst/LoadingScreen.client.luau`: sped up `appendLoadingLog` terminal typing to frame-paced multi-character stepping (`5` chars/frame normally, scaling to `10`/`18` chars/frame when queued) + `waitForTerminalCatchUp(0.35)` before fadeout, and added Stage 5 `Rendering trees...` (`84%` -> `95%`) that waits for server forest, culling init, and foliage chunks before hitting `100%` (`Ready`).
+  - Updated `src/client/survival/ProceduralFoliageClient.luau`: boosted chunk streaming rate during `BeyondTheWallLoading == true` and published `SurvivalFoliageLoaded`, `SurvivalFoliageTotal`, and `SurvivalFoliageReady` attributes on `LocalPlayer`.
+  - Updated `src/client/survival/ForestCullingClient.luau`: published `SurvivalForestCullingReady = true` once initial `WorldAreas` tree registration & culling finishes.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static Luau guardrails (`ALL_GUARDRAILS_PASS=True`). Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-29 - Full English Localization & Remove UI Gibberish (SHD/ISAC/JAKSEL/Slash Clutter) [DONE]**:
+  - Replaced `SHD RADAR // JAKSEL` with `MINIMAP` (`MAP` on mobile) and cleaned all `ZoneTag` / `GRID` / `SHD Tactical Armory` labels in `src/client/ui/ShdTacticalMapClient.luau`.
+  - Translated the entire onboarding tutorial system (`src/shared/survival/TutorialConfig.luau`, `src/client/TutorialHud.client.luau`, `src/server/survival/TutorialService.luau`) from Indonesian to clean English.
+  - Translated remaining Indonesian combat/UI/system strings in `DuelClient/init.luau`, `ShdWeaponBoard.luau`, `AcidPoolFx.luau`, `PlayerProfileService.luau`, `CloudModelLoader.luau`, and `HighwayBuilderService.luau`.
+  - Stripped `SHD`, `ISAC`, `ISAC_EVADE`, and `//` gibberish across `LimbHUD.luau`, `LimbHudPcLayout.luau`, `LimbHudMobileLayout.luau`, `MonsterHudClient.luau`, `FocusHelpers.luau`, `ShdWaistHudClient.luau`, `ShdUiTheme.luau`, `PartyHudClient.luau`, `EndingCinematic.client.luau`, `ReticleHud.luau`, `PistolClient/init.luau`, `WeaponHud.luau`, `EndingService.luau`, `SandboxWorldBuilder.luau`, `WorkbenchService.luau`, `PistolService/WeaponBuilder.luau`, `MissionConfig.luau`, `ShelterStoreConfig.luau`, `BackpackConfig.luau`, and `WorkbenchConfig.luau`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), static Luau guardrails (`ALL_GUARDRAILS_PASS=True`), and post-edit scan (`LEFTOVER_HITS=0`). Follow-up passes also cleared stale `copilot`/`lead` claims and cleaned the remaining labels in `HighwayBuilderService.luau`, `ShelterStoreClient.client.luau`, `ShelterStoreService.luau`, `SurvivalHudClient.luau`, `MonsterFocusClient/init.luau`, `ShdTacticalMapClient.luau` (zone border tags), `ShdMasteryWeb.luau`, `PerformanceConfig.luau`, `LoadingScreenSlides.luau`, `DevToolsConsoleClient.luau`, `LoadingScreen.client.luau`, `TerminalScanObserverClient.luau`, and `VictimFeedbackClient.luau`. Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-29 - Wire Hover Material Source Tooltip onto 3D Workbench Right Rail + Fix AutomaticSize Stretch [DONE]**:
+  - Updated `src/client/survival/WorkbenchClient.luau`: upgraded `WbMatRow_*` inside `WbRightCard` to interactive `TextButton`s with `?` badge, `MouseEnter`/`MouseMoved`/`MouseLeave`/`Activated` hooks calling `showMaterialTooltip`, and removed `AddLeftAccent` (`Scale.Y = 1`) from `MaterialSourceTooltip` (`AutomaticSize.Y + UIListLayout`) so the tooltip sizes cleanly around its text.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and live Roblox Studio `F5` hover screenshot verified.
+
+- **[gemini] 2026-12-29 - Complete Crafting & Upgrade 3D Tutorial + Fix Workbench Instant Auto-Close Bug [DONE]**:
+  - Fixed critical bug in `src/client/survival/WorkbenchClient.luau` (`isOtherModalOpen` previously treated its own `ShdTerminalOpen = true` as another modal and immediately called `closeWorkbench()` on the next frame after pressing `[E]`), and synced `ShdWorkbenchOpen` & `SelectedWorkbenchCategory`.
+  - Added `WorkbenchCategoryGuides` covering `[1] SPECIAL`, `[2] WEAPONS`, `[3] AMMO`, `[4] TOOLS`, `[5] UPGRADE 3D`, `SMELT & DISTILL`, and `MOLD CASTING` in `src/shared/survival/TutorialConfig.luau`, plus `BottomCenter` workbench Coach Card placement in `src/client/TutorialHud.client.luau`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), static Luau guardrails (`ALL_GUARDRAILS_PASS=True`), and live Studio `F5` playtest screenshots confirming `[1] SPECIAL` and `[5] UPGRADE 3D` open and stay open cleanly.
+
+- **[gemini] 2026-12-29 - Complete In-UI Tutorial Guides for ALL Screens (Armor, Inventory, Stats, Mastery, Squad, Settings, 3-Step Crafting, 2-Step Map) [DONE]**:
+  - Updated `src/client/LimbHUD.luau` (`SelectedTerminalTab`, `SelectedInventoryBagTab`, `InventoryBagTabBar`) and `src/client/ui/ShdTacticalMapClient.luau` (`TacticalMapWaypointBtn`).
+  - Updated `src/shared/survival/TutorialConfig.luau` and `src/client/TutorialHud.client.luau` so all 6 Character Menu tabs (`ARMOR`, `INVENTORY` + 3 sub-tabs `Weapons`/`Loot`/`Items`, `STATS`, `MASTERY` + 5 classes, `SQUAD`, `SETTINGS`), the 3-step Crafting Workbench (`CategoryTabs` -> `WbLeftRail` -> `PrimaryForgeActionBtn`), and the 2-step Tactical Map (`TopFilterRibbon` -> `TacticalMapWaypointBtn`) all display 1:1 Direct In-UI Pointer highlights + bouncing arrows (with `GuiService:GetGuiInset()` compensation for `IgnoreGuiInset=true` ScreenGuis).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), static Luau guardrails (`ALL_GUARDRAILS_PASS=True`), and live Studio `F5` playtest screenshot verified.
+
+- **[gemini] 2026-12-29 - Direct In-UI SurfaceGui Highlight + Pointer Arrows & Dynamic Per-Class Mastery Explanations [DONE]**:
+  - Updated `src/client/ui/limb/ShdMasteryWeb.luau`: added deterministic names (`MasteryTrackTabs`, `MasteryTrackBtn_*`, `MasteryRespecBtn`, `MasteryInspectorPanel`, `MasteryUnlockActionBtn`) and synced `SelectedMasteryTrack` attribute on `LocalPlayer`.
+  - Updated `src/shared/survival/TutorialConfig.luau`: added `MasteryClassGuides` (detailed role & leveling guide for `Breaker`, `Medic`, `Scout`, `Warden`, `Artisan`) and `DirectUiTargetName` mappings.
+  - Updated `src/client/TutorialHud.client.luau`: added `updateDirectUiPointer` attaching pulsing orange borders + bouncing `"KLIK DI SINI"` arrow pills directly inside the element's own `SurfaceGui`/`ScreenGui` with tight child bounds (exact 3D perspective alignment on every screen size) and live `SelectedMasteryTrack` updates.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), static Luau guardrails (`ALL_GUARDRAILS_PASS=True`), and live Studio `F5` screenshot verified.
+
+- **[gemini] 2026-12-29 - Clean Natural Tutorial Copy (Zero Jargon) + Detailed 3-Part Mastery System Walkthrough [DONE]**:
+  - Removed all robotic jargon (`SHD ONBOARDING`, `SHD Terminal Aktif`, `PANEL SHD TERMINAL`, `AGEN BARU TERDETEKSI`, `//`) across `src/shared/survival/TutorialConfig.luau` and `src/client/TutorialHud.client.luau`.
+  - Added a 3-part interactive Mastery walkthrough (`ModalSteps`: `1/3` 5 Mastery Tracks `BRE/MED/SCO/WAR/ART`, `2/3` Skill Tree nodes, MP & Track Level prerequisites, `3/3` Detail Panel, Keystone `KS 0/2`, `RESPEC MP`, and `STATS +5 SP`) with `SEBELUMNYA` / `LANJUT (2/3)` navigation and taller `88px` description box.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), static Luau guardrails (`ALL_GUARDRAILS_PASS=True`), and live Studio `F5` playtest screenshot verified.
+
+- **[gemini] 2026-12-29 - Real In-Game Tutorial Screenshot Assets + In-Modal Coaching (SHD Terminal, Workbench, Tactical Map) [DONE]**:
+  - Captured and uploaded 7 real 16:9 (`800x450`) in-game tutorial screenshots via Roblox Open Cloud (`Image` assets): `107173387885880`, `82755575821023`, `111132074467513`, `123189249166853`, `88643808106563`, `136847716693824`, `80430440129309` (`assets/ui/tutorial_screenshots/manifest.json`) and wired all 7 `ScreenshotAssetId` entries into `src/shared/survival/TutorialConfig.luau`.
+  - Upgraded `src/client/TutorialHud.client.luau` (`DisplayOrder = 45`) with `ModalCoachOverride` so the Coach Card and non-blocking pulsing orange Spotlight Ring stay visible and guide players inside SHD Terminal `[Tab]`, Artisan Workbench `[E]`, and 4K Tactical Map `[M]`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), static Luau guardrails (`ALL_GUARDRAILS_PASS=True`), and live Studio `F5` playtest screenshots verified.
+
+- **[gemini] 2026-12-29 - Standing Shelter Shopkeeper NPCs, 3D AR Shoulder Dialogue, 3D AR Quartermaster Store (Option 1 + Qty Stepper), & Waist HUD Max-Size Clamp [DONE]**:
+  - Created `src/shared/survival/ShelterStoreConfig.luau` & `src/server/survival/ShelterStoreService.luau`: spawns 9 stationary Shopkeeper NPCs across Safe Shelter shops (pinned via `AlignPosition`/`AlignOrientation` without anchoring `HumanoidRootPart`) with `[E]` talk prompts and a 13-item varied store catalog (Light/12ga/Heavy Ammo, Improvised Suppressor, Decoy, Acid Vial, Stormburst EMP Bomb, Free Meds, Full Limb Surgery, Emergency Scrap Bundle, Propellant & Alloy Pack, Clear Wanted Amnesty, Sell Monster Parts) supporting `x1`/`x2`/`x3` quantities.
+  - Created `src/client/ShelterStoreClient.client.luau` using `ShdHoloPlane3D`: initial 3D AR Shoulder Dialogue tethered to the NPC's shoulder (max-size clamped on zoom-out, with `OPEN STORE`, `ASK INTEL`, `LEAVE`) and full 3D AR Quartermaster Store Terminal (Option 1 grid + Option 3 `x1`/`x2`/`x3` qty stepper + live Gold wallet + dynamic NPC quotes).
+  - Updated `src/server/survival/BountyCrimeService.luau` (`ClearWantedBounty`), `src/server/survival/SurvivalBootstrap.luau`, and `src/client/ui/ShdWaistHudClient.luau` (zoom-out scale + max height clamp so 3D Waist HUD never oversizes when zoomed out).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static Luau guardrails (`ALL_GUARDRAILS_PASS=True` across all 6 files). Live Studio `F5` / Roblox Client test awaits user verification.
+
+- **[gemini] 2026-12-29 - Complete Flowing Onboarding Tutorial (Welcome Popup + 7-Step Mechanics Tour + 3D Path Tracker) [DONE]**:
+  - Upgraded `src/shared/survival/TutorialConfig.luau` with `WelcomePopup` copy and a 7-step flowing tour covering all core game mechanics (`Stage1_MedicalTriage`, `Stage2_PerksTerminal`, `Stage3_CraftingForge`, `Stage4_MoveAndGate`, `Stage5_CombatDuel`, `Stage6_MonsterHunt`, and `Stage7_ReadyDeploy`) anchored to exact Safe Shelter & Ring 1 coordinates.
+  - Upgraded `src/server/survival/TutorialService.luau` to automatically display the Welcome Popup (`WelcomePending = true`) to every newly joined player (`TutorialCompleted == false`) and handle `StartTutorial`, `DismissWelcome`, `StepObjectiveComplete`, `SpawnStageTarget`, and gameplay event progression.
+  - Upgraded `src/client/TutorialHud.client.luau` with the centered SHD Welcome Popup modal, a true 3D ground-hugging path tracker (`PathfindingService` + raycast-snapped glowing orange `Beam` trail, floating directional chevrons, pulsing ground beacon ring + light pillar + live distance `BillboardGui`), auto-arrival & keybind progression, and non-blocking 7-step coach card.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), static Luau guardrails (`ALL_GUARDRAILS_PASS=True`), and live Roblox Studio `F5` playtest via MCP with screenshots verified.
+
+- **[gemini] 2026-12-29 - Polish Tactical Map Icons, Add 9 Safe Shelter Shop Markers, & Align Inspector UI/UX to SHD Theme (Option 1) [DONE]**:
+  - Updated `src/client/ui/ShdTacticalMapClient.luau`: added all 9 Safe Shelter shops & stations to `POIS` with a dedicated `SHOPS` filter category, upgraded all Big Map markers to Option 1 SHD Tactical Badges (`buildShdTacticalGlyph` unique geometric icons, hover/selected scaling & halos, and zoom-adaptive anti-overlap labels), upgraded Minimap shop blips to crisp mini badges, and polished `FloatingLeftInspector` to match `ShdUiTheme` / Inventory layout (`13-14px` copy, separated `SERVICES`/`LOOT` card, and `44px` buttons).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static Luau guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 HumanoidRootPart.Anchored = true`, `0` em dash). Live Studio `F5` / Roblox Client test awaits user verification.
+
+- **[gemini] 2026-12-29 - Standardize All Weapon Recipes to 3-Stage Processed Materials [DONE]**:
+  - Updated `Craft_TacticalCombatKnife`, `Craft_TacticalHatchet`, `Craft_BlockSMG`, `Craft_BlockShotgun`, `Craft_FrontierRifle`, and `Craft_HeavySniper` in `src/shared/survival/WorkbenchConfig.luau` so every weapon across `[1] Special Weapons` and `[2] Firearms & Blades` strictly requires processed Stage 1/2 materials (`DistilledBioResin_R1`, `MoltenScrapAlloy_R2`, `RefinedBioPolymer_R2`, `MoldedWeaponBlank_R2`, `StabilizedReactorCell_R2`).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static Luau guardrails (`GUARDRAILS_PASS=True`). Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-29 - Import ScrapGreatHammer 3D Model + PBR Maps & Add Workbench Crafting Recipe [DONE]**:
+  - Uploaded `ScrapGreatHammer.glb` (`74135745250975`), `ScrapGreatHammer_Albedo_512.png` Decal (`86149891390196`), and 1K 4-map PBR Images (`Albedo: 120255456272841`, `Normal: 86817922627419`, `Metalness: 117132224673365`, `Roughness: 130384342358058`) via Roblox Open Cloud Assets API.
+  - Registered model & PBR family in `src/shared/WeaponAssets.luau`, `src/shared/PbrSurfaceAppearances.model.json`, and `src/server/survival/CloudModelLoader.luau`.
+  - Wired `ScrapGreatHammer` melee preset (`BladeLengthStuds = 4.6`, `LimbDamage = 24`, `VitalityDamage = 12`, `TearPower = 38`, `RangeStuds = 8.4`, `KnockbackSpeed = 10.5`), 3D tool builder & grip alignment from `ScrapGreatHammer_metrics.json`, preload/preview template, and melee arm-break checks (`MeleeConfig.luau`, `WeaponBuilder.luau`, `MeleeService/init.luau`, `LimbHealthService/init.luau`, `TraumaHelpers.luau`).
+  - Added `ScrapGreatHammer` to `BackpackConfig.luau`, Workbench crafting recipe `Craft_ScrapGreatHammer` following the 3-stage processed material pipeline (`2x MoldedWeaponBlank_R2`, `1x MoltenScrapAlloy_R2`, `1x RefinedBioPolymer_R2`, `+85 Artisan XP`) in `WorkbenchConfig.luau`, and SHD UI (`ShdUiTheme.luau`, `ShdWeaponStripClient.luau`, `WorkbenchClient.luau`).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), `JSON_VALID=True`, and `ALL_GUARDRAILS_PASS=True` across all 12 Luau files. Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-29 - Material Source Tooltips + Messy Scattered Scrap Piles (Random Loot & Spawn Rules) [DONE]**:
+  - Updated `src/shared/survival/BackpackConfig.luau`: refreshed `OriginHint` copy for all scrap materials to match scattered Scrap Metal Piles.
+  - Updated `src/client/survival/WorkbenchClient.luau`, `src/client/ui/limb/ShdInventoryView.luau`, and `src/client/LimbHUD.luau`: added floating hover `MaterialSourceTooltip` (showing Tier, Category, Owned/Need, Sell price, and Where-to-get source) + `[?]` badge + mobile tap-to-expand on Workbench material rows, plus material drop sources on Armor craft cards and Backpack material rows.
+  - Updated `src/server/survival/SalvageScoutService.luau`: replaced boxy salvage crates with procedural `buildMessyScrapPileVisual` (8-12 randomized rusted girders, pipes, bent metal plates, and debris per pile), randomized loot contents (`rollRandomizedScrapBundle`: 1-3 randomized items per pile), and scattered 36 random piles across Ring 1 & Ring 2 with strict `isForbiddenScrapPosition` filtering (never underwater/water level, never Ring 3 Volcanic/crater/lava/basalt, never Safe Shelter; also cleans up & upgrades legacy prebuilt crates).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static Luau guardrails (`ALL_GUARDRAILS_PASS=True` across all 5 files). Live Studio `F5` / Roblox Client test awaits user verification.
+
+- **[gemini] 2026-12-29 - Redesign Tutorial HUD to Option 1 (SHD Tactical Spotlight Coach) [DONE]**:
+  - Upgraded `src/shared/survival/TutorialConfig.luau`: added per-stage `ScreenshotAssetId`, `ScreenshotCaption`, `DiagramKind`, `ActionKeyBadge`, `ActionHintText`, `SpotlightGuiName`/`SpotlightElementName` + fallbacks, `WorldGuideKeyword`, and `ReadyStage` (Step 4 Tactical Map & Deploy).
+  - Redesigned `src/client/TutorialHud.client.luau`: built Option 1 (`SHD Tactical Spotlight Coach`) with 4-panel non-blocking cutout dark scrim, pulsing spotlight ring + auto-flipping pointer arrow tag tracking live HUD elements, 3D orange guide `Beam` + floating distance marker to Training Raider / Monster / Workbench, floating popup card with 16:9 screenshot frame (with built-in tactical diagram fallback when `ScreenshotAssetId` is empty), `HIDE` / `SHOW POPUP` minimize pill, and 44px action buttons.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static Luau guardrails (`ALL_GUARDRAILS_PASS=True`). Live Studio `F5` / Roblox Client test awaits user verification.
+
+- **[gemini] 2026-12-29 - Global Player Data Reset (Bump DataStore Scopes to v2) [DONE]**:
+  - Updated `src/server/survival/PlayerProfileService.luau`: bumped DataStore scopes from `Studio_v1` / `Live_v1` / `Mock_v1` to `Studio_v2` / `Live_v2` / `Mock_v2` so all players start fresh with clean starter profiles upon next publish (legacy `v1` data remains untouched in Roblox DataStore for safe rollback if ever needed).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static Luau guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 HumanoidRootPart.Anchored = true`, `0` em dash). Live publish & join test awaits user verification.
+
+- **[gemini] 2026-12-29 - Fix Published Live Server Stuck at Loading Profile & Last Position [DONE]**:
+  - Fixed `src/server/survival/SurvivalBootstrap.luau`: replaced non-existent `MasteryService.OnProfileChanged(...)` with `MasteryService.RegisterProfileChangedCallback(...)`. Previously this threw `attempt to call a nil value` during server startup right before `PlayerProfileService.Start(survivalRemotes)`, leaving `SurvivalProfileLoaded` unset and stalling `LoadingScreen.client.luau` at Stage 2 (`Loading profile & last position...`).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static Luau guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 HumanoidRootPart.Anchored = true`, `0` em dash). Live publish & Roblox Client join test awaits user verification.
+
+- **[gemini] 2026-12-29 - Fix F Flashlight Aim (Shoulder Lamp Rig Only, Decouple UpperTorso/Head/Root) [DONE]**:
+  - Updated `src/client/survival/ShoulderLightClient.luau`: removed `SHDFlashlightHeadIK` (`HeadIK` + `HeadTarget`) and `stepTorsoAimPreSimulation` (`UpperTorso.Waist` / `LowerTorso.Root` procedural twist & pitch) so toggling `F` no longer rotates the player's body.
+  - Updated `stepShoulderLightAim` to orient `SHD_LAMP_ARM_IK_TARGET` directly toward the smoothed camera direction in `UpperTorso` local space (so only the shoulder lamp rig pivots toward the camera) and aligned `SHDShoulderLightAttachment` to `LampLens.Position`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static Luau guardrails (`ALL_GUARDRAILS_PASS=True`). Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-29 - Fase 4: Ground Zero Finale Ending (Extraction Beacon, Apex Boss, Helicopter Evac Cinematic, & Post-Game Summary) [DONE]**:
+  - Created `src/shared/survival/EndingConfig.luau` and `src/server/survival/EndingService.luau`: builds the terrain-snapped `GroundZeroExtractionBeacon` in Ring 3 (`X=0, Z=-2150`), gates activation by `UnlockedRings >= 3`, runs `BossFight` (Apex `CinderGoliath`) -> `ExtractionIncoming` (animated `ShdExtractionHeli` with spinning main/tail rotors & searchlights) -> `CinematicEnding` (liftoff + persistent `EndingCompleted`, `WALL BREAKER` title, and `+1000` Mastery XP).
+  - Wired `EndingService` into `src/server/survival/SurvivalBootstrap.luau` and created standalone `src/client/EndingCinematic.client.luau` with finale alert banners, widescreen letterbox bars, warm ember color grade, sweeping orbit camera tracking helicopter liftoff, timed SHD radio subtitles, `BEYOND THE WALL` title reveal, and Post-Game Summary with 44px `CONTINUE FREE ROAM` button.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static Luau guardrails (`ALL_GUARDRAILS_PASS=True` across all 4 files). Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-29 - Fase 3: Separate Tutorial Place Mode (3 Interactive Stages) + READY Teleport [DONE]**:
+  - Created `src/shared/survival/TutorialConfig.luau` and `src/server/survival/TutorialService.luau`: supports separate Tutorial Place (`MainPlaceId`/`TutorialPlaceId` + `TeleportService:TeleportAsync` + `Workspace.IsTutorialPlace` flag) as well as seamless local Studio testing, 3 interactive stages (`01 COMBAT`, `02 MONSTER`, `03 CRAFTING`), training target spawning, and `READY` deploy saving `TutorialCompleted` via `MissionService`.
+  - Wired `TutorialService` into `src/server/survival/SurvivalBootstrap.luau` and created standalone SHD-styled `src/client/TutorialHud.client.luau` with 3-step progress pills, 44px `READY - DEPLOY` button, and Safe Shelter `TRAINING GROUND` replay button.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static Luau guardrails (`ALL_GUARDRAILS_PASS=True` across all 4 files). Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-29 - Fase 2: Sequential Map Lock/Blur (Ring 1 -> 2 -> 3), Mission System, & Organic City-District Map Borders [DONE]**:
+  - Created `src/shared/survival/MissionConfig.luau` and `src/server/survival/MissionService.luau`: sequential Ring 1 -> 2 -> 3 unlock missions (`M1_Ring1Recon`, `M2_Ring2Frontier`, `M3_Ring3GroundZero`), uncharted-zone entry warning, and DataStore persistence via `PlayerProfileService.luau`, `MasteryService.SetXpListener`, and `SurvivalBootstrap.luau`.
+  - Upgraded `src/client/ui/ShdTacticalMapClient.luau`: replaced straight horizontal Ring border lines and rectangular Smuggler Camp box with organic municipal city-district contours (`drawCityBorderPolyline` with soft halo, dash-dot-dash cartography, and vertex nodes), and added frosted tactical Fog/Blur lock overlays + `[LOCKED]` badges + `TweenService` unlock fade + locked POI hiding on both Big Map and Minimap.
+  - Created standalone SHD-styled `src/client/MissionTracker.client.luau` showing active mission progress bar and animated `MAP INTEL DECRYPTED` banner.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static Luau guardrails (`ALL_GUARDRAILS_PASS=True` across all 7 files). Live Studio `F5` playtest awaits user verification.
+
+- **[gemini] 2026-12-29 - Fase 1: Persistent Squad (OFFLINE & DC Rejoin), SHD Squad HUD with Avatars, & Uniform Enemy Red-Circle Markers [DONE]**:
+  - Updated `src/shared/survival/PartyConfig.luau` and `src/server/survival/PartyService.luau`: squads now persist disconnected members by `UserId` with `IsOnline = false` (`OFFLINE`) as long as teammates stay online, auto-relink on same-server reconnect, and offer 1-click cross-server `REJOIN SQUAD` via `MemoryStoreService` + `TeleportToPlaceInstance`.
+  - Updated `src/client/survival/PartyHudClient.luau`: added SHD-themed `IN SQUAD` roster HUD with cached `GetUserThumbnailAsync` profile headshots, live HP bars, dimmed `OFFLINE` state, upgraded ally 3D chevron with avatar headshot, uniform red-circle 3D marker (`ShdEnemyCircleMarker`) for all non-squad players, and `RejoinSquadBanner` (44px buttons).
+  - Updated `src/client/ui/ShdTacticalMapClient.luau`: synced cyan diamond squad blips (edge-clamped on Minimap + name label on Big Map) and uniform red-circle markers for all non-squad players.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static Luau guardrails (`ALL_GUARDRAILS_PASS=True` across all 4 files). Live 2-player Studio test awaits user verification.
+
+- **[gemini] 2026-12-29 - Fix Dual Katana (and Special Weapons) Remote Player Offhand & Animation Replication [DONE]**:
+  - Created `src/shared/WeaponsController/RemoteObserver.luau` (`--!strict`) to watch all non-local players' characters, attach/clean up `EquippedOffhandKatana` for `isDualWield` weapons (`TwinKatanas`) with `StreamingEnabled` retry, and drive `PoseDriver` hold poses, combo clips (`TK_1`/`TK_2`/`TK_3`), Ground Slam, Air Dive, weapon skills, blade trails, slash waves, and swing SFX for remote observers.
+  - Added validated, rate-limited `WeaponAction` RemoteEvent relay in `src/server/WeaponService/init.server.luau` and wired `src/shared/WeaponsController/init.luau`, `AttackRunner.luau`, `WeaponSkills.luau`, and `src/client/WeaponClient.client.luau`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass across all 6 files. Live 2-player Studio test awaits user verification.
+
+- **[gemini] 2026-12-29 - Ultra-Dense Tall Procedural Forest (Min >48s, 24-Stud Grid, v13) [DONE]**:
+  - Updated `src/shared/survival/ForestBiomeConfig.luau` (`BuildVersion = 13`) & `src/server/survival/ProceduralForestService.luau`: raised tree scales (`Pine_Med_Tree1` `1.05..1.95`, `Pine_Tree1` `0.56..1.08`, `Pine_Tree2` `0.58..1.10`, `NewPohonPart2` `0.52..0.85`), tightened `ServerTreeCellSize` (`30 -> 24`), and raised biome tree densities (`Ring1 0.84`, `Ring2 1.0`, `SmugglerGorge 1.0`, `Ring3 0.52`).
+  - Rebuilt live in `BEYOND WALL [Pre - Alpha]` Edit mode (`40,862` total models across `276` chunks: `31,309` pines `H=57.7..106.6s`, `5,003` `NewPohonPart2`, `4,251` rocks/boulders, `299` mossy logs), all strictly enforcing grass-only / max-slope / anti-water `PlacementRules`. `rojo sourcemap` and `rojo build` exit `0`.
+
+- **[gemini] 2026-12-29 - 3-Tier Forest & Asset Distance Culling System [DONE]**:
+  - Updated `src/shared/survival/ForestBiomeConfig.luau`: added `CullingTiers` (`Low` `220/650s`, `Balanced` `320/950s`, `High` `440/1350s` with hysteresis & per-step op caps) and tightened `ClientPerfBudgets` (`160/200s`, `240/290s`, `320/380s`).
+  - Created `src/client/survival/ForestCullingClient.luau`: time-sliced client distance culler managing 3 tiers (`Full` render+collision+shadow, `VisualOnly` render silhouette with `CanCollide=false`/`CastShadow=false`, and `Culled` locally stashed in `ReplicatedStorage.__ClientCulledForest` for 0 draw calls) with O(1) swap-remove on stream-out.
+  - Wired `ForestCullingClient` into `src/client/survival/SurvivalClientBootstrap.luau`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass across all 3 files. Live `F5` playtest remains pending user verification.
+
+- **[gemini] 2026-12-29 - Calibrate Proportions for Rocks, Mossy Logs, Bushes, Ferns, Grass & Small Rocks (v12) [DONE]**:
+  - Updated `src/shared/survival/ForestBiomeConfig.luau` (`BuildVersion = 12`): calibrated `ServerRockPalette` (`4..23` studs), `LogPalette` (`20..32` studs length), `ClientFoliagePalette` (`Bushes` `3.5..7.5` studs, `Ferns/Grass/Plants` `1.5..5.5` studs including fixing oversized `Fern_02` from `18.5s` base to `0.18..0.34`), and `ClientSmallRockPalette` (`1.8..5.0` studs).
+  - Rescaled all `4,702` pre-baked rocks, boulders, and mossy logs in-place in `BEYOND WALL [Pre - Alpha]` Edit mode (`ProceduralForestVersion = 12`). `rojo sourcemap` and `rojo build` exit `0`.
+
+- **[gemini] 2026-12-29 - Mix NewPohonPart2 (Broadleaf PBR) into Pine Forest (v11) [DONE]**:
+  - Queried exact native `MeshSize` for `NewPohonPart2` (`105987989889667`, `112394179509920`) and added it to `assets/roblox/sinanjaya_nature/Sinanjaya_ForestCurated.rbxmx` with exact `<Vector3 name="InitialSize">`.
+  - Added `NewPohonPart2` (`Weight = 16`, `ScaleMin = 0.44..0.72`) to `ForestBiomeConfig.TreePalette` (`BuildVersion = 11`) and added `"daun"` leaf-collision detection in `ProceduralForestService.luau`.
+  - Mixed `2,587` `NewPohonPart2` trees (`H = 45.1..72.2s`) among the pine trees in `BEYOND WALL [Pre - Alpha]` Edit mode (`ProceduralForestVersion = 11`). `rojo sourcemap` and `rojo build` exit `0`.
+
+- **[gemini] 2026-12-29 - Full-Map Native Haptic Integration [DONE]**:
+  - Expanded `web-apps/hd-rumble-lab/presets.js` and `src/shared/HapticPresets.luau` to 20 presets (`+UITap`, `+UIConfirm`, `+DodgeWhoosh`, `+FocusScanPulse`, `+LandImpact`, `+FootstepSoft`).
+  - Created standalone `src/client/HapticMapIntegration.client.luau` (`--!strict`) wiring native 0.0-1.0 `HapticEffect` across all `PlayerGui` buttons (`MouseButton1Down` with `UITap`/`UIConfirm` auto-classification), For Honor Duel (`DuelEvent`), Free-Flow Melee (`MeleeVisual`), Pistol (`PistolVisual`, `BulletHit`), HZD Monsters (`MonsterEvent` with distance attenuation), Survival/Medical/Limbs (`LimbHit`, `LimbSevered`, `LimbStatus`, `MedicalActionSeq`, `HealthChanged`, low-HP/bleeding heartbeat loop, `ZoneChanged`), and Locomotion (`ALSStepCount` footsteps, `Freefall -> Landed` impact, `Jumping`) with per-channel cooldowns and `LocalHapticsDisabled` override.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), Luau guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}` on all 4 Luau files), `node --check`, and Playwright QA (`PLAYWRIGHT_QA_PASS`, `20` presets, `0` console errors, `0` mobile overflow). Live Roblox Mobile S10+ playtest awaits user verification.
+
+- **[gemini] 2026-12-29 - Strict Foliage PlacementRules (Grass-Only, Max Slope Degrees, Anti-Water/Underwater v10) [DONE]**:
+  - Updated `src/shared/survival/ForestBiomeConfig.luau` (`BuildVersion = 10`): added `PlacementRules` (`MaxTreeSlopeDeg = 28`, `MaxFoliageSlopeDeg = 32`, `MaxLogSlopeDeg = 22`, `MaxRockSlopeDeg = 42`, `MinHeightAboveWaterStuds = 4.0`, `UnderwaterCheckHeightStuds = 6.0`), restricted organic foliage strictly to `Grass` & `LeafyGrass` (no `Ground`, `Mud`, `Rock`, `Water`), and added `IsSlopeValid()` + voxel-backed `IsInOrUnderWater()`.
+  - Wired strict rules into `src/server/survival/ProceduralForestService.luau` and `src/client/survival/ProceduralFoliageClient.luau`.
+  - Audited & pruned all `25,432` pre-baked models live in `BEYOND WALL [Pre - Alpha]` Edit mode (`Kept = 24,310`, `Removed = 912 BadMaterial + 210 TooSteep`, `0 Water/Underwater`). `rojo sourcemap`, `rojo build`, and static guardrails pass.
+
+- **[gemini] 2026-12-29 - Scale Procedural Pine Trees 1.5x (v9) [DONE]**:
+  - Updated `src/shared/survival/ForestBiomeConfig.luau` (`BuildVersion = 9`): multiplied `TreePalette` `ScaleMin`, `ScaleMax`, and `SinkStuds` by `1.5x` (`Pine_Med_Tree1` `0.98..1.77`, `Pine_Tree1` `0.51..1.02`, `Pine_Tree2` `0.54..1.05`).
+  - Scaled all `20,630` existing pines in-place (`1.5x` from ground `WorldPivot`) in `BEYOND WALL [Pre - Alpha]` Edit mode (`NewHeightRange = 56.2..96.5` studs). `rojo sourcemap` and `rojo build` exit `0`.
+
+- **[gemini] 2026-12-29 - Dense Domain-Warped fBM Pine Forest with Organic Size & Rotation Variation (v8) [DONE]**:
+  - Updated `src/shared/survival/ForestBiomeConfig.luau` (`BuildVersion = 8`): replaced 2-octave mask with domain-warped 3-octave fBM + Hermite `smoothstep` for natural groves and feathered clearings, tightened `ServerTreeCellSize` (`54 -> 30`), `ServerRockCellSize` (`84 -> 64`), `ServerLogCellSize` (`160 -> 128`), raised biome densities, and widened pine scales (`Pine_Med_Tree1` `0.65..1.18`, `Pine_Tree1` `0.34..0.68`, `Pine_Tree2` `0.36..0.70`).
+  - Updated `src/server/survival/ProceduralForestService.luau`: biased mature pine height toward dense grove cores with younger trees feathering edges, plus added right-handed organic lean (`+-4.5 deg` on trees, `+-14 deg` tilt on rocks) alongside 360-deg yaw.
+  - Rebuilt live in `BEYOND WALL [Pre - Alpha]` Edit mode (`25,432` total models across `275` chunks: `20,630` pines `37.5..64.3s`, `4,452` rocks/boulders, `350` mossy logs). `rojo sourcemap` and `rojo build` exit `0`.
+
+- **[gemini] 2026-12-29 - Roblox HapticEffect Luau Exporter & Native Amplitude Client [DONE]**:
+  - Added `web-apps/hd-rumble-lab/luau-export.js`, `POST /api/export-luau` in `server.mjs`, and the Roblox Export panel (`Copy cue Luau` + `Write HapticPresets.luau`) in `index.html`, `styles.css`, and `app.js`.
+  - Created `src/shared/HapticPresets.luau` (14 native `0.0-1.0` waveform presets), `src/client/HapticFeedbackClient.luau` (`Instance.new("HapticEffect")`, `Enum.HapticEffectType.Custom`, `SetWaveformKeys` with `FloatCurveKey`, plus `HapticService` gamepad fallback), and standalone `src/client/HapticLabTest.client.luau` (in-game mobile/Studio `HAPTIC LAB` drawer with `25%/50%/75%/100%` intensity selector and `Stop all haptics`).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), Luau guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`), `node --check`, and Playwright QA (`PLAYWRIGHT_QA_PASS` including `POST /api/export-luau`). Live Roblox Mobile S10+ hardware playtest awaits user verification.
+
+- **[gemini] 2026-12-29 - Re-Enable Full Procedural Forest (PBR Pines + Boulders + Mossy Logs, v7) [DONE]**:
+  - Updated `src/shared/survival/ForestBiomeConfig.luau` (`BuildVersion = 7`): re-enabled `RockDensity` and `LogDensity` across `Ring1Perimeter`, `Ring2Forest`, `SmugglerGorge`, and `Ring3Outer` alongside the calibrated 3 PBR Pine Trees.
+  - Rebuilt `ProceduralForest` live in `BEYOND WALL [Pre - Alpha]` Edit mode (`6,011` total models across `272` chunks: `3,498` pines, `2,395` boulders/rocks, `118` mossy logs). `rojo sourcemap` and `rojo build` exit `0`.
+
+- **[gemini] 2026-12-29 - Fix MeshPart InitialSize (Root Cause of Oversized & Detached Trunks/Leaves, v6) [DONE]**:
+  - Queried exact native `MeshSize` for all 52 unique `MeshId`s via `AssetService:CreateMeshPartAsync` and injected `<Vector3 name="InitialSize">` into every `MeshPart` in `assets/roblox/sinanjaya_nature/Sinanjaya_ForestCurated.rbxmx` (with natural `1.25x` pine trunk thickness).
+  - Updated `src/shared/survival/ForestBiomeConfig.luau` (`BuildVersion = 6`: `Pine_Med_Tree1` `0.50..0.72`, `Pine_Tree1`/`Pine_Tree2` `0.25..0.36`).
+  - Rebuilt `ProceduralForest` live in `BEYOND WALL [Pre - Alpha]` Edit mode (`Pine_Tree1.Leaves MeshSize = 15.25x29.56x14.97`) and visually verified via `screen_capture` overview + close-up: trunks & leaves are 100% aligned, upright, grounded, and naturally scaled against towers and kampung houses. `rojo sourcemap` and `rojo build` exit `0`.
+
+- **[gemini] 2026-12-29 - Upgrade HD Rumble Lab to PS5 DualSense Envelope & LRA PWM Engine [DONE]**:
+  - Created `web-apps/hd-rumble-lab/haptics-engine.js`: PS5 DualSense continuous amplitude envelope -> S10+ LRA PWM compiler (`compileEnvelopeToPwm`), stochastic surface textures (`gravel`, `rain`), 3-layer DualSense acoustic-tactile synth (sub-bass chassis punch + bandpass noise + metallic transient), and optional Web Gamepad `dual-rumble`.
+  - Upgraded `presets.js` (14 envelope-driven cues including `Footsteps on Gravel` & `Rain on Armor`), `index.html`, `styles.css`, and `app.js` with Dual-Layer Oscilloscope (target envelope + compiled PWM), S10+ LRA calibration (`Min Pulse`, `PWM Window`), and **Adaptive Trigger R2 Sim** hold-to-draw + snap-release pad synced via WebSocket.
+  - **Verifikasi**: `node --check` passed on all JS modules; headless Playwright QA passed (`PLAYWRIGHT_QA_PASS`: `14` cues, `11` synced S10+ vibrate events, `0` console errors, `0` mobile overflow, `0` tap targets `< 44px`). Real S10+ hardware feel awaits user test.
+
+- **[gemini] 2026-12-29 - Downscale Pine-Only Forest to ~16-25 Studs (v5) [DONE]**:
+  - Updated `src/shared/survival/ForestBiomeConfig.luau` (`BuildVersion = 5`): lowered pine scales (`Pine_Med_Tree1` `0.34..0.48`, `Pine_Tree1`/`Pine_Tree2` `0.18..0.25`) and rebuilt `ProceduralForest` live in `BEYOND WALL [Pre - Alpha]` (`3,498` pines, sampled heights `16.0..22.0` studs, trunk widths `2.0..2.7` studs). `rojo sourcemap` and `rojo build` exit `0`.
+
+- **[gemini] 2026-12-29 - Pine-Only Forest Pass with Thickened Trunks (v4) [DONE]**:
+  - Thickened `Trunk` X/Z by `1.85x` on `Pine_Tree1`, `Pine_Tree2`, and `Pine_Med_Tree1` in `assets/roblox/sinanjaya_nature/Sinanjaya_ForestCurated.rbxmx`.
+  - Updated `src/shared/survival/ForestBiomeConfig.luau` (`BuildVersion = 4`): focused `TreePalette` on the 3 PBR Pine variants (`Pine_Med_Tree1` `0.58..0.82`, `Pine_Tree1`/`Pine_Tree2` `0.34..0.46`) and paused `RockDensity`/`LogDensity` (`0.0`) for pine-only visual review.
+  - Rebuilt `ProceduralForest` live in `BEYOND WALL [Pre - Alpha]` Edit mode (`3,498` pines, heights `27.3..39.7` studs, trunk widths `3.4..4.6` studs). `rojo sourcemap` and `rojo build` exit `0`.
+
+- **[gemini] 2026-12-29 - Fix Upright Tree & Foliage Rotation (Right-Handed Basis + Straightened Templates v3) [DONE]**:
+  - Fixed left-handed (`det = -1.0`) `CFrame.fromMatrix` basis in `src/server/survival/ProceduralForestService.luau` (`buildTiltCFrame`) and `src/client/survival/ProceduralFoliageClient.luau` (`buildNormalAlignedCFrame`) to right-handed (`det = +1.0`) and set tree `normalBlend = 0.0` (strictly vertical).
+  - Straightened tilted source templates (`TallSpruce`, `ShortSpruce`, `FatSpruce`, `ShortTree`, bushes, ferns, grass, plants) in `assets/roblox/sinanjaya_nature/Sinanjaya_ForestCurated.rbxmx`, bumped `ForestBiomeConfig.BuildVersion = 3`, and rebuilt `ProceduralForest` live in `BEYOND WALL [Pre - Alpha]` (`6,008` models, all sampled trees verified `det = 1.0`, `Up = (0.00, 1.00, 0.00)`).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and live Studio Edit-mode verification (`BuildVersion=3`) pass.
+
+- **[gemini] 2026-12-29 - Beyond the Wall HD Rumble Lab (Option 3 Telemetry Oscilloscope Web App) [DONE]**:
+  - Created zero-dependency localhost HTTP + RFC 6455 WebSocket hub in `web-apps/hd-rumble-lab/server.mjs` with `/api/info`, peer presence (`phone` / `pc`), RTT ping/pong, and live trigger/stop relay.
+  - Created 14 Beyond the Wall combat, survival, and monster haptic presets in `web-apps/hd-rumble-lab/presets.js` and built Option 3 Telemetry Oscilloscope UI (`index.html`, `styles.css`, `app.js`) with live PWM oscilloscope playhead, filterable cue registry table, signal tuning sliders, custom ms pattern validator/tester, Web Audio tactile cue, and `adb reverse` / LAN helper (`start-lab.ps1`, `README.md`).
+  - **Verifikasi**: `node --check` passed on `server.mjs`, `presets.js`, and `app.js`; zero em dashes (`0`); headless Playwright QA passed across Desktop (`1366x820`) and Samsung S10+ Mobile (`390x844`) (`PLAYWRIGHT_QA_PASS`: `14` cues, `0` console errors, `0` mobile horizontal overflow, `0` tap targets `< 44px`, PC -> S10+ WebSocket vibrate & stop verified). Real physical S10+ motor feel awaits user hardware test.
+
+- **[gemini] 2026-12-29 - Rescale Procedural Forest Pine & Spruce Trees to ~16-36 Studs (v2) [DONE]**:
+  - Updated `src/shared/survival/ForestBiomeConfig.luau`: calibrated `TreePalette` scales (`Pine_Tree1`/`Pine_Tree2` `0.24..0.36`, `Pine_Med_Tree1` `0.44..0.68`, `TallSpruce` `0.72..1.05`, `ShortSpruce` `0.62..0.90`, `FatSpruce` `0.62..0.88`, `ShortTree` `0.75..1.05`) and bumped `BuildVersion = 2`.
+  - Rebuilt `ProceduralForest` live in `BEYOND WALL [Pre - Alpha]` Edit mode (`6,009` models, sampled tree heights `20.7..31.9` studs).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and live Edit-mode rebuild (`BuildVersion=2`) pass.
+
+- **[gemini] 2026-12-29 - Pre-Bake Procedural Forest in Edit Mode & Local Studio Hide-Trees Plugin [DONE]**:
+  - Updated `src/server/survival/ProceduralForestService.luau`: added `RestoreEditorHiddenForest()` auto-called on `BuildInEditor()` and `EnsureBuilt()` so trees hidden via the Edit-mode plugin always restore automatically at runtime.
+  - Created `tools/studio-plugins/BeyondTheWallForestToggle.lua` and installed it to `%LOCALAPPDATA%\Roblox\Plugins\BeyondTheWallForestToggle.lua` (toolbar `Beyond The Wall` with `Hide Trees` / `Show Trees` and `Rebuild Forest` buttons).
+  - Pre-baked 6,002 procedural forest models across 272 chunks directly into `BEYOND WALL [Pre - Alpha]` Studio Edit mode (`Area_Ring1_Perimeter: 1853`, `Area_Ring2_Villages: 2573`, `Area_SmugglerCamp: 15`, `Area_Ring3_GroundZero: 1561`, `Area_SafeShelter: 0`, `Area_JakartaTollway: 0`).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass. Live plugin toolbar & `F5` playtest remain pending user verification.
+
+- **[gemini] 2026-12-29 - Hybrid Procedural Forest & Foliage System (Sinanjaya Nature Pack) [DONE]**:
+  - Created `assets/roblox/sinanjaya_nature/Sinanjaya_ForestCurated.rbxmx` (46 curated, origin-aligned models: PBR Pine/Spruce trees, mossy logs, PBR mossy boulders/rocks, bushes, ferns, grass, vines, wildflowers) and mounted it to `ReplicatedStorage.SinanjayaNaturePack` in `default.project.json`.
+  - Created `src/shared/survival/ForestBiomeConfig.luau`: deterministic biome rules (`SafeShelter` clear, `Ring1Perimeter`, `Ring2Forest`, `SmugglerGorge`, `Ring3Outer` excluding volcano crater), Perlin grove mask, weighted palettes, terrain material filters, and `Low`/`Balanced`/`High` client streaming budgets.
+  - Created `src/server/survival/ProceduralForestService.luau`: chunked (`512x512`) server procedural pine forest, boulders, and mossy logs with spatial hash exclusion (roads, railways, tollway, buildings, bridges, anchors), terrain material/slope raycasting, trunk-only tree collision, `BuildInEditor()`, and `EnsureBuilt()`.
+  - Created `src/client/survival/ProceduralFoliageClient.luau`: local deterministic chunk streaming (`128x128`) for Bushes, Ferns, Grass, Vines, Wildflowers, and Small Rocks (`CanCollide = false`, `CastShadow = false`) adapting live to `PerformanceTierClient`.
+  - Wired `ProceduralForestService` into `src/server/survival/SandboxWorldBuilder.luau` (plus `RebuildForestInEditor()`) and `ProceduralFoliageClient` into `src/client/survival/SurvivalClientBootstrap.luau`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass across all 5 Luau files. Live Roblox Studio `F5` playtest remains pending user verification.
+
+- **[gemini] 2026-12-29 - Fix Bandit NPC Missing ALS Locomotion & Terrain Foot IK [DONE]**:
+  - Updated `src/server/survival/NpcDuelistService.luau`: cleared cloned player `ALSStance` (and `ALS*`/`MM*`/stance attributes) in `stripRuntimeArtifacts()` so Bandits no longer trip the `ALSStance ~= nil` guard in `AlsLocomotionLayer.luau`, restoring both server ALS Locomotion and client Observer `StepHealthyTerrainIK` Foot IK.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, `489/489` parens, `32/32` braces) pass. Live Studio `F5` playtest remains pending user verification.
+
+- **[gemini] 2026-12-29 - Restore Normal Mastery-Driven Focus Scan Timing [DONE]**:
+  - Updated `src/client/survival/MonsterFocusClient/init.luau`: removed temporary 60s debug toggle-off in `triggerScanInternal()` and restored `MonsterConfig.FocusScanDurationSec` (`7.0s`) + `MonsterConfig.FocusScanCooldownSec` (`2.0s`) alongside live `SurvivalFocusRangeMult` and `SurvivalTrackScanner` Mastery scaling.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, `597/597` parens, `96/96` braces) pass. Live Studio `F5` playtest remains pending user verification.
+
+- **[gemini] 2026-12-29 - Fix Mastery Web Node Unlock (nil Remotes) & 3D SurfaceGui Click-Drag Pan [DONE]**:
+  - Updated `src/client/LimbHUD.luau`: fixed `ShdMasteryWeb.Render(...)` passing `self.Remotes` (`nil`) instead of `self.SurvivalRemotes`, which had silently blocked Unlock Node, Respec MP, and Keystone equip/unequip.
+  - Updated `src/client/ui/limb/ShdMasteryWeb.luau`: bound `MouseButton1Down` on `dragCatcher` and every `nodeBtn`, and added a `RunService.RenderStepped` drag tracker polling `UserInputService:IsMouseButtonPressed(MouseButton1)` so click-drag pan works reliably on the 3D `SurfaceGui` terminal at any zoom level.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass on both files. Live Studio `F5` playtest remains pending user verification.
+
+- **[gemini] 2026-12-29 - Agent Stats Overhaul (8 Stats, Cap 20, Soft Cap 12, 65 SP, 32 Breakpoints, 150G Respec) & Weapon Calibration Profiles [DONE]**:
+  - Updated `SurvivalTypes.luau`, `MasteryConfig.luau`, `MasteryService.luau`, and `BountyCrimeService.luau`: expanded Agent Stats to 8 attributes (`VIT`, `END`, `STR`, `PRC`, `AGI`, `RES`, `COM`, `TAC`) with Cap `20`, Soft Cap `12` (`55%` post-soft-cap scaling), strict `65 SP` endgame budget, 32 mechanical Breakpoints (`5/10/15/20`), safe legacy profile clamping, and `150 Gold` Safe Shelter respec via injected `BountyCrimeService.SpendGold` (blocking single-point `-` bypass).
+  - Updated `WorkbenchConfig.luau`, `BackpackService.luau`, and `WorkbenchService.luau`: added 5 trade-off Weapon Calibration Profiles (`Standard`, `Lightweight`, `ArmorCracker`, `Stabilized`, `Overcharged`), DataStore persistence, live `WeaponCalibration` Tool attribute sync, `TAC 20` unsecured salvage bag bonus (`+3`), and `CalibrateWeapon` remote action (`60 Gold` + light salvage).
+  - Wired stats, breakpoints, and weapon calibration into `PistolService`, `MeleeService`, `DuelCombatService` (`init` + `ImpactResolver`), `WeaponService` (`SkillHandlers` + `CombatHandlers`), `LimbHealthService` (`VIT 10` Last Stand + `VIT 20` Undying), `MedicalService` (`VIT 5` heal potency), `SalvageScoutService` (`TAC` GearClank noise reduction), and `ThrowableService` (`RES 5` power & radius).
+  - Updated SHD UI in `LimbHUD.luau` (8-stat rows, 20-pt progress bar with `5/10/15/20` & Soft Cap `12` markers, interactive Breakpoint Inspector card, `150G` Reset button) and `ShdWeapon3dStage.luau` / `WorkbenchClient.luau` (Calibration Profile selector with live DMG/TEAR preview inside `Frame` AR slot).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), economy check (`total_sp=65`, `eff(12)=12`, `eff(20)=16.40`), and static guardrails (`strict=True`, `0 Motor6D`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass across all 20 files. Live Roblox Studio `F5` playtest remains pending user verification.
+
+- **[gemini] 2026-12-29 - Draw Ring 0-3 & Safe Shelter Boundaries and Compact Big Map UI [DONE]**:
+  - Updated `src/client/ui/ShdTacticalMapClient.luau`: added `buildZoneBoundaries()` rendering the exact 21-vertex `ZoneConfig.SafeShelterPolygon` (Ring 0 Safe Emerald outline + tint), `Z = +750` (Ring 1/2 border) & `Z = -1400` (Ring 2/3 border) lines with subtle zone bands & inline tags, and `SmugglerCamp` Outlaw perimeter box on both Big Map and Minimap.
+  - Compacted all Big Map overlays (`TopFilterRibbon` 30px, `FloatingLeftInspector` 256x192 PC / 194x154 Mobile, `FloatingRightSector` 206x114 PC / 148x90 Mobile, `BottomTacticalBar` 42px, sleek 16px POI rings & 4x68px beacon beam, removed bulky left Quick-Jump list & heavy edge scrims, lightened `HoloTintOverlay` to `0.86`).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, `871/871` parens, `168/168` braces) pass. Live Studio `F5` playtest remains pending user verification.
+
+- **[gemini] 2026-12-29 - Option 1 SHD Holographic Mega-Map Overhaul & Pulsing Player Sonar [DONE]**:
+  - Updated `src/client/ui/ShdTacticalMapClient.luau`: added zero-allocation dual-wave concentric pulsing radar rings + directional FOV cone + cyan core + orange triangle for the player marker on both Minimap and Big Map.
+  - Overhauled Big Map into full-bleed Option 1 `SHD Holographic Mega-Map` (The Division style): outer circular compass ring (`N/NE/E/SE/S/SW/W/NW`), top `[Q]`/`[E]` filter ribbon (`ALL`, `SAFE ZONES`, `PERIMETER`, `LAWLESS`, `APEX BOSS`), floating borderless Left Marker Inspector (live distance, threat/loot, `MARK WAYPOINT [F]`, Quick-Jump landmark strip), floating Right Sector Status telemetry, vertical orange holographic beacon beam + pulsing halo on selected POI, bottom keybind/zoom bar (`[F]`, `[Q/E]`, `[C]`, `[M/ESC]`), and consistent drag-pan + touch pinch-to-zoom.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, `836/836` parens, `166/166` braces) pass. Live Studio `F5` playtest remains pending user verification.
+
+- **[gemini] 2026-12-29 - Fix Mastery Web Zoom & Pan + Create 3 Tactical Map HTML Mockups [PARTIAL - Awaiting Map Option Selection]**:
+  - Updated `src/client/ui/limb/ShdMasteryWeb.luau`: set `viewport.Active = true` with a full-size `PanDragCatcher` behind nodes, added `ContextActionService` `MouseWheel` sink while the Mastery tab is active (so scroll zooms the 3D `SurfaceGui` web instead of the world camera), unified screen-space drag-pan via `UserInputService:GetMouseLocation()` (including drags started on nodes with a `< 10px` click threshold), expanded zoom range (`0.70x..2.40x`) + comfortable pan bounds at `100%`, and added 2-finger pinch-to-zoom on touch.
+  - Created 3 interactive HTML design mockups for the Tactical Map overhaul + pulsing player marker: `docs/mockups/map-option-1-division-holo-grid.html`, `docs/mockups/map-option-2-isac-command-deck.html`, and `docs/mockups/map-option-3-minimal-recon-overlay.html`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, `410/410` parens, `61/61` braces) pass on `ShdMasteryWeb.luau`. Live Studio `F5` playtest remains pending user verification.
+
+- **[gemini] 2026-12-29 - Resolve Duel Lock-On vs SHD Terminal Tab Keybind Conflict [DONE]**:
+  - Updated `src/client/survival/DuelClient/init.luau`: removed `Enum.KeyCode.Tab` from Lock-On Duel (`LeftAlt` and `MouseButton3` / MMB only) and updated the deflect callout hint from `[TAB/ALT]` to `[ALT/MMB]`.
+  - Updated `src/client/LimbHUD.luau`: blocked `Tab` and `B` from opening the SHD Terminal while `ShdDuelLocked` or `DuelLockedOn` is active on the character.
+  - Updated `src/client/survival/DuelGuardWidgetClient.luau` and `src/client/ui/ShdWaistHudClient.luau`: aligned all PC keybind hints (`[LeftAlt / MMB] DUEL LOCK-ON`, `Alt/MMB Unlock`, and `ALT/MMB` in the Keybinds list).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass on all 4 files. Live Roblox Studio `F5` playtest remains pending user verification.
+
+- **[gemini] 2026-12-29 - Upload TacticalCombatKnife to Open Cloud & Wire as Playable Melee Weapon [DONE]**:
+  - Uploaded `ScrapCombatKnife.glb` (`1` mesh / `1` material, `555` verts, `1,086` tris) as `TacticalCombatKnife` (`123426510803531`) plus 4x 1K PBR Decals (`129917315449370`, `81315466459079`, `72136314803388`, `105244159896374`) and 4x 1K PBR Images (`135945375071259`, `75988100013714`, `92563043025497`, `96794477950510`) via Roblox Open Cloud Assets API.
+  - Registered all 9 IDs in `src/shared/WeaponAssets.luau`, added `SurfaceAppearance` preset in `src/shared/PbrSurfaceAppearances.model.json`, and added `TacticalCombatKnife` PBR family in `src/server/survival/CloudModelLoader.luau`.
+  - Wired `TacticalCombatKnife` end-to-end as a playable ultra-fast bleed/weakpoint melee weapon across `MeleeConfig.luau`, `BackpackConfig.luau`, `WorkbenchConfig.luau` (`Craft_TacticalCombatKnife`), `MeleeService/WeaponBuilder.luau`, `MeleeService/init.luau`, `WorkbenchClient.luau`, `ShdUiTheme.luau`, `ShdWeaponStripClient.luau`, `LimbHealthService/init.luau`, and `TraumaHelpers.luau`.
+  - **Verifikasi**: Valid JSON, `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass across all 12 Luau files. Live Roblox Studio `F5` playtest remains pending user verification.
+
+- **[gemini] 2026-12-29 - Improve Mobile Duel Gyro Left/Right Responsiveness [DONE]**:
+  - Updated `src/client/survival/DuelGyroController.luau`: replaced attenuated `YAW_WEIGHT = 0.85` / `ROLL_WEIGHT = 0.75` sum with full-gain `combineHorizAngle(ry, rz)` (Euclidean magnitude when yaw and roll align, dominant axis when opposing so they never cancel out), lowered horizontal tilt/flick thresholds (`15 deg -> 10.5 deg`, `0.13 -> 0.085 rad`, `MIN_ANGULAR_SPEED_RAD 0.50 -> 0.32`, `ACCUM_DECAY_RATE 8.0 -> 6.0`, `FLICK_COOLDOWN_SEC 0.09 -> 0.07`, softer opposite-direction recoil gate `1.30x / 0.12s`), and widened Left/Right priority cone vs Top (`0.9 -> 1.1`).
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, `150/150` parens, `9/9` braces) pass. Live mobile hardware re-test remains pending user verification.
+
+- **[gemini] 2026-12-29 - Fix Mobile Sprint Not Triggering AlsController Sprint Speed/Animation [DONE]**:
+  - Updated `src/client/survival/MobileControlsClient.luau`: synced `MobileSprintRequested` attribute on the local character, tuned the thumbstick drag-up sprint threshold (`math.clamp(vp.Y * 0.18, 68.0, 132.0)`) for phone screen heights, and added a `RenderStepped` block guard so mobile sprint stops immediately when stamina depletes or ADS/reload/duel/terminal activates.
+  - Updated `src/shared/AlsController/init.luau`: tracked `self.keyboardSprinting` (`LeftShift`) separately and combined it with `MobileSprintRequested` in `ALSController:step()` so mobile drag-up sprint activates `self.sprinting`, `22.0` sprint speed, and `Sprint_Fwd`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass on both files. Live mobile device playtest remains pending user verification.
+
+- **[gemini] 2026-12-29 - Fix Melee Preview Double-Flip Bug for TacticalHatchet & ScrapCleaverBlade [DONE]**:
+  - Updated `src/server/survival/MeleeService/WeaponBuilder.luau`: moved `publishPreviewTemplate()` output from `ReplicatedStorage.WeaponModels` to `ReplicatedStorage.WeaponTemplates` (`Model`) so `CloudModelLoader.FindTemplate` never re-reads and double-flips already-processed melee previews, and restored single `180`-deg Y flip (`flipY180 = true`, `CUSTOM_HATCHET_GRIP_Z_OFFSET = -0.0848`) for `TacticalHatchet`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, `183/183` parens, `6/6` braces) pass. Live Studio `F5` playtest remains pending user verification.
+
+- **[gemini] 2026-12-29 - Fix Mobile Duel Gyro Landscape Axis Mapping [DONE]**:
+  - Updated `src/client/survival/DuelGyroController.luau`: mapped `DeviceRotationChanged` hardware-portrait deltas (`neutral:Inverse() * currentCf` and `lastCf:Inverse() * currentCf`) into active `PlayerGui.CurrentScreenOrientation` (`LandscapeLeft` `-90 deg Z`, `LandscapeRight` `+90 deg Z`, `Portrait`, `PortraitUpsideDown`) via `basis:Inverse() * hwDelta * basis`, and auto-re-anchored neutral posture on 180-deg landscape flip.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, `144/144` parens, `9/9` braces) pass. Live mobile hardware re-test remains pending user verification.
+
+- **[gemini] 2026-12-29 - Fix TacticalHatchet Forward Blade Orientation (Remove 180-Deg Flip) [DONE]**:
+  - Updated `src/server/survival/MeleeService/WeaponBuilder.luau`: added `flipY180: boolean` to `tryAttachCustomMeleeMesh` (`false` for `TacticalHatchet`, `true` for `ScrapCleaverBlade`) and adjusted `CUSTOM_HATCHET_GRIP_Z_OFFSET = 0.0848` so the cutting edge faces forward (`-Z`) and the rear spike faces `+Z`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, `182/182` parens, `6/6` braces) pass. Live Studio `F5` playtest remains pending user verification.
+
+- **[gemini] 2026-12-29 - Wire TacticalHatchet 1K PBR Mesh as Playable Melee Weapon [DONE]**:
+  - Updated `src/server/survival/CloudModelLoader.luau`: registered `TacticalHatchet` in `PBR_SPEC_BY_KEY` (`Family = "TacticalHatchet"`, `DefaultMaterial = Enum.Material.Metal`).
+  - Updated `src/server/survival/MeleeService/WeaponBuilder.luau`: refactored custom Open Cloud melee mesh attachment into `tryAttachCustomMeleeMesh`, wired `buildTacticalHatchetTool()` to load `WeaponAssets.TacticalHatchet` (`126202388559848`) with exact grip alignment from `TacticalHatchet_metrics.json`, 180-deg glTF Z-mirror compensation, `BladeBaseAttachment`/`BladeTipAttachment`, procedural fallback, and added `WeaponBuilder.publishPreviewTemplate()`.
+  - Updated `src/server/survival/MeleeService/init.luau`: preloaded `TacticalHatchet` alongside `ScrapCleaverBlade` and published anchored preview templates to `ReplicatedStorage.WeaponModels` so Workbench 3D Stage displays the real 1K PBR mesh even before crafting.
+  - Updated `src/shared/HitReactionController/TraumaHelpers.luau`: added `TacticalHatchet` fallback name check in `isHoldingMeleeTool`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass on all 4 files. Live Roblox Studio `F5` playtest remains unverified.
+
+- **[gemini] 2026-12-29 - Upgrade Duel Gyro Mechanism & Add Calibration/Test Panel in Settings [DONE]**:
+  - Upgraded `src/client/survival/DuelGyroController.luau` with calibrated neutral-posture tilt + flick hybrid detection (`TiltAndFlick` / `FlickOnly`), adjustable sensitivity (`50%-200%`), `InvertX`/`InvertY`, `CalibrateNeutral()` / `ResetCalibration()`, and `GetLiveSample()` telemetry synced via `LocalPlayer` attributes.
+  - Created `src/client/ui/limb/ShdGyroSettingsPanel.luau` with Sensitivity stepper, Mode & Invert toggles (44px tap targets), `CALIBRATE NEUTRAL` + `RESET`, and an interactive 3-direction Live Guard Test Pad (`TOP`/`LEFT`/`RIGHT` highlight, live tilt reticle dot, `X`/`Y` degree readout).
+  - Wired `ShdGyroSettingsPanel` into `src/client/LimbHUD.luau` Settings tab so live sensor sampling runs only while the Settings tab is open.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass on all 3 files. Live mobile gyroscope hardware playtest remains unverified.
+
+- **[gemini] 2026-12-29 - Fix Limp & Stumble Locomotion Quality and Lower Stumble HP Threshold to 10% [DONE]**:
+  - Updated `src/shared/ActiveRagdollController/InjuryAndStumble.luau`: published `ActiveLimpSide` and `ActiveIsCrawling` character attributes and kept `Humanoid.AutoRotate = true` during non-duel/non-firearm Limp and Stumble.
+  - Updated `src/shared/AlsController/init.luau` and `src/shared/AlsController/AnimationRig.luau`: paused ALS during Limp and Crawl so ALS `ProceduralGait` IK / `WalkSpeed` no longer fights `ActiveRagdollController`, stopped ALS loop tracks cleanly (`tr:Stop(0.10)`), and restored `AutoRotate = true` while paused.
+  - Updated `src/shared/RagdollConfig.luau`: replaced legacy PD Beta damping/strength numbers (`20..500`) in `Presets.Stumble` with normalized Beta soft-constraint values (`Core: 0.72/0.88`, `UpperLimbs: 0.42/0.78`, `LowerLimbs: 0.92/0.96`), and tuned `StumbleMotion` and `Limp` lateral drift, sway, dip, and trip cadence for grounded movement.
+  - Updated `src/shared/LimbConfig.luau` and `src/server/LimbHealthService/init.luau`: lowered `LowHpStumbleThresholdRatio` (`0.32 -> 0.10`) and `CriticalCurlThresholdRatio` (`0.25 -> 0.05`), and ensured the overkill `IsAgonyCurl` death-gate enters `FullRagdoll`.
+  - **Verifikasi**: `rojo sourcemap` (exit `0`), `rojo build` (exit `0`), and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass on all 6 files. Live Roblox Studio `F5` playtest remains unverified.
+
+- **[gemini] 2026-12-29 - Upload TacticalHatchet to Roblox Open Cloud & Register in WeaponAssets [DONE]**:
+  - Updated `Python-Scripts/Weapons-gen/TacticalHatchet/build_tactical_hatchet.py` (`SINGLE_MATERIAL_GLB = True`) and re-exported `TacticalHatchet.glb` in Blender 5.2 (`1` primitive, `1` material slot, `750` verts, `1,388` tris).
+  - Uploaded `TacticalHatchet` (`126202388559848`), 4x 1K PBR Decals (`Albedo=122166285875929`, `Normal=83906123598626`, `Metalness=100700800782231`, `Roughness=135139676172171`), and 4x 1K PBR Images (`Albedo=81241345973309`, `Normal=133107256734427`, `Metalness=82512350207582`, `Roughness=71937840281650`) via Roblox Open Cloud Assets API.
+  - Registered all 9 IDs in `src/shared/WeaponAssets.luau` and added the `TacticalHatchet` `SurfaceAppearance` preset in `src/shared/PbrSurfaceAppearances.model.json`.
+  - **Verifikasi**: `rojo sourcemap default.project.json -o sourcemap.json` (exit `0`), `rojo build default.project.json -o Test-map.rbxl` (exit `0`), JSON valid, and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass. Live Studio `F5` playtest remains unverified.
+
+- **[gemini] 2026-12-29 - Overhaul Mobile Touch Buttons (Option 2 Stealth Rings) & Duel Combat Callouts [DONE]**:
+  - Updated `src/client/survival/MobileControlsClient.luau`: overhauled all right-hand touch buttons (`ATK`, `SKILL`/`HEAVY`, `DODGE`, `LOCK`/`FREE`, `PARRY`, `GYRO`, `FIRE`, `ADS`, `RLD`, `STEADY`, `THROW`, `CANCEL`, `SCAN`, `STANCE`) into Option 2 SHD Stealth Glass Rings (translucent dark glass, border-only `UIStroke`, double orange tactical ring on primary buttons, bold geometric vector icons + thin `Body` sub-labels).
+  - Updated `src/client/ui/waist/ShdWaistHudMobileLayout.luau`: aligned mobile `JUMP` button with Option 2 Stealth Glass Ring (bold white chevron icon + thin `JUMP` sub-label).
+  - Updated `src/client/survival/DuelGuardWidgetClient.luau`: overhauled `DuelCallout` (`PARRY`, `BLOCK`, `HIT`, `FEINT`, `SHIELD BREAK`) to Option 2 Diegetic Scrim Strip (horizontal gradient scrim, top/bottom hairline ticks, diamond accent pips, crisp mono text) and added `ApplyStrokeMode = Border` to all `UIStroke` tags/pills.
+  - **Verifikasi**: `rojo sourcemap`, `rojo build`, and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass on all 3 files. Live Studio `F5` / Device Emulator playtest remains unverified.
+
+- **[gemini] 2026-12-29 - Add Mobile Duel Gyroscope Flick Guard Control [DONE]**:
+  - Created `src/client/survival/DuelGyroController.luau` reading `UserInputService.DeviceRotationChanged` local angular deltas with exponential accumulator decay, yaw+roll horizontal mapping (`Left`/`Right`) and upward pitch (`Top`), recoil suppression (`0.18s`, `1.75x` opposite threshold), spike reset on 180-degree orientation flips, and `NotifyTapImpulse()` tap-shake suppression.
+  - Updated `src/client/survival/MobileControlsClient.luau`: auto-enables Gyro Flick during locked-on duels on gyro-capable phones, hides `MiniGuardWheel` while Gyro is active, adds a `GYRO ON / OFF / N/A` toggle button in the unused `Steady` thumb slot (with clean fallback to `MiniGuardWheel` on non-gyro devices / Studio Emulator), and calls `NotifyTapImpulse()` on duel button taps.
+  - **Verifikasi**: `rojo sourcemap default.project.json -o sourcemap.json` (exit `0`), `rojo build default.project.json -o Test-map.rbxl` (exit `0`), static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass on both files. Live mobile hardware gyro playtest remains unverified.
+
+- **[gemini] 2026-12-29 - Fix Mobile Minimap Overlap & Special Melee Mobile Attack/Skill UI [DONE]**:
+  - Updated `src/client/ui/ShdTacticalMapClient.luau`: shrank mobile minimap from `224x290` top-right to compact `104x138` top-left (with viewport `UIScale` `0.78..1.0`, clean single-row footer, and mobile-friendly Big Map `intelW = 210`) so it never blocks right-hand combat buttons or top-right utility buttons.
+  - Updated `src/shared/WeaponsController/init.luau`: added `ShdSpecialWeaponInput` `BindableEvent` bridge on `LocalPlayer` for `PrimaryAttack`, `SkillPress`, and `SkillRelease`.
+  - Updated `src/client/survival/MobileControlsClient.luau`: routed `ATK` to `PrimaryAttack` for special melee weapons (`Greatsword`, `Warhammer`, `Halberd`, `TwinKatanas`) and turned the Secondary thumb button into a dynamic element-colored `SKILL` / `HOLD SKILL` button with press/release charge support (`solarWave`) and live cooldown countdown.
+  - Updated `src/client/ui/ShdWeaponStripClient.luau` (mobile sub-label `ATK | SKILL` / `HOLD SKILL`) and `src/client/ui/ShdWaistHudClient.luau` (added `V Special Skill` row to PC Keybinds panel).
+  - **Verifikasi**: `rojo sourcemap`, `rojo build`, and static guardrails (`strict=True`, `0 Motor6D`, `0 .C0/.C1`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass on all 5 files. Live Studio `F5` / Device Emulator playtest remains unverified.
 
 - **[copilot] 2026-12-28 - Release Claims and Publish Runtime Fixes [DONE]**:
   - Released the claims for `SmoothCameraController.luau`, `PlayerProfileService.luau`, and `SurvivalBootstrap.luau` at the owner's request.
@@ -35,6 +1029,34 @@
   - Wired permanent Silencer noise reduction, Firearm/Melee attachment bonuses, and Elemental Skill Core `[V]` damage/tear/cooldown/stamina refund into `WorkbenchService.luau`, `PistolService/init.luau`, `WeaponService/CombatHandlers.luau`, and `WeaponService/SkillHandlers.luau`.
   - Created `src/client/ui/limb/ShdMasteryWeb.luau` (70-node MMORPG constellation graph + inspector inside `[M]` Mastery tab) and `src/client/survival/ui/ShdWeapon3dStage.luau` (3D `ViewportFrame` Weapon Stage with Muzzle Focus camera, Center X-Ray Hologram Core `[V]` mode, floating AR pins, Owned Solid vs Unowned Hologram Preview card, and live/preview AR stats) wired into `LimbHUD.luau` and `WorkbenchClient.luau`.
   - **Verifikasi**: `rojo sourcemap default.project.json -o sourcemap.json` (exit `0`), `rojo build default.project.json -o Test-map.rbxl` (exit `0`), static guardrails (`--!strict`, `0 Motor6D`, `0 MaxTorque = 0`, `0 Anchored = true`, `0` em dash, balanced `()`/`{}`) pass on all 14 touched files (existing `.C0/.C1` in `BackpackService.luau` untouched). Live Roblox Studio `F5` playtest remains unverified.
+
+## [claude] 2027-01-01 - Stalker Hound remade from scratch (high and low poly)
+- New model in `assets/blender/Monsters/highlow/`, modeled from the Nano Banana sheets. No old mesh reused.
+- High poly 3,151,182 tris. Low poly 8,518 tris (old model 10,248), 23 parts, 1 material, GLB 0.85 MB. Five 1024 maps baked from the high poly.
+- Run order: `stage_build.py`, `stage_rays.py` (Blender), `stage_paint.py` (system Python), `stage_export.py` (Blender). `hound.py` holds the shapes.
+- Checked: part names match the old GLB, overall bounds within 0.012 studs, renders viewed from six angles.
+- Not checked: Roblox Studio, rig and animations. Nothing uploaded; the live `StalkerHound.glb` is unchanged. The Alpha shares this mesh, so replacing it changes both.
+
+## 2026-12-31 [gemini + claude] Learn-by-Doing Tutorial and 20-Slot Bag (DONE)
+
+- Extra round 4 (approved by the user): horizontal tab scroll with the card below the tabs, camera distance calculated from model size and free area, tighter key hint and material rows. `rojo build` exit 0, 279 scripts compile, guardrails clean.
+- Round 4 passed on the iPhone 16 simulator: the Upgrade 3D tab scrolls into view and works while the card is open, all 3 Upgrade guide steps, Guide button, bag [X], pistol, SMG, rifle, and knife previews.
+- Round 4 passed on PC: tab card, one-line key hint, pistol preview by eye. Eight other weapons were measured only: all sit between the panels and no slot label overlaps a panel or another label.
+- Two Play sessions rendered no 3D world at all on PC. The next session was normal before, during, and after the Workbench. Cause unknown, low free RAM (1.4 GB) is possible.
+- Left over 1: slot lines and dots stay on screen after leaving the Upgrade tab. The cleanup list at `WorkbenchClient.luau:1860` lacks `ArLeaderLine` and `ArAnchorDot`. This was there before the tutorial work.
+- Left over 2 (mobile): preview hint text is 10 px and stats text is 11 px, and the orange knife stat line is cut off at the panel edge.
+- SMG, shotgun, and rifle show a plain block because they have no 3D model yet.
+- The Open and Cosmetic items below were fixed in round 4.
+
+- Correction rounds used: 3 of 3. More fixes need the user's decision.
+- Checks after round 3: `rojo sourcemap` and `rojo build` exit 0, 279 scripts compile in Studio with 0 errors, guardrails clean on the 8 changed files, no script errors in Play.
+- Passed in Studio on PC: Heal (3 steps), Melee through Guard and Parry, Smelter to Molding Press to Workbench guidance, Stats and Mastery cards, map guide and waypoint hint, completion card, one restock message at the medical table, HP panel hidden at crafting machines, E closes them.
+- Passed on the iPhone 16 simulator: full step titles, BAG free to tap, More/Less menu, Guide and all 6 tabs outside the Roblox top bar area, Armor and Stats guides.
+- Open 1 (mobile): at the Workbench the "Switch to Upgrade 3D" card covers the tabs, and the tab it names is scrolled off screen. The player has to close the card and swipe the tabs.
+- Open 2: the Upgrade 3D preview is visible again, but the pistol and SMG are too large and run behind the panels.
+- Cosmetic: the key hint box on the step card has an empty second line; short material rows are too tall.
+- Not tested: real mouse flick for Guard (completed through its remote), bounty screen guide, buying with a full bag, Settings and Squad guides, saved tips after rejoin, other phone sizes, a real phone.
+- File claims released.
 
 ## [claude] 2026-12-28 - Mobile HUD Declutter, Duel Widget, Downed Row [DONE, needs F5]
 - New `src/client/ui/MobileHudLayout.luau` owns all touch positions; removed the text-matching harmonizer in `ShdWaistHudMobileLayout.luau`.

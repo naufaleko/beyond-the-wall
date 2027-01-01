@@ -41,6 +41,7 @@ function ProceduralGait.new(character, config)
 	self.stanceWidth = 0.54
 	self.footHalfY = 0.19
 	self.sensorSize = Vector3.new(0.45, 0.08, 0.50)
+	self.bodyScale = 1
 
 	-- Dynamic pelvis & upper-body spring state.
 	self.pelvisDropY = 0
@@ -91,6 +92,8 @@ function ProceduralGait:reset()
 	self.armFlare = 0
 	table.clear(self.lastOffsets)
 	table.clear(self.lastWritten)
+	self.stopPlan = nil
+	self.stopWasBraking = false
 
 	if self.rootAtt and self.rootAtt.Parent then
 		self.rootAtt.CFrame = self.origRootAttCF
@@ -105,6 +108,11 @@ function ProceduralGait:reset()
 		leg.idleLocked = false
 		leg.idleFootFwd = nil
 		leg.idlePlantAlpha = 0
+		leg.drawnFootLocal = nil
+		leg.stopRelease = nil
+		leg.gaitOffset = nil
+		leg.stanceSpent = false
+		table.clear(leg.jointWritten)
 		if leg.ik and leg.ik.Parent then
 			leg.ik.Weight = 0
 			leg.ik.Enabled = false

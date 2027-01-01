@@ -24,6 +24,12 @@ local MonsterRigBuilder = require(script.Parent.Parent:WaitForChild("MonsterRigB
 local Types = require(script.Parent.Types)
 local WorldHelpers = require(script.Parent.WorldHelpers)
 local SmartNavFactory = require(script.Parent.SmartNav)
+local KitCommonFactory = require(script.Parent.KitCommon)
+local HoundKitFactory = require(script.Parent.HoundKit)
+local AlphaKitFactory = require(script.Parent.AlphaKit)
+local LurkerKitFactory = require(script.Parent.LurkerKit)
+local CrawlerKitFactory = require(script.Parent.CrawlerKit)
+local BehemothKitFactory = require(script.Parent.BehemothKit)
 
 type BuiltMonsterRig = Types.BuiltMonsterRig
 type LimbName = Types.LimbName
@@ -38,15 +44,6 @@ local MELEE_HIT_LIMBS = WorldHelpers.MELEE_HIT_LIMBS
 local SLAM_CHARGE_LIMBS = WorldHelpers.SLAM_CHARGE_LIMBS
 local REGEN_IDLE_DELAY_SEC = WorldHelpers.REGEN_IDLE_DELAY_SEC
 local REGEN_PER_SEC = WorldHelpers.REGEN_PER_SEC
-local VISOR_IDLE = WorldHelpers.VISOR_IDLE
-local VISOR_GOLIATH_IDLE = WorldHelpers.VISOR_GOLIATH_IDLE
-local VISOR_GOLIATH_MAGMA = WorldHelpers.VISOR_GOLIATH_MAGMA
-local VISOR_WENDIGO_IDLE = WorldHelpers.VISOR_WENDIGO_IDLE
-local VISOR_WENDIGO_OVERDRIVE = WorldHelpers.VISOR_WENDIGO_OVERDRIVE
-local VISOR_MELEE = WorldHelpers.VISOR_MELEE
-local VISOR_SHRIEK = WorldHelpers.VISOR_SHRIEK
-local VISOR_SPIT = WorldHelpers.VISOR_SPIT
-local VISOR_DEAD = WorldHelpers.VISOR_DEAD
 
 return function(state: ServiceState, wh: any, vfx: any)
 local smartNav = SmartNavFactory(state, wh)
@@ -109,12 +106,6 @@ local function applySlotPose(slot: MonsterSlot, nowClock: number, nowServer: num
 	local bodyPitch = 0.0
 	local bodyRoll = 0.0
 	local collapseRatio = 0.0
-	local defaultIdleVisor = if rig.IsBipedal
-		then (if slot.Enraged then VISOR_WENDIGO_OVERDRIVE else VISOR_WENDIGO_IDLE)
-		elseif slot.Species.Id == "CinderGoliath"
-		then VISOR_GOLIATH_IDLE
-		else VISOR_IDLE
-	local visorColor = defaultIdleVisor
 	local coilBackOffset = Vector3.zero
 	local windupFrac = if slot.PhaseDuration > 0.05
 		then math.clamp((nowClock - slot.PhaseStartAt) / slot.PhaseDuration, 0.0, 1.0)
@@ -132,44 +123,29 @@ local function applySlotPose(slot: MonsterSlot, nowClock: number, nowServer: num
 	if not rt.Alive then
 		collapseRatio = 1.0
 		desiredMode = "FullRagdoll"
-		visorColor = VISOR_DEAD
 	elseif isCollapsedNow then
 		collapseRatio = if slot.Species.Id == "CinderGoliath" then 0.45 else 0.90
 		desiredMode = if slot.Species.Id == "CinderGoliath" then "Stumble" else "FullRagdoll"
-		visorColor = defaultIdleVisor
 	elseif nowServer < rt.StaggeredUntil then
 		desiredMode = "Stumble"
 		bodyPitch = math.rad(-10)
 		bodyRoll = math.sin(nowServer * 20.0) * math.rad(11)
-		visorColor = defaultIdleVisor
 	elseif slot.Phase == "TelegraphMelee" then
 		local isSlam = slot.Species.MeleeLungeSpeed <= 1.0
 		bodyPitch = math.rad(if isSlam then (16 * easeCoil) else (-6 * easeCoil))
 		coilBackOffset = Vector3.new(0, 0.0, (if rig.IsBipedal then 0.65 else 1.15) * easeCoil)
-		visorColor = VISOR_MELEE
 	elseif slot.Phase == "Lunging" or slot.Phase == "SlashCombo2" then
 		bodyPitch = math.rad(-8)
-		visorColor = VISOR_MELEE
 	elseif slot.Phase == "TelegraphPounce" then
 		coilBackOffset = Vector3.new(0, 0.0, 1.15 * easeCoil)
-		visorColor = VISOR_MELEE
-	elseif slot.Phase == "Pouncing" then
-		visorColor = VISOR_MELEE
-	elseif slot.Phase == "TelegraphShriek" then
-		visorColor = VISOR_SHRIEK
-	elseif slot.Phase == "TelegraphTailLash" then
-		visorColor = VISOR_SPIT
 	elseif slot.Phase == "TelegraphCharge" then
 		bodyPitch = math.rad(-8 * easeCoil)
 		coilBackOffset = Vector3.new(0, 0.0, 1.65 * easeCoil)
-		visorColor = VISOR_MELEE
 	elseif slot.Phase == "Charging" then
 		bodyPitch = math.rad(-6)
-		visorColor = VISOR_MELEE
 	elseif slot.Phase == "TelegraphSpit" then
 		bodyPitch = math.rad(14 * easeCoil)
 		coilBackOffset = Vector3.new(0, 0.0, 0.85 * easeCoil)
-		visorColor = if slot.Species.Id == "CinderGoliath" then VISOR_GOLIATH_MAGMA else VISOR_SPIT
 	end
 
 	if rt.Alive and nowClock < slot.FallRagdollUntil then
@@ -203,7 +179,6 @@ local function applySlotPose(slot: MonsterSlot, nowClock: number, nowServer: num
 		bodyRoll,
 		collapseRatio,
 		rt.Crippled,
-		visorColor,
 		desiredMode,
 		leftBroken,
 		rightBroken
@@ -216,6 +191,15 @@ local function emitAggroSfxIfDue(slot: MonsterSlot, rig: BuiltMonsterRig, nowClo
 		slot.LastAggroSfxAt = nowClock
 		bundle.MonsterEvent:FireAllClients("Aggro", rig.Model, rig.HeadPivot.Position, slot.Species.Id)
 	end
+end
+
+local lastKnownTargetPos: { [MonsterSlot]: Vector3 } = {}
+local lastSeenTargetAt: { [MonsterSlot]: number } = {}
+
+-- Every switch into Chase needs this, otherwise a target behind cover counts as lost on the next step
+local function rememberTargetPos(slot: MonsterSlot, targetPos: Vector3, nowClock: number)
+	lastKnownTargetPos[slot] = targetPos
+	lastSeenTargetAt[slot] = nowClock
 end
 
 local function spawnMonsterInSlot(slot: MonsterSlot)
@@ -307,10 +291,11 @@ local function spawnMonsterInSlot(slot: MonsterSlot)
 			slot.LastCombatAt = nowHit
 			local aiMode = rig.Model:GetAttribute("DevAiMode")
 			if attacker and (aiMode == nil or aiMode == "Hostile") and (slot.Phase == "Patrol" or slot.Phase == "Return") then
-				local ok = wh.isValidPlayerTarget(attacker, isDevSlot(slot))
-				if ok then
+				local ok, attackerHrp = wh.isValidPlayerTarget(attacker, isDevSlot(slot))
+				if ok and attackerHrp then
 					slot.TargetPlayer = attacker
 					slot.Phase = "Chase"
+					rememberTargetPos(slot, attackerHrp.Position, nowHit)
 					emitAggroSfxIfDue(slot, rig, nowHit)
 				end
 			end
@@ -342,8 +327,6 @@ local function getEffectiveLeashRange(slot: MonsterSlot, nowClock: number): numb
 	return slot.Species.LeashRange
 end
 
-local lastKnownTargetPos: { [MonsterSlot]: Vector3 } = {}
-local lastSeenTargetAt: { [MonsterSlot]: number } = {}
 local MEMORY_HOLD_SEC = 7.0
 local PACK_ALERT_RADIUS = 52.0
 
@@ -416,6 +399,20 @@ local function computeHearingRange(player: Player, hrp: BasePart, isProne: boole
 	return 8.5
 end
 
+-- What a blind species can hear of this player right now, in studs
+local function blindHearingRange(slot: MonsterSlot, player: Player, hrp: BasePart): number
+	local char = player.Character
+	local isProne = char ~= nil and char:GetAttribute("SurvivalProneToggled") == true
+	local isCrouching = char ~= nil and char:GetAttribute(ATTR.IsWalkToggled) == true
+	local kit = MonsterConfig.LurkerKit
+	local range = computeHearingRange(player, hrp, isProne, isCrouching) * kit.HearMult * wh.getSenseMult(slot)
+	-- Freezing has to hide the player from a hunter without eyes, or beating the sonar is worth nothing
+	if hrp.AssemblyLinearVelocity.Magnitude < kit.Sonar.StillSpeed then
+		return math.min(range, kit.StillHeardStuds)
+	end
+	return range
+end
+
 local function alertNearbyPack(sourceSlot: MonsterSlot, target: Player, targetPos: Vector3, nowClock: number)
 	for _, other in state.Slots do
 		if other == sourceSlot or not other.Rig or not other.Runtime or not other.Runtime.Alive then
@@ -439,8 +436,7 @@ local function alertNearbyPack(sourceSlot: MonsterSlot, target: Player, targetPo
 				other.LastCombatAt = nowClock
 				other.AlertExpiresAt = math.max(other.AlertExpiresAt, nowClock + 8.0)
 				other.AlertLeashBonus = math.max(other.AlertLeashBonus, 36.0)
-				lastKnownTargetPos[other] = targetPos
-				lastSeenTargetAt[other] = nowClock
+				rememberTargetPos(other, targetPos, nowClock)
 				emitAggroSfxIfDue(other, other.Rig, nowClock)
 			end
 		end
@@ -479,6 +475,7 @@ local function findNearestTarget(slot: MonsterSlot): (Player?, BasePart?, number
 	local tracksBloodScent = slot.Species.Id == "StalkerHound" or slot.Species.Id == "NocturnalAlphaHound"
 	local isNightPhase = Lighting:GetAttribute(DayNightConfig.Attributes.DayPhase) == "Night"
 	local fwd = Vector3.new(-math.sin(slot.Yaw), 0, -math.cos(slot.Yaw))
+	local senseMult = wh.getSenseMult(slot)
 
 	for _, player in Players:GetPlayers() do
 		local ok, hrp = wh.isValidPlayerTarget(player, allowShelter)
@@ -497,8 +494,8 @@ local function findNearestTarget(slot: MonsterSlot): (Player?, BasePart?, number
 			local crouchMult = if isProne then 0.35 elseif isCrouching then 0.52 else 1.0
 
 			-- 360-deg hearing & close-proximity sense catches approaching/flanking players even behind the monster
-			local hearRange = computeHearingRange(player, hrp, isProne, isCrouching)
-			local closeSenseRange = if isProne then 4.5 elseif isCrouching then 8.5 else 14.0
+			local hearRange = computeHearingRange(player, hrp, isProne, isCrouching) * senseMult
+			local closeSenseRange = (if isProne then 4.5 elseif isCrouching then 8.5 else 14.0) * senseMult
 			local hasLos = if dist <= math.max(slot.Species.AggroRange * scentMult, closeSenseRange)
 				then (slot.Species.BlindAcousticOnly or scentMult > 1.0 or hasLineOfSight(slot, hrp))
 				else false
@@ -514,8 +511,13 @@ local function findNearestTarget(slot: MonsterSlot): (Player?, BasePart?, number
 				elseif slot.Phase == "Return" then 0.45
 				else 0.0
 
-			local maxVisualDetect = slot.Species.AggroRange * scentMult * stealthMult * crouchMult * fovMult
+			local maxVisualDetect = slot.Species.AggroRange * scentMult * stealthMult * crouchMult * fovMult * senseMult
 			local detectedBySight = (dist < maxVisualDetect) and hasLos
+
+			if slot.Species.BlindAcousticOnly then
+				heardOrClose = dist <= math.max(6.5, blindHearingRange(slot, player, hrp))
+				detectedBySight = false
+			end
 
 			if (heardOrClose or detectedBySight) and dist < bestScoreDist then
 				bestScoreDist = dist
@@ -547,7 +549,7 @@ local function resolvePathMoveDir(slot: MonsterSlot, goalPos: Vector3, nowClock:
 	return smartNav.resolvePathDir(slot, goalPos, nowClock)
 end
 
-local function moveSlotAlong(slot: MonsterSlot, dirXZ: Vector3, speed: number, dt: number): boolean
+local function moveSlotAlong(slot: MonsterSlot, dirXZ: Vector3, speed: number, dt: number, ignoreOthers: boolean?): boolean
 	local rig = slot.Rig
 	if not rig or dirXZ.Magnitude < 1e-4 then
 		return false
@@ -555,7 +557,7 @@ local function moveSlotAlong(slot: MonsterSlot, dirXZ: Vector3, speed: number, d
 
 	local sepVec = Vector3.zero
 	for _, other in state.Slots do
-		if other ~= slot and other.Rig and other.Runtime and other.Runtime.Alive then
+		if not ignoreOthers and other ~= slot and other.Rig and other.Runtime and other.Runtime.Alive then
 			local diff = Vector3.new(slot.Position.X - other.Position.X, 0, slot.Position.Z - other.Position.Z)
 			local minSep = 3.2 * (slot.Species.Scale + other.Species.Scale)
 			local d = diff.Magnitude
@@ -647,6 +649,38 @@ local function moveSlotAlong(slot: MonsterSlot, dirXZ: Vector3, speed: number, d
 		else ProceduralMonsterAnim.GetStrideLengthStuds(slot.Species.Id, speed)
 	slot.StridePhase = (slot.StridePhase + (speed / strideLen) * math.pi * 2.0 * dt) % (math.pi * 2.0)
 	return true
+end
+
+-- A howl sends Hounds at prey they have not seen themselves
+local function joinHunt(slot: MonsterSlot, player: Player, targetPos: Vector3, nowClock: number)
+	if slot.Phase ~= "Patrol" and slot.Phase ~= "Return" then
+		return
+	end
+	slot.TargetPlayer = player
+	slot.Phase = "Chase"
+	slot.PatrolWaiting = false
+	setPatrolHabitAttribute(slot, "None")
+	slot.LastCombatAt = nowClock
+	rememberTargetPos(slot, targetPos, nowClock)
+	slot.AlertExpiresAt = nowClock + MonsterConfig.GunshotInvestigateHoldSec
+	slot.AlertLeashBonus = math.max(slot.AlertLeashBonus, (targetPos - slot.HomePosition).Magnitude + 36.0)
+end
+
+local kitCommon = KitCommonFactory(state, wh, vfx, moveSlotAlong, turnToward)
+local speciesKits: { [string]: any } = {
+	StalkerHound = HoundKitFactory(wh, vfx, kitCommon, moveSlotAlong),
+	NocturnalAlphaHound = AlphaKitFactory(state, vfx, kitCommon, moveSlotAlong, turnToward, joinHunt),
+	RukoLurker = LurkerKitFactory(state, wh, vfx, kitCommon, moveSlotAlong, turnToward, hasLineOfSight, rememberTargetPos),
+	CiliwungCrawler = CrawlerKitFactory(wh, vfx, kitCommon, moveSlotAlong, turnToward),
+	ArmoredBehemoth = BehemothKitFactory(wh, vfx, kitCommon, smartNav, moveSlotAlong, turnToward),
+}
+
+local function syncFrenzyAttribute(slot: MonsterSlot, nowClock: number)
+	local rig = slot.Rig
+	local frenzied = kitCommon.isFrenzied(slot, nowClock)
+	if rig and (rig.Model:GetAttribute("MonsterFrenzied") == true) ~= frenzied then
+		rig.Model:SetAttribute("MonsterFrenzied", if frenzied then true else nil)
+	end
 end
 
 local strafeDirBySlot: { [MonsterSlot]: number } = {}
@@ -744,7 +778,7 @@ local function executeBehemothGroundSlam(slot: MonsterSlot)
 	local rawBroken = rig.Model:GetAttribute("BrokenShoulderCount")
 	local brokenShoulders = if isGoliath and typeof(rawBroken) == "number" then rawBroken else 0
 	local slamDmg = if isGoliath
-		then math.max(24.0, slot.Species.MeleeDamage - brokenShoulders * 10.0)
+		then math.max(1.0, slot.Species.MeleeDamage - brokenShoulders * MonsterConfig.GoliathSlamLossPerShoulder)
 		else slot.Species.MeleeDamage
 
 	table.clear(slot.EvadedPlayersThisAttack)
@@ -869,6 +903,11 @@ local function advancePatrolGoal(slot: MonsterSlot): Vector3
 end
 
 local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServer: number)
+	local speciesKit = speciesKits[slot.Species.Id]
+	if speciesKit then
+		speciesKit.maintain(slot, nowClock)
+		syncFrenzyAttribute(slot, nowClock)
+	end
 	if slot.Phase == "Dead" then
 		if slot.CorpseExpireAt and nowClock >= slot.CorpseExpireAt then
 			if slot.Rig then
@@ -937,7 +976,7 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 	-- Passive: Containment Breach Overdrive (<35% HP on Bipedal Wendigo while Comp_SpineCore is intact)
 	local shouldEnrage = isBipedalWendigo and (rt.Health <= rt.MaxHealth * 0.35) and not coreBroken
 	vfx.syncWendigoOverdriveVfx(slot, shouldEnrage)
-	local overdriveSpeedMult = if slot.Enraged then 1.22 else 1.0
+	local overdriveSpeedMult = if slot.Enraged then 1.22 elseif kitCommon.isFrenzied(slot, nowClock) then MonsterConfig.FrenzySpeedMult else 1.0
 	local cdMult = if slot.Enraged then 0.78 else 1.0
 
 	-- Stagger or Tendon Collapse cleanly interrupts all active attack telegraphs & mid-air pounces
@@ -970,7 +1009,13 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 		return
 	end
 
-	if slot.Phase == "Patrol" then
+	local kitOwnsPhase, kitSpeedRatio = false, 0.0
+	if speciesKit then
+		kitOwnsPhase, kitSpeedRatio = speciesKit.step(slot, dt, nowClock, nowServer)
+	end
+	if kitOwnsPhase then
+		speedRatio = kitSpeedRatio
+	elseif slot.Phase == "Patrol" then
 		vfx.setWendigoPose(slot, "None")
 		vfx.setActionPose(slot, "None")
 		local target, targetHrp = nil, nil
@@ -984,8 +1029,7 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 			slot.PatrolWaiting = false
 			setPatrolHabitAttribute(slot, "None")
 			slot.LastCombatAt = nowClock
-			lastKnownTargetPos[slot] = targetHrp.Position
-			lastSeenTargetAt[slot] = nowClock
+			rememberTargetPos(slot, targetHrp.Position, nowClock)
 			emitAggroSfxIfDue(slot, rig, nowClock)
 			alertNearbyPack(slot, target, targetHrp.Position, nowClock)
 			return
@@ -1036,7 +1080,7 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 				setPatrolHabitAttribute(slot, if isBehemoth then "HeavyScan" else "Sniff")
 			else
 				local navDir = resolvePathMoveDir(slot, slot.PatrolGoal, nowClock)
-				local turnRate = if isBehemoth then 2.35 else 3.30
+				local turnRate = if speciesKit and isBehemoth then 1.8 elseif isBehemoth then 2.35 else 3.30
 				local brakeMult = math.clamp(distToGoal / 5.2, 0.36, 1.0)
 				local desiredPatrolSpd = patrolBaseSpeed * brakeMult
 				local accel = if isBehemoth then 10.5 else 15.0
@@ -1064,8 +1108,7 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 				slot.TargetNpc = nil
 				slot.Phase = "Chase"
 				slot.LastCombatAt = nowClock
-				lastKnownTargetPos[slot] = reHrp.Position
-				lastSeenTargetAt[slot] = nowClock
+				rememberTargetPos(slot, reHrp.Position, nowClock)
 				emitAggroSfxIfDue(slot, rig, nowClock)
 				alertNearbyPack(slot, reTarget, reHrp.Position, nowClock)
 				return
@@ -1080,7 +1123,7 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 			rt.LastAttacker = nil
 		else
 			local navDir = resolvePathMoveDir(slot, slot.HomePosition, nowClock)
-			local retTurnRate = if isBehemoth then 3.4 else 4.5
+			local retTurnRate = if speciesKit and isBehemoth then 2.2 elseif isBehemoth then 3.4 else 4.5
 			local moved, ratio = steerAndMoveHeadFirst(slot, navDir, moveSpeed * 0.78, retTurnRate, 18.0, 18.0, dt, nowClock)
 			if moved then
 				speedRatio = ratio
@@ -1122,6 +1165,12 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 		local effectiveLeash = getEffectiveLeashRange(slot, nowClock)
 		local targetDist = if hrp then (hrp.Position - slot.Position).Magnitude else math.huge
 		local hasDirectSight = if ok and hrp then hasLineOfSight(slot, hrp) else false
+		if slot.Species.BlindAcousticOnly and slot.TargetPlayer and hrp then
+			if targetDist <= blindHearingRange(slot, slot.TargetPlayer, hrp) then
+				slot.HeardUntil = math.max(slot.HeardUntil or 0.0, nowClock + MonsterConfig.LurkerKit.HearHoldSec)
+			end
+			hasDirectSight = hasDirectSight and nowClock < (slot.HeardUntil or 0.0)
+		end
 		-- Extend chase persistence while the monster has direct line of sight on open ground
 		local chaseLeashLimit = if hasDirectSight then (effectiveLeash * 1.45) else (effectiveLeash * 1.15)
 		local maxChaseSeparation = if hasDirectSight
@@ -1149,15 +1198,19 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 		local targetMovingNear = targetDist <= 10.0 and Vector3.new(targetVel.X, 0, targetVel.Z).Magnitude > 3.5
 		local canTrackLive = hasDirectSight or targetMovingNear or targetDist <= 7.0
 		if canTrackLive then
-			lastKnownTargetPos[slot] = hrp.Position
-			lastSeenTargetAt[slot] = nowClock
+			rememberTargetPos(slot, hrp.Position, nowClock)
 			setAlertState(slot, if hasDirectSight then "Spotted" else "Searching")
 		else
 			setAlertState(slot, "Searching")
 			local seenAt = lastSeenTargetAt[slot] or 0.0
 			local lkp = lastKnownTargetPos[slot]
 			local reachedLkp = lkp ~= nil and Vector3.new(lkp.X - slot.Position.X, 0, lkp.Z - slot.Position.Z).Magnitude <= 4.5
-			if (nowClock - seenAt) > MEMORY_HOLD_SEC or reachedLkp then
+			local memoryExpired = (nowClock - seenAt) > MEMORY_HOLD_SEC and nowClock >= slot.AlertExpiresAt
+			if (memoryExpired or reachedLkp) and speciesKit and speciesKit.lost and speciesKit.lost(slot, nowClock) then
+				applySlotPose(slot, nowClock, nowServer, 0.0)
+				return
+			end
+			if memoryExpired or reachedLkp then
 				slot.TargetPlayer = nil
 				slot.TargetNpc = nil
 				rt.LastAttacker = nil
@@ -1179,7 +1232,21 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 
 		-- Check Anti-Flank 180 Tail Sweep (requires direct LOS so monsters never attack through walls/ridges)
 		local tailReach = if isGoliath then 13.0 else 9.5
-		if hasDirectSight and (isBipedalWendigo or isGoliath) and dist <= tailReach and facingDot < -0.08 and nowClock >= slot.NextTailLashAt then
+		local kitHandled, kitRatio = false, 0.0
+		if speciesKit then
+			kitHandled, kitRatio = speciesKit.chase(slot, {
+				TargetHrp = hrp,
+				DirXZ = dirXZ,
+				Dist = dist,
+				HasDirectSight = hasDirectSight,
+				Dt = dt,
+				NowClock = nowClock,
+				NowServer = nowServer,
+			})
+		end
+		if kitHandled then
+			speedRatio = kitRatio
+		elseif hasDirectSight and (isBipedalWendigo or isGoliath) and dist <= tailReach and facingDot < -0.08 and nowClock >= slot.NextTailLashAt then
 			local windup = if isGoliath then 0.56 else 0.48
 			slot.Phase = "TelegraphTailLash"
 			slot.PhaseStartAt = nowClock
@@ -1213,10 +1280,11 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 
 		local effAttackRange = slot.Species.AttackRange + (if isBipedalWendigo then 2.4 else 0.0)
 
-		-- 1. Heavy Charge: Behemoth HornCharge OR CinderGoliath MoltenSlagCharge (disabled when LegTendons crippled!)
+		-- 1. Heavy Charge: CinderGoliath MoltenSlagCharge (disabled when LegTendons crippled!)
 		local maxChargeDist = if isGoliath then 42.0 else 36.0
 		if
 			hasDirectSight
+			and not speciesKit
 			and slot.Species.ChargeSpeed
 			and not rt.Crippled
 			and dist >= 14.0
@@ -1333,7 +1401,7 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 			end
 
 		-- 4. Melee Attack: Wendigo 2-Hit Alternating Scythe-Rake OR Behemoth GroundSlam
-		elseif hasDirectSight and dist <= effAttackRange and nowClock >= slot.NextMeleeAt then
+		elseif not speciesKit and hasDirectSight and dist <= effAttackRange and nowClock >= slot.NextMeleeAt then
 			local windup = slot.Species.MeleeWindupSec
 			local isGroundSlam = slot.Species.MeleeLungeSpeed <= 1.0
 			local lungeRange = if isGroundSlam
@@ -1372,7 +1440,8 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 
 		-- 5. Corrupted Bile Mortar (3-Glob Cluster on Bipedal Wendigo) / Acid Spit (disabled if Comp_AcidSac popped!)
 		elseif
-			hasDirectSight
+			not speciesKit
+			and hasDirectSight
 			and not rt.SacDestroyed
 			and dist >= slot.Species.SpitMinRange
 			and dist <= slot.Species.SpitMaxRange
@@ -1412,7 +1481,7 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 			end
 		elseif dist > effAttackRange * 0.68 then
 			local chaseAccel = if isBehemoth then 16.0 else 24.0
-			local chaseTurnRate = if isGoliath then 3.8 else 5.6
+			local chaseTurnRate = if isGoliath then 3.8 elseif isBehemoth then 2.4 else 5.6
 			local navDir = resolvePathMoveDir(slot, chaseGoalPos, nowClock)
 			local moved, ratio = steerAndMoveHeadFirst(slot, navDir, moveSpeed, chaseTurnRate, chaseAccel, chaseAccel, dt, nowClock)
 			if moved then
@@ -1847,6 +1916,7 @@ end
 		setPatrolHabitAttribute = setPatrolHabitAttribute,
 		applySlotPose = applySlotPose,
 		emitAggroSfxIfDue = emitAggroSfxIfDue,
+		rememberTargetPos = rememberTargetPos,
 		spawnMonsterInSlot = spawnMonsterInSlot,
 		stepSlot = stepSlot,
 	}

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Map Icons Option 2: Clean Cartography Pins - Beyond the Wall</title>
+<style>
+  :root {
+    --bg: #080d14;
+    --surface: #101926;
+    --accent: #38bdf8;
+    --text: #f4f8fd;
+    --muted: #a1b5cc;
+    --border: rgba(154, 184, 214, 0.24);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #05090f;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    background: #0c131d;
+    border-bottom: 1px solid var(--border);
+  }
+  .bar h1 { font-size: 15px; font-weight: 700; }
+  .bar h1 span { color: var(--accent); }
+  .btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn.active { background: var(--accent); color: #061018; border-color: var(--accent); }
+  button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .wrap {
+    flex: 1;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .map-box {
+    position: relative;
+    height: 540px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 48% 52%, rgba(56,189,248,0.12), rgba(8,13,20,0.97) 68%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 40px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 40px);
+  }
+
+  /* Teardrop Pin Marker */
+  .pin {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .pin-head {
+    width: 38px;
+    height: 38px;
+    border-radius: 50% 50% 50% 4px;
+    transform: rotate(-45deg);
+    background: var(--p-col, #38bdf8);
+    border: 2px solid #080d14;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.55);
+    transition: transform 0.16s ease;
+  }
+  .pin-head span {
+    transform: rotate(45deg);
+    color: #071018;
+    font-size: 13px;
+    font-weight: 900;
+  }
+  .pin:hover .pin-head, .pin.active .pin-head {
+    transform: rotate(-45deg) scale(1.18);
+  }
+  .pin-tip {
+    position: absolute;
+    bottom: 46px;
+    background: rgba(12, 19, 29, 0.96);
+    border: 1px solid var(--p-col, #38bdf8);
+    color: var(--text);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+  .pin:hover .pin-tip, .pin.active .pin-tip, .map-box.show-labels .pin-tip { opacity: 1; }
+
+  /* Floating Bottom Info Drawer */
+  .drawer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .drawer-title { font-size: 18px; font-weight: 700; }
+  .drawer-sub { font-size: 14px; color: var(--muted); }
+  .drawer-cta {
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 6px;
+    border: none;
+    background: var(--accent);
+    color: #061018;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>OPTION 2: <span>CLEAN CARTOGRAPHY PINS</span> (Teardrop Pins + Auto-Hide Labels Anti-Numpuk + Bottom Drawer)</h1>
+    <div style="display:flex;gap:8px;">
+      <button class="btn active" id="toggleLbl" type="button">Labels: Hover / Selected</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="map-box" id="mapBox"></div>
+    <div class="drawer">
+      <div>
+        <div class="drawer-title" id="dTitle">Iron Wall Munitions Shop</div>
+        <div class="drawer-sub" id="dSub">Buy Light Ammo (35g), 12ga Shells (45g), Heavy .308 & .50 BMG (75g).</div>
+      </div>
+      <button class="drawer-cta" id="dBtn" type="button">SET WAYPOINT [F]</button>
+    </div>
+  </div>
+
+<script>
+  const pins = [
+    { id: "m1", code: "A", name: "Iron Wall Munitions Shop", sub: "Buy Light (35g), 12ga Shells (45g), Heavy & .50 BMG (75g)", x: 56, y: 38, col: "#f59e0b" },
+    { id: "m2", code: "G", name: "Tactical Ordnance & Grenadier", sub: "Buy Acoustic Decoys (30g) & Volatile Acid Vials (45g)", x: 47, y: 48, col: "#fb923c" },
+    { id: "m3", code: "$", name: "Salvage & Trophy Exchange", sub: "Deposit Unsecured Loot (Free) & Sell Monster Parts (+45..175g)", x: 35, y: 42, col: "#22c55e" },
+    { id: "m4", code: "+", name: "West Avenue Triage Clinic", sub: "Free Medical Restock & Full Limb Surgery (50g)", x: 24, y: 40, col: "#34d399" },
+    { id: "m5", code: "+", name: "South Bazaar Apothecary", sub: "Free Medical Restock & Full Limb Surgery (50g)", x: 48, y: 76, col: "#34d399" },
+    { id: "m6", code: "W", name: "West District Weaponsmith", sub: "Artisan Workbench: Craft, Upgrade & Calibrate Weapons (60g)", x: 22, y: 58, col: "#ff7a1a" },
+    { id: "m7", code: "W", name: "Central Market Forge", sub: "Artisan Workbench: Craft Weapons, Tools & Ammo", x: 40, y: 65, col: "#ff7a1a" },
+    { id: "m8", code: "P", name: "SHD Tactical Armory", sub: "Mastery Perk Terminal & Emergency Ammo Ration", x: 61, y: 66, col: "#38bdf8" },
+    { id: "m9", code: "H", name: "Wall Warden Garrison HQ", sub: "Frontier Ledger & Patrol Stipend (+60g when <30g)", x: 68, y: 50, col: "#38bdf8" }
+  ];
+  let sel = "m1";
+  let showAll = false;
+  const box = document.getElementById("mapBox");
+
+  function render() {
+    box.innerHTML = "";
+    pins.forEach(p => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pin" + (p.id === sel ? " active" : "");
+      b.style.left = p.x + "%";
+      b.style.top = p.y + "%";
+      b.style.setProperty("--p-col", p.col);
+      b.innerHTML = `<div class="pin-tip">${p.name}</div><div class="pin-head"><span>${p.code}</span></div>`;
+      b.onclick = () => { sel = p.id; render(); };
+      box.appendChild(b);
+    });
+    const cur = pins.find(x => x.id === sel);
+    document.getElementById("dTitle").textContent = cur.name;
+    document.getElementById("dSub").textContent = cur.sub;
+  }
+
+  document.getElementById("toggleLbl").onclick = (e) => {
+    showAll = !showAll;
+    box.classList.toggle("show-labels", showAll);
+    e.target.textContent = showAll ? "Labels: Always Visible" : "Labels: Hover / Selected";
+  };
+  document.getElementById("dBtn").onclick = () => alert("Waypoint pinned: " + pins.find(x => x.id === sel).name);
+  render();
+</script>
+</body>
+</html>

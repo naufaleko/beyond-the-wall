@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Option 1: Quest tracker and grid bag</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Oswald:wght@500;600&display=swap"><link rel="stylesheet" href="core.css"><style>
+:root{--head:Oswald,"Arial Narrow",sans-serif;--r:2px}
+.track{position:absolute;left:20px;top:20px;width:340px;background:#080a0dea;border-left:3px solid var(--accent);padding:18px 18px 10px;z-index:3}
+.track h1{font:600 26px/1.2 var(--head)}.track .sub{color:var(--mute);font-size:15px;margin-bottom:12px}
+.track li{display:flex;gap:10px;padding:6px 0;color:var(--mute)}.track li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border:2px solid #76808e;border-radius:50%}
+.track li.now{color:#fff;font-weight:600}.track li.now::before{border-color:var(--accent);border-width:5px}.track li.done::before{content:"✓";background:var(--good);border-color:var(--good);color:#04150e;font:700 13px/14px var(--body);text-align:center}
+.track footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:8px;font-size:15px}
+.prompt{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);display:flex;gap:18px;align-items:center;background:#080a0dea;padding:14px 22px 14px 14px;z-index:3;width:max-content;max-width:min(680px,calc(100% - 32px))}
+.prompt h2{font:600 24px/1.2 var(--head)}.prompt p{color:var(--mute)}.prompt .fb{font-weight:600}.prompt .fb.good{color:var(--good)}.prompt .fb.warn{color:var(--warn)}.prompt .key{flex:none}
+.tip{position:absolute;right:20px;top:20px;width:340px;background:#080a0df5;border-left:3px solid var(--warn);padding:18px;z-index:12}.tip h2{font:600 24px/1.2 var(--head)}.tip p{margin:6px 0 14px}.tip.bad{border-color:var(--bad);color:inherit}
+.tip kbd{background:#fff;color:#111;font:700 15px var(--body);padding:4px 10px;border-radius:3px}
+.bagbtn{position:absolute;right:20px;bottom:20px;z-index:3;background:#080a0dea}
+.win{position:absolute;right:20px;top:20px;bottom:20px;width:min(560px,calc(100% - 400px));min-width:470px;background:#0b0e12fa;border:1px solid var(--line);z-index:5;display:flex;flex-direction:column;overflow:auto}
+.win>*{flex:none}
+.win header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}.win h2{font:600 26px/1 var(--head);flex:1}
+.cap{padding:12px 16px 0;display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:12px 16px}
+.slot{position:relative;aspect-ratio:1.25;min-height:44px;min-width:0;padding:4px;background:#151a20;display:grid;place-items:center;border-color:#2b323c}.slot svg{width:34px;height:34px}.slot b{position:absolute;right:6px;bottom:4px;font-size:15px}.slot.sel{border:2px solid var(--accent);background:#2a1a10}.slot.risk::before{content:"";position:absolute;left:0;top:0;border:7px solid;border-color:var(--warn) transparent transparent var(--warn)}
+.item{margin:0 16px 12px;padding:14px;background:var(--surface);min-height:132px}.item h3{font:600 20px/1.2 var(--head)}.item p{color:var(--mute);margin-bottom:10px}
+.lock{padding:0 16px 16px}.lock h3{font:600 20px/1.4 var(--head)}.lock ul{display:flex;gap:6px;flex-wrap:wrap}.lock li button{display:flex;gap:8px;align-items:center}.lock svg{width:22px;height:22px}
+.legend{font-size:14px;color:var(--mute);padding:0 16px 10px}
+.hello{position:absolute;left:20px;bottom:40px;width:min(520px,calc(100% - 40px));background:#080a0dea;border-left:3px solid var(--accent);padding:28px}.hello h1{font:600 42px/1.1 var(--head)}.hello p{margin:12px 0 20px;color:#d5dae0}
+.withbag .prompt{left:20px;bottom:20px;transform:none;width:340px;flex-direction:column;align-items:flex-start}
+@media(max-width:900px){.win{left:0;right:0;top:0;bottom:0;width:auto;min-width:0;border:0}.track{left:10px;right:10px;top:10px;width:auto;padding:12px 14px 4px}.track li:not(.now){display:none}.tip{left:10px;right:10px;top:200px;width:auto}.prompt{left:10px;right:10px;transform:none;width:auto;bottom:76px;flex-direction:column;align-items:flex-start;padding:14px}.bagbtn{right:10px;bottom:16px}}
+@media(max-width:900px){.withbag .win{top:auto;bottom:0;height:72%}.withbag .prompt{display:none}.track .mob{display:block}}
+.mob{display:none;margin:4px 0 8px}
+</style></head><body><main id="game"></main><section id="review" aria-label="Mockup controls"></section><script src="core.js"></script><script>
+const $=document.getElementById("game");
+const scene=(g,shade)=>`<div class="scene" data-scene style="background-image:${shade},url(${g.chapter().shot})"></div>`;
+const slot=(g,i)=>{const it=g.bag[i];return it?`<button class="slot ${g.sel===i?"sel":""} ${g.atRisk(it)?"risk":""}" draggable="true" data-slot="${i}" data-do="sel:${i}" aria-pressed="${g.sel===i}" aria-label="${ITEMS[it.k].name}, ${it.n}${g.atRisk(it)?", at risk":""}">${icon(it.k)}<b>${it.n>1?it.n:""}</b></button>`:`<div class="slot" data-slot="${i}" aria-label="Empty slot"></div>`};
+const bag=g=>{const st=UI.status(g),it=g.sel!=null?g.bag[g.sel]:null,d=it&&ITEMS[it.k];
+return `<section class="win" data-ui aria-label="Bag"><header><h2>Bag</h2><button data-do="sort" ${g.bagView!="ready"||!g.used()?"disabled":""}>Sort</button><button data-do="bag">Close</button></header>${UI.bagState(g)||`
+<div class="cap"><span>${g.used()} / ${BAG_SLOTS} slots</span><span class="${st[1]}">${st[0]}</span></div>
+<div class="grid">${g.bag.map((_,i)=>slot(g,i)).join("")}</div>
+<p class="legend">${g.place=="field"?"Yellow corner: this drops if you go down outside the shelter.":"You are in the shelter. Nothing here is at risk."}</p>
+<div class="item">${d?`<h3>${d.name}</h3><p>${d.type}, ${it.n} of ${d.stack} in this stack${d.sell?`. Sells for ${d.sell} Gold each`:""}.<br>${d.info}</p><div class="row">${g.place=="shelter"?`<button class="primary" data-do="store">Store in Locker</button>`:d.use?`<button class="primary" data-do="use">${d.use}</button>`:""}<button data-do="drop">Drop</button></div>`:g.used()?`<h3>Select an item</h3><p>See what it does, use it or drop it. Drag items to move them.</p>`:`<h3>Your bag is empty</h3><p>Search scrap piles and carve monsters in Ring 1 to fill it.</p>`}</div>
+<div class="lock"><h3>Shelter Locker</h3>${g.place=="shelter"?`<ul>${Object.entries(g.locker).map(([k,n])=>`<li><button data-do="take:${k}" aria-label="Take ${ITEMS[k].name}, ${n} stored">${icon(k)}${n} ${ITEMS[k].name}</button></li>`).join("")}</ul>`:`<p class="legend" style="padding:0">Return to the shelter to store and take items.</p>`}</div>`}</section>`};
+createGame(g=>{const c=g.chapter(),s=g.step();$.className=g.bagOpen?"withbag":"";
+$.innerHTML=scene(g,"linear-gradient(90deg,#000a,#0000 55%)")+(!g.started?`<div class="hello" data-ui><h1>Learn by doing</h1><p>${CHAPTERS.length} short lessons. Each one finishes when you do the action, not when you read about it.</p><div class="row"><button class="primary" data-do="start">Start first lesson</button><button data-do="skipall">Skip tutorial</button></div></div>`
+:g.finished?`<div class="hello" data-ui><h1>You are ready for Ring 1</h1><p>Your first mission is marked on the map. We will explain rarer things, like losing a limb, the first time they happen.</p><div class="row"><button class="primary" data-do="reset">Replay tutorial</button></div></div>`
+:`<aside class="track" data-ui><h1>${c.title}</h1><p class="sub">Lesson ${g.ch+1} of ${CHAPTERS.length}. ${c.where}</p><ol>${c.steps.map((x,i)=>`<li class="${g.done.has(x.id)?"done":i==g.st?"now":""}">${x.text}</li>`).join("")}</ol><div class="mob">${g.bagOpen?UI.key(g,s):""}</div><footer><button class="quiet" data-do="skipch">Skip lesson</button><button class="quiet" data-do="skipall">Skip all</button></footer></aside>
+${UI.ring(g)}<div class="prompt" data-ui>${UI.key(g,s)}<div aria-live="polite"><h2>${s.text}</h2><p>${g.why(s)}</p>${g.msg?`<p class="fb ${g.msg.ok?"good":"warn"}">${g.msg.text}</p>`:""}</div></div>`)
++(g.started&&!g.bagOpen&&!g.finished?`<button class="bagbtn" data-ui data-do="bag">Bag ${g.used()}/${BAG_SLOTS}</button>`:"")+(g.bagOpen?bag(g):"")
++(g.moment?`<aside class="tip ${g.moment.tone}" role="status" data-ui><h2>${g.moment.title}</h2><p>${g.moment.text}</p><div class="row" style="align-items:center;justify-content:space-between"><kbd>${g.device=="pc"?g.moment.key:g.moment.mobile}</kbd><button data-do="moment">Got it</button></div></aside>`:"")+UI.toast(g)+UI.confirm(g)});
+</script></body></html>

@@ -65,6 +65,9 @@ function Wounds.canDamage(player: Player, model: Model): boolean
 	if not ch then
 		return false
 	end
+	if RigUtils.AreInSameDuelRing(ch, model) then
+		return MeleeService.CanDamage(ch, model)
+	end
 	local party: { Instance } = {}
 	RigUtils.AppendPartyCharactersToIgnore(ch, party)
 	return table.find(party, model) == nil and MeleeService.CanDamage(ch, model)

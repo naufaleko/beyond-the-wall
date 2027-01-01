@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Store Option 1: SHD Quartermaster Terminal + NPC Dialogue - Beyond the Wall</title>
+<style>
+  :root {
+    --bg: #070b12;
+    --surface: #0e1622;
+    --surface-2: #162233;
+    --orange: #ff7a1a;
+    --cyan: #38bdf8;
+    --emerald: #22c55e;
+    --amber: #f59e0b;
+    --text: #f3f7fc;
+    --muted: #9eb3c9;
+    --border: rgba(148, 174, 204, 0.24);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #04070c;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    background: #0b111b;
+    border-bottom: 1px solid var(--border);
+  }
+  .bar h1 { font-size: 15px; font-weight: 700; }
+  .bar h1 span { color: var(--orange); }
+  .btn-sm {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm.active { background: var(--orange); color: #080d14; border-color: var(--orange); }
+  button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal {
+    width: 100%;
+    max-width: 1020px;
+    background: var(--surface);
+    border: 1px solid rgba(255, 122, 26, 0.45);
+    border-top: 3px solid var(--orange);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  }
+  .modal.mobile { max-width: 412px; }
+
+  /* NPC Dialogue Header Strip */
+  .npc-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    background: #0b111a;
+    border-bottom: 1px solid var(--border);
+  }
+  .npc-id { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 240px; }
+  .npc-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1b2c42, #0d1624);
+    border: 2px solid var(--orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: var(--orange);
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .npc-name { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: var(--orange); }
+  .npc-quote { font-size: 15px; color: var(--text); }
+
+  .wallet {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .gold-pill {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    border-radius: 6px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid var(--amber);
+    color: var(--amber);
+    font-weight: 800;
+    font-size: 16px;
+  }
+
+  /* Category Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    padding: 12px 20px;
+    background: #0d1420;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .tab {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab.active { background: var(--orange); color: #080d14; border-color: var(--orange); }
+
+  /* Product Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    padding: 20px;
+    max-height: 430px;
+    overflow-y: auto;
+  }
+  .modal.mobile .grid { grid-template-columns: 1fr; }
+
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--c-col, var(--cyan));
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: var(--c-col, var(--cyan)); }
+  .card-price { font-size: 16px; font-weight: 800; color: var(--amber); white-space: nowrap; }
+  .card-title { font-size: 16px; font-weight: 700; }
+  .card-desc { font-size: 14px; color: var(--muted); }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+  .stock { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .buy-btn {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 6px;
+    border: none;
+    background: var(--orange);
+    color: #080d14;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .buy-btn:disabled { background: #263447; color: #7e92a8; cursor: not-allowed; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>OPTION 1: <span>SHD QUARTERMASTER TERMINAL</span> (NPC Dialogue Strip + Multi-Category Grid Store)</h1>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-sm active" id="vDesk" type="button">Desktop</button>
+      <button class="btn-sm" id="vMob" type="button">Mobile</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="modal" id="modal">
+      <div class="npc-strip">
+        <div class="npc-id">
+          <div class="npc-avatar" id="npcInit">QM</div>
+          <div>
+            <div class="npc-name" id="npcName">SGT. DARMA // SHELTER QUARTERMASTER</div>
+            <div class="npc-quote" id="npcQuote">"Keep your mags topped off. Monsters past the North Gate do not forgive empty chambers."</div>
+          </div>
+        </div>
+        <div class="wallet">
+          <div class="gold-pill" id="goldLbl">420 GOLD</div>
+          <button class="btn-sm" id="closeBtn" type="button">Close [X]</button>
+        </div>
+      </div>
+
+      <div class="tabs" id="tabs"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+<script>
+  let gold = 420;
+  let activeCat = "ALL";
+  const owned = { light: 24, shells: 8, emp: 0, medkit: 1, scrap: 2, supp: 0 };
+
+  const items = [
+    { id: "light", cat: "AMMO", col: "#f59e0b", tag: "BALLISTICS", name: "+24 Light Rounds", desc: "9mm & .45 ACP reserve ammo for Pistol and SMG.", price: 35, quote: "Clean brass. Try not to waste it on shadows." },
+    { id: "shells", cat: "AMMO", col: "#f59e0b", tag: "BALLISTICS", name: "+10 Buckshot Shells", desc: "12-gauge close-quarters breach shells.", price: 45, quote: "Stops a Stalker Hound dead in its tracks." },
+    { id: "supp", cat: "AMMO", col: "#38bdf8", tag: "ATTACHMENT", name: "Improvised Suppressor", desc: "Refills 12 quiet shots for Pistol/SMG stealth runs.", price: 70, quote: "Keeps the pack off your back when looting." },
+    { id: "emp", cat: "GADGET", col: "#38bdf8", tag: "ORDNANCE", name: "+1 Stormburst EMP Bomb", desc: "Electromagnetic blast that stuns monsters and strips armor.", price: 85, quote: "Saved my squad from a Behemoth last week." },
+    { id: "acid", cat: "GADGET", col: "#22c55e", tag: "ORDNANCE", name: "+1 Volatile Acid Vial", desc: "Corrosive splash that softens tough monster plates.", price: 45, quote: "Do not drop it inside my shop, Agent." },
+    { id: "medkit", cat: "MEDICAL", col: "#22c55e", tag: "TRAUMA CARE", name: "+1 Field Medkit & Splint", desc: "Emergency trauma pack to heal limbs in the field.", price: 55, quote: "Patch up before the bleeding slows you down." },
+    { id: "surgery", cat: "MEDICAL", col: "#22c55e", tag: "SERVICE", name: "Full Limb Surgery", desc: "Instant full vitality, stop bleeding, and repair all limbs.", price: 50, quote: "Sit still. This will sting for a second." },
+    { id: "scrap", cat: "MARKET", col: "#ff7a1a", tag: "EMERGENCY SUPPLY", name: "Emergency Scrap Bundle", desc: "+2 Scrap Receiver & +1 Tempered Spring for quick crafting.", price: 90, quote: "Expensive? Go scavenge Ring 1 if you want it free." },
+    { id: "amnesty", cat: "MARKET", col: "#ff7a1a", tag: "WARDEN SERVICE", name: "Clear Wanted Bounty", desc: "Pay Warden amnesty to clear Wanted status and bounty.", price: 120, quote: "Your slate is clean. Stay out of trouble." }
+  ];
+
+  const cats = ["ALL", "AMMO", "GADGET", "MEDICAL", "MARKET"];
+  const catNames = { ALL: "All Stock", AMMO: "Ammo & Mods", GADGET: "Gadgets & EMP", MEDICAL: "Medical & Clinic", MARKET: "Scrap & Services" };
+
+  function render() {
+    document.getElementById("goldLbl").textContent = gold + " GOLD";
+    const tabsEl = document.getElementById("tabs");
+    tabsEl.innerHTML = "";
+    cats.forEach(c => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tab" + (c === activeCat ? " active" : "");
+      b.textContent = catNames[c];
+      b.onclick = () => { activeCat = c; render(); };
+      tabsEl.appendChild(b);
+    });
+
+    const grid = document.getElementById("grid");
+    grid.innerHTML = "";
+    items.filter(x => activeCat === "ALL" || x.cat === activeCat).forEach(it => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.style.setProperty("--c-col", it.col);
+      const canBuy = gold >= it.price;
+      card.innerHTML = `
+        <div>
+          <div class="card-top"><span class="card-tag">${it.tag}</span><span class="card-price">${it.price} G</span></div>
+          <div class="card-title">${it.name}</div>
+          <div class="card-desc">${it.desc}</div>
+        </div>
+        <div class="card-foot">
+          <span class="stock">${owned[it.id] !== undefined ? "Owned: " + owned[it.id] : "Instant Service"}</span>
+          <button class="buy-btn" type="button" ${canBuy ? "" : "disabled"}>${canBuy ? "BUY" : "LOW GOLD"}</button>
+        </div>
+      `;
+      card.querySelector(".buy-btn").onclick = () => {
+        if (gold < it.price) return;
+        gold -= it.price;
+        if (owned[it.id] !== undefined) owned[it.id]++;
+        document.getElementById("npcQuote").textContent = '"' + it.quote + '"';
+        render();
+      };
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById("vDesk").onclick = () => {
+    document.getElementById("modal").classList.remove("mobile");
+    document.getElementById("vDesk").classList.add("active");
+    document.getElementById("vMob").classList.remove("active");
+  };
+  document.getElementById("vMob").onclick = () => {
+    document.getElementById("modal").classList.add("mobile");
+    document.getElementById("vMob").classList.add("active");
+    document.getElementById("vDesk").classList.remove("active");
+  };
+  document.getElementById("closeBtn").onclick = () => alert("Store closed.");
+  render();
+</script>
+</body>
+</html>

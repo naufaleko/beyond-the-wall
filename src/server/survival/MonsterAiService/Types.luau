@@ -35,6 +35,43 @@ export type AiPhase =
 	| "TelegraphCharge"
 	| "Charging"
 	| "TelegraphSpit"
+	| "HoundBiteWindup"
+	| "HoundBite"
+	| "HoundGrabWindup"
+	| "HoundGrab"
+	| "HoundDrag"
+	| "HoundAcidWindup"
+	| "HoundAcidRun"
+	| "HoundRecover"
+	| "AlphaClaws"
+	| "AlphaLeapWindup"
+	| "AlphaLeap"
+	| "AlphaPin"
+	| "AlphaHowlWindup"
+	| "AlphaHowl"
+	| "AlphaRecover"
+	| "LurkerClaws"
+	| "LurkerSonarWindup"
+	| "LurkerSonar"
+	| "LurkerScreamWindup"
+	| "LurkerScream"
+	| "LurkerGrabWindup"
+	| "LurkerGrab"
+	| "LurkerHold"
+	| "LurkerRecover"
+	| "CrawlerSweep"
+	| "CrawlerCoil"
+	| "CrawlerSnap"
+	| "CrawlerRoll"
+	| "CrawlerBile"
+	| "CrawlerRecover"
+	| "BehemothGore"
+	| "BehemothStomp"
+	| "BehemothPaw"
+	| "BehemothCharge"
+	| "BehemothSkid"
+	| "BehemothCrash"
+	| "BehemothRecover"
 	| "Return"
 	| "Dead"
 
@@ -82,6 +119,8 @@ export type MonsterSlot = {
 	NextShriekAt: number,
 	NextTailLashAt: number,
 	Enraged: boolean,
+	FrenzyUntil: number?,
+	HeardUntil: number?,
 	LungeDir: Vector3,
 	FallRagdollUntil: number,
 	PendingFallDamage: number,
@@ -125,6 +164,15 @@ export type AcidProjectile = {
 	BleedRate: number,
 	SplashRadius: number,
 	ExpiresAt: number,
+	PoolSec: number?,
+	OnLanded: ((Vector3) -> ())?,
+}
+
+export type AcidGlobOptions = {
+	Speed: number,
+	SplashRadius: number,
+	PoolSec: number,
+	OnLanded: (Vector3) -> (),
 }
 
 export type BlisterNode = {

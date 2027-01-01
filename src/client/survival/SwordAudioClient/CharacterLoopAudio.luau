@@ -119,18 +119,20 @@ local function playTrackedCharSound(
 	if not anchor then
 		return
 	end
-	local sound = AudioPool.createOrCloneSound(soundId)
-	sound.Volume = volume
-	sound.PlaybackSpeed = math.clamp(pitch, 0.4, 2.2)
+	local resolvedId, resolvedVol, resolvedPitch, resolvedSeek =
+		AudioPool.resolvePlayback(soundId, volume, pitch, timePosition)
+	local myTok = session.Token
+	local sound = AudioPool.createOrCloneSound(resolvedId)
+	sound.Volume = resolvedVol
+	sound.PlaybackSpeed = resolvedPitch
 	sound.RollOffMode = Enum.RollOffMode.InverseTapered
 	sound.RollOffMinDistance = rollOff.Min
 	sound.RollOffMaxDistance = rollOff.Max
 	sound.SoundGroup = AudioPool.GetBus(busName)
 	sound.Parent = anchor
-	if timePosition > 0.0 then
-		sound.TimePosition = timePosition
-	end
-	sound:Play()
+	AudioPool.seekAndPlayPooledSound(sound, function()
+		return session.Token
+	end, myTok, resolvedSeek)
 	table.insert(session.ActiveInstances, sound)
 	Debris:AddItem(sound, maxDurationSec)
 end

@@ -227,7 +227,9 @@ local function resolveAttackImpact(attacker: FighterState, atk: ActiveDuelAttack
 		or targetLimbName == "RightUpperArm"
 		or targetLimbName == "RightLowerArm"
 	local armTraumaMult = if isArmLimb then dmgCfg.DuelArmTraumaMult else 1.0
-	local strMult = if attacker.Player and attacker.Player.Parent then MasteryService.GetBonuses(attacker.Player).MeleeDamageMult else 1.0
+	local atkBonuses = if attacker.Player and attacker.Player.Parent then MasteryService.GetBonuses(attacker.Player) else nil
+	local strMult = if atkBonuses then atkBonuses.MeleeDamageMult else 1.0
+	local heavyMult = if atk.IsHeavy and atkBonuses then atkBonuses.HeavyAttackDamageMult else 1.0
 	local limbDamage = (if atk.IsHeavy then dmgCfg.HeavyLimbDamage else dmgCfg.LightLimbDamage)
 		* counterMult
 		* comboMult
@@ -235,12 +237,14 @@ local function resolveAttackImpact(attacker: FighterState, atk: ActiveDuelAttack
 		* weakMult
 		* armTraumaMult
 		* strMult
+		* heavyMult
 	local vitDamage = (if atk.IsHeavy then dmgCfg.HeavyVitalityDamage else dmgCfg.LightVitalityDamage)
 		* counterMult
 		* comboMult
 		* spamMult
 		* weakMult
 		* strMult
+		* heavyMult
 	local bleedRate = (if atk.IsHeavy then dmgCfg.HeavyBleedRate else dmgCfg.LightBleedRate) * comboMult * spamMult
 
 	local wasDying = targetChar:GetAttribute(LimbConfig.IsMortallyDyingAttribute) == true
@@ -265,7 +269,7 @@ local function resolveAttackImpact(attacker: FighterState, atk: ActiveDuelAttack
 		local pushPart = if comboCount >= 3 and targetTorsoInst and targetTorsoInst:IsA("BasePart")
 			then targetTorsoInst
 			else limbInst
-		local massScale = if comboCount >= 3 then 16.0 elseif atk.IsHeavy then 18.0 else 12.0
+		local massScale = if comboCount >= 3 then 16.0 elseif atk.IsHeavy then (if atkBonuses and atkBonuses.BpStrMicroStumble then 24.0 else 18.0) else 12.0
 		pushPart:ApplyImpulse(shoveDir * (pushPart.Mass * massScale))
 	end
 	if comboCount >= 3 then

@@ -261,6 +261,9 @@ function View.Armor(container: GuiObject, bag: any, slotId: any, remotes: any, h
 			local matId = def.CraftMaterialId or ""
 			local mat = Config.GetMaterialDef(matId)
 			note ..= string.format("\nNeeds %d/%d %s", bag.MonsterLoot[matId] or 0, def.CraftMaterialCount or 1, if mat then mat.DisplayName else matId)
+			if mat and mat.OriginHint and mat.OriginHint ~= "" then
+				note ..= "\nWhere to get: " .. mat.OriginHint
+			end
 		end
 		if not equipped then
 			table.insert(actions, { Key = Enum.KeyCode.F, Label = if owned then "EQUIP" else "CRAFT", Run = function()

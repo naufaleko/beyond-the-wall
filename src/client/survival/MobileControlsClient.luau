@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WeaponConfig = require(Shared:WaitForChild("WeaponConfig"))
+local SpecialWeaponsConfig = require(Shared:WaitForChild("WeaponsController"):WaitForChild("Config"))
 local SurvivalShared = Shared:WaitForChild("survival")
 local DuelConfig = require(SurvivalShared:WaitForChild("DuelConfig"))
 local MeleeConfig = require(SurvivalShared:WaitForChild("MeleeConfig"))
@@ -16,6 +17,7 @@ local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
 local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
+local DuelGyroController = require(script.Parent:WaitForChild("DuelGyroController"))
 
 type GuardDirection = DuelConfig.GuardDirection
 
@@ -53,36 +55,219 @@ local localPlayer = Players.LocalPlayer
 local ATTR = SurvivalTypes.Attributes
 
 local COLOR_BG = ShdUiTheme.Colors.Obsidian
+local COLOR_PRIMARY_BG = Color3.fromRGB(14, 12, 10)
 local COLOR_SURFACE = ShdUiTheme.Colors.Surface
 local COLOR_TEXT = ShdUiTheme.Colors.TextPrimary
+local COLOR_SUBTEXT = ShdUiTheme.Colors.TextSecondary
 local COLOR_ACCENT = ShdUiTheme.Colors.SignalOrange
 local COLOR_ACCENT_INK = ShdUiTheme.Colors.OrangeInk
 local COLOR_PARRY = Color3.fromRGB(255, 244, 204)
-local COLOR_BORDER = ShdUiTheme.Colors.Hairline
+local COLOR_BORDER = ShdUiTheme.Colors.HairlineBright
 
 -- Positions live in ui/MobileHudLayout; only behaviour tuning stays here
 local STANCE_HOLD_SEC = 0.28
+
+type RoundBtnVisual = {
+	IconParts: { Frame },
+	IconStrokes: { UIStroke },
+	SubLabel: TextLabel,
+	InnerStroke: UIStroke?,
+}
+
+local buttonVisuals: { [TextButton]: RoundBtnVisual } = setmetatable({}, { __mode = "k" }) :: any
+
+local function addIconBar(
+	parent: Instance,
+	px: number,
+	py: number,
+	w: number,
+	h: number,
+	rot: number,
+	color: Color3,
+	parts: { Frame }
+): Frame
+	local f = Instance.new("Frame")
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = UDim2.fromOffset(px, py)
+	f.Size = UDim2.fromOffset(w, h)
+	f.Rotation = rot
+	f.BackgroundColor3 = color
+	f.BorderSizePixel = 0
+	f.ZIndex = 6
+	f.Parent = parent
+	table.insert(parts, f)
+	return f
+end
+
+local function addIconRing(
+	parent: Instance,
+	px: number,
+	py: number,
+	diam: number,
+	thick: number,
+	color: Color3,
+	strokes: { UIStroke }
+): Frame
+	local f = Instance.new("Frame")
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = UDim2.fromOffset(px, py)
+	f.Size = UDim2.fromOffset(diam, diam)
+	f.BackgroundTransparency = 1
+	f.BorderSizePixel = 0
+	f.ZIndex = 6
+	f.Parent = parent
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(1, 0)
+	c.Parent = f
+	local s = Instance.new("UIStroke")
+	s.Thickness = thick
+	s.Color = color
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = f
+	table.insert(strokes, s)
+	return f
+end
+
+local function buildBoldButtonIcon(parent: Instance, kind: string, color: Color3, large: boolean): ({ Frame }, { UIStroke })
+	local parts: { Frame } = {}
+	local strokes: { UIStroke } = {}
+	local sz = if large then 24 else 18
+	local box = Instance.new("Frame")
+	box.Name = "IconBox"
+	box.AnchorPoint = Vector2.new(0.5, 0.5)
+	box.Position = UDim2.new(0.5, 0, if large then 0.39 else 0.37, 0)
+	box.Size = UDim2.fromOffset(sz, sz)
+	box.BackgroundTransparency = 1
+	box.ZIndex = 6
+	box.Parent = parent
+
+	local cx = sz * 0.5
+	local cy = sz * 0.5
+	if kind == "Atk" then
+		-- Bold diagonal blade + crossguard
+		addIconBar(box, cx + 1, cy - 1, 4, sz - 2, 42, color, parts)
+		addIconBar(box, cx - 4, cy + 4, 11, 3, 42, color, parts)
+	elseif kind == "Fire" then
+		-- Bold tactical reticle
+		addIconRing(box, cx, cy, sz - 8, 2.5, color, strokes)
+		addIconBar(box, cx, cy, 4, 4, 45, color, parts)
+		addIconBar(box, cx, 2, 2.5, 5, 0, color, parts)
+		addIconBar(box, cx, sz - 2, 2.5, 5, 0, color, parts)
+		addIconBar(box, 2, cy, 5, 2.5, 0, color, parts)
+		addIconBar(box, sz - 2, cy, 5, 2.5, 0, color, parts)
+	elseif kind == "Skill" or kind == "Heavy" then
+		-- Bold diamond flare / strike emblem
+		addIconBar(box, cx, cy, 9, 9, 45, color, parts)
+		addIconBar(box, cx, cy, sz - 2, 2.5, 0, color, parts)
+		addIconBar(box, cx, cy, 2.5, sz - 2, 0, color, parts)
+	elseif kind == "Dodge" then
+		-- Bold double right chevrons (>>)
+		addIconBar(box, cx - 3, cy - 3, 8, 2.5, 40, color, parts)
+		addIconBar(box, cx - 3, cy + 3, 8, 2.5, -40, color, parts)
+		addIconBar(box, cx + 4, cy - 3, 8, 2.5, 40, color, parts)
+		addIconBar(box, cx + 4, cy + 3, 8, 2.5, -40, color, parts)
+	elseif kind == "Lock" or kind == "Ads" or kind == "Steady" then
+		-- Bold target lock ring + ticks
+		addIconRing(box, cx, cy, 11, 2.2, color, strokes)
+		addIconBar(box, cx, 1.5, 2.2, 4, 0, color, parts)
+		addIconBar(box, cx, sz - 1.5, 2.2, 4, 0, color, parts)
+		addIconBar(box, 1.5, cy, 4, 2.2, 0, color, parts)
+		addIconBar(box, sz - 1.5, cy, 4, 2.2, 0, color, parts)
+	elseif kind == "Unlock" or kind == "Cancel" then
+		-- Bold crisp X
+		addIconBar(box, cx, cy, sz - 4, 2.8, 45, color, parts)
+		addIconBar(box, cx, cy, sz - 4, 2.8, -45, color, parts)
+	elseif kind == "Parry" then
+		-- Bold tactical shield chevron
+		addIconRing(box, cx, cy, 13, 2.4, color, strokes)
+		addIconBar(box, cx, cy, 6, 6, 45, color, parts)
+	elseif kind == "Reload" then
+		-- Bold reload ring + tick
+		addIconRing(box, cx, cy, 12, 2.4, color, strokes)
+		addIconBar(box, cx + 5, cy - 3, 5, 2.4, 35, color, parts)
+		addIconBar(box, cx + 5, cy - 3, 2.4, 5, 35, color, parts)
+	elseif kind == "Throw" then
+		-- Bold throw orb + arc
+		addIconBar(box, cx, cy + 2, 9, 9, 45, color, parts)
+		addIconBar(box, cx + 5, cy - 6, 8, 2.5, -35, color, parts)
+	elseif kind == "Scan" then
+		-- Bold diamond pulse
+		addIconRing(box, cx, cy, 13, 2.0, color, strokes)
+		addIconBar(box, cx, cy, 5, 5, 45, color, parts)
+	elseif kind == "Gyro" then
+		-- Bold tilt horizon ring + bar
+		addIconRing(box, cx, cy, 12, 2.2, color, strokes)
+		addIconBar(box, cx, cy, sz - 2, 2.4, -22, color, parts)
+	else
+		-- Stance / default bold chevron bar
+		addIconBar(box, cx, cy - 2, 12, 3, 0, color, parts)
+		addIconBar(box, cx, cy + 4, 8, 2.5, 0, color, parts)
+	end
+	return parts, strokes
+end
+
+local function setRoundButtonVisual(
+	btn: TextButton,
+	stroke: UIStroke,
+	subText: string?,
+	iconColor: Color3,
+	strokeColor: Color3,
+	strokeThickness: number?,
+	strokeTransparency: number?,
+	bgColor: Color3?,
+	bgTransparency: number?
+)
+	local vis = buttonVisuals[btn]
+	if vis then
+		if subText ~= nil then
+			vis.SubLabel.Text = subText
+		end
+		vis.SubLabel.TextColor3 = iconColor
+		for _, p in vis.IconParts do
+			p.BackgroundColor3 = iconColor
+		end
+		for _, s in vis.IconStrokes do
+			s.Color = iconColor
+		end
+		if vis.InnerStroke then
+			vis.InnerStroke.Color = strokeColor
+		end
+	elseif subText ~= nil then
+		btn.Text = subText
+	end
+	stroke.Color = strokeColor
+	if strokeThickness ~= nil then
+		stroke.Thickness = strokeThickness
+	end
+	if strokeTransparency ~= nil then
+		stroke.Transparency = strokeTransparency
+	end
+	if bgColor ~= nil then
+		btn.BackgroundColor3 = bgColor
+	end
+	if bgTransparency ~= nil then
+		btn.BackgroundTransparency = bgTransparency
+	end
+end
 
 local function makeRoundButton(
 	parent: Instance,
 	name: string,
 	label: string,
 	slot: string?,
-	primary: boolean
+	primary: boolean,
+	iconKind: string?
 ): (TextButton, UIStroke)
 	local btn = Instance.new("TextButton")
 	btn.Name = name
 	if slot then
 		MobileHudLayout.PlaceThumb(btn, slot)
 	end
-	btn.BackgroundColor3 = if primary then COLOR_ACCENT else COLOR_BG
-	btn.BackgroundTransparency = if primary then 0.04 else 0.14
-	btn.TextColor3 = if primary then COLOR_ACCENT_INK else COLOR_TEXT
-	btn.Font = ShdUiTheme.Fonts.Heavy
-	btn.TextSize = if primary then 13 else 11
-	btn.TextWrapped = true
-	btn.Text = label
-	btn.AutoButtonColor = true
+	btn.BackgroundColor3 = if primary then COLOR_PRIMARY_BG else COLOR_BG
+	btn.BackgroundTransparency = if primary then 0.22 else 0.34
+	btn.BorderSizePixel = 0
+	btn.Text = ""
+	btn.AutoButtonColor = false
 	btn.ZIndex = 5
 	btn.Parent = parent
 
@@ -93,7 +278,56 @@ local function makeRoundButton(
 	local stroke = Instance.new("UIStroke")
 	stroke.Thickness = if primary then 1.8 else 1.2
 	stroke.Color = if primary then COLOR_ACCENT else COLOR_BORDER
+	stroke.Transparency = if primary then 0.08 else 0.56
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.Parent = btn
+
+	local innerStroke: UIStroke? = nil
+	if primary then
+		local inner = Instance.new("Frame")
+		inner.Name = "InnerRing"
+		inner.AnchorPoint = Vector2.new(0.5, 0.5)
+		inner.Position = UDim2.fromScale(0.5, 0.5)
+		inner.Size = UDim2.new(1, -8, 1, -8)
+		inner.BackgroundTransparency = 1
+		inner.ZIndex = 5
+		inner.Parent = btn
+		local ic = Instance.new("UICorner")
+		ic.CornerRadius = UDim.new(1, 0)
+		ic.Parent = inner
+		local is = Instance.new("UIStroke")
+		is.Thickness = 1.0
+		is.Color = COLOR_ACCENT
+		is.Transparency = 0.62
+		is.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		is.Parent = inner
+		innerStroke = is
+	end
+
+	local iconCol = if primary then COLOR_ACCENT else COLOR_TEXT
+	local iconParts, iconStrokes = buildBoldButtonIcon(btn, iconKind or "Atk", iconCol, primary)
+
+	local subLbl = Instance.new("TextLabel")
+	subLbl.Name = "SubLabel"
+	subLbl.AnchorPoint = Vector2.new(0.5, 1)
+	subLbl.Position = UDim2.new(0.5, 0, 1, if primary then -6 else -5)
+	subLbl.Size = UDim2.new(1, -6, 0, 11)
+	subLbl.BackgroundTransparency = 1
+	subLbl.Font = ShdUiTheme.Fonts.Body
+	subLbl.TextSize = if primary then 9 else 8
+	subLbl.TextColor3 = if primary then COLOR_ACCENT else COLOR_SUBTEXT
+	subLbl.Text = label
+	subLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	subLbl.ZIndex = 6
+	ShdUiTheme.StyleHoloText(subLbl, 0.72)
+	subLbl.Parent = btn
+
+	buttonVisuals[btn] = {
+		IconParts = iconParts,
+		IconStrokes = iconStrokes,
+		SubLabel = subLbl,
+		InnerStroke = innerStroke,
+	}
 
 	return btn, stroke
 end
@@ -116,8 +350,10 @@ local function buildMiniGuardWheel(
 	corner.Parent = wheel
 
 	local outerStroke = Instance.new("UIStroke")
-	outerStroke.Thickness = 2.0
+	outerStroke.Thickness = 1.4
 	outerStroke.Color = COLOR_BORDER
+	outerStroke.Transparency = 0.52
+	outerStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	outerStroke.Parent = wheel
 
 	local sectorDefs: { { Dir: GuardDirection, Label: string, Pos: UDim2 } } = {
@@ -149,8 +385,10 @@ local function buildMiniGuardWheel(
 		c.Parent = b
 
 		local s = Instance.new("UIStroke")
-		s.Thickness = 1.2
+		s.Thickness = 1.1
 		s.Color = COLOR_BORDER
+		s.Transparency = 0.45
+		s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		s.Parent = b
 
 		b.Activated:Connect(function()
@@ -237,6 +475,10 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 	end
 
 	local function setMobileSprintActive(active: boolean)
+		local char = localPlayer.Character
+		if char and (char:GetAttribute("MobileSprintRequested") == true) ~= active then
+			char:SetAttribute("MobileSprintRequested", active)
+		end
 		if mobileSprinting == active then
 			return
 		end
@@ -249,7 +491,7 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 		end
 	end
 
-	-- 1. Melee Unlocked (Free-Flow) Cluster
+	-- 1. Melee Unlocked (Free-Flow & Special Melee) Cluster
 	local meleeFreeFrame = Instance.new("Frame")
 	meleeFreeFrame.Name = "MeleeFreeFlowCluster"
 	meleeFreeFrame.Size = UDim2.fromScale(1, 1)
@@ -257,18 +499,56 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 	meleeFreeFrame.Visible = false
 	meleeFreeFrame.Parent = gui
 
-	local ffLightBtn = makeRoundButton(meleeFreeFrame, "FreeFlowLight", "ATK", "Primary", true)
-	local ffHeavyBtn = makeRoundButton(meleeFreeFrame, "FreeFlowHeavy", "HEAVY", "Secondary", false)
-	local ffLockBtn = makeRoundButton(meleeFreeFrame, "FreeFlowLockOn", "LOCK", "Reload", false)
-	local ffDodgeBtn = makeRoundButton(meleeFreeFrame, "FreeFlowDodge", "DODGE", "Dodge", false)
+	local ffLightBtn = makeRoundButton(meleeFreeFrame, "FreeFlowLight", "ATK", "Primary", true, "Atk")
+	local ffHeavyBtn, ffHeavyStroke = makeRoundButton(meleeFreeFrame, "FreeFlowHeavy", "HEAVY", "Secondary", false, "Skill")
+	local ffLockBtn = makeRoundButton(meleeFreeFrame, "FreeFlowLockOn", "LOCK", "Reload", false, "Lock")
+	local ffDodgeBtn = makeRoundButton(meleeFreeFrame, "FreeFlowDodge", "DODGE", "Dodge", false, "Dodge")
+
+	local holdingSpecialMeleeLocal = false
+	local specialSkillTouch: InputObject? = nil
+
+	local function fireSpecialWeaponInput(action: string)
+		local existing = localPlayer:FindFirstChild("ShdSpecialWeaponInput")
+		if existing and existing:IsA("BindableEvent") then
+			existing:Fire(action)
+			return
+		end
+		local created = Instance.new("BindableEvent")
+		created.Name = "ShdSpecialWeaponInput"
+		created.Parent = localPlayer
+		created:Fire(action)
+	end
 
 	ffLightBtn.Activated:Connect(function()
 		setMobileSprintActive(false)
-		callbacks.OnFreeFlowLight()
+		if holdingSpecialMeleeLocal then
+			fireSpecialWeaponInput("PrimaryAttack")
+		else
+			callbacks.OnFreeFlowLight()
+		end
 	end)
 	ffHeavyBtn.Activated:Connect(function()
+		if holdingSpecialMeleeLocal then
+			return
+		end
 		setMobileSprintActive(false)
 		callbacks.OnFreeFlowHeavy()
+	end)
+	ffHeavyBtn.InputBegan:Connect(function(input: InputObject)
+		if not holdingSpecialMeleeLocal then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			specialSkillTouch = input
+			setMobileSprintActive(false)
+			fireSpecialWeaponInput("SkillPress")
+		end
+	end)
+	ffHeavyBtn.InputEnded:Connect(function(input: InputObject)
+		if input == specialSkillTouch then
+			specialSkillTouch = nil
+			fireSpecialWeaponInput("SkillRelease")
+		end
 	end)
 	ffLockBtn.Activated:Connect(function()
 		setMobileSprintActive(false)
@@ -289,26 +569,39 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 	duelFrame.Visible = false
 	duelFrame.Parent = gui
 
-	local _wheel, wheelBtns, wheelStrokes = buildMiniGuardWheel(duelFrame, callbacks.OnDuelSetGuard)
-	local duelParryBtn, duelParryStroke = makeRoundButton(duelFrame, "DuelParryHeavy", "PARRY\nHVY", "Secondary", false)
-	local duelLightBtn, duelLightStroke = makeRoundButton(duelFrame, "DuelLight", "ATK", "Primary", true)
-	local duelDodgeBtn = makeRoundButton(duelFrame, "DuelDodge", "DODGE", "Dodge", false)
-	local duelUnlockBtn = makeRoundButton(duelFrame, "DuelUnlock", "FREE", "Reload", false)
+	local wheel, wheelBtns, wheelStrokes = buildMiniGuardWheel(duelFrame, callbacks.OnDuelSetGuard)
+	local duelGyro = DuelGyroController.new(callbacks.OnDuelSetGuard)
+	local duelGyroBtn, duelGyroStroke = makeRoundButton(duelFrame, "DuelGyroToggle", "GYRO", "Steady", false, "Gyro")
+	local duelParryBtn, duelParryStroke = makeRoundButton(duelFrame, "DuelParryHeavy", "PARRY", "Secondary", false, "Parry")
+	local duelLightBtn, duelLightStroke = makeRoundButton(duelFrame, "DuelLight", "ATK", "Primary", true, "Atk")
+	local duelDodgeBtn, duelDodgeStroke = makeRoundButton(duelFrame, "DuelDodge", "DODGE", "Dodge", false, "Dodge")
+	local duelUnlockBtn = makeRoundButton(duelFrame, "DuelUnlock", "FREE", "Reload", false, "Unlock")
 
+	duelGyroBtn.Activated:Connect(function()
+		setMobileSprintActive(false)
+		duelGyro:NotifyTapImpulse()
+		if duelGyro:IsSupported() then
+			duelGyro:SetEnabled(not duelGyro:IsEnabled())
+		end
+	end)
 	duelParryBtn.Activated:Connect(function()
 		setMobileSprintActive(false)
+		duelGyro:NotifyTapImpulse()
 		callbacks.OnDuelHeavyOrParry()
 	end)
 	duelLightBtn.Activated:Connect(function()
 		setMobileSprintActive(false)
+		duelGyro:NotifyTapImpulse()
 		callbacks.OnDuelLight()
 	end)
 	duelDodgeBtn.Activated:Connect(function()
 		setMobileSprintActive(false)
+		duelGyro:NotifyTapImpulse()
 		callbacks.OnDuelDodge()
 	end)
 	duelUnlockBtn.Activated:Connect(function()
 		setMobileSprintActive(false)
+		duelGyro:NotifyTapImpulse()
 		callbacks.OnDuelToggleLock()
 	end)
 
@@ -328,11 +621,11 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 	lookPad.ZIndex = 1
 	lookPad.Parent = gunFrame
 
-	local gunFireBtn = makeRoundButton(gunFrame, "GunFire", "FIRE", "Primary", true)
-	local gunAdsBtn, gunAdsStroke = makeRoundButton(gunFrame, "GunAds", "ADS", "Secondary", false)
-	local gunReloadBtn = makeRoundButton(gunFrame, "GunReload", "RLD", "Reload", false)
-	local gunDodgeBtn = makeRoundButton(gunFrame, "GunQuickDodge", "DODGE", "Dodge", false)
-	local gunSteadyBtn, gunSteadyStroke = makeRoundButton(gunFrame, "GunScopeSteady", "STEADY", "Steady", false)
+	local gunFireBtn = makeRoundButton(gunFrame, "GunFire", "FIRE", "Primary", true, "Fire")
+	local gunAdsBtn, gunAdsStroke = makeRoundButton(gunFrame, "GunAds", "ADS", "Secondary", false, "Ads")
+	local gunReloadBtn, gunReloadStroke = makeRoundButton(gunFrame, "GunReload", "RLD", "Reload", false, "Reload")
+	local gunDodgeBtn = makeRoundButton(gunFrame, "GunQuickDodge", "DODGE", "Dodge", false, "Dodge")
+	local gunSteadyBtn, gunSteadyStroke = makeRoundButton(gunFrame, "GunScopeSteady", "STEADY", "Steady", false, "Steady")
 	gunSteadyBtn.Visible = false
 
 	local steadyTouch: InputObject? = nil
@@ -342,9 +635,17 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 		if (localPlayer:GetAttribute("MobileHoldBreath") == true) ~= active then
 			localPlayer:SetAttribute("MobileHoldBreath", active)
 		end
-		gunSteadyBtn.BackgroundColor3 = if active then COLOR_ACCENT else COLOR_BG
-		gunSteadyBtn.TextColor3 = if active then COLOR_ACCENT_INK else COLOR_TEXT
-		gunSteadyStroke.Color = if active then COLOR_PARRY else COLOR_BORDER
+		setRoundButtonVisual(
+			gunSteadyBtn,
+			gunSteadyStroke,
+			nil,
+			if active then COLOR_ACCENT else COLOR_TEXT,
+			if active then COLOR_ACCENT else COLOR_BORDER,
+			if active then 1.6 else 1.2,
+			if active then 0.12 else 0.56,
+			if active then COLOR_PRIMARY_BG else COLOR_BG,
+			if active then 0.22 else 0.34
+		)
 	end
 
 	gunSteadyBtn.InputBegan:Connect(function(input: InputObject)
@@ -427,11 +728,11 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 	end)
 
 	-- PUBG-style Mobile THROW override button (replaces Primary FIRE/ATK button while throwable is armed)
-	local mobileThrowBtn, mobileThrowStroke = makeRoundButton(gui, "MobileThrowPrimary", "THROW", "Primary", true)
+	local mobileThrowBtn, mobileThrowStroke = makeRoundButton(gui, "MobileThrowPrimary", "THROW", "Primary", true, "Throw")
 	mobileThrowBtn.ZIndex = 14
 	mobileThrowBtn.Visible = false
 
-	local mobileThrowCancelBtn = makeRoundButton(gui, "MobileThrowCancel", "CANCEL", "Secondary", false)
+	local mobileThrowCancelBtn = makeRoundButton(gui, "MobileThrowCancel", "CANCEL", "Secondary", false, "Cancel")
 	mobileThrowCancelBtn.ZIndex = 14
 	mobileThrowCancelBtn.Visible = false
 
@@ -485,9 +786,17 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 		setMobileSprintActive(false)
 		local active = callbacks.OnGunToggleAds()
 		adsActiveLocal = active
-		gunAdsBtn.BackgroundColor3 = if active then COLOR_ACCENT else COLOR_BG
-		gunAdsBtn.TextColor3 = if active then COLOR_ACCENT_INK else COLOR_TEXT
-		gunAdsStroke.Color = if active then COLOR_PARRY else COLOR_BORDER
+		setRoundButtonVisual(
+			gunAdsBtn,
+			gunAdsStroke,
+			nil,
+			if active then COLOR_ACCENT else COLOR_TEXT,
+			if active then COLOR_ACCENT else COLOR_BORDER,
+			if active then 1.6 else 1.2,
+			if active then 0.12 else 0.56,
+			if active then COLOR_PRIMARY_BG else COLOR_BG,
+			if active then 0.22 else 0.34
+		)
 	end)
 	gunReloadBtn.Activated:Connect(function()
 		setMobileSprintActive(false)
@@ -495,7 +804,7 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 	end)
 
 	-- 4. Always-accessible Monster Focus Scan & Unarmed Dodge buttons outside SafeShelter (>= 44px tap targets)
-	local scanBtn, scanStroke = makeRoundButton(gui, "MonsterFocusScanBtn", "SCAN", nil, false)
+	local scanBtn, scanStroke = makeRoundButton(gui, "MonsterFocusScanBtn", "SCAN", nil, false, "Scan")
 	MobileHudLayout.PlaceTopRight(scanBtn, "Scan", ShdUiTheme.GetSafeTopInsetY())
 	scanBtn.Visible = false
 	scanBtn.Activated:Connect(function()
@@ -519,58 +828,14 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 		"UnarmedQuickDodgeBtn",
 		"DODGE",
 		"Dodge",
-		false
+		false,
+		"Dodge"
 	)
 	unarmedDodgeBtn.Visible = false
 
-	local stanceBtn = Instance.new("TextButton")
-	stanceBtn.Name = "MobileStanceBtn"
-	MobileHudLayout.PlaceThumb(stanceBtn, "Stance")
-	stanceBtn.BackgroundColor3 = COLOR_BG
-	stanceBtn.BackgroundTransparency = 0.14
-	stanceBtn.BorderSizePixel = 0
-	stanceBtn.Text = ""
-	stanceBtn.AutoButtonColor = false
+	local stanceBtn, stanceStroke = makeRoundButton(gui, "MobileStanceBtn", "STANCE", "Stance", false, "Stance")
 	stanceBtn.ClipsDescendants = true
 	stanceBtn.Visible = false
-	stanceBtn.ZIndex = 5
-	stanceBtn.Parent = gui
-
-	local stanceCorner = Instance.new("UICorner")
-	stanceCorner.CornerRadius = UDim.new(1, 0)
-	stanceCorner.Parent = stanceBtn
-
-	local stanceStroke = Instance.new("UIStroke")
-	stanceStroke.Thickness = 1.3
-	stanceStroke.Color = COLOR_BORDER
-	stanceStroke.Transparency = 0.2
-	stanceStroke.Parent = stanceBtn
-
-	local stanceMainLbl = Instance.new("TextLabel")
-	stanceMainLbl.Name = "MainLabel"
-	stanceMainLbl.AnchorPoint = Vector2.new(0.5, 0.5)
-	stanceMainLbl.Position = UDim2.new(0.5, 0, 0.42, 0)
-	stanceMainLbl.Size = UDim2.new(1, -6, 0, 14)
-	stanceMainLbl.BackgroundTransparency = 1
-	stanceMainLbl.Font = ShdUiTheme.Fonts.Heavy
-	stanceMainLbl.TextSize = 9
-	stanceMainLbl.TextColor3 = COLOR_TEXT
-	stanceMainLbl.Text = "STANCE"
-	stanceMainLbl.ZIndex = 6
-	stanceMainLbl.Parent = stanceBtn
-
-	local stanceSubLbl = Instance.new("TextLabel")
-	stanceSubLbl.Name = "SubLabel"
-	stanceSubLbl.AnchorPoint = Vector2.new(0.5, 0.5)
-	stanceSubLbl.Position = UDim2.new(0.5, 0, 0.68, 0)
-	stanceSubLbl.Size = UDim2.new(1, -6, 0, 10)
-	stanceSubLbl.BackgroundTransparency = 1
-	stanceSubLbl.Font = ShdUiTheme.Fonts.Mono
-	stanceSubLbl.TextSize = 7
-	stanceSubLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
-	stanceSubLbl.Text = "HOLD:PRN"
-	stanceSubLbl.ZIndex = 6
-	stanceSubLbl.Parent = stanceBtn
 
 	local stanceHoldFill = Instance.new("Frame")
 	stanceHoldFill.Name = "HoldProgressFill"
@@ -671,8 +936,10 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 	pillCorner.Parent = sprintPill
 
 	local pillStroke = Instance.new("UIStroke")
-	pillStroke.Thickness = 1.4
+	pillStroke.Thickness = 1.2
 	pillStroke.Color = COLOR_BORDER
+	pillStroke.Transparency = 0.45
+	pillStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	pillStroke.Parent = sprintPill
 
 	unarmedDodgeBtn.Activated:Connect(function()
@@ -763,7 +1030,7 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 	local function evaluateMoveThumbstick(pos: Vector3)
 		local cam = Workspace.CurrentCamera
 		local vp = if cam then cam.ViewportSize else Vector2.new(1280, 720)
-		local sprintThresholdPx = math.clamp(vp.Y * 0.19, 96.0, 148.0)
+		local sprintThresholdPx = math.clamp(vp.Y * 0.18, 68.0, 132.0)
 		local stickRadiusPx = resolveTouchThumbstickRadiusPx(sprintThresholdPx * 0.58)
 		local walkMaxPx = stickRadiusPx * 0.52
 		local releaseDy = -sprintThresholdPx * 0.58
@@ -874,14 +1141,75 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 				end
 			end
 
+			if mobileSprinting and (hidden or isMobileSprintBlocked()) then
+				setMobileSprintActive(false)
+				sprintGuide.Visible = false
+			end
+
 			local tool = getEquippedTool()
+			local holdingSpecialMelee = tool ~= nil and MeleeConfig.IsSpecialMeleeBlade(tool)
 			local holdingBlade = tool ~= nil and MeleeConfig.IsDuelBlade(tool)
 			local holdingGun = tool ~= nil and WeaponConfig.IsBallisticGun(tool)
 			local lockedOn = holdingBlade and callbacks.IsDuelLockedOn()
+			holdingSpecialMeleeLocal = holdingSpecialMelee and not lockedOn
+
+			if (not holdingSpecialMeleeLocal or hidden) and specialSkillTouch ~= nil then
+				specialSkillTouch = nil
+				fireSpecialWeaponInput("SkillRelease")
+			end
 
 			meleeFreeFrame.Visible = holdingBlade and not lockedOn
 			duelFrame.Visible = holdingBlade and lockedOn
 			gunFrame.Visible = holdingGun
+
+			if meleeFreeFrame.Visible then
+				if holdingSpecialMelee and tool then
+					local wId = tool:GetAttribute("WeaponId")
+					local spCfg = if typeof(wId) == "string" then SpecialWeaponsConfig.weapons[wId] else nil
+					local char = localPlayer.Character
+					local readyAt = if char then char:GetAttribute("WeaponSlamReadyAt") else nil
+					local rem = if typeof(readyAt) == "number" then readyAt - os.clock() else 0
+					if rem > 0.05 then
+						setRoundButtonVisual(
+							ffHeavyBtn,
+							ffHeavyStroke,
+							string.format("%.0fs", math.ceil(rem)),
+							ShdUiTheme.Colors.TextMuted,
+							COLOR_BORDER,
+							1.2,
+							0.62,
+							COLOR_BG,
+							0.42
+						)
+					else
+						local isHold = spCfg ~= nil and spCfg.skill ~= nil and spCfg.skill.kind == "solarWave"
+						local accent = if spCfg and spCfg.primaryColor then spCfg.primaryColor else COLOR_ACCENT
+						setRoundButtonVisual(
+							ffHeavyBtn,
+							ffHeavyStroke,
+							if isHold then "HOLD" else "SKILL",
+							accent,
+							accent,
+							1.5,
+							0.18,
+							COLOR_BG,
+							0.28
+						)
+					end
+				else
+					setRoundButtonVisual(
+						ffHeavyBtn,
+						ffHeavyStroke,
+						"HEAVY",
+						COLOR_TEXT,
+						COLOR_BORDER,
+						1.2,
+						0.56,
+						COLOR_BG,
+						0.34
+					)
+				end
+			end
 
 			if not holdingGun and fireTouch ~= nil then
 				fireTouch = nil
@@ -890,16 +1218,22 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 			end
 			if not holdingGun and adsActiveLocal then
 				adsActiveLocal = false
-				gunAdsBtn.BackgroundColor3 = COLOR_BG
-				gunAdsBtn.TextColor3 = COLOR_TEXT
-				gunAdsStroke.Color = COLOR_BORDER
+				setRoundButtonVisual(gunAdsBtn, gunAdsStroke, nil, COLOR_TEXT, COLOR_BORDER, 1.2, 0.56, COLOR_BG, 0.34)
 			elseif holdingGun then
 				local liveAds = localPlayer:GetAttribute("ShdIsAiming") == true
 				if adsActiveLocal ~= liveAds then
 					adsActiveLocal = liveAds
-					gunAdsBtn.BackgroundColor3 = if liveAds then COLOR_ACCENT else COLOR_BG
-					gunAdsBtn.TextColor3 = if liveAds then COLOR_ACCENT_INK else COLOR_TEXT
-					gunAdsStroke.Color = if liveAds then COLOR_PARRY else COLOR_BORDER
+					setRoundButtonVisual(
+						gunAdsBtn,
+						gunAdsStroke,
+						nil,
+						if liveAds then COLOR_ACCENT else COLOR_TEXT,
+						if liveAds then COLOR_ACCENT else COLOR_BORDER,
+						if liveAds then 1.6 else 1.2,
+						if liveAds then 0.12 else 0.56,
+						if liveAds then COLOR_PRIMARY_BG else COLOR_BG,
+						if liveAds then 0.22 else 0.34
+					)
 				end
 			end
 			if mobileSprinting and isMobileSprintBlocked() then
@@ -907,12 +1241,26 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 				sprintGuide.Visible = false
 			end
 
+			local gyroSupported = duelGyro:IsSupported()
+			local gyroActive = duelFrame.Visible and not hidden and gyroSupported and duelGyro:IsEnabled()
+			duelGyro:SetActive(gyroActive)
+
 			if duelFrame.Visible then
+				-- Hide manual guard wheel when gyro flick owns stance so the right thumb has more room.
+				wheel.Visible = not gyroActive
+				if not gyroSupported then
+					setRoundButtonVisual(duelGyroBtn, duelGyroStroke, "N/A", ShdUiTheme.Colors.TextMuted, COLOR_BORDER, 1.2, 0.65, COLOR_BG, 0.42)
+				elseif duelGyro:IsEnabled() then
+					setRoundButtonVisual(duelGyroBtn, duelGyroStroke, "GYRO", COLOR_ACCENT, COLOR_ACCENT, 1.6, 0.14, COLOR_PRIMARY_BG, 0.24)
+				else
+					setRoundButtonVisual(duelGyroBtn, duelGyroStroke, "OFF", COLOR_TEXT, COLOR_BORDER, 1.2, 0.56, COLOR_BG, 0.34)
+				end
+
 				local curGuard = callbacks.GetDuelGuard()
 				for _, dir in DuelConfig.Directions do
 					local isCur = (dir == curGuard)
-					wheelBtns[dir].BackgroundColor3 = if isCur then COLOR_ACCENT else COLOR_SURFACE
-					wheelBtns[dir].TextColor3 = if isCur then COLOR_ACCENT_INK else COLOR_TEXT
+					wheelBtns[dir].BackgroundColor3 = if isCur then COLOR_PRIMARY_BG else COLOR_SURFACE
+					wheelBtns[dir].TextColor3 = if isCur then COLOR_ACCENT else COLOR_TEXT
 					wheelStrokes[dir].Color = if isCur then COLOR_ACCENT else COLOR_BORDER
 				end
 
@@ -921,40 +1269,20 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 				local inParry = callbacks.IsDuelParryWindow()
 				local enemyBroken = callbacks.IsDuelEnemyBroken()
 				if guardBroken then
-					duelParryBtn.BackgroundColor3 = ShdUiTheme.Colors.CriticalBg
-					duelParryBtn.TextColor3 = ShdUiTheme.Colors.CriticalRed
-					duelParryStroke.Thickness = 2.0
-					duelParryBtn.Text = "GUARD\nBROKEN"
-					duelDodgeBtn.BackgroundColor3 = COLOR_ACCENT
-					duelDodgeBtn.TextColor3 = COLOR_ACCENT_INK
+					setRoundButtonVisual(duelParryBtn, duelParryStroke, "BROKEN", ShdUiTheme.Colors.CriticalRed, ShdUiTheme.Colors.CriticalRed, 1.6, 0.12, ShdUiTheme.Colors.CriticalBg, 0.22)
+					setRoundButtonVisual(duelDodgeBtn, duelDodgeStroke, "DODGE", COLOR_ACCENT, COLOR_ACCENT, 1.6, 0.12, COLOR_PRIMARY_BG, 0.22)
 				elseif inParry then
-					duelParryBtn.BackgroundColor3 = COLOR_PARRY
-					duelParryBtn.TextColor3 = COLOR_ACCENT_INK
-					duelParryStroke.Thickness = 3.2
-					duelParryBtn.Text = "PARRY"
-					duelDodgeBtn.BackgroundColor3 = COLOR_BG
-					duelDodgeBtn.TextColor3 = COLOR_TEXT
+					setRoundButtonVisual(duelParryBtn, duelParryStroke, "PARRY", COLOR_PARRY, COLOR_PARRY, 2.0, 0.04, COLOR_PRIMARY_BG, 0.16)
+					setRoundButtonVisual(duelDodgeBtn, duelDodgeStroke, "DODGE", COLOR_TEXT, COLOR_BORDER, 1.2, 0.56, COLOR_BG, 0.34)
 				else
-					duelParryBtn.BackgroundColor3 = COLOR_BG
-					duelParryBtn.TextColor3 = COLOR_TEXT
-					duelParryStroke.Thickness = 2.2
-					duelParryBtn.Text = "PARRY\nHVY"
-					duelDodgeBtn.BackgroundColor3 = COLOR_BG
-					duelDodgeBtn.TextColor3 = COLOR_TEXT
+					setRoundButtonVisual(duelParryBtn, duelParryStroke, "PARRY", COLOR_TEXT, COLOR_BORDER, 1.2, 0.56, COLOR_BG, 0.34)
+					setRoundButtonVisual(duelDodgeBtn, duelDodgeStroke, "DODGE", COLOR_TEXT, COLOR_BORDER, 1.2, 0.56, COLOR_BG, 0.34)
 				end
 
 				if enemyBroken then
-					duelLightBtn.BackgroundColor3 = COLOR_PARRY
-					duelLightBtn.TextColor3 = COLOR_ACCENT_INK
-					duelLightStroke.Color = COLOR_PARRY
-					duelLightStroke.Thickness = 3.0
-					duelLightBtn.Text = "COMBO!"
+					setRoundButtonVisual(duelLightBtn, duelLightStroke, "COMBO", COLOR_PARRY, COLOR_PARRY, 2.0, 0.04, COLOR_PRIMARY_BG, 0.16)
 				else
-					duelLightBtn.BackgroundColor3 = COLOR_ACCENT
-					duelLightBtn.TextColor3 = COLOR_ACCENT_INK
-					duelLightStroke.Color = COLOR_ACCENT
-					duelLightStroke.Thickness = 1.8
-					duelLightBtn.Text = "ATK"
+					setRoundButtonVisual(duelLightBtn, duelLightStroke, "ATK", COLOR_ACCENT, COLOR_ACCENT, 1.8, 0.08, COLOR_PRIMARY_BG, 0.22)
 				end
 			end
 
@@ -963,9 +1291,21 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 				local ammoAttr = tool:GetAttribute(ATTR.AmmoInMag)
 				local reloading = tool:GetAttribute(ATTR.IsReloading) == true
 				local ammo = if typeof(ammoAttr) == "number" then math.floor(ammoAttr) else stats.MagSize
-				gunReloadBtn.Text = if reloading then "RLD..." else string.format("RLD\n%d/%d", ammo, stats.MagSize)
-				gunReloadBtn.TextColor3 = if ammo == 0 then COLOR_ACCENT else COLOR_TEXT
-				gunAdsBtn.Text = if stats.DirectScope then "SCOPE" else "ADS"
+				setRoundButtonVisual(
+					gunReloadBtn,
+					gunReloadStroke,
+					if reloading then "RLD" else string.format("%d/%d", ammo, stats.MagSize),
+					if ammo == 0 then COLOR_ACCENT else COLOR_TEXT,
+					if ammo == 0 then COLOR_ACCENT else COLOR_BORDER,
+					if ammo == 0 then 1.5 else 1.2,
+					if ammo == 0 then 0.18 else 0.56,
+					COLOR_BG,
+					0.34
+				)
+				local adsVis = buttonVisuals[gunAdsBtn]
+				if adsVis then
+					adsVis.SubLabel.Text = if stats.DirectScope then "SCOPE" else "ADS"
+				end
 				local scopeOn = localPlayer:GetAttribute("ShdScopeZoomActive") == true
 				gunSteadyBtn.Visible = scopeOn
 				if not scopeOn and (steadyToggledLatch or localPlayer:GetAttribute("MobileHoldBreath") == true) then
@@ -1008,23 +1348,11 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 				local isProne = char:GetAttribute("SurvivalProneToggled") == true
 				local isCrouch = not isProne and char:GetAttribute("SurvivalIsWalkToggled") == true
 				if isProne then
-					stanceStroke.Color = COLOR_ACCENT
-					stanceBtn.BackgroundColor3 = ShdUiTheme.Colors.OrangeDim
-					stanceMainLbl.Text = "PRONE"
-					stanceMainLbl.TextColor3 = COLOR_ACCENT
-					stanceSubLbl.Text = "TAP:STAND"
+					setRoundButtonVisual(stanceBtn, stanceStroke, "PRONE", COLOR_ACCENT, COLOR_ACCENT, 1.5, 0.16, COLOR_PRIMARY_BG, 0.26)
 				elseif isCrouch then
-					stanceStroke.Color = ShdUiTheme.Colors.PostureCyan
-					stanceBtn.BackgroundColor3 = ShdUiTheme.Colors.CyanBg
-					stanceMainLbl.Text = "CROUCH"
-					stanceMainLbl.TextColor3 = ShdUiTheme.Colors.PostureCyan
-					stanceSubLbl.Text = "HOLD:PRN"
+					setRoundButtonVisual(stanceBtn, stanceStroke, "CROUCH", ShdUiTheme.Colors.PostureCyan, ShdUiTheme.Colors.PostureCyan, 1.5, 0.22, COLOR_BG, 0.28)
 				else
-					stanceStroke.Color = COLOR_BORDER
-					stanceBtn.BackgroundColor3 = COLOR_BG
-					stanceMainLbl.Text = "STANCE"
-					stanceMainLbl.TextColor3 = COLOR_TEXT
-					stanceSubLbl.Text = "HOLD:PRN"
+					setRoundButtonVisual(stanceBtn, stanceStroke, "STANCE", COLOR_TEXT, COLOR_BORDER, 1.2, 0.56, COLOR_BG, 0.34)
 				end
 			end
 
@@ -1033,11 +1361,9 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 				if scanBtn.Visible then
 					local rem = if callbacks.GetMonsterScanRemaining then callbacks.GetMonsterScanRemaining() else 0
 					if rem > 0.05 then
-						scanBtn.Text = string.format("%.0fs", math.ceil(rem))
-						scanStroke.Color = ShdUiTheme.Colors.PostureCyan
+						setRoundButtonVisual(scanBtn, scanStroke, string.format("%.0fs", math.ceil(rem)), ShdUiTheme.Colors.PostureCyan, ShdUiTheme.Colors.PostureCyan, 1.4, 0.24, COLOR_BG, 0.36)
 					else
-						scanBtn.Text = "SCAN"
-						scanStroke.Color = COLOR_BORDER
+						setRoundButtonVisual(scanBtn, scanStroke, "SCAN", COLOR_TEXT, COLOR_BORDER, 1.2, 0.56, COLOR_BG, 0.34)
 					end
 				end
 			end
@@ -1050,6 +1376,7 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 			return
 		end
 		destroyed = true
+		duelGyro:Destroy()
 		setLocalAnalogWalk(false)
 		setMobileSprintActive(false)
 		localPlayer:SetAttribute("MobileHoldBreath", false)

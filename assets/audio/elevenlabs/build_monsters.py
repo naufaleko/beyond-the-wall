@@ -10,6 +10,7 @@ import sys
 import numpy as np
 
 import hound_voice
+import bull_voice
 import crocodile_voice
 import lurker_voice
 from fetch_and_measure import HERE, RATE, RAW, decode
@@ -54,11 +55,12 @@ EVENTS = {
     "Step": (0.8, -14, [("Step", 1.0, 0, None), ("Step", 0.9, 0, None), ("Step", 1.1, 0, None), ("Step", 0.96, 0, None)]),
     "Sonar": (1.75, -13, []),
     "Roll": (2.25, -11, []),
+    "Crash": (2.7, -10, []),
 }
 WITH_HIT = {"Strike", "Death", "Step"}
 # Species with a recipe of their own, and the sounds only one of them has
-VOICES = {**{name: hound_voice for name in hound_voice.ANIMALS}, "RukoLurker": lurker_voice, "CiliwungCrawler": crocodile_voice}
-EXTRA = {"RukoLurker": ["Sonar"], "CiliwungCrawler": ["Roll"]}
+VOICES = {**{name: hound_voice for name in hound_voice.ANIMALS}, "RukoLurker": lurker_voice, "CiliwungCrawler": crocodile_voice, "ArmoredBehemoth": bull_voice}
+EXTRA = {"RukoLurker": ["Sonar"], "CiliwungCrawler": ["Roll"], "ArmoredBehemoth": ["Crash"]}
 # Seconds at full level, then the time to fall to a third: leveling would otherwise leave impacts without punch
 FALL = {"Strike": (0.09, 0.30), "Step": (0.04, 0.14), "Hurt": (0.35, 0.28), "Attack": (0.60, 0.40), "Spit": (0.95, 0.35)}
 DECODED: dict[str, np.ndarray] = {}

@@ -242,6 +242,12 @@ local dropsAndCarve = require(script.DropsAndCarve)(serviceState, {
 		MonsterComponentService.ApplyAcidSplash(centerPos, radius, damage, limbDamage, bleedRate, attacker)
 	end,
 })
+local damageListeners: { (model: Model, attacker: Player?) -> () } = {}
+
+function MonsterComponentService.AddDamageListener(listener: (model: Model, attacker: Player?) -> ())
+	table.insert(damageListeners, listener)
+end
+
 function MonsterComponentService.RegisterMonster(
 	rig: BuiltMonsterRig,
 	species: MonsterSpeciesDef,
@@ -283,7 +289,14 @@ function MonsterComponentService.RegisterMonster(
 		LastAttacker = nil,
 		ScannedBy = {},
 		OnDied = onDied,
-		OnDamaged = onDamaged,
+		OnDamaged = function(model: Model, attacker: Player?)
+			if onDamaged then
+				onDamaged(model, attacker)
+			end
+			for _, listener in damageListeners do
+				listener(model, attacker)
+			end
+		end,
 	}
 
 	monsters[rig.Model] = state
@@ -397,7 +410,12 @@ function MonsterComponentService.ApplyHit(
 					end
 					if comp.Hp <= 0.0 then
 						componentBrokenNow = true
-						dropsAndCarve.spawnPhysicalComponentDrop(state, comp, hitNormal)
+						-- Cores without a reward stay on the body, so breaking one adds no extra reactor loot
+						if comp.Def.TearXpAmount > 0 then
+							dropsAndCarve.spawnPhysicalComponentDrop(state, comp, hitNormal)
+						elseif attacker and attacker.Parent and state.Species.Id == "WendigoWalker" then
+							toast(attacker, "Hunt", string.format("Shattered %s! Shriek and Overdrive disabled.", comp.Def.DisplayName))
+						end
 						state.StaggeredUntil = math.max(state.StaggeredUntil, now + state.Species.CoreStaggerSec * 1.25)
 						if attacker and attacker.Parent and comp.Def.TearXpAmount > 0 then
 							MasteryService.AddXp(attacker, "Breaker", comp.Def.TearXpAmount)

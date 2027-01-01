@@ -46,6 +46,15 @@ function RigUtils.AreInSameParty(charA: Model?, charB: Model?): boolean
 	return RigUtils.GetCharacterPartyId(charB) == partyA
 end
 
+function RigUtils.AreInSameDuelRing(charA: Model?, charB: Model?): boolean
+	if not charA or not charB or charA == charB then
+		return false
+	end
+	local ringA = charA:GetAttribute("InDuelRingId")
+	local ringB = charB:GetAttribute("InDuelRingId")
+	return typeof(ringA) == "string" and ringA ~= "" and ringA == ringB
+end
+
 -- Appends same-party teammate rigs so firearm hitscan & sniper rangefinder pierce cleanly past squadmates
 function RigUtils.AppendPartyCharactersToIgnore(shooterChar: Model?, ignoreList: { Instance })
 	local myParty = RigUtils.GetCharacterPartyId(shooterChar)
@@ -54,7 +63,7 @@ function RigUtils.AppendPartyCharactersToIgnore(shooterChar: Model?, ignoreList:
 	end
 	for _, plr in Players:GetPlayers() do
 		local c = plr.Character
-		if c and c ~= shooterChar and RigUtils.GetCharacterPartyId(c) == myParty then
+		if c and c ~= shooterChar and RigUtils.GetCharacterPartyId(c) == myParty and not RigUtils.AreInSameDuelRing(shooterChar, c) then
 			if not table.find(ignoreList, c) then
 				table.insert(ignoreList, c)
 			end

@@ -800,9 +800,9 @@ function PistolClient.new(remotes: RemoteBundle, optionsOrCallback: (PistolClien
 			end
 
 			local magFactor = math.clamp(96.0 / math.max(10.0, statsNow.ScopeFov), 4.0, 9.0)
-			reticle.Scope.ZoomLbl.Text = string.format("%.1fX // OPTIC", magFactor)
+			reticle.Scope.ZoomLbl.Text = string.format("%.1fX OPTIC", magFactor)
 			reticle.Scope.BreathLbl.Text = if holdingBreathNow
-				then "STEADY // LOCKED"
+				then "STEADY"
 				elseif UserInputService.TouchEnabled then "[STEADY] HOLD BREATH"
 				else "[SHIFT] HOLD BREATH"
 			reticle.Scope.BreathLbl.TextColor3 = if holdingBreathNow
@@ -826,11 +826,11 @@ function PistolClient.new(remotes: RemoteBundle, optionsOrCallback: (PistolClien
 					RigUtils.RaycastCombatTarget(vpRay.Origin + rDir * 0.4, rDir * statsNow.MaxRange, ignore)
 				if rRes then
 					local meters = math.max(1, math.floor((rRes.Position - vpRay.Origin).Magnitude * 0.28 + 0.5))
-					cachedScopeRangeText = string.format("RNG // %03dm", meters)
+					cachedScopeRangeText = string.format("RNG %03dm", meters)
 					if tKind == "Humanoid" then
 						local isHead = hitLimbName == "Head"
 						cachedScopeWeakHover = isHead
-						cachedScopeTargetTag = if isHead then "[HEAD // CRIT]" else "[TARGET LOCKED]"
+						cachedScopeTargetTag = if isHead then "[HEAD CRIT]" else "[TARGET LOCKED]"
 					elseif tKind == "Monster" and hitInst then
 						local pName = hitInst.Name
 						local isAcid = string.find(pName, "Acid", 1, true) ~= nil
@@ -839,17 +839,17 @@ function PistolClient.new(remotes: RemoteBundle, optionsOrCallback: (PistolClien
 						local coreExposed = hitMonsterModel == nil or hitMonsterModel:GetAttribute(ATTR.MonsterCoreExposed) ~= false
 						cachedScopeWeakHover = (isCore and coreExposed) or isAcid
 						cachedScopeTargetTag = if isCore and coreExposed
-							then string.format("[WEAKPOINT // %.1fX]", statsNow.WeakpointMult)
+							then string.format("[WEAKPOINT %.1fX]", statsNow.WeakpointMult)
 							elseif isCore then "[CORE SHIELDED]"
-							elseif isAcid then "[ACID SAC // VOLATILE]"
-							elseif isPlate then string.format("[ARMOR // TEAR %d]", math.floor(statsNow.TearPower + 0.5))
-							else "[HOSTILE BIOMASS]"
+							elseif isAcid then "[ACID SAC - VOLATILE]"
+							elseif isPlate then string.format("[ARMOR - TEAR %d]", math.floor(statsNow.TearPower + 0.5))
+							else "[HOSTILE]"
 					else
 						cachedScopeWeakHover = false
 						cachedScopeTargetTag = ""
 					end
 				else
-					cachedScopeRangeText = string.format("RNG // >%dm", math.floor(statsNow.MaxRange * 0.28))
+					cachedScopeRangeText = string.format("RNG >%dm", math.floor(statsNow.MaxRange * 0.28))
 					cachedScopeWeakHover = false
 					cachedScopeTargetTag = ""
 				end

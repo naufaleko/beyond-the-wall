@@ -57,7 +57,11 @@ function TraumaHelpers.isHoldingMeleeTool(character: Model): boolean
 	if not tool then
 		return false
 	end
-	return tool:GetAttribute("IsMeleeBlade") == true or tool.Name == "ScrapCleaverBlade"
+	return tool:GetAttribute("IsMeleeBlade") == true
+		or tool.Name == "ScrapCleaverBlade"
+		or tool.Name == "TacticalHatchet"
+		or tool.Name == "TacticalCombatKnife"
+		or tool.Name == "ScrapGreatHammer"
 end
 
 function TraumaHelpers.computeWorstArmRatio(character: Model, partNames: { string }): number

@@ -24,21 +24,30 @@ local PistolService = require(ServerRoot:WaitForChild("PistolService"))
 local BountyCrimeService = require(script.Parent:WaitForChild("BountyCrimeService"))
 local BackpackService = require(script.Parent:WaitForChild("BackpackService"))
 local DayNightService = require(script.Parent:WaitForChild("DayNightService"))
+local DevVehicleService = require(script.Parent:WaitForChild("DevVehicleService"))
 local DownedInteractionService = require(script.Parent:WaitForChild("DownedInteractionService"))
 local DuelCombatService = require(script.Parent:WaitForChild("DuelCombatService"))
 local EncounterSpawnerService = require(script.Parent:WaitForChild("EncounterSpawnerService"))
+local ApexBossService = require(script.Parent:WaitForChild("ApexBossService"))
+local CraterPortalService = require(script.Parent:WaitForChild("CraterPortalService"))
+local CraterTrailBuilder = require(script.Parent:WaitForChild("CraterTrailBuilder"))
+local HubPopulatorService = require(script.Parent:WaitForChild("HubPopulatorService"))
 local LimbReattachService = require(script.Parent:WaitForChild("LimbReattachService"))
 local MasteryService = require(script.Parent:WaitForChild("MasteryService"))
 local MedicalService = require(script.Parent:WaitForChild("MedicalService"))
 local MeleeService = require(script.Parent:WaitForChild("MeleeService"))
+local MissionService = require(script.Parent:WaitForChild("MissionService"))
 local MonsterAiService = require(script.Parent:WaitForChild("MonsterAiService"))
 local MonsterComponentService = require(script.Parent:WaitForChild("MonsterComponentService"))
 local NpcDuelistService = require(script.Parent:WaitForChild("NpcDuelistService"))
 local PlayerProfileService = require(script.Parent:WaitForChild("PlayerProfileService"))
 local SalvageScoutService = require(script.Parent:WaitForChild("SalvageScoutService"))
 local SandboxWorldBuilder = require(script.Parent:WaitForChild("SandboxWorldBuilder"))
+local ShelterStoreService = require(script.Parent:WaitForChild("ShelterStoreService"))
 local ThrowableService = require(script.Parent:WaitForChild("ThrowableService"))
+local TutorialService = require(script.Parent:WaitForChild("TutorialService"))
 local WorkbenchService = require(script.Parent:WaitForChild("WorkbenchService"))
+local OutlawService = require(script.Parent:WaitForChild("OutlawService"))
 local ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 
 type CharacterRemoteBundle = CharacterRemotes.RemoteBundle
@@ -288,14 +297,40 @@ function SurvivalBootstrap.Start(charRemotes: CharacterRemoteBundle): SurvivalRe
 
 	ZoneService.Start(survivalRemotes)
 	MasteryService.Start(survivalRemotes)
+	MissionService.Start()
+	MissionService.SetXpRewarder(function(player: Player, xp: number)
+		MasteryService.AddXp(player, "Scout", xp)
+	end)
+	MasteryService.SetXpListener(function(player: Player, track, _gain)
+		if track == "Artisan" then
+			TutorialService.NotifyGameplayEvent(player, "Craft")
+		elseif track == "Medic" then
+			MissionService.RecordMechanicEvent(player, "Medic", 1)
+		elseif track == "Breaker" then
+			MissionService.RecordMechanicEvent(player, "Combat", 1)
+			TutorialService.NotifyGameplayEvent(player, "Monster")
+		else
+			MissionService.RecordMechanicEvent(player, "Combat", 1)
+			TutorialService.NotifyGameplayEvent(player, "Combat")
+		end
+	end)
+	MasteryService.SetActivityListener(function(player: Player, activity)
+		MissionService.RecordMechanicEvent(
+			player,
+			if activity == "Craft" then "Craft" elseif activity == "PointSpent" then "Mastery" else "Combat",
+			1
+		)
+	end)
 	MedicalService.Start(survivalRemotes)
 	BountyCrimeService.Start(survivalRemotes)
+	OutlawService.Start(survivalRemotes)
 	LimbReattachService.Start(survivalRemotes)
 	DownedInteractionService.Start(survivalRemotes, charRemotes)
 	MeleeService.Start(survivalRemotes, charRemotes)
 	DuelCombatService.Start(survivalRemotes, charRemotes)
 	MonsterComponentService.Start(survivalRemotes)
 	BackpackService.Start(survivalRemotes)
+	MissionService.SetMaterialRewarder(BackpackService.AddSecuredMaterial)
 	MedicalService.SetShelterRationCallback(BackpackService.TryShelterEmergencyAmmoTopUp)
 	MonsterComponentService.SetLootGrantCallback(BackpackService.AddMaterial)
 	MonsterAiService.Start(survivalRemotes)
@@ -303,6 +338,20 @@ function SurvivalBootstrap.Start(charRemotes: CharacterRemoteBundle): SurvivalRe
 	ThrowableService.Start(survivalRemotes)
 	WorkbenchService.Start(survivalRemotes)
 	SalvageScoutService.Start(survivalRemotes)
+	ShelterStoreService.Start(survivalRemotes)
+	HubPopulatorService.Start(survivalRemotes)
+	DevVehicleService.Start(survivalRemotes)
+	TutorialService.Start()
+	ApexBossService.SetRewardXpCallback(function(player: Player, breakerXp: number, scoutXp: number)
+		MasteryService.AddXp(player, "Breaker", breakerXp)
+		MasteryService.AddXp(player, "Scout", scoutXp)
+	end)
+	task.spawn(function()
+		-- The beacon and the portal snap to the ground, so the trail has to be carved first
+		CraterTrailBuilder.EnsureBuilt()
+		ApexBossService.Start(survivalRemotes)
+		CraterPortalService.Start(survivalRemotes)
+	end)
 	PlayerProfileService.Start(survivalRemotes)
 
 	local combatHooks: CombatHooks = {
@@ -324,6 +373,49 @@ function SurvivalBootstrap.Start(charRemotes: CharacterRemoteBundle): SurvivalRe
 	PistolService.BindSurvivalRemotes(survivalRemotes)
 	MeleeService.SetCombatHooks(combatHooks)
 	DuelCombatService.SetCombatHooks(combatHooks)
+
+	-- Blocks Humanoid:TakeDamage calls, such as vehicle hits, that do not go through LimbHealthService
+	local function syncCreativeShield(player: Player, character: Model?)
+		if not character then
+			return
+		end
+		local shield = character:FindFirstChild("CreativeShield")
+		if player:GetAttribute(DevAccessConfig.CreativeModeAttribute) == true then
+			if not shield then
+				local forceField = Instance.new("ForceField")
+				forceField.Name = "CreativeShield"
+				forceField.Visible = false
+				forceField.Parent = character
+			end
+		elseif shield then
+			shield:Destroy()
+		end
+	end
+	local creativeRespawns: { [Player]: RBXScriptConnection } = {}
+	local function setCreativeMode(player: Player, enabled: boolean)
+		player:SetAttribute(DevAccessConfig.CreativeModeAttribute, enabled)
+		player:SetAttribute("DevFlightEnabled", enabled)
+		local character = player.Character
+		if enabled and character then
+			character:SetAttribute("RagdollState", "ActiveWalk")
+			character:SetAttribute(SurvivalTypes.Attributes.DownedState, "None")
+			LimbHealthService.ResetCharacterHealth(character)
+			LimbHealthService.ClearPlayerCombatTag(player)
+		end
+		syncCreativeShield(player, character)
+		if creativeRespawns[player] then
+			creativeRespawns[player]:Disconnect()
+			creativeRespawns[player] = nil
+		end
+		if enabled then
+			creativeRespawns[player] = player.CharacterAdded:Connect(function(newCharacter: Model)
+				syncCreativeShield(player, newCharacter)
+			end)
+		end
+	end
+	Players.PlayerRemoving:Connect(function(player: Player)
+		creativeRespawns[player] = nil
+	end)
 
 	local devRateLimit: { [Player]: number } = {}
 	if survivalRemotes.DevToolsAction then
@@ -433,7 +525,17 @@ function SurvivalBootstrap.Start(charRemotes: CharacterRemoteBundle): SurvivalRe
 				survivalRemotes.SurvivalToast:FireClient(player, "Info", string.format("[DEV] Cleared %d dev monsters", count))
 			elseif cmd == "PlayerAction" then
 				local action = req.Action
-				if action == "ForceSaveProfile" then
+				if action == "ToggleCreative" then
+					local enabled = if type(req.Enabled) == "boolean"
+						then req.Enabled
+						else player:GetAttribute(DevAccessConfig.CreativeModeAttribute) ~= true
+					setCreativeMode(player, enabled)
+					survivalRemotes.SurvivalToast:FireClient(
+						player,
+						if enabled then "Safe" else "Info",
+						if enabled then "[DEV] Creative Mode ON. Double-tap Space to fly." else "[DEV] Creative Mode OFF"
+					)
+				elseif action == "ForceSaveProfile" then
 					local ok, msg = PlayerProfileService.ForceSaveProfile(player)
 					survivalRemotes.SurvivalToast:FireClient(player, if ok then "Safe" else "Danger", "[DEV] " .. msg)
 				elseif action == "WipeProfile" then
@@ -469,9 +571,134 @@ function SurvivalBootstrap.Start(charRemotes: CharacterRemoteBundle): SurvivalRe
 				local frozen = req.Frozen == true
 				DayNightService.SetTimeFrozen(frozen)
 				survivalRemotes.SurvivalToast:FireClient(player, "Info", if frozen then "[DEV] Time Frozen" else "[DEV] Time Resumed")
+			elseif cmd == "SpawnDevVehicle" then
+				DevVehicleService.SpawnPickupWithTrailer(player, req.WithTrailer == true)
+			elseif cmd == "DespawnDevVehicle" then
+				DevVehicleService.DespawnPlayerVehicle(player)
+			elseif cmd == "SetUnlockedMapRing" then
+				local rawRing = req.Ring
+				if type(rawRing) == "number" then
+					local targetRing = math.clamp(math.floor(rawRing), 0, 3)
+					MissionService.DevSetUnlockedRing(player, targetRing)
+					local ringLabel = if targetRing == 0
+						then "Locked (Safe Shelter Only)"
+						elseif targetRing == 1 then "Ring 1: Perimeter"
+						elseif targetRing == 2 then "Ring 2: Lawless Frontier"
+						else "Ring 3: Ground Zero"
+					survivalRemotes.SurvivalToast:FireClient(
+						player,
+						if targetRing > 0 then "Mastery" else "Info",
+						string.format("[DEV] Map Stage -> %s", ringLabel)
+					)
+				end
+			elseif cmd == "SysAction" then
+				local action = req.Action
+				local rawTargetId = req.TargetUserId
+				local targetPlayer: Player? = if type(rawTargetId) == "number"
+					then Players:GetPlayerByUserId(math.floor(rawTargetId))
+					else player
+				if action == "SetFlight" then
+					local nextFlight = if type(req.Enabled) == "boolean"
+						then req.Enabled
+						else (player:GetAttribute("DevFlightEnabled") ~= true)
+					player:SetAttribute("DevFlightEnabled", nextFlight)
+					survivalRemotes.SurvivalToast:FireClient(
+						player,
+						if nextFlight then "Safe" else "Info",
+						if nextFlight then "[SYS] Flight ON (Double-tap Space)" else "[SYS] Flight OFF"
+					)
+				elseif action == "GrantAdmin" then
+					if not targetPlayer then
+						survivalRemotes.SurvivalToast:FireClient(player, "Danger", "[SYS] Target player not found.")
+						return
+					end
+					DevAccessConfig.GrantRuntimeAdmin(targetPlayer.UserId)
+					targetPlayer:SetAttribute("DevIsAdmin", true)
+					survivalRemotes.SurvivalToast:FireClient(player, "Safe", string.format("[SYS] %s promoted to Admin (session).", targetPlayer.DisplayName))
+					if targetPlayer ~= player then
+						survivalRemotes.SurvivalToast:FireClient(targetPlayer, "Mastery", "[SYS] You were granted Admin access! Press [F8] for console.")
+					end
+				elseif action == "RevokeAdmin" then
+					if not targetPlayer then
+						survivalRemotes.SurvivalToast:FireClient(player, "Danger", "[SYS] Target player not found.")
+						return
+					end
+					if DevAccessConfig.RevokeRuntimeAdmin(targetPlayer.UserId) then
+						targetPlayer:SetAttribute("DevIsAdmin", false)
+						setCreativeMode(targetPlayer, false)
+						survivalRemotes.SurvivalToast:FireClient(player, "Info", string.format("[SYS] Revoked Admin from %s.", targetPlayer.DisplayName))
+					else
+						survivalRemotes.SurvivalToast:FireClient(player, "Danger", "[SYS] Cannot revoke permanent whitelist Admin.")
+					end
+				elseif action == "GiveGold" then
+					if not targetPlayer then
+						survivalRemotes.SurvivalToast:FireClient(player, "Danger", "[SYS] Target player not found.")
+						return
+					end
+					local rawAmt = req.Amount
+					local amount = if type(rawAmt) == "number" then math.clamp(math.floor(rawAmt), 1, 1000000) else 0
+					if amount <= 0 then
+						return
+					end
+					BountyCrimeService.AddGold(targetPlayer, amount)
+					survivalRemotes.SurvivalToast:FireClient(player, "Safe", string.format("[SYS] Sent +%d G to %s.", amount, targetPlayer.DisplayName))
+					if targetPlayer ~= player then
+						survivalRemotes.SurvivalToast:FireClient(targetPlayer, "Loot", string.format("[ADMIN] Received +%d G Credits.", amount))
+					end
+				elseif action == "GiveItem" then
+					if not targetPlayer then
+						survivalRemotes.SurvivalToast:FireClient(player, "Danger", "[SYS] Target player not found.")
+						return
+					end
+					local kind = req.ItemKind
+					local itemId = req.ItemId
+					local rawAmt = req.Amount
+					local amount = if type(rawAmt) == "number" then math.clamp(math.floor(rawAmt), 1, 9999) else 1
+					if kind == "Med" and (itemId == "Bandage" or itemId == "Splint" or itemId == "FieldMedkit") then
+						MedicalService.AddItem(targetPlayer, itemId :: any, amount)
+						survivalRemotes.SurvivalToast:FireClient(player, "Safe", string.format("[SYS] +%dx %s -> %s", amount, itemId, targetPlayer.DisplayName))
+					elseif kind == "Gadget" then
+						if itemId == "DecoyCan" or itemId == "AcidVial" or itemId == "ShockBomb" then
+							ThrowableService.AddThrowable(targetPlayer, itemId :: any, amount)
+							survivalRemotes.SurvivalToast:FireClient(player, "Safe", string.format("[SYS] +%dx %s -> %s", amount, itemId, targetPlayer.DisplayName))
+						elseif itemId == "ImprovisedSuppressor" then
+							WorkbenchService.SetSuppressorShots(targetPlayer, 12)
+							survivalRemotes.SurvivalToast:FireClient(player, "Safe", string.format("[SYS] Suppressor (12) -> %s", targetPlayer.DisplayName))
+						else
+							survivalRemotes.SurvivalToast:FireClient(player, "Danger", "[SYS] Unknown Gadget ID.")
+						end
+					elseif kind == "Ammo" and type(itemId) == "string" then
+						BackpackService.AddReserveAmmo(targetPlayer, itemId, amount, true)
+						survivalRemotes.SurvivalToast:FireClient(player, "Safe", string.format("[SYS] +%d %s Ammo -> %s", amount, itemId, targetPlayer.DisplayName))
+					elseif kind == "Weapon" and type(itemId) == "string" then
+						if itemId == "ALL" then
+							for _, w in BackpackConfig.Weapons do
+								BackpackService.UnlockWeapon(targetPlayer, w.WeaponId)
+							end
+							survivalRemotes.SurvivalToast:FireClient(player, "Safe", string.format("[SYS] Unlocked ALL weapons -> %s", targetPlayer.DisplayName))
+						elseif BackpackService.UnlockWeapon(targetPlayer, itemId) then
+							survivalRemotes.SurvivalToast:FireClient(player, "Safe", string.format("[SYS] +%s -> %s", itemId, targetPlayer.DisplayName))
+						else
+							survivalRemotes.SurvivalToast:FireClient(player, "Danger", "[SYS] Unknown Weapon ID.")
+						end
+					elseif kind == "Material" and type(itemId) == "string" and BackpackConfig.Materials[itemId] ~= nil then
+						BackpackService.AddSecuredMaterial(targetPlayer, itemId, amount)
+						survivalRemotes.SurvivalToast:FireClient(player, "Safe", string.format("[SYS] +%dx %s -> %s", amount, itemId, targetPlayer.DisplayName))
+					else
+						survivalRemotes.SurvivalToast:FireClient(player, "Danger", "[SYS] Invalid item kind or ID.")
+					end
+				end
 			end
 		end)
 	end
+
+	local function syncAdminAttr(plr: Player)
+		plr:SetAttribute("DevIsAdmin", DevAccessConfig.IsAuthorizedUserId(plr.UserId))
+	end
+	for _, plr in Players:GetPlayers() do
+		syncAdminAttr(plr)
+	end
+	Players.PlayerAdded:Connect(syncAdminAttr)
 
 	Players.PlayerRemoving:Connect(function(player: Player)
 		devRateLimit[player] = nil

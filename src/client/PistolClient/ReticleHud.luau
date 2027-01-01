@@ -172,7 +172,7 @@ local function buildCenterAimDot(): ShdReticleWidgets
 		Color3.fromRGB(255, 112, 12),
 		14
 	)
-	scopeZoomLbl.Text = "6.0X // OPTIC"
+	scopeZoomLbl.Text = "6.0X OPTIC"
 
 	local scopeTargetTagLbl = makeScopeLabel(
 		"ScopeTargetTagLbl",

@@ -23,7 +23,7 @@ export type ZoneDefinition = {
 
 export type MasteryTrack = "Breaker" | "Medic" | "Scout" | "Warden" | "Artisan"
 
-export type AgentStatId = "VIT" | "END" | "STR" | "PRC" | "AGI"
+export type AgentStatId = "VIT" | "END" | "STR" | "PRC" | "AGI" | "RES" | "COM" | "TAC"
 
 export type AgentStatAllocation = {
 	VIT: number,
@@ -31,7 +31,12 @@ export type AgentStatAllocation = {
 	STR: number,
 	PRC: number,
 	AGI: number,
+	RES: number,
+	COM: number,
+	TAC: number,
 }
+
+export type WeaponCalibrationId = "Standard" | "Lightweight" | "ArmorCracker" | "Stabilized" | "Overcharged"
 
 export type ArmorSlotId = "Head" | "Chest" | "Arms" | "Legs"
 
@@ -53,6 +58,7 @@ export type BackpackSnapshot = {
 	EquippedArmor: { [ArmorSlotId]: string },
 	OwnedArmor: { [string]: boolean },
 	WeaponUpgrades: { [string]: number }?,
+	WeaponCalibrations: { [string]: WeaponCalibrationId }?,
 	OwnedWeaponMods: { [string]: boolean }?,
 	WeaponMods: { [string]: WeaponModLoadout }?,
 }
@@ -120,6 +126,37 @@ export type MasteryBonuses = {
 	CanCraftWeaponMods: boolean,
 	CanCraftSkillCores: boolean,
 	CanProcessRaw: boolean,
+	-- Expanded 8-stat scaling & 5/10/15/20 Breakpoint modifiers
+	StaminaRegenMult: number,
+	SprintStaminaMult: number,
+	HeavyAttackDamageMult: number,
+	WeaponSwapSpeedMult: number,
+	ThrowablePowerMult: number,
+	StumbleResistMult: number,
+	BlockPostureDamageMult: number,
+	RagdollRecoverySpeedMult: number,
+	NoiseRadiusMult: number,
+	FieldActionSpeedMult: number,
+	UnsecuredBagBonus: number,
+	LimbHealthMult: number,
+	MedHealMult: number,
+	ArmorPierceBonus: number,
+	DodgeRollIFrameAdd: number,
+	BpVitLastStand: boolean,
+	BpVitUndying: boolean,
+	BpEndInjuredRegen: boolean,
+	BpEndSecondWind: boolean,
+	BpStrMicroStumble: boolean,
+	BpStrColossus: boolean,
+	BpPrcExposedMark: boolean,
+	BpPrcDeadeye: boolean,
+	BpAgiPerfectDodgeHaste: boolean,
+	BpAgiPhantomStep: boolean,
+	BpResPlateCdReset: boolean,
+	BpResOverdrivePulse: boolean,
+	BpComParryRefill: boolean,
+	BpComUnshakeable: boolean,
+	BpTacGhostQuartermaster: boolean,
 }
 
 export type MedicalItemId = "Bandage" | "Splint" | "FieldMedkit"
@@ -302,6 +339,8 @@ SurvivalTypes.Attributes = table.freeze({
 	BeingTreatedBy = "SurvivalBeingTreatedBy",
 	PainStumbleUntil = "SurvivalPainStumbleUntil",
 	DownedLockOwner = "SurvivalDownedLockOwner",
+	BleedOutSec = "SurvivalBleedOutSec",
+	LastReviveGivenAt = "SurvivalLastReviveGivenAt",
 	DownedState = "SurvivalDownedState",
 	DownedRobbed = "SurvivalDownedRobbed",
 	DownedActorAction = "SurvivalDownedActorAction",
@@ -353,6 +392,7 @@ SurvivalTypes.Attributes = table.freeze({
 	MonsterStaggeredUntil = "MonsterStaggeredUntil",
 	MonsterTelegraphState = "MonsterTelegraphState",
 	MonsterMoveSpeed = "MonsterMoveSpeed",
+	MonsterSlowUntil = "MonsterSlowUntil",
 	MonsterPatrolHabit = "MonsterPatrolHabit",
 	MonsterComponentId = "MonsterComponentId",
 	MonsterComponentKind = "MonsterComponentKind",
@@ -365,6 +405,8 @@ SurvivalTypes.Attributes = table.freeze({
 	IsSprinting = "SurvivalIsSprinting",
 	IsWalkToggled = "SurvivalIsWalkToggled",
 	AgentLevel = "SurvivalAgentLevel",
+	AgentXp = "SurvivalAgentXp",
+	AgentNextXp = "SurvivalAgentNextXp",
 	MaxVitality = "SurvivalMaxVitality",
 	MaxStamina = "SurvivalMaxStamina",
 	ArmorMitigationHead = "SurvivalArmorMitHead",

@@ -1,0 +1,385 @@
+--!strict
+-- Standalone Ground Zero Finale HUD & Widescreen Extraction Helicopter Ending Cinematic.
+
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local SurvivalShared = Shared:WaitForChild("survival")
+local EndingConfig = require(SurvivalShared:WaitForChild("EndingConfig"))
+local SurvivalRemotes = require(SurvivalShared:WaitForChild("SurvivalRemotes"))
+
+local UiFolder = script.Parent:WaitForChild("ui")
+local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
+local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
+
+type EndingEventPayload = EndingConfig.EndingEventPayload
+
+local localPlayer = Players.LocalPlayer
+local playerGui = localPlayer:WaitForChild("PlayerGui")
+local isMobile = UiPlatform.IsMobileLayout()
+local safeTopY = ShdUiTheme.GetSafeTopInsetY()
+
+local C = ShdUiTheme.Colors
+local F = ShdUiTheme.Fonts
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "ShdEndingFinaleGui"
+screenGui.ResetOnSpawn = false
+screenGui.IgnoreGuiInset = true
+screenGui.DisplayOrder = 40
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = playerGui
+
+-- =========================================================================
+-- 1. BOSS / EXTRACTION RADIO ALERT BANNER (top-center)
+-- =========================================================================
+local alertBanner = Instance.new("Frame")
+alertBanner.Name = "FinaleAlertBanner"
+alertBanner.AnchorPoint = Vector2.new(0.5, 0)
+alertBanner.Position = UDim2.new(0.5, 0, 0, safeTopY + 14)
+alertBanner.Size = UDim2.fromOffset(if isMobile then 320 else 448, 66)
+alertBanner.BackgroundColor3 = Color3.fromRGB(10, 12, 18)
+alertBanner.BackgroundTransparency = 0.06
+alertBanner.BorderSizePixel = 0
+alertBanner.Visible = false
+alertBanner.Parent = screenGui
+ShdUiTheme.AddCorner(alertBanner, 3)
+local alertStroke = ShdUiTheme.AddStroke(alertBanner, C.CriticalRed, 1.5, 0.14)
+local alertAccent = ShdUiTheme.AddLeftAccent(alertBanner, C.CriticalRed, 4)
+
+local alertTagLbl = Instance.new("TextLabel")
+alertTagLbl.Position = UDim2.fromOffset(14, 7)
+alertTagLbl.Size = UDim2.new(1, -24, 0, 16)
+alertTagLbl.BackgroundTransparency = 1
+alertTagLbl.Font = F.Mono
+alertTagLbl.TextSize = 11
+alertTagLbl.TextXAlignment = Enum.TextXAlignment.Left
+alertTagLbl.TextColor3 = C.CriticalRed
+alertTagLbl.Text = "GROUND ZERO FINALE"
+alertTagLbl.Parent = alertBanner
+
+local alertBodyLbl = Instance.new("TextLabel")
+alertBodyLbl.Position = UDim2.fromOffset(14, 25)
+alertBodyLbl.Size = UDim2.new(1, -24, 0, 34)
+alertBodyLbl.BackgroundTransparency = 1
+alertBodyLbl.Font = F.Heavy
+alertBodyLbl.TextSize = 13
+alertBodyLbl.TextWrapped = true
+alertBodyLbl.TextXAlignment = Enum.TextXAlignment.Left
+alertBodyLbl.TextYAlignment = Enum.TextYAlignment.Top
+alertBodyLbl.TextColor3 = C.TextPrimary
+alertBodyLbl.Text = ""
+alertBodyLbl.Parent = alertBanner
+
+-- =========================================================================
+-- 2. WIDESCREEN LETTERBOX + SUBTITLE + "BEYOND THE WALL" GONG TITLE
+-- =========================================================================
+local topBar = Instance.new("Frame")
+topBar.Name = "CinematicLetterboxTop"
+topBar.Position = UDim2.fromScale(0, -0.14)
+topBar.Size = UDim2.fromScale(1, 0.12)
+topBar.BackgroundColor3 = Color3.fromRGB(4, 5, 8)
+topBar.BorderSizePixel = 0
+topBar.Visible = false
+topBar.Parent = screenGui
+
+local botBar = Instance.new("Frame")
+botBar.Name = "CinematicLetterboxBottom"
+botBar.AnchorPoint = Vector2.new(0, 1)
+botBar.Position = UDim2.fromScale(0, 1.14)
+botBar.Size = UDim2.fromScale(1, 0.14)
+botBar.BackgroundColor3 = Color3.fromRGB(4, 5, 8)
+botBar.BorderSizePixel = 0
+botBar.Visible = false
+botBar.Parent = screenGui
+
+local radioSubLbl = Instance.new("TextLabel")
+radioSubLbl.AnchorPoint = Vector2.new(0.5, 0.5)
+radioSubLbl.Position = UDim2.fromScale(0.5, 0.5)
+radioSubLbl.Size = UDim2.new(0.88, 0, 0, 40)
+radioSubLbl.BackgroundTransparency = 1
+radioSubLbl.Font = F.Mono
+radioSubLbl.TextSize = if isMobile then 13 else 16
+radioSubLbl.TextWrapped = true
+radioSubLbl.TextColor3 = Color3.fromRGB(235, 240, 246)
+radioSubLbl.Text = ""
+radioSubLbl.Parent = botBar
+
+local titleOverlay = Instance.new("Frame")
+titleOverlay.Name = "GongTitleOverlay"
+titleOverlay.Size = UDim2.fromScale(1, 1)
+titleOverlay.BackgroundColor3 = Color3.fromRGB(4, 6, 10)
+titleOverlay.BackgroundTransparency = 1
+titleOverlay.BorderSizePixel = 0
+titleOverlay.Visible = false
+titleOverlay.Parent = screenGui
+
+local gongMainLbl = Instance.new("TextLabel")
+gongMainLbl.AnchorPoint = Vector2.new(0.5, 0.5)
+gongMainLbl.Position = UDim2.fromScale(0.5, 0.44)
+gongMainLbl.Size = UDim2.new(0.9, 0, 0, 64)
+gongMainLbl.BackgroundTransparency = 1
+gongMainLbl.Font = F.Heavy
+gongMainLbl.TextSize = if isMobile then 32 else 52
+gongMainLbl.TextColor3 = C.SignalOrange
+gongMainLbl.TextTransparency = 1
+gongMainLbl.Text = "BEYOND THE WALL"
+gongMainLbl.Parent = titleOverlay
+
+local gongSubLbl = Instance.new("TextLabel")
+gongSubLbl.AnchorPoint = Vector2.new(0.5, 0.5)
+gongSubLbl.Position = UDim2.fromScale(0.5, 0.52)
+gongSubLbl.Size = UDim2.new(0.85, 0, 0, 28)
+gongSubLbl.BackgroundTransparency = 1
+gongSubLbl.Font = F.Mono
+gongSubLbl.TextSize = if isMobile then 13 else 17
+gongSubLbl.TextColor3 = C.TextPrimary
+gongSubLbl.TextTransparency = 1
+gongSubLbl.Text = "GROUND ZERO EXTRACTION COMPLETE"
+gongSubLbl.Parent = titleOverlay
+
+-- =========================================================================
+-- 3. POST-GAME OPERATION SUMMARY & REWARD CARD (Continue Free Roam)
+-- =========================================================================
+local summaryCard = Instance.new("Frame")
+summaryCard.Name = "EndingSummaryCard"
+summaryCard.AnchorPoint = Vector2.new(0.5, 0.5)
+summaryCard.Position = UDim2.fromScale(0.5, 0.5)
+summaryCard.Size = UDim2.fromOffset(if isMobile then 324 else 440, 276)
+summaryCard.BackgroundColor3 = Color3.fromRGB(8, 14, 22)
+summaryCard.BackgroundTransparency = 0.04
+summaryCard.BorderSizePixel = 0
+summaryCard.Visible = false
+summaryCard.Parent = screenGui
+ShdUiTheme.AddCorner(summaryCard, 4)
+ShdUiTheme.AddStroke(summaryCard, C.SignalOrange, 1.6, 0.12)
+ShdUiTheme.AddLeftAccent(summaryCard, C.SignalOrange, 4)
+
+local sumTag = Instance.new("TextLabel")
+sumTag.Position = UDim2.fromOffset(18, 14)
+sumTag.Size = UDim2.new(1, -36, 0, 16)
+sumTag.BackgroundTransparency = 1
+sumTag.Font = F.Mono
+sumTag.TextSize = 11
+sumTag.TextXAlignment = Enum.TextXAlignment.Left
+sumTag.TextColor3 = C.SafeEmerald
+sumTag.Text = "OPERATION COMPLETE - EVAC-01 CONFIRMED"
+sumTag.Parent = summaryCard
+
+local sumTitle = Instance.new("TextLabel")
+sumTitle.Position = UDim2.fromOffset(18, 34)
+sumTitle.Size = UDim2.new(1, -36, 0, 28)
+sumTitle.BackgroundTransparency = 1
+sumTitle.Font = F.Heavy
+sumTitle.TextSize = 22
+sumTitle.TextXAlignment = Enum.TextXAlignment.Left
+sumTitle.TextColor3 = C.TextPrimary
+sumTitle.Text = "EXTRACTION SUCCESSFUL"
+sumTitle.Parent = summaryCard
+
+local sumDetails = Instance.new("TextLabel")
+sumDetails.Position = UDim2.fromOffset(18, 72)
+sumDetails.Size = UDim2.new(1, -36, 0, 126)
+sumDetails.BackgroundTransparency = 1
+sumDetails.Font = F.Body
+sumDetails.TextSize = 14
+sumDetails.TextWrapped = true
+sumDetails.TextXAlignment = Enum.TextXAlignment.Left
+sumDetails.TextYAlignment = Enum.TextYAlignment.Top
+sumDetails.TextColor3 = C.TextSecondary
+sumDetails.Text = ""
+sumDetails.Parent = summaryCard
+
+local continueBtn = Instance.new("TextButton")
+continueBtn.Name = "ContinueFreeRoamBtn"
+continueBtn.AnchorPoint = Vector2.new(0.5, 1)
+continueBtn.Position = UDim2.new(0.5, 0, 1, -18)
+continueBtn.Size = UDim2.new(1, -36, 0, 46)
+continueBtn.BackgroundColor3 = C.SafeEmerald
+continueBtn.BorderSizePixel = 0
+continueBtn.Font = F.Heavy
+continueBtn.TextSize = 14
+continueBtn.TextColor3 = Color3.fromRGB(6, 14, 18)
+continueBtn.Text = "CONTINUE FREE ROAM"
+continueBtn.AutoButtonColor = true
+continueBtn.Parent = summaryCard
+ShdUiTheme.AddCorner(continueBtn, 3)
+
+local actionRemoteRef: RemoteEvent? = nil
+local cinematicConn: RBXScriptConnection? = nil
+local cinematicCC: ColorCorrectionEffect? = nil
+local inCinematic = false
+
+local function endCinematicRestoreCamera(returnToShelter: boolean)
+	inCinematic = false
+	if cinematicConn then
+		cinematicConn:Disconnect()
+		cinematicConn = nil
+	end
+	if cinematicCC and cinematicCC.Parent then
+		cinematicCC:Destroy()
+		cinematicCC = nil
+	end
+	local cam = Workspace.CurrentCamera
+	if cam then
+		cam.CameraType = Enum.CameraType.Custom
+	end
+	topBar.Visible = false
+	botBar.Visible = false
+	titleOverlay.Visible = false
+	summaryCard.Visible = false
+	alertBanner.Visible = false
+
+	if returnToShelter and actionRemoteRef then
+		actionRemoteRef:FireServer("ReturnToShelter")
+	end
+end
+
+local function playGongCinematic(payload: EndingEventPayload)
+	if inCinematic then
+		return
+	end
+	inCinematic = true
+	alertBanner.Visible = false
+
+	-- Dramatic warm ember cinematic color grade
+	local cc = Instance.new("ColorCorrectionEffect")
+	cc.Name = "ShdFinaleGrade"
+	cc.Contrast = 0.18
+	cc.Saturation = 0.14
+	cc.TintColor = Color3.fromRGB(255, 226, 198)
+	cc.Parent = Lighting
+	cinematicCC = cc
+
+	topBar.Visible = true
+	botBar.Visible = true
+	topBar.Position = UDim2.fromScale(0, -0.14)
+	botBar.Position = UDim2.fromScale(0, 1.14)
+	TweenService:Create(topBar, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Position = UDim2.fromScale(0, 0),
+	}):Play()
+	TweenService:Create(botBar, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Position = UDim2.fromScale(0, 1),
+	}):Play()
+
+	radioSubLbl.Text = payload.RadioLine or "EVAC-01: ALL AGENTS ABOARD. LIFTING OFF FROM GROUND ZERO."
+
+	local cam = Workspace.CurrentCamera
+	local startClock = os.clock()
+	local fallbackFocus = payload.HeliPos or (payload.BeaconPos + Vector3.new(0, 18, 0))
+
+	if cam then
+		cam.CameraType = Enum.CameraType.Scriptable
+	end
+
+	cinematicConn = RunService.RenderStepped:Connect(function()
+		if not inCinematic then
+			return
+		end
+		local activeCam = Workspace.CurrentCamera
+		if not activeCam then
+			return
+		end
+		local t = os.clock() - startClock
+		local heli = Workspace:FindFirstChild("ShdExtractionHeli")
+		local focusPos = if heli and heli:IsA("Model") then heli:GetPivot().Position else (fallbackFocus + Vector3.new(t * 6, t * 12, t * 8))
+
+		-- Sweeping hero crane shot orbiting the ascending helicopter with subtle rotor tremor
+		local angle = math.rad(-35 + t * 14.0)
+		local radius = 38.0 + t * 2.8
+		local camHeight = -6.0 + t * 2.2
+		local shake = Vector3.new(math.sin(t * 28.0) * 0.18, math.cos(t * 23.0) * 0.14, 0)
+		local camPos = focusPos + Vector3.new(math.cos(angle) * radius, camHeight, math.sin(angle) * radius) + shake
+		activeCam.CFrame = CFrame.lookAt(camPos, focusPos + Vector3.new(0, 2.0, 0))
+	end)
+
+	task.delay(3.4, function()
+		if inCinematic then
+			radioSubLbl.Text = "COMMAND: PERIMETER BREACHED. THE WALL NO LONGER HOLDS YOU."
+		end
+	end)
+
+	task.delay(6.4, function()
+		if not inCinematic then
+			return
+		end
+		radioSubLbl.Text = ""
+		titleOverlay.Visible = true
+		titleOverlay.BackgroundTransparency = 1
+		gongMainLbl.TextTransparency = 1
+		gongSubLbl.TextTransparency = 1
+		TweenService:Create(titleOverlay, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			BackgroundTransparency = 0.25,
+		}):Play()
+		TweenService:Create(gongMainLbl, TweenInfo.new(0.85, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			TextTransparency = 0,
+		}):Play()
+		TweenService:Create(gongSubLbl, TweenInfo.new(1.0, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			TextTransparency = 0,
+		}):Play()
+	end)
+
+	task.delay(EndingConfig.CinematicDurationSec, function()
+		if not inCinematic then
+			return
+		end
+		local survivorsStr = if payload.Survivors and #payload.Survivors > 0
+			then table.concat(payload.Survivors, ", ")
+			else localPlayer.DisplayName
+		local titleReward = payload.TitleReward or EndingConfig.RewardTitle
+		local xpTotal = payload.XpReward or (EndingConfig.RewardBreakerXp + EndingConfig.RewardScoutXp)
+
+		sumDetails.Text = string.format(
+			"EXTRACTED SQUAD: %s\n\nTITLE UNLOCKED: %s\nMASTERY REWARD: +%d XP (Breaker + Scout)\n\nAll progress has been saved. You can continue exploring the frontier in Free Roam.",
+			survivorsStr,
+			titleReward,
+			xpTotal
+		)
+		summaryCard.Visible = true
+	end)
+end
+
+continueBtn.Activated:Connect(function()
+	endCinematicRestoreCamera(true)
+end)
+
+task.spawn(function()
+	local survRemotes = SurvivalRemotes.WaitForClientRemotes(15.0)
+	if not survRemotes then
+		return
+	end
+	local evRem, actRem = EndingConfig.WaitForRemotes(survRemotes.Folder, 12.0)
+	if not evRem or not actRem then
+		return
+	end
+	actionRemoteRef = actRem
+
+	evRem.OnClientEvent:Connect(function(raw: unknown)
+		if typeof(raw) ~= "table" then
+			return
+		end
+		local payload = raw :: EndingEventPayload
+		if payload.Phase == "BossFight" then
+			alertTagLbl.Text = "APEX THREAT - " .. (payload.BossName or EndingConfig.ApexBossDisplayName)
+			alertTagLbl.TextColor3 = C.CriticalRed
+			alertStroke.Color = C.CriticalRed
+			alertAccent.BackgroundColor3 = C.CriticalRed
+			alertBodyLbl.Text = payload.RadioLine or "Defeat the Apex Boss to clear EVAC-01 airspace!"
+			alertBanner.Visible = true
+		elseif payload.Phase == "ExtractionIncoming" then
+			alertTagLbl.Text = "EVAC-01 INBOUND - GROUND ZERO"
+			alertTagLbl.TextColor3 = C.SafeEmerald
+			alertStroke.Color = C.SafeEmerald
+			alertAccent.BackgroundColor3 = C.SafeEmerald
+			alertBodyLbl.Text = payload.RadioLine or "EVAC-01 descending. Hold Ground Zero!"
+			alertBanner.Visible = true
+		elseif payload.Phase == "CinematicEnding" then
+			playGongCinematic(payload)
+		end
+	end)
+end)

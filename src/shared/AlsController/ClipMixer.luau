@@ -87,13 +87,14 @@ function ClipMixer.updateAndApply(self, stepDt, airborne, steering, speed, flatV
 				self.mmTargetClip = self.mm.activeClip
 				self.mm.lastSearch = -10
 			end
-			local desiredWorld = moveDir * self.curWalkSpeed
+			local blocked = (self.blockedTime or 0) >= 0.25
+			local desiredWorld = if blocked then Vector3.zero else moveDir * self.curWalkSpeed
 			local desiredLocal = self.root.CFrame:VectorToObjectSpace(desiredWorld)
 			local choice = self.mm:query(stepDt, {
 				localVel = localVel,
 				desiredLocalVel = desiredLocal,
 				crouching = self.crouching,
-				sprinting = self.sprinting,
+				sprinting = self.sprinting and not blocked,
 				turnDeltaRad = turnDeltaRad,
 				forceStopPlant = self.brakeForceStopPlant,
 				braking = self.braking,
@@ -188,8 +189,9 @@ function ClipMixer.updateAndApply(self, stepDt, airborne, steering, speed, flatV
 	local wAlpha = 1 - math.exp(-wRate * stepDt)
 	local speedScale = math.clamp(speed / 14.0, 0.55, 1.45)
 	for key, tr in self.tracks do
+		local targetW = targets[key] or Config.blend.minWeight
 		local cur = self.weights[key] or Config.blend.minWeight
-		local nxt = cur + ((targets[key] or Config.blend.minWeight) - cur) * wAlpha
+		local nxt = cur + (targetW - cur) * wAlpha
 		self.weights[key] = nxt
 		local clipSpeed = customSpeeds[key]
 			or (if key == 'StopPlant' and self.braking then math.clamp(speed / 14.5, 0.48, 1.25)
@@ -197,6 +199,11 @@ function ClipMixer.updateAndApply(self, stepDt, airborne, steering, speed, flatV
 				elseif self.mm then self.mm:computeDesiredSpeedScale(key, speed)
 				else speedScale)
 		pcall(function()
+			-- Revive any track stopped externally when it is actively targeted
+			if not tr.IsPlaying and targetW > Config.blend.minWeight then
+				local playSpeed = if STATIC_SPEED_KEYS[key] and not (key == 'StopPlant' and self.braking) then 1.0 else clipSpeed
+				tr:Play(0.08, math.max(nxt, Config.blend.minWeight), playSpeed)
+			end
 			tr:AdjustWeight(nxt, 0)
 			if key == 'StopPlant' and self.braking then
 				tr:AdjustSpeed(clipSpeed)
@@ -265,9 +272,12 @@ function ClipMixer.updateAndApply(self, stepDt, airborne, steering, speed, flatV
 			firearmUpperLock = self.firearmUpperLock == true,
 			activeClip = if self.mm then self.mmTargetClip else nil,
 			braking = self.braking == true,
+			brakeDecel = self.brakeDecelRate,
 			turning = self.turnActive or (self.turnTargetYaw ~= nil),
 			idle = (not airborne) and (not steering) and (not self.braking) and (not self.turnActive) and (self.turnTargetYaw == nil) and speed < Config.blend.moveDeadzone,
 			weaponOverride = wepW,
+			combatStance = self.character:GetAttribute('DuelCombatStance') == true,
+			combatSwing = self.character:GetAttribute('DuelActionLocked') == true,
 			onStep = if self.footsteps and not self.prone then function(hitPos, normal, material, intensity, side)
 				self.footsteps:playStep(hitPos, normal, material, intensity, side)
 			end else nil,

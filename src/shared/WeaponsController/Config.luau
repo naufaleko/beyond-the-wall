@@ -12,28 +12,25 @@ Config.airDiveSpeed = 68.0
 
 Config.sfx = {
 	charge = { -- Solar Cleave Wave; swap these ids for dedicated charge sounds if you have them
-		rumble = { 'rbxassetid://90824877888776' },
-		pulse = { 'rbxassetid://74193161598489' },
-		full = { 'rbxassetid://18260214352' },
+		rumble = { 'rbxassetid://134374719665917', 'rbxassetid://76661372712681', 'rbxassetid://109122427953752', 'rbxassetid://135316994796163' },
+		pulse = { 'rbxassetid://96720618614314', 'rbxassetid://100671476651995', 'rbxassetid://80152356984840', 'rbxassetid://76414150831639' },
+		full = { 'rbxassetid://136012318503705', 'rbxassetid://103836495202835', 'rbxassetid://124166400571194', 'rbxassetid://129836602147424' },
 	},
 	swing = {
-		light = { 'rbxassetid://125132253621935', 'rbxassetid://83806095187200', 'rbxassetid://128510681311942' },
-		heavy = { 'rbxassetid://86486417683002', 'rbxassetid://99790434580216', 'rbxassetid://125132253621935' },
-		energy = { 'rbxassetid://74193161598489', 'rbxassetid://83448953239236' },
+		light = { 'rbxassetid://81264981665481', 'rbxassetid://88531845561048', 'rbxassetid://77347870369166', 'rbxassetid://113747170779846' },
+		heavy = { 'rbxassetid://118987599468609', 'rbxassetid://102042230696086', 'rbxassetid://126285775956189', 'rbxassetid://104489876963318' },
+		energy = { 'rbxassetid://88459288395107', 'rbxassetid://115063845145337', 'rbxassetid://83798720019353', 'rbxassetid://137736252887001' },
 	},
 	hit = {
-		metal = { 'rbxassetid://93864237211566', 'rbxassetid://133511054265823', 'rbxassetid://9116460378' },
-		heavy = { 'rbxassetid://92178341570447', 'rbxassetid://132791159657030', 'rbxassetid://106664009292467' },
-		shock = { 'rbxassetid://18260214352', 'rbxassetid://83448953239236' },
+		metal = { 'rbxassetid://124323371625768', 'rbxassetid://78784016602135', 'rbxassetid://108259160830692', 'rbxassetid://100611189737777' },
+		heavy = { 'rbxassetid://110359696960128', 'rbxassetid://104595799457610', 'rbxassetid://74985953351258', 'rbxassetid://120700712583027' },
+		shock = { 'rbxassetid://130474943933427', 'rbxassetid://76580715600933', 'rbxassetid://107527490058782', 'rbxassetid://101391208025795' },
 	},
 	slam = {
-		rock = { 'rbxassetid://102973039996139', 'rbxassetid://108718140641031', 'rbxassetid://107670829150182' },
-		deep = { 'rbxassetid://90824877888776', 'rbxassetid://92106197787768', 'rbxassetid://106664009292467' },
+		rock = { 'rbxassetid://115035349970974', 'rbxassetid://95773120957561', 'rbxassetid://137053191326658', 'rbxassetid://112566968752535' },
+		deep = { 'rbxassetid://74076906579680', 'rbxassetid://106565738956001', 'rbxassetid://88108221103153', 'rbxassetid://134753342434257' },
 	},
-	equip = {
-		'rbxassetid://123481357235946',
-		'rbxassetid://98344425042567',
-	},
+	equip = { 'rbxassetid://136805907468830', 'rbxassetid://102107882078722', 'rbxassetid://89147487534346', 'rbxassetid://134944812032713' },
 }
 
 Config.sharedAnims = {
@@ -87,6 +84,7 @@ Config.weapons = {
 		combos = {
 			{
 				name = 'Solar Cleave',
+				solarCut = { From = 17, To = 26, Contact = 21, Scale = 1.0 }, -- clip frames at 60 fps
 				animKey = 'GS_1', dur = 0.6944,
 				windupAt = 0.05, swingAt = 0.346,
 				activeStart = 0.396, activeEnd = 0.618, waveAt = 0.455,
@@ -98,6 +96,7 @@ Config.weapons = {
 			},
 			{
 				name = 'Reverse Arc',
+				solarCut = { From = 17, To = 27, Contact = 22, Scale = 1.0 }, -- clip frames at 60 fps
 				animKey = 'GS_2', dur = 0.7168,
 				windupAt = 0.04, swingAt = 0.329,
 				activeStart = 0.379, activeEnd = 0.62, waveAt = 0.45,
@@ -109,6 +108,7 @@ Config.weapons = {
 			},
 			{
 				name = 'Sunfall Finisher',
+				solarCut = { From = 20, To = 27, Contact = 25, Scale = 1.2 }, -- clip frames at 60 fps
 				animKey = 'GS_3', dur = 0.8736,
 				windupAt = 0.05, swingAt = 0.343,
 				activeStart = 0.393, activeEnd = 0.62, waveAt = 0.452,

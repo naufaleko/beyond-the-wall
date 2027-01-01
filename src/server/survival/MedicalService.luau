@@ -9,8 +9,10 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local LimbConfig = require(Shared:WaitForChild("LimbConfig"))
 local LimbTypes = require(Shared:WaitForChild("LimbTypes"))
 local SurvivalShared = Shared:WaitForChild("survival")
+local BackpackConfig = require(SurvivalShared:WaitForChild("BackpackConfig"))
 local MedicalConfig = require(SurvivalShared:WaitForChild("MedicalConfig"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
+local TutorialConfig = require(SurvivalShared:WaitForChild("TutorialConfig"))
 
 local LimbHealthService = require(script.Parent.Parent:WaitForChild("LimbHealthService"))
 local CloudModelLoader = require(script.Parent:WaitForChild("CloudModelLoader"))
@@ -127,6 +129,30 @@ local function getEffectiveMaxCount(player: Player, def: MedicalItemDef): number
 	return def.MaxCount
 end
 
+-- Checks free bag slots via player attributes to avoid circular require with BackpackService.
+function MedicalService.HasBagRoomFor(player: Player, itemIds: { MedicalItemId }): boolean
+	local c = getCounts(player)
+	local counted: { [string]: boolean } = {}
+	local neededSlots = 0
+	for _, itemId in itemIds do
+		if not counted[itemId] and MedicalConfig.GetItem(itemId) ~= nil then
+			counted[itemId] = true
+			if readCount(c, itemId) <= 0 then
+				neededSlots += 1
+			end
+		end
+	end
+	if neededSlots <= 0 then
+		return true
+	end
+	local used = player:GetAttribute(BackpackConfig.BagUsedAttribute)
+	local cap = player:GetAttribute(BackpackConfig.BagCapacityAttribute)
+	if typeof(used) ~= "number" or typeof(cap) ~= "number" or cap <= 0 then
+		return true
+	end
+	return (cap - used) >= neededSlots
+end
+
 function MedicalService.AddItem(player: Player, itemId: MedicalItemId, amount: number)
 	local def = MedicalConfig.GetItem(itemId)
 	if not def or amount == 0 then
@@ -135,6 +161,21 @@ function MedicalService.AddItem(player: Player, itemId: MedicalItemId, amount: n
 	local c = getCounts(player)
 	writeCount(c, itemId, math.clamp(readCount(c, itemId) + math.floor(amount), 0, getEffectiveMaxCount(player, def)))
 	syncCounts(player)
+end
+
+function MedicalService.TryConsumeItem(player: Player, itemId: MedicalItemId, amount: number): boolean
+	local qty = math.floor(amount)
+	if qty <= 0 then
+		return false
+	end
+	local c = getCounts(player)
+	local current = readCount(c, itemId)
+	if current < qty then
+		return false
+	end
+	writeCount(c, itemId, current - qty)
+	syncCounts(player)
+	return true
 end
 
 local function isAlive(character: Model): boolean
@@ -200,7 +241,7 @@ local function applyItem(user: Player, itemId: MedicalItemId, def: MedicalItemDe
 		end
 	end
 
-	if def.VitalityRestore > 0 and LimbHealthService.HealVitality(target, def.VitalityRestore, true) then
+	if def.VitalityRestore > 0 and LimbHealthService.HealVitality(target, def.VitalityRestore * bonuses.MedHealMult, true) then
 		applied = true
 	end
 
@@ -254,7 +295,25 @@ function MedicalService.UseItem(user: Player, itemId: MedicalItemId, rawTarget: 
 	end
 
 	local target = resolveTarget(userChar, rawTarget, def)
-	if not applyItem(user, itemId, def, target) then
+	local treated = applyItem(user, itemId, def, target)
+	-- If a tutorial practice wound disappeared for any reason, restore it so the step stays completable.
+	if
+		not treated
+		and target == userChar
+		and user:GetAttribute(TutorialConfig.PauseShelterHealAttribute) == true
+		and (itemId == "Bandage" or itemId == "Splint")
+	then
+		LimbHealthService.StopBleeding(userChar)
+		if itemId == "Bandage" then
+			LimbHealthService.ApplyLimbDamage(userChar, "LeftLowerArm", 30)
+			userChar:SetAttribute(LimbConfig.WoundLimbAttribute, "LeftLowerArm")
+		else
+			LimbHealthService.ApplyLimbDamage(userChar, "LeftLowerLeg", 220)
+		end
+		LimbHealthService.ClearPlayerCombatTag(user)
+		treated = applyItem(user, itemId, def, target)
+	end
+	if not treated then
 		if def.HealsBrokenLegs and LimbHealthService.HasSeveredLimb(target, nil) then
 			toast(user, "Info", "A Splint cannot fix a severed limb.")
 		else
@@ -267,6 +326,12 @@ function MedicalService.UseItem(user: Player, itemId: MedicalItemId, rawTarget: 
 	writeCount(c, itemId, readCount(c, itemId) - 1)
 	syncCounts(user)
 	MasteryService.AddXp(user, "Medic", def.MedicXpReward)
+
+	-- Holster any held weapon (including special weapons) before playing medical animation & prop weld.
+	local userHum = userChar:FindFirstChildOfClass("Humanoid")
+	if userHum then
+		userHum:UnequipTools()
+	end
 
 	local animDur = (MedicalConfig.ActionAnim.Durations :: { [string]: number })[itemId] or 1.60
 	local nextSeq = (actionSeqByPlayer[user] or 0) + 1
@@ -433,7 +498,11 @@ function MedicalService.RestockAtStation(player: Player): boolean
 		syncCounts(player)
 		toast(player, "Safe", "Emergency medical ration restocked (2 Bandage, 1 Splint).")
 	elseif ammoGranted <= 0 then
-		toast(player, "Info", "Shelter emergency ration limit reached (scavenge beyond wall for more).")
+		if player:GetAttribute(TutorialConfig.RestockStepAttribute) == true then
+			toast(player, "Info", "You are already stocked.")
+		else
+			toast(player, "Info", "Shelter emergency ration limit reached (scavenge beyond wall for more).")
+		end
 	end
 	return changed or ammoGranted > 0
 end

@@ -77,7 +77,172 @@ local getFreeFlowTargetRoot = Helpers.getFreeFlowTargetRoot
 local isFirearmReloadClipKey = Helpers.isFirearmReloadClipKey
 local isAnyFirearmActionClipKey = Helpers.isAnyFirearmActionClipKey
 
+local REVIVE_STAND_DIST = 2.1
+local DOWNED_APPROACH_ARRIVE_DIST = 1.2
+local DOWNED_APPROACH_TIMEOUT_SEC = 0.9
+
+local function getValidDownedActionTarget(character: Model, actorAction: string): Model?
+	if actorAction ~= "Revive" and actorAction ~= "Rob" and actorAction ~= "Reattach" then
+		return nil
+	end
+	if actorAction == "Reattach" and character:GetAttribute("SurvivalReattachIsSelf") == true then
+		return nil
+	end
+	local targetObj = character:FindFirstChild("DownedActionTarget")
+	if not targetObj or not targetObj:IsA("ObjectValue") then
+		return nil
+	end
+	local victim = targetObj.Value
+	if typeof(victim) ~= "Instance" or not victim:IsA("Model") or not victim:IsDescendantOf(Workspace) then
+		return nil
+	end
+	return victim
+end
+
+-- Shared unanchored approach + upright yaw alignment used by finishers and downed triage/rob/reattach
+local function stepStandGoalMotion(
+	self: ActiveRagdollController,
+	dt: number,
+	targetModel: Model?,
+	standPos: Vector3,
+	lookPoint: Vector3,
+	inApproach: boolean,
+	shouldMove: boolean,
+	stopDist: number,
+	dampFactor: number
+)
+	local rootPart = self.RootPart
+	if not rootPart or not rootPart.Parent then
+		return
+	end
+
+	local toStand = standPos - rootPart.Position
+	local flatStand = Vector3.new(toStand.X, 0.0, toStand.Z)
+	local distToStand = flatStand.Magnitude
+	local toLook = lookPoint - rootPart.Position
+	local flatLook = Vector3.new(toLook.X, 0.0, toLook.Z)
+
+	local facingVec = if inApproach and distToStand > 1.25 then flatStand else flatLook
+	if facingVec.Magnitude > 0.10 and rootPart.CFrame.UpVector:Dot(Vector3.yAxis) > 0.85 then
+		local targetRot = CFrame.lookAt(Vector3.zero, facingVec.Unit, Vector3.yAxis)
+		rootPart.CFrame = CFrame.new(rootPart.Position) * rootPart.CFrame.Rotation:Lerp(targetRot, 1.0 - math.exp(-22.0 * dt))
+	end
+
+	local hum = self.Humanoid
+	if shouldMove and distToStand > stopDist then
+		local moveDir = flatStand / distToStand
+		local desiredSpeed = if inApproach
+			then math.clamp(distToStand * 9.5 + 6.5, 8.5, MedicalConfig.Finisher.ApproachSpeed + 1.0)
+			else math.min(distToStand * 9.0, 12.0)
+		local blk = Workspace:Raycast(rootPart.Position + Vector3.new(0, 0.4, 0), moveDir * 2.0, self.FloorRayParams)
+		if blk and blk.Instance.CanCollide then
+			if not targetModel or not blk.Instance:IsDescendantOf(targetModel) then
+				desiredSpeed *= math.clamp((blk.Distance - 1.0) / 0.9, 0.0, 1.0)
+			end
+		end
+		if hum and hum.Health > 0 and inApproach then
+			hum:Move(moveDir, false)
+		end
+		local curVel = rootPart.AssemblyLinearVelocity
+		rootPart.AssemblyLinearVelocity = Vector3.new(moveDir.X * desiredSpeed, curVel.Y, moveDir.Z * desiredSpeed)
+	else
+		if hum and hum.Health > 0 and inApproach then
+			hum:Move(Vector3.zero, false)
+		end
+		local curVel = rootPart.AssemblyLinearVelocity
+		rootPart.AssemblyLinearVelocity = Vector3.new(curVel.X * dampFactor, curVel.Y, curVel.Z * dampFactor)
+	end
+end
+
 return function(ActiveRagdollController: ActiveRagdollControllerImpl)
+function ActiveRagdollController:_resetDownedApproachState()
+	if self.DownedApproachDroveMove then
+		self.DownedApproachDroveMove = false
+		local hum = self.Humanoid
+		if
+			self.IsLocalOwner
+			and hum
+			and hum.Parent
+			and hum.Health > 0
+			and not (self.OwnerMode == "LocalPlayer" and isPlayerSteering())
+		then
+			hum:Move(Vector3.zero, false)
+		end
+	end
+	self.DownedApproachAction = ""
+	self.DownedApproachTarget = nil
+	self.DownedApproachStartedAt = 0.0
+	self.DownedApproachArrived = false
+end
+
+-- Shared owner+observer approach evaluation using replicated DownedActionTarget, distance latch, and timeout
+function ActiveRagdollController:_evalDownedActionApproach(
+	actorAction: string
+): (boolean, Model?, Vector3?, Vector3?)
+	local victim = getValidDownedActionTarget(self.Character, actorAction)
+	local rootPart = self.RootPart
+	if not victim or not rootPart or not rootPart.Parent then
+		if self.DownedApproachAction ~= "" or self.DownedApproachTarget ~= nil or self.DownedApproachDroveMove then
+			self:_resetDownedApproachState()
+		end
+		return false, nil, nil, nil
+	end
+
+	local standPos, lookPoint = MedicalConfig.ComputeFinisherStandGoal(
+		rootPart.Position,
+		victim,
+		"UpperTorso",
+		REVIVE_STAND_DIST,
+		false
+	)
+	if not standPos or not lookPoint then
+		if self.DownedApproachAction ~= "" or self.DownedApproachTarget ~= nil or self.DownedApproachDroveMove then
+			self:_resetDownedApproachState()
+		end
+		return false, nil, nil, nil
+	end
+
+	local now = os.clock()
+	if self.DownedApproachAction ~= actorAction or self.DownedApproachTarget ~= victim then
+		self.DownedApproachAction = actorAction
+		self.DownedApproachTarget = victim
+		self.DownedApproachStartedAt = now
+		self.DownedApproachArrived = false
+		if actorAction == "Reattach" then
+			self.WasReattachActionActive = false
+		end
+	end
+
+	if not self.DownedApproachArrived then
+		local dx = standPos.X - rootPart.Position.X
+		local dz = standPos.Z - rootPart.Position.Z
+		local distToStand = math.sqrt(dx * dx + dz * dz)
+		if distToStand <= DOWNED_APPROACH_ARRIVE_DIST or (now - self.DownedApproachStartedAt) >= DOWNED_APPROACH_TIMEOUT_SEC then
+			self.DownedApproachArrived = true
+		end
+	end
+
+	return not self.DownedApproachArrived, victim, standPos, lookPoint
+end
+-- Follow the average hand position so the grip fits every avatar, without passing arm swing on to the dragged body
+function ActiveRagdollController:_easeDragGrip(dt: number, carrySide: number)
+	local rootPart = self.RootPart
+	if not self.IsLocalOwner or not rootPart or not rootPart.Parent then
+		return
+	end
+	local grip = rootPart:FindFirstChild("SurvivalCarryHandPoint")
+	local hand = self.Character:FindFirstChild(if carrySide == -1 then "LeftHand" else "RightHand")
+	if not grip or not grip:IsA("Attachment") or not hand or not hand:IsA("BasePart") then
+		return
+	end
+	local palm = hand.CFrame:PointToWorldSpace(Vector3.new(0.0, -hand.Size.Y * 0.40, 0.0))
+	-- AlignPosition trails its target by velocity / Responsiveness, so aim that far ahead
+	local vel = rootPart.AssemblyLinearVelocity
+	local lead = Vector3.new(vel.X, 0.0, vel.Z) / MedicalConfig.DownedActions.CarryGripResponsiveness
+	local target = rootPart.CFrame:PointToObjectSpace(palm + lead)
+	grip.Position = grip.Position:Lerp(target, 1.0 - math.exp(-MedicalConfig.DownedActions.CarryGripEaseRate * dt))
+end
+
 function ActiveRagdollController:_stepProceduralWorldActions(dt: number): boolean
 	local function restoreCarryArmTorque(applyPreset: boolean)
 		local prevSide = self.CarryArmTorqueSide
@@ -100,6 +265,7 @@ function ActiveRagdollController:_stepProceduralWorldActions(dt: number): boolea
 	if self.InternalState == "FullRagdoll" or self.InternalState == "Recovering" or self.IsCrawling then
 		self.FinisherActive = false
 		self.BlenderFinisherClipStarted = false
+		self:_resetDownedApproachState()
 		self.WorldLeftArmYieldRemaining = 0.0
 		self.WorldOverlayActionKey = ""
 		if self.BlenderOverlayTrack and self.BlenderOverlayTrack.IsPlaying then
@@ -217,6 +383,7 @@ function ActiveRagdollController:_stepProceduralWorldActions(dt: number): boolea
 
 	-- 1. Priority: Active Finisher with true Neck-Side Approach + For Honor multi-hit milestones + AJU native IKControl
 	if self.FinisherActive then
+		self:_resetDownedApproachState()
 		self:_stopBlenderWorldLoopTrack(0.06)
 		self:_setCarveCleaverPropActive(false)
 		self:_setEquippedToolHidden(false)
@@ -283,43 +450,17 @@ function ActiveRagdollController:_stepProceduralWorldActions(dt: number): boolea
 
 		-- Walk cleanly all the way to the exact side-of-neck (or chest) stand point before & during early strike
 		if self.IsLocalOwner and rootPart and rootPart.Parent and standPos and lookPoint then
-			local toStand = standPos - rootPart.Position
-			local flatStand = Vector3.new(toStand.X, 0.0, toStand.Z)
-			local distToStand = flatStand.Magnitude
-			local toLook = lookPoint - rootPart.Position
-			local flatLook = Vector3.new(toLook.X, 0.0, toLook.Z)
-
-			local facingVec = if inApproach and distToStand > 1.25 then flatStand else flatLook
-			if facingVec.Magnitude > 0.10 and rootPart.CFrame.UpVector:Dot(Vector3.yAxis) > 0.85 then
-				local targetRot = CFrame.lookAt(Vector3.zero, facingVec.Unit, Vector3.yAxis)
-				rootPart.CFrame = CFrame.new(rootPart.Position) * rootPart.CFrame.Rotation:Lerp(targetRot, 1.0 - math.exp(-22.0 * dt))
-			end
-
-			local hum = self.Humanoid
-			if (inApproach or strikeAlpha < 0.24) and distToStand > 0.26 then
-				local moveDir = flatStand / distToStand
-				local desiredSpeed = if inApproach
-					then math.clamp(distToStand * 9.5 + 6.5, 8.5, MedicalConfig.Finisher.ApproachSpeed + 1.0)
-					else math.min(distToStand * 9.0, 12.0)
-				local blk = Workspace:Raycast(rootPart.Position + Vector3.new(0, 0.4, 0), moveDir * 2.0, self.FloorRayParams)
-				if blk and blk.Instance.CanCollide then
-					local tModel = self.FinisherTarget
-					if not tModel or not blk.Instance:IsDescendantOf(tModel) then
-						desiredSpeed *= math.clamp((blk.Distance - 1.0) / 0.9, 0.0, 1.0)
-					end
-				end
-				if hum and hum.Health > 0 and inApproach then
-					hum:Move(moveDir, false)
-				end
-				local curVel = rootPart.AssemblyLinearVelocity
-				rootPart.AssemblyLinearVelocity = Vector3.new(moveDir.X * desiredSpeed, curVel.Y, moveDir.Z * desiredSpeed)
-			else
-				if hum and hum.Health > 0 and inApproach then
-					hum:Move(Vector3.zero, false)
-				end
-				local curVel = rootPart.AssemblyLinearVelocity
-				rootPart.AssemblyLinearVelocity = Vector3.new(curVel.X * 0.35, curVel.Y, curVel.Z * 0.35)
-			end
+			stepStandGoalMotion(
+				self,
+				dt,
+				self.FinisherTarget,
+				standPos,
+				lookPoint,
+				inApproach,
+				inApproach or strikeAlpha < 0.24,
+				0.26,
+				0.35
+			)
 		end
 
 		local leftHanded = self.Character:GetAttribute(SURVIVAL_ATTR.MeleeHand) == "Left"
@@ -528,6 +669,7 @@ function ActiveRagdollController:_stepProceduralWorldActions(dt: number): boolea
 	if isCarryingNow then
 		self.WasCarryPickUpHold = false
 		self.WasReattachActionActive = false
+		self:_resetDownedApproachState()
 		self:_setCarveCleaverPropActive(false)
 		self:_setEquippedToolHidden(false)
 		self.OverLeanElapsed = 0.0
@@ -535,6 +677,7 @@ function ActiveRagdollController:_stepProceduralWorldActions(dt: number): boolea
 		self.PostRecoveryGraceTimer = math.max(self.PostRecoveryGraceTimer, 0.35)
 		local carryArmAttr = self.Character:GetAttribute(SURVIVAL_ATTR.CarryArmSide)
 		local carrySide = if carryArmAttr == "Left" then -1 else 1
+		self:_easeDragGrip(dt, carrySide)
 		if self.CarryArmTorqueSide ~= 0 and self.CarryArmTorqueSide ~= carrySide then
 			restoreCarryArmTorque(true)
 		end
@@ -633,6 +776,56 @@ function ActiveRagdollController:_stepProceduralWorldActions(dt: number): boolea
 	end
 
 	if isTacticalDownedAction(actorAction) and actorAction ~= self.LocalCancelledDownedAction then
+		local isApproaching, approachTarget, approachStandPos, approachLookPoint =
+			self:_evalDownedActionApproach(actorAction)
+		if isApproaching and approachTarget and approachStandPos and approachLookPoint then
+			clearWorldActionVisualsAndSpeed()
+			if self.IsLocalOwner and not (self.OwnerMode == "LocalPlayer" and isPlayerSteering()) then
+				stepStandGoalMotion(
+					self,
+					dt,
+					approachTarget,
+					approachStandPos,
+					approachLookPoint,
+					true,
+					true,
+					0.26,
+					math.exp(-18.0 * dt)
+				)
+				self.DownedApproachDroveMove = true
+			end
+			if self.WasProceduralWorldAction then
+				self.WasProceduralWorldAction = false
+				self:_releaseBulletOnlyJoints()
+			end
+			return false
+		end
+
+		if approachTarget and approachStandPos and approachLookPoint and self.IsLocalOwner then
+			local playerSteered = self.OwnerMode == "LocalPlayer" and isPlayerSteering()
+			if self.DownedApproachDroveMove then
+				self.DownedApproachDroveMove = false
+				local hum = self.Humanoid
+				if hum and hum.Parent and hum.Health > 0 and not playerSteered then
+					hum:Move(Vector3.zero, false)
+				end
+			end
+			if not playerSteered then
+				-- Latched kneel: face the victim's chest and damp horizontal velocity without chasing drift
+				stepStandGoalMotion(
+					self,
+					dt,
+					approachTarget,
+					approachStandPos,
+					approachLookPoint,
+					false,
+					false,
+					0.26,
+					math.exp(-18.0 * dt)
+				)
+			end
+		end
+
 		self:_setCarveCleaverPropActive(false)
 		self:_setEquippedToolHidden(true, false)
 		self.OverLeanElapsed = 0.0
@@ -729,6 +922,8 @@ function ActiveRagdollController:_stepProceduralWorldActions(dt: number): boolea
 		applyActionPose(ProceduralActionAnim.EvaluateKneelAction(self.ActionClock, fallbackKind))
 		self.WasProceduralWorldAction = true
 		return true
+	elseif self.DownedApproachAction ~= "" or self.DownedApproachTarget ~= nil or self.DownedApproachDroveMove then
+		self:_resetDownedApproachState()
 	end
 
 	-- 3B. Grounded HZD Monster Carve loop while holding [E] on a slain beast
@@ -1061,6 +1256,7 @@ function ActiveRagdollController:_stepWeaponLocomotionState(
 end
 
 function ActiveRagdollController:_stepWeaponAim(dt: number)
+	self:_syncDuelFootwork()
 	if self.InternalState == "FullRagdoll" or self.InternalState == "Recovering" or self.IsCrawling or self.Character:GetAttribute("SurvivalProneToggled") == true then
 		self.MeleeSwingActive = false
 		self.MeleeDashActive = false
@@ -1075,7 +1271,11 @@ function ActiveRagdollController:_stepWeaponAim(dt: number)
 	end
 
 	local equippedTool = self.Character:FindFirstChildOfClass("Tool")
-	local holdingMelee = equippedTool ~= nil and MeleeConfig.IsMeleeBlade(equippedTool)
+	-- Special weapons run their own pose driver, which stands down in a duel; this layer takes over only for that time
+	local inDuel = self.DuelLocked
+		or (not self.IsLocalPlayer and self.Character:GetAttribute("SurvivalDuelLockedOn") == true)
+	local ownDuelWeaponId = if inDuel then self:_getOwnDuelClipWeaponId() else nil
+	local holdingMelee = equippedTool ~= nil and (MeleeConfig.IsMeleeBlade(equippedTool) or ownDuelWeaponId ~= nil)
 	local holdingFirearm = equippedTool ~= nil and not holdingMelee and WeaponConfig.IsBallisticGun(equippedTool)
 
 	local function isDodgeOrRollKey(clipKey: string?): boolean
@@ -1422,12 +1622,19 @@ function ActiveRagdollController:_stepWeaponAim(dt: number)
 
 		local duelAttackAlpha = 0.0
 		local duelAttackTailRatio = 0.38
+		local duelTimeLost = 0.0
 		if self.DuelAttackActive then
+			-- Below 15 fps the engine caps dt and track time at 1/15 s, so the swing would fall behind the server's hit
+			local clock = os.clock()
+			if dt > 0.066 then
+				duelTimeLost = math.clamp(clock - self.DuelAttackClock - dt, 0.0, 0.25)
+			end
+			self.DuelAttackClock = clock
 			if self.MeleeHitStopRemaining > 0.0 then
 				self.MeleeHitStopRemaining = math.max(0.0, self.MeleeHitStopRemaining - dt)
 				inHitStop = true
 			else
-				self.DuelAttackElapsed += dt
+				self.DuelAttackElapsed += dt + duelTimeLost
 			end
 			local atkDur = math.max(self.DuelAttackDuration, 0.1)
 			duelAttackTailRatio = self.DuelAttackRecoveryTail / atkDur
@@ -1719,6 +1926,10 @@ function ActiveRagdollController:_stepWeaponAim(dt: number)
 			self:_setCombatActivePhysics(wantActivePhysics)
 			if blenderActionPlaying then
 				self:_setBlenderCombatAnimFrozen(inHitStop)
+				if duelTimeLost > 0.0 and not inHitStop and self.BlenderActiveTrackOwned then
+					local swing = self.BlenderActiveTrack :: AnimationTrack
+					swing.TimePosition = math.min(swing.TimePosition + duelTimeLost * self.BlenderActiveSpeed, swing.Length - 0.01)
+				end
 			end
 			local bobCfg = RagdollConfig.WeaponLocomotionBob
 			local mProf = bobCfg.Melee
@@ -1755,7 +1966,8 @@ function ActiveRagdollController:_stepWeaponAim(dt: number)
 				local armSh = if isLeftHanded then joints.LeftShoulder else joints.RightShoulder
 				local armWr = if isLeftHanded then joints.LeftWrist else joints.RightWrist
 				local armHealthy = if isLeftHanded then not leftArmWounded else not rightArmWounded
-				if armHealthy then
+				-- Bobbing one arm alone would pull a two-handed grip apart
+				if armHealthy and ownDuelWeaponId == nil then
 					local bladePitch = (loco.VerticalWave * mProf.BobPitchRad + loco.TurnLagPitch) * modeScale
 					local bladeYaw = (loco.LateralWave * mProf.BobYawRad * handSign + loco.TurnLagYaw) * modeScale
 					local bladeRoll = (loco.LateralWave * mProf.BobRollRad + turnNorm * mProf.TurnLagRollRad * 0.55)
@@ -1765,6 +1977,9 @@ function ActiveRagdollController:_stepWeaponAim(dt: number)
 				end
 			elseif math.abs(self.AlsSmoothedWarpYaw) > 0.003 and blenderStanceOk and not meleeHigherAction and self.InternalState == "ActiveWalk" then
 				self:_applyOverlayOffset(joints.Waist, CFrame.Angles(0.0, -self.AlsSmoothedWarpYaw, 0.0))
+			end
+			if ownDuelWeaponId ~= nil and equippedTool and not leftArmWounded and not rightArmWounded then
+				self:_fitTwoHandGrip(equippedTool)
 			end
 			self:_releaseBulletOnlyJoints()
 			return

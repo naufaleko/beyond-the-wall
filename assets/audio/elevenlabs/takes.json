@@ -13342,5 +13342,17 @@
     "low_pct": 81,
     "high_pct": 1,
     "end_level": 0.0
+  },
+  "FoDXib5tBMb5fphPu49F": {
+    "key": "raw.SiegeGrunt",
+    "file": "raw_SiegeGrunt_4.mp3",
+    "duration": 5.0,
+    "seek": 0.58,
+    "peak_at": 1.01,
+    "peak": 0.67,
+    "gain": 1.71,
+    "low_pct": 72,
+    "high_pct": 1,
+    "end_level": 0.0
   }
 }

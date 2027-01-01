@@ -164,7 +164,7 @@ local STAIN = Color3.fromRGB(20, 34, 10)
 
 local function buildLiquid(folder: Instance, params: RaycastParams, center: Vector3, seed: number, radius: number, sec: number): () -> Vector3
 	local mesh: any = AssetService:CreateEditableMesh()
-	assert(mesh, "memori EditableMesh penuh")
+	assert(mesh, "EditableMesh memory full")
 	local verts: { any } = {}
 	local function vertex(target: Vector3, f: number, ring: number)
 		local v = { id = mesh:AddVertex(target), color = mesh:AddColor(TOXIC, 1), target = target, f = f, ring = ring }
@@ -290,7 +290,7 @@ function AcidPoolFx.spawn(folder: Instance, pos: Vector3, radius: number, sec: n
 	if ok then
 		return result
 	end
-	warn("[AcidPoolFx] EditableMesh gagal, pakai efek cadangan: " .. tostring(result))
+	warn("[AcidPoolFx] EditableMesh failed, using fallback effect: " .. tostring(result))
 	local spokes: { { Vector3 } } = {}
 	for s = 1, SECTORS do
 		local angle = s / SECTORS * math.pi * 2

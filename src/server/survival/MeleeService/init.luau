@@ -366,14 +366,17 @@ local function playHitReaction(
 end
 MeleeService.PlayHitReaction = playHitReaction
 
--- Bonus mastery + upgrade workbench untuk tool yang dipakai.
+-- Bonus mastery + upgrade workbench + calibration untuk tool yang dipakai.
 function MeleeService.GetDamageBonuses(player: Player, tool: Instance?): (number, number, number)
 	local raw = if tool then tool:GetAttribute("WeaponUpgradeTier") else nil
 	local tier = if typeof(raw) == "number" then math.floor(raw) else 0
 	local def = if tier > 0 then WorkbenchConfig.GetWeaponUpgradeTier(tier) else nil
-	local mastery = MasteryService.GetBonuses(player).MeleeDamageMult
-	local damageMult = mastery * (if def then def.DamageMult else 1.0)
-	return damageMult, if def then def.TearMult else 1.0, if def then def.ArmorPierceBonus else 0
+	local cal = WorkbenchConfig.EvaluateToolCalibration(tool)
+	local bonuses = MasteryService.GetBonuses(player)
+	local damageMult = bonuses.MeleeDamageMult * (if def then def.DamageMult else 1.0) * cal.DamageMult
+	local tearMult = bonuses.TearPowerMult * (if def then def.TearMult else 1.0) * cal.TearMult
+	local pierceBonus = (if def then def.ArmorPierceBonus else 0) + cal.ArmorPierceBonus + bonuses.ArmorPierceBonus
+	return damageMult, tearMult, pierceBonus
 end
 
 MeleeService.IsAttackerIncapacitated = isAttackerIncapacitated
@@ -596,9 +599,12 @@ local function applyHit(
 	local upgRaw = if meleeTool then meleeTool:GetAttribute("WeaponUpgradeTier") else nil
 	local upgTier = if typeof(upgRaw) == "number" then math.floor(upgRaw) else 0
 	local upgDef = if upgTier > 0 then WorkbenchConfig.GetWeaponUpgradeTier(upgTier) else nil
-	local upgDmgMult = if upgDef then upgDef.DamageMult else 1.0
+	local calDef = WorkbenchConfig.EvaluateToolCalibration(meleeTool)
+	local atkBonuses = MasteryService.GetBonuses(attacker)
+	local heavyBonus = if isHeavy then atkBonuses.HeavyAttackDamageMult else 1.0
+	local upgDmgMult = (if upgDef then upgDef.DamageMult else 1.0) * calDef.DamageMult * atkBonuses.MeleeDamageMult * heavyBonus
 
-	local weakpointMult = if limb == "Head" then stats.WeakpointBonusMult else 1.0
+	local weakpointMult = if limb == "Head" then stats.WeakpointBonusMult * calDef.WeakpointMult else 1.0
 	local limbDamage = stats.LimbDamage * comboMult * weakpointMult * upgDmgMult
 	local vitalityDamage = stats.VitalityDamage * comboMult * weakpointMult * upgDmgMult
 	LimbHealthService.ApplyLimbDamage(model, limb, limbDamage)
@@ -611,10 +617,11 @@ local function applyHit(
 		RagdollRigSetup.SetCharacterMode(model, "FullRagdoll")
 	end
 
-	-- Heavy slams and 360 whirlwinds add a crisp hitPart.Mass shove
+	-- Heavy slams and 360 whirlwinds add a crisp hitPart.Mass shove (amplified by STR 10 Bone Rattler)
 	if isHeavy and hit.Part.Parent then
 		local shoveDir = (Vector3.new(hitDir.X, 0.0, hitDir.Z) + Vector3.new(0.0, 0.28, 0.0)).Unit
-		hit.Part:ApplyImpulse(shoveDir * (hit.Part.Mass * 26.0))
+		local shoveImpulse = if atkBonuses.BpStrMicroStumble then 34.0 else 26.0
+		hit.Part:ApplyImpulse(shoveDir * (hit.Part.Mass * shoveImpulse))
 	end
 
 	playHitReaction(model, limb, hitDir, hit.HitPoint, origin, comboMult * knockbackMult, stats.KnockbackSpeed * knockbackMult, isHeavy)
@@ -912,8 +919,14 @@ function MeleeService.Start(survivalRemotes: SurvivalRemoteBundle, charRemotes: 
 	activeCharRemotes = charRemotes
 	activeSurvivalRemotes = survivalRemotes
 
-	-- Warm up Open Cloud weapon mesh cache so first grants attach custom 1K PBR blade immediately
-	CloudModelLoader.PreloadKeys({ MeleeConfig.DefaultWeaponId })
+	-- Warm up Open Cloud weapon mesh cache so first grants attach custom 1K PBR blades immediately
+	CloudModelLoader.PreloadKeys({ MeleeConfig.DefaultWeaponId, "TacticalHatchet", "TacticalCombatKnife", "ScrapGreatHammer" })
+	task.spawn(function()
+		WeaponBuilder.publishPreviewTemplate(MeleeConfig.DefaultWeaponId)
+		WeaponBuilder.publishPreviewTemplate("TacticalHatchet")
+		WeaponBuilder.publishPreviewTemplate("TacticalCombatKnife")
+		WeaponBuilder.publishPreviewTemplate("ScrapGreatHammer")
+	end)
 
 	survivalRemotes.MeleeSwing.OnServerEvent:Connect(
 		function(player: Player, _rawOrigin: unknown, rawDir: unknown, _rawCombo: unknown, rawAttackMode: unknown)

@@ -411,6 +411,8 @@ function ActiveRagdollController:_stepWallBrace(dt: number, runProbe: boolean)
 
 		if state == "Stumble" then
 			local upperPreset = RagdollConfig.Presets.Stumble.UpperLimbs
+			local wallAngStr = if self.BetaSupport.AngularStrength then 0.78 else 230
+			local wallAngDamp = if self.BetaSupport.AngularDamping then 0.90 else 32
 			for _, joint in self.Joints do
 				if joint.Group == "UpperLimbs" and isArmJointOnSide(joint.Constraint.Name, side) then
 					self:_writeConstraintTuning(
@@ -418,8 +420,8 @@ function ActiveRagdollController:_stepWallBrace(dt: number, runProbe: boolean)
 						false,
 						310,
 						upperPreset.MaxForce,
-						230,
-						32,
+						wallAngStr,
+						wallAngDamp,
 						upperPreset.LinearStrength,
 						upperPreset.LinearDamping
 					)
@@ -600,13 +602,24 @@ function ActiveRagdollController:_stepEuphoriaCatchAndDrift(
 		rootPart:ApplyImpulse(driftImpulse)
 	end
 
+	local function restoreAutoRotateIfAllowed()
+		local externalOwner = self.DuelLocked
+			or self.Character:GetAttribute(SURVIVAL_ATTR.DuelLockedOn) == true
+			or self.WasHoldingFirearm
+			or self.WeaponAimPitch ~= nil
+			or self.AlsOwnsAutoRotate
+		if not externalOwner then
+			humanoid.AutoRotate = self.OriginalAutoRotate
+		end
+	end
+
 	local bal = RagdollConfig.ActiveBalance
 	local slopeCfg = RagdollConfig.SlopePhysics
 	if not bal.Enabled or not isGrounded then
 		if self.IsCatchStepping then
 			self.IsCatchStepping = false
 			self.CatchStepHoldTimer = 0.0
-			humanoid.AutoRotate = self.OriginalAutoRotate
+			restoreAutoRotateIfAllowed()
 			humanoid:Move(Vector3.zero, false)
 		end
 		return nil
@@ -617,7 +630,7 @@ function ActiveRagdollController:_stepEuphoriaCatchAndDrift(
 		if self.IsCatchStepping then
 			self.IsCatchStepping = false
 			self.CatchStepHoldTimer = 0.0
-			humanoid.AutoRotate = self.OriginalAutoRotate
+			restoreAutoRotateIfAllowed()
 		end
 		return nil
 	end
@@ -672,16 +685,23 @@ function ActiveRagdollController:_stepEuphoriaCatchAndDrift(
 		local catchSpeed = math.max(2.6, self.CatchStepSpeed * envelope)
 		humanoid.AutoRotate = false
 
-		if not onSteepSlope and self.CatchStepHoldTimer <= 0.0 and captureDist <= bal.CatchStepStopStuds then
+		-- Hard timeout prevents CatchStep from trapping rotation/movement when captureDist stays above stop threshold.
+		if not onSteepSlope and self.CatchStepHoldTimer <= 0.0 and (captureDist <= bal.CatchStepStopStuds or self.CatchStepHoldTimer <= -0.22) then
 			self.IsCatchStepping = false
 			self.CatchStepHoldTimer = 0.0
-			humanoid.AutoRotate = self.OriginalAutoRotate
+			restoreAutoRotateIfAllowed()
 			humanoid:Move(Vector3.zero, false)
 		end
 		return catchSpeed
 	end
 
 	self.CatchStepCooldown = math.max(0.0, self.CatchStepCooldown - dt)
+	local isHoldingAim = self.WasHoldingFirearm or self.WeaponAimPitch ~= nil
+	local painUntilAttr = self.Character:GetAttribute(SURVIVAL_ATTR.PainStumbleUntil)
+	local inNpcPainPause = self.OwnerMode == "ServerNPC"
+		and typeof(painUntilAttr) == "number"
+		and Workspace:GetServerTimeNow() < painUntilAttr
+
 	if captureDist >= bal.CatchStepStartStuds then
 		self.CatchStepDir = captureOffset.Unit
 		self.CatchStepDuration = bal.CatchStepMinHold + 0.15
@@ -690,7 +710,7 @@ function ActiveRagdollController:_stepEuphoriaCatchAndDrift(
 		self.CatchStepCooldown = bal.BalanceStepCooldownMin
 		self.IsCatchStepping = true
 		humanoid.AutoRotate = false
-	elseif enableIdleStagger and self.CatchStepCooldown <= 0.0 and self.PostRecoveryGraceTimer <= 0.8 then
+	elseif enableIdleStagger and not isHoldingAim and not inNpcPainPause and self.CatchStepCooldown <= 0.0 and self.PostRecoveryGraceTimer <= 0.8 then
 		local rightFlat = Vector3.new(rootPart.CFrame.RightVector.X, 0.0, rootPart.CFrame.RightVector.Z)
 		local lookFlat = Vector3.new(rootPart.CFrame.LookVector.X, 0.0, rootPart.CFrame.LookVector.Z)
 		if rightFlat.Magnitude > 0.01 and lookFlat.Magnitude > 0.01 then

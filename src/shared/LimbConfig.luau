@@ -13,10 +13,10 @@ LimbConfig.PistolDamagePerShot = 25
 LimbConfig.InjuredThresholdRatio = 0.60
 LimbConfig.CriticalThresholdRatio = 0.25
 
--- Realistic trauma & bleeding configuration (32% Low-HP Limp -> 25% AgonyCurl -> 0% Death)
+-- Realistic trauma & bleeding configuration (10% Low-HP Stumble -> 5% AgonyCurl -> 0% Death)
 LimbConfig.MaxVitality = 100
-LimbConfig.LowHpStumbleThresholdRatio = 0.32
-LimbConfig.CriticalCurlThresholdRatio = 0.25
+LimbConfig.LowHpStumbleThresholdRatio = 0.10
+LimbConfig.CriticalCurlThresholdRatio = 0.05
 LimbConfig.MortalCollapseDuration = 2.6
 LimbConfig.MaxBleedRate = 24.0
 LimbConfig.VitalityRatioAttribute = "ActiveVitalityRatio"

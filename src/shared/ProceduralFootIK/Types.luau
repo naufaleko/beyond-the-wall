@@ -93,7 +93,8 @@ export type ProceduralFootIKImpl = {
 		danger: number,
 		downhillDir: Vector3,
 		slopeAngleDeg: number,
-		limpProfile: LimpStepProfile?
+		limpProfile: LimpStepProfile?,
+		captureOffset: Vector3?
 	) -> LegIKTransforms,
 	StepCrawl: (
 		self: ProceduralFootIK,
@@ -132,6 +133,8 @@ export type ProceduralFootIKImpl = {
 		maxLockDrift: number,
 		idlePlantTarget: number?
 	) -> HealthyTerrainIKResult,
+	GetStandLift: (self: ProceduralFootIK, dt: number, isGrounded: boolean) -> number,
+	_getStandHeight: (self: ProceduralFootIK) -> number,
 	_sampleFoothold: (self: ProceduralFootIK, xzPos: Vector3, refY: number) -> (Vector3, Vector3, boolean),
 	_updateLegFoothold: (
 		self: ProceduralFootIK,
@@ -148,7 +151,8 @@ export type ProceduralFootIKImpl = {
 		slopeAngleDeg: number,
 		legInjury: number,
 		otherInjury: number,
-		jitterScale: number
+		jitterScale: number,
+		captureBias: Vector3
 	) -> (Vector3, Vector3, boolean),
 }
 
@@ -170,6 +174,8 @@ export type ProceduralFootIK = typeof(setmetatable(
 		FkStanceCalibrated: boolean,
 		SmoothedVelXZ: Vector3,
 		AirTime: number,
+		StandLift: number,
+		DragFilterVersion: number,
 		WasUnevenTerrain: boolean,
 		LiveLegScale: number,
 		LastMetricsRefreshClock: number,

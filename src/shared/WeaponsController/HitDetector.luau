@@ -4,6 +4,7 @@ local VFX = require(script.Parent:WaitForChild('Vfx'))
 local Audio = require(script.Parent:WaitForChild('Audio'))
 
 local Feel = require(script.Parent:WaitForChild('Feel'))
+local SolarSwing = require(script.Parent:WaitForChild('SolarSwing'))
 
 local HitDetector = {}
 
@@ -150,6 +151,10 @@ function HitDetector.sweepBlade(self, container, handleName, prevState)
 	local fwdFlat = Vector3.new(fwdLook.X, 0, fwdLook.Z)
 	fwdFlat = if fwdFlat.Magnitude > 1e-3 then fwdFlat.Unit else Vector3.new(0, 0, -1)
 
+	local state = { hand = curHand, base = curBase, tip = curTip, boxCF = curBoxCF }
+	if not SolarSwing.hasArrived(self, spec) then
+		return state
+	end
 	local arcCenter = hrpPos + fwdFlat * (frontRadius * 0.42)
 	local arcParts = workspace:GetPartBoundsInRadius(arcCenter, frontRadius * 0.78, overlap)
 	for _, p in arcParts do
@@ -180,12 +185,15 @@ function HitDetector.sweepBlade(self, container, handleName, prevState)
 		end
 	end
 
-	return { hand = curHand, base = curBase, tip = curTip, boxCF = curBoxCF }
+	return state
 end
 
 function HitDetector.registerTargetHit(self, targetModel, hitPos, hitNormal, spec)
 	local heavy = (spec.ragdollKind == 'ragdoll') or (self.weaponCfg.mass >= 22)
 	VFX.spawnHitFX(hitPos, hitNormal, self.weaponCfg, heavy)
+	if self.solarBurst and self.attackKind == 'combo' then
+		self.solarBurst(hitPos)
+	end
 	Audio.playHit(hitPos, self.weaponCfg.element, heavy)
 
 	local stop = Feel.hitstop(spec.hitstop, heavy)

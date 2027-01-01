@@ -27,6 +27,8 @@ local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 
 local Types = require(script.Parent.Types)
 local Helpers = require(script.Parent.Helpers)
+local Muscle = require(script.Parent.Muscle)
+local SoftLimitRig = require(script.Parent.SoftLimitRig)
 
 type RagdollMode = Types.RagdollMode
 type InternalState = Types.InternalState
@@ -34,6 +36,7 @@ type JointGroup = Types.JointGroup
 type JointGroupTuning = Types.JointGroupTuning
 type LimpSide = Types.LimpSide
 type ControllerOwnerMode = Types.ControllerOwnerMode
+type MuscleMode = Types.MuscleMode
 type BetaFeatureSupport = Types.BetaFeatureSupport
 type TrackedJoint = Types.TrackedJoint
 type ActiveRagdollControllerImpl = Types.ActiveRagdollControllerImpl
@@ -244,7 +247,8 @@ function ActiveRagdollController:_registerConstraint(constraint: AnimationConstr
 	end
 
 	local limbPart = resolveJointPart(constraint)
-	if not limbPart then
+	-- Ignore cosmetic/accessory sub-part constraints (e.g. SHDShoulderLampArm under UpperTorso) that are not direct R15 limbs.
+	if not limbPart or limbPart.Parent ~= self.Character then
 		return
 	end
 
@@ -424,6 +428,24 @@ function ActiveRagdollController:_writeConstraintTuning(
 	local torqueWithRamp = safeTorque * (1.0 + ramp * (softLimit.TorqueMultiplier - 1.0))
 	local angStrengthWithRamp = angStrength * (1.0 + ramp * (softLimit.StrengthMultiplier - 1.0))
 	local angDampingWithRamp = safeAngDamping * (1.0 + ramp * (softLimit.DampingMultiplier - 1.0))
+	local clampedLinStrength = linStrength
+	local clampedLinDamping = safeLinDamping
+
+	-- Normalized Beta soft-constraint gains become solver-unstable above 1.0 (60 Hz) on active non-kinematic joints.
+	if not isKinematic then
+		if beta.AngularStrength then
+			angStrengthWithRamp = math.clamp(angStrengthWithRamp, 0.0, 1.0)
+		end
+		if beta.AngularDamping then
+			angDampingWithRamp = math.clamp(angDampingWithRamp, minAngDamp, 1.0)
+		end
+		if beta.LinearStrength then
+			clampedLinStrength = math.clamp(clampedLinStrength, 0.0, 1.0)
+		end
+		if beta.LinearDamping then
+			clampedLinDamping = math.clamp(clampedLinDamping, minLinDamp, 1.0)
+		end
+	end
 
 	constraint.IsKinematic = isKinematic
 	constraint.MaxTorque = torqueWithRamp
@@ -437,10 +459,10 @@ function ActiveRagdollController:_writeConstraintTuning(
 		dynamicConstraint.AngularDamping = angDampingWithRamp
 	end
 	if beta.LinearStrength then
-		dynamicConstraint.LinearStrength = linStrength
+		dynamicConstraint.LinearStrength = clampedLinStrength
 	end
 	if beta.LinearDamping then
-		dynamicConstraint.LinearDamping = safeLinDamping
+		dynamicConstraint.LinearDamping = clampedLinDamping
 	end
 
 	joint.CurrentIsKinematic = isKinematic
@@ -448,11 +470,14 @@ function ActiveRagdollController:_writeConstraintTuning(
 	joint.CurrentForce = safeForce
 	joint.CurrentAngularStrength = angStrengthWithRamp
 	joint.CurrentAngularDamping = angDampingWithRamp
-	joint.CurrentLinearStrength = linStrength
-	joint.CurrentLinearDamping = safeLinDamping
+	joint.CurrentLinearStrength = clampedLinStrength
+	joint.CurrentLinearDamping = clampedLinDamping
 end
 
 function ActiveRagdollController:_updateSoftLimitTuning(dt: number)
+	if self.SoftLimitState ~= nil then
+		return
+	end
 	if not RagdollConfig.SoftLimit.Enabled then
 		return
 	end
@@ -476,6 +501,130 @@ function ActiveRagdollController:_updateSoftLimitTuning(dt: number)
 			joint.BaseLinearDamping
 		)
 	end
+end
+
+function ActiveRagdollController:_resolveSoftLimitMuscleMode(explicitMode: MuscleMode?): MuscleMode
+	local humanoid = self.Humanoid
+	if
+		self.Character:GetAttribute(LimbConfig.IsDeadAttribute) == true
+		or self.Character:GetAttribute(LimbConfig.IsMortallyDyingAttribute) == true
+		or (humanoid ~= nil and humanoid.Health <= 0)
+	then
+		return "Dead"
+	end
+	if explicitMode == "Manual" or explicitMode == "Impact" or explicitMode == "Dead" then
+		return explicitMode
+	end
+	if self.IsAutoFallRagdoll then
+		return "Impact"
+	end
+	local triggerAttr = self.Character:GetAttribute("ActiveRagdollTrigger")
+	if triggerAttr == "Manual" or triggerAttr == "Impact" or triggerAttr == "Dead" then
+		return triggerAttr :: MuscleMode
+	end
+	return "Impact"
+end
+
+function ActiveRagdollController:_enterSoftLimitRagdoll(muscleMode: MuscleMode)
+	if not self.IsLocalOwner then
+		return
+	end
+
+	local existing = self.SoftLimitState
+	if existing then
+		if existing.mode == muscleMode then
+			return
+		end
+		local prevMuscle = existing.muscle
+		existing.mode = muscleMode
+		existing.enterTime = os.clock()
+		if muscleMode == "Dead" and prevMuscle > 0 then
+			existing.deathMuscleFrom = prevMuscle
+			existing.muscle = prevMuscle
+		else
+			existing.deathMuscleFrom = nil
+			existing.muscle = Muscle.strength(muscleMode, 0)
+		end
+		return
+	end
+
+	local joints, rootAc = SoftLimitRig.collect(self.Character)
+	local initialMuscle = Muscle.strength(muscleMode, 0)
+	local saved = SoftLimitRig.enter(self.Character, joints, rootAc, initialMuscle, self.BetaSupport)
+	self.SoftLimitState = {
+		character = self.Character,
+		joints = joints,
+		rootAc = rootAc,
+		saved = saved,
+		mode = muscleMode,
+		enterTime = os.clock(),
+		muscle = initialMuscle,
+		deathMuscleFrom = nil,
+		betaSupport = self.BetaSupport,
+	}
+end
+
+function ActiveRagdollController:_exitSoftLimitRagdoll()
+	local state = self.SoftLimitState
+	if not state then
+		return
+	end
+	self.SoftLimitState = nil
+
+	if not self.IsLocalOwner then
+		return
+	end
+
+	-- Match HRP transform to live LowerTorso before Root becomes kinematic again so exit/recovery never pops.
+	local rootPart = self.RootPart
+	local lowerTorso = self.LowerTorso
+	if rootPart and rootPart.Parent and lowerTorso and lowerTorso.Parent and not rootPart.Anchored then
+		-- LowerTorso can be stale right after physics ownership moves (drag drop); following it would teleport the body
+		if (lowerTorso.Position - rootPart.Position).Magnitude <= 3.0 * math.max(rootPart.Size.Y / 2.0, 1.0) then
+			rootPart.CFrame = lowerTorso.CFrame
+		end
+	end
+
+	SoftLimitRig.exit(state.saved)
+end
+
+function ActiveRagdollController:_stepSoftLimitRagdoll(dt: number)
+	if not self.IsLocalOwner then
+		return
+	end
+	local state = self.SoftLimitState
+	if not state then
+		return
+	end
+
+	local humanoid = self.Humanoid
+	local isDeadNow = self.Character:GetAttribute(LimbConfig.IsDeadAttribute) == true
+		or self.Character:GetAttribute(LimbConfig.IsMortallyDyingAttribute) == true
+		or (humanoid ~= nil and humanoid.Health <= 0)
+	if isDeadNow and state.mode ~= "Dead" then
+		local prevMuscle = state.muscle
+		state.mode = "Dead"
+		state.enterTime = os.clock()
+		if prevMuscle > 0 then
+			state.deathMuscleFrom = prevMuscle
+		else
+			state.deathMuscleFrom = nil
+		end
+	end
+
+	local poseOverrideJoints: { [string]: boolean }? = nil
+	if state.mode ~= "Dead" then
+		for joint in self.BulletTouchedJoints do
+			if joint.LastStepFrameId == self.StepFrameId then
+				if not poseOverrideJoints then
+					poseOverrideJoints = {}
+				end
+				(poseOverrideJoints :: { [string]: boolean })[joint.Constraint.Name] = true
+			end
+		end
+	end
+
+	SoftLimitRig.step(state, dt, poseOverrideJoints)
 end
 
 function ActiveRagdollController:_setAnimateScriptEnabled(enabled: boolean)
@@ -506,14 +655,19 @@ function ActiveRagdollController:_setAnimateScriptEnabled(enabled: boolean)
 	if not effectiveEnabled then
 		local animator = self:_getAnimator()
 		if animator then
+			-- Shared.AlsController owns Idle/Movement tracks for the local player and is not in BlenderOwnedTrackSet
+			local alsOwnsLocomotion = self.IsLocalPlayer and self.Character:GetAttribute("ALSStance") ~= nil
 			for _, playing in animator:GetPlayingAnimationTracks() do
 				if not self.BlenderOwnedTrackSet[playing] then
 					local prio = playing.Priority
-					if
-						prio == Enum.AnimationPriority.Core
-						or prio == Enum.AnimationPriority.Idle
-						or prio == Enum.AnimationPriority.Movement
-					then
+					local isStoppablePrio = if alsOwnsLocomotion
+						then prio == Enum.AnimationPriority.Core
+						else (
+							prio == Enum.AnimationPriority.Core
+							or prio == Enum.AnimationPriority.Idle
+							or prio == Enum.AnimationPriority.Movement
+						)
+					if isStoppablePrio then
 						pcall(function()
 							playing:Stop(0.05)
 						end)

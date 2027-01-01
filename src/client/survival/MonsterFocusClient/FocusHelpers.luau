@@ -123,7 +123,7 @@ local function createArTargetBracketGui(anchor: BasePart, playerGui: Instance): 
 	tagLbl.Font = ShdUiTheme.Fonts.Mono
 	tagLbl.TextSize = 12
 	tagLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
-	tagLbl.Text = "ISAC // 00m"
+	tagLbl.Text = "SCAN 00m"
 	ShdUiTheme.StyleHoloText(tagLbl)
 	tagLbl.Parent = bill
 

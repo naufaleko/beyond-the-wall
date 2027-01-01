@@ -1,9 +1,13 @@
 --!strict
 -- Rig dimension calibration, AJU leg limit toggling, terrain probing, and step target planning.
 local GaitMath = require(script.Parent:WaitForChild('GaitMath'))
+local LegSolver = require(script.Parent.Parent:WaitForChild('ProceduralFootIK'):WaitForChild('LegSolver'))
 local UP = GaitMath.UP
 local lerp = GaitMath.lerp
 local groundCast = GaitMath.groundCast
+
+-- Leg length the gait thresholds were tuned on; bodyScale stretches them to every other avatar
+local REFERENCE_LEG_LEN = 2.9
 
 local GaitCalibrator = {}
 
@@ -41,12 +45,12 @@ function GaitCalibrator.calibrate(self)
 	self.rootAC = lt:FindFirstChild('Root')
 
 	self.lowerTorso = lt
-	self.hipHeight = math.max(1.0, self.humanoid.HipHeight)
+	self.hipHeight = math.max(0.1, self.humanoid.HipHeight)
 	self.hrpHalfY = self.hrp.Size.Y * 0.5
 
 	local totalLegSum = 0
 	local totalReachSum = 0
-	local halfHipX = 0.39
+	local halfHipX = 0
 	local footHalfYSum = 0
 	local footWidthSum = 0
 	local footLenSum = 0
@@ -64,6 +68,10 @@ function GaitCalibrator.calibrate(self)
 		local aFT = parts.foot:FindFirstChild(side .. 'AnkleRigAttachment')
 		local fAtt = parts.foot:FindFirstChild(side .. 'FootAttachment')
 		if not (hLT and hUL and kUL and kLL and aLL and aFT and fAtt) then
+			return
+		end
+		local chain = LegSolver.buildLegChain(self.character, side)
+		if not chain then
 			return
 		end
 
@@ -114,6 +122,9 @@ function GaitCalibrator.calibrate(self)
 			side = side,
 			sign = sideSign,
 			parts = parts,
+			chain = chain,
+			jointBase = {},
+			jointWritten = {},
 			hipAtt = hLT,
 			hipAC = parts.hip:FindFirstChild(side .. 'Hip'),
 			kneeAC = parts.knee:FindFirstChild(side .. 'Knee'),
@@ -164,12 +175,39 @@ function GaitCalibrator.calibrate(self)
 	self.avgLegLen = totalLegSum * 0.5
 	self.maxLegReach = (totalReachSum * 0.5) * 0.985
 	self.crouchDropMax = self.avgLegLen * 0.34
-	self.stanceWidth = math.max(halfHipX * 1.32, 0.48)
+	self.bodyScale = self.avgLegLen / REFERENCE_LEG_LEN
+	self.stanceWidth = math.max(halfHipX * 1.32, 0.48 * self.bodyScale)
 	self.footHalfY = footHalfYSum * 0.5
 	local avgFootW = footWidthSum * 0.5
 	local avgFootL = footLenSum * 0.5
 	self.sensorSize = Vector3.new(math.max(0.25, avgFootW * 0.62), 0.08, math.max(0.25, avgFootL * 0.52))
 	self.ready = true
+end
+
+-- Avatars can be rescaled after spawn, so re-read the rig instead of trusting the first calibration
+function GaitCalibrator.refreshMetrics(self)
+	local now = os.clock()
+	if now - (self.lastMetricsClock or -10) < 0.5 then return end
+	self.lastMetricsClock = now
+	local legSum, reachSum, footHalfSum = 0, 0, 0
+	for _, leg in self.legs do
+		local chain = leg.chain
+		LegSolver.refreshLegMetrics(chain)
+		leg.l1 = chain.ThighLength
+		leg.l2 = chain.ShinLength
+		leg.footHalfY = chain.FootPart.Size.Y * 0.5
+		leg.fullLen = leg.l1 + leg.l2 + chain.SoleOffset
+		legSum += leg.fullLen
+		reachSum += leg.l1 + leg.l2
+		footHalfSum += leg.footHalfY
+	end
+	self.hipHeight = math.max(0.1, self.humanoid.HipHeight)
+	self.hrpHalfY = self.hrp.Size.Y * 0.5
+	self.avgLegLen = legSum * 0.5
+	self.maxLegReach = reachSum * 0.5 * 0.985
+	self.crouchDropMax = self.avgLegLen * 0.34
+	self.footHalfY = footHalfSum * 0.5
+	self.bodyScale = self.avgLegLen / REFERENCE_LEG_LEN
 end
 
 function GaitCalibrator.setLegLimitsRelaxed(self, relaxed)
@@ -193,6 +231,7 @@ function GaitCalibrator.getBaseFloorY(self)
 end
 
 function GaitCalibrator.probeGround(self, worldXZ, baseFloorY, travelDir)
+	self.dragFilterVersion = LegSolver.filterDraggedBodies(self.rayParams, self.character, self.dragFilterVersion or 0)
 	local startY = self.hrp.Position.Y + self.avgLegLen * 0.78
 	local castDist = self.avgLegLen * 2.35
 	local maxStepY = baseFloorY + self.avgLegLen * 0.72

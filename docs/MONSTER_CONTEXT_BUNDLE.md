@@ -434,7 +434,9 @@ local function stepNativeFootIKBlending(
 7. **Pursue / Tactical Sidestep**: jika `dist > effAttackRange * 0.68`, pakai `resolvePathMoveDir` + `steerAndMoveHeadFirst`; jika sudah dekat & menunggu cooldown, sidestep kiri/kanan (flip tiap `2.2..3.6s`).
 
 ### 6.4 Reaksi Kerusakan Komponen (`MonsterComponentService/init.luau`)
-- `ArmorPlate` pecah -> stagger `+0.95s` (Core terbuka bila `>= MinPlatesBrokenToExpose`), update `BrokenShoulderCount` (mengurangi damage slam Goliath `-10` per shoulder, atau speed/reach rake Wendigo `0.82x`!).
+- `ArmorPlate` pecah -> stagger `+0.95s` (Core terbuka bila `>= MinPlatesBrokenToExpose`), update `BrokenShoulderCount` (mengurangi damage slam Goliath `-5.5` per shoulder, atau speed/reach rake Wendigo `0.82x`!).
+- `SpineCore` Wendigo punya `180` HP: saat habis, Shriek dan Overdrive mati tanpa drop, tapi core tetap bisa kena crit.
+- `AcousticCrest` Lurker pecah -> `Deafened`, semua indera termasuk radius suara tembakan x `DeafenedSenseMult` (`0.35`).
 - `WeakpointCore` hit saat terbuka -> crit `CoreCritMult`, stagger `CoreStaggerSec` (cooldown `CoreStaggerCooldownSec`).
 - `ElementalSac` pecah -> `SacDestroyed = true` (mematikan Spit/Mortar selamanya!), ledakan `AcidDetonateSelfDamage`, stagger `+1.2s`.
 - `LegTendon` putus -> `Crippled = true` (speed x `CrippledSpeedMult`, mematikan Charge/Pounce!), `CollapseUntil` + `StaggeredUntil` = `LegCollapseSec` (`CinderGoliath` masuk `Stumble`, spesies lain `FullRagdoll`).

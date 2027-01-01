@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local LimbConfig = require(Shared:WaitForChild("LimbConfig"))
 local SurvivalShared = Shared:WaitForChild("survival")
+local BackpackConfig = require(SurvivalShared:WaitForChild("BackpackConfig"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 local WorkbenchConfig = require(SurvivalShared:WaitForChild("WorkbenchConfig"))
 local ZoneConfig = require(SurvivalShared:WaitForChild("ZoneConfig"))
@@ -15,6 +16,7 @@ local ZoneConfig = require(SurvivalShared:WaitForChild("ZoneConfig"))
 local ServerRoot = script.Parent.Parent
 local LimbHealthService = require(ServerRoot:WaitForChild("LimbHealthService"))
 
+local MasteryService = require(script.Parent:WaitForChild("MasteryService"))
 local MonsterAiService = require(script.Parent:WaitForChild("MonsterAiService"))
 local MonsterComponentService = require(script.Parent:WaitForChild("MonsterComponentService"))
 local ZoneService = require(script.Parent:WaitForChild("ZoneService"))
@@ -126,6 +128,33 @@ function ThrowableService.GetCount(player: Player, kind: ThrowableKind): number
 	return countOf(getState(player), kind)
 end
 
+-- Checks free bag slots via player attributes to avoid circular require with BackpackService.
+function ThrowableService.HasBagRoomFor(player: Player, kinds: { ThrowableKind }): boolean
+	if not player.Parent then
+		return false
+	end
+	local st = getState(player)
+	local counted: { [string]: boolean } = {}
+	local neededSlots = 0
+	for _, kind in kinds do
+		if not counted[kind] and (WorkbenchConfig.ThrowableCaps :: { [string]: number })[kind] ~= nil then
+			counted[kind] = true
+			if countOf(st, kind) <= 0 then
+				neededSlots += 1
+			end
+		end
+	end
+	if neededSlots <= 0 then
+		return true
+	end
+	local used = player:GetAttribute(BackpackConfig.BagUsedAttribute)
+	local cap = player:GetAttribute(BackpackConfig.BagCapacityAttribute)
+	if typeof(used) ~= "number" or typeof(cap) ~= "number" or cap <= 0 then
+		return true
+	end
+	return (cap - used) >= neededSlots
+end
+
 function ThrowableService.AddThrowable(player: Player, kind: ThrowableKind, amount: number): number
 	if not player.Parent or amount <= 0 then
 		return 0
@@ -189,10 +218,16 @@ local function findVictims(thrower: Player, origin: Vector3, radius: number): { 
 		if not hum or hum.Health <= 0 or model:GetAttribute(ATTR.IsMonster) == true then
 			continue
 		end
-		if model:GetAttribute(LimbConfig.IsDeadAttribute) == true or ZoneService.IsInSafeShelter(model) then
+		if model:GetAttribute(LimbConfig.IsDeadAttribute) == true then
 			continue
 		end
 		local victim = Players:GetPlayerFromCharacter(model)
+		if
+			ZoneService.IsInSafeShelter(model)
+			and not (victim and (ZoneService.IsOutlaw(victim) or ZoneService.IsOutlaw(thrower)))
+		then
+			continue
+		end
 		if victim == thrower and not WorkbenchConfig.ThrowableSelfDamage then
 			continue
 		end
@@ -205,6 +240,9 @@ local function findVictims(thrower: Player, origin: Vector3, radius: number): { 
 end
 
 local function hurt(char: Model, limbName: string, vitality: number, limbDamage: number, bleed: number)
+	if char:GetAttribute("InvulnerableNpc") == true or char:GetAttribute("ShelterNpcShopId") ~= nil then
+		return
+	end
 	if char:GetAttribute("LimbHealthTracked") == nil then
 		local hum = char:FindFirstChildOfClass("Humanoid")
 		if hum then
@@ -339,13 +377,16 @@ local function resolveImpact(proj: SimProjectile, hitPos: Vector3, hitNormal: Ve
 	end
 
 	LimbHealthService.MarkPlayerCombatTagged(proj.Thrower)
+	local throwMult = if proj.Thrower.Parent then MasteryService.GetBonuses(proj.Thrower).ThrowablePowerMult else 1.0
 	if proj.Kind == "ShockBomb" then
-		MonsterComponentService.ApplyShock(proj.Thrower, hitPos, WorkbenchConfig.ShockRadiusStuds, WorkbenchConfig.ShockDamage, WorkbenchConfig.ShockMonsterStunSec, WorkbenchConfig.ShockPartTearChance)
-		for _, char in findVictims(proj.Thrower, hitPos, WorkbenchConfig.ShockRadiusStuds) do
-			hurt(char, "UpperTorso", WorkbenchConfig.ShockDamage, 8.0, 0.0)
+		local shockRadius = WorkbenchConfig.ShockRadiusStuds * throwMult
+		local shockDmg = WorkbenchConfig.ShockDamage * throwMult
+		MonsterComponentService.ApplyShock(proj.Thrower, hitPos, shockRadius, shockDmg, WorkbenchConfig.ShockMonsterStunSec, WorkbenchConfig.ShockPartTearChance)
+		for _, char in findVictims(proj.Thrower, hitPos, shockRadius) do
+			hurt(char, "UpperTorso", shockDmg, 8.0 * throwMult, 0.0)
 			launchRagdoll(char, hitPos)
 		end
-		MonsterAiService.LaunchRadial(hitPos, WorkbenchConfig.ShockRadiusStuds, WorkbenchConfig.ShockMonsterStunSec, function(position: Vector3): Vector3
+		MonsterAiService.LaunchRadial(hitPos, shockRadius, WorkbenchConfig.ShockMonsterStunSec, function(position: Vector3): Vector3
 			return shockVelocity(position, hitPos)
 		end)
 		flingLooseParts(hitPos)
@@ -365,9 +406,9 @@ local function resolveImpact(proj: SimProjectile, hitPos: Vector3, hitNormal: Ve
 	MonsterComponentService.ApplyAcidSplash(
 		proj.Thrower,
 		poolPos,
-		WorkbenchConfig.AcidSplashRadiusStuds,
-		WorkbenchConfig.AcidArmorTearDamage,
-		WorkbenchConfig.AcidBodyDamage,
+		WorkbenchConfig.AcidSplashRadiusStuds * throwMult,
+		WorkbenchConfig.AcidArmorTearDamage * throwMult,
+		WorkbenchConfig.AcidBodyDamage * throwMult,
 		WorkbenchConfig.AcidSoftenDurationSec
 	)
 	local now = os.clock()
@@ -402,6 +443,13 @@ local function handleThrowableAction(player: Player, rawAction: unknown, rawTarg
 	end
 	local ok, root = isCanThrow(player.Character)
 	if not ok or not root or not player.Character then
+		return
+	end
+	if player.Character:GetAttribute("IsDrivingVehicle") == true or player:GetAttribute("IsDrivingVehicle") == true then
+		return
+	end
+	local pHum = player.Character:FindFirstChildOfClass("Humanoid")
+	if pHum and pHum.SeatPart and pHum.SeatPart:IsA("VehicleSeat") then
 		return
 	end
 	if ZoneService.IsInSafeShelter(player.Character) then

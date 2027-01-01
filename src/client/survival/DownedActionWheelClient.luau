@@ -19,6 +19,7 @@ local SwordAudioClient = require(script.Parent:WaitForChild("SwordAudioClient"))
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
 local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
+local OutlawMarker = require(UiFolder:WaitForChild("OutlawMarker"))
 local SpatialProjector = require(UiFolder:WaitForChild("SpatialProjector"))
 local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
 
@@ -91,6 +92,7 @@ local COLOR_EMERALD = ShdUiTheme.Colors.SafeEmerald
 local COLOR_SKY = ShdUiTheme.Colors.PostureCyan
 local COLOR_AMBER = ShdUiTheme.Colors.SignalOrange
 
+-- Matches the server, which rejects a Confirm sent before this much hold time
 local HOLD_SEC_BY_ACTION: { [string]: number } = table.freeze({
 	Revive = DOWNED.ReviveHoldSec,
 	Carry = DOWNED.CarryHoldSec,
@@ -610,8 +612,8 @@ local function buildWheelRig(parent: Instance, isMobileLayout: boolean): WheelRi
 	local carBtn, carFill, carStroke, carTitle, carSub = makeSlotButton(
 		root,
 		"Carry",
-		"F",
-		"Carry",
+		"L",
+		"Drag",
 		nil,
 		UDim2.fromOffset(6, y3),
 		halfRowSize,
@@ -662,7 +664,7 @@ local function buildWheelRig(parent: Instance, isMobileLayout: boolean): WheelRi
 			},
 			Carry = {
 				Action = "Carry",
-				KeyCode = Enum.KeyCode.F,
+				KeyCode = Enum.KeyCode.L,
 				Button = carBtn,
 				Fill = carFill,
 				Stroke = carStroke,
@@ -776,7 +778,6 @@ function DownedActionWheelClient.new(
 	local holdingAction: DownedAction? = nil
 	local holdStartedAt = 0.0
 	local holdTarget: Model? = nil
-	local holdViaTouch = false
 	local healBannerHideAt = 0.0
 
 	local function resetAllFills()
@@ -805,7 +806,6 @@ function DownedActionWheelClient.new(
 		local wasLooping = holdingAction == "Revive" or holdingAction == "Rob"
 		holdingAction = nil
 		holdTarget = nil
-		holdViaTouch = false
 		resetAllFills()
 		if wasLooping then
 			clearLocalHoldLoopAudio()
@@ -820,16 +820,22 @@ function DownedActionWheelClient.new(
 		local localChar = localPlayer.Character
 		local inShelter = (localChar ~= nil and localChar:GetAttribute(ATTR.CurrentZone) == "SafeShelter")
 			or target:GetAttribute(ATTR.CurrentZone) == "SafeShelter"
+		local targetPlayer = Players:GetPlayerFromCharacter(target)
+		if inShelter and targetPlayer then
+			inShelter = OutlawMarker.GetBounty(targetPlayer) == nil and OutlawMarker.GetBounty(localPlayer) == nil
+		end
+		local downedState = target:GetAttribute(ATTR.DownedState)
+		local isDowned = typeof(downedState) == "string" and downedState ~= "None"
 		local sameParty = localChar ~= nil and RigUtils.AreInSameParty(localChar, target)
 		if action == "Execute" then
-			return not inShelter and not sameParty and hpRatio < DOWNED.ExecuteMaxHealthRatio
+			return isDowned and not inShelter and not sameParty and hpRatio < DOWNED.ExecuteMaxHealthRatio
 		elseif action == "Rob" then
-			return not inShelter and not sameParty and target:GetAttribute(ATTR.DownedRobbed) ~= true and hpRatio < DOWNED.RobMaxHealthRatio
+			return isDowned and not inShelter and not sameParty and target:GetAttribute(ATTR.DownedRobbed) ~= true and hpRatio < DOWNED.RobMaxHealthRatio
 		end
 		return hpRatio < DOWNED.CarryReviveMaxHealthRatio
 	end
 
-	local function beginHold(action: DownedAction, viaTouch: boolean)
+	local function beginHold(action: DownedAction)
 		local target = activeTarget
 		if not target or not isActionAvailable(action, target) then
 			return
@@ -841,19 +847,17 @@ function DownedActionWheelClient.new(
 		holdingAction = action
 		holdTarget = target
 		holdStartedAt = os.clock()
-		holdViaTouch = viaTouch
 		if (action == "Revive" or action == "Rob") and localPlayer.Character then
 			localPlayer.Character:SetAttribute("LocalHoldLoopAction", action)
 		end
-		remotes.DownedInteract:FireServer("HoldStart", action, target, viaTouch)
+		remotes.DownedInteract:FireServer("HoldStart", action, target)
 	end
 
-	for idx, wheel in allWheels do
-		local wheelIsMobile = idx == 2
+	for _, wheel in allWheels do
 		for action, slot in wheel.Slots do
 			slot.Button.InputBegan:Connect(function(input: InputObject)
 				if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-					beginHold(action, input.UserInputType == Enum.UserInputType.Touch or wheelIsMobile)
+					beginHold(action)
 				end
 			end)
 			slot.Button.InputEnded:Connect(function(input: InputObject)
@@ -886,7 +890,7 @@ function DownedActionWheelClient.new(
 			end
 			for action, slot in desktopWheel.Slots do
 				if input.KeyCode == slot.KeyCode then
-					beginHold(action, false)
+					beginHold(action)
 					return
 				end
 			end
@@ -1095,12 +1099,11 @@ function DownedActionWheelClient.new(
 	end
 
 	-- Med pills and throwables give up their row while this one is showing
-	table.insert(
-		connections,
-		mobileWheel.Root:GetPropertyChangedSignal("Visible"):Connect(function()
-			localPlayer:SetAttribute("ShdDownedMenuOpen", mobileWheel.Root.Visible)
-		end)
-	)
+	local function syncDownedMenuAttr()
+		localPlayer:SetAttribute("ShdDownedMenuOpen", mobileWheel.Root.Visible or desktopWheel.Root.Visible)
+	end
+	table.insert(connections, mobileWheel.Root:GetPropertyChangedSignal("Visible"):Connect(syncDownedMenuAttr))
+	table.insert(connections, desktopWheel.Root:GetPropertyChangedSignal("Visible"):Connect(syncDownedMenuAttr))
 
 	local function hideBothWheels()
 		desktopWheel.Root.Visible = false
@@ -1303,7 +1306,7 @@ function DownedActionWheelClient.new(
 					cancelHold(true)
 					return
 				end
-				local holdDur = if holdViaTouch then DOWNED.MobileHoldSec else (HOLD_SEC_BY_ACTION[holdingAction] or 0.8)
+				local holdDur = HOLD_SEC_BY_ACTION[holdingAction] or 0.8
 				local frac = math.clamp((now - holdStartedAt) / math.max(holdDur, 0.1), 0.0, 1.0)
 				for _, wheel in allWheels do
 					local slot = wheel.Slots[holdingAction]
@@ -1316,15 +1319,13 @@ function DownedActionWheelClient.new(
 				if frac >= 1.0 then
 					local confirmedAction = holdingAction
 					local confirmedTarget = target
-					local confirmedTouch = holdViaTouch
 					holdingAction = nil
 					holdTarget = nil
-					holdViaTouch = false
 					resetAllFills()
 					if confirmedAction == "Revive" or confirmedAction == "Rob" then
 						clearLocalHoldLoopAudio()
 					end
-					remotes.DownedInteract:FireServer("Confirm", confirmedAction, confirmedTarget, confirmedTouch)
+					remotes.DownedInteract:FireServer("Confirm", confirmedAction, confirmedTarget)
 				end
 			end
 		end)

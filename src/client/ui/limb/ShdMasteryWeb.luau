@@ -1,7 +1,10 @@
 --!strict
 -- MMORPG 70-node Hybrid Mastery Talent Web with Zoom/Pan, pixel-locked connector lines, and procedural vector icons.
 
+local ContextActionService = game:GetService("ContextActionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -31,10 +34,13 @@ local panOffset: Vector2 = Vector2.zero
 local activeConnections: { RBXScriptConnection } = {}
 local activeSpringTween: Tween? = nil
 
-local MAX_ZOOM_FACTOR = 2.15
+local MIN_ZOOM_FACTOR = 0.70
+local MAX_ZOOM_FACTOR = 2.40
 local RUBBER_MAX_STRETCH = 110
+local WHEEL_SINK_ACTION = "ShdMasteryWebWheelSink"
 
 local function cleanupConnections()
+	ContextActionService:UnbindAction(WHEEL_SINK_ACTION)
 	for _, conn in activeConnections do
 		conn:Disconnect()
 	end
@@ -245,7 +251,12 @@ function ShdMasteryWeb.Render(
 	})
 	ShdUiTheme.AddStroke(topBar, C.Hairline, 1, 0.45)
 
+	if Players.LocalPlayer then
+		Players.LocalPlayer:SetAttribute("SelectedMasteryTrack", selectedTrack)
+	end
+
 	local trackTabs = make("Frame", topBar, {
+		Name = "MasteryTrackTabs",
 		Position = UDim2.fromOffset(8, 5),
 		Size = UDim2.new(1, -290, 0, 38),
 		BackgroundTransparency = 1,
@@ -261,6 +272,7 @@ function ShdMasteryWeb.Render(
 		local lv = if prog then prog.Level else 1
 		local isSel = track == selectedTrack
 		local btn: TextButton = make("TextButton", trackTabs, {
+			Name = "MasteryTrackBtn_" .. track,
 			Size = UDim2.fromOffset(if isTouch then 92 else 118, 36),
 			BackgroundColor3 = if isSel then C.SignalOrange else C.Surface,
 			TextColor3 = if isSel then C.OrangeInk else C.TextPrimary,
@@ -272,6 +284,9 @@ function ShdMasteryWeb.Render(
 		ShdUiTheme.AddCorner(btn, 4)
 		btn.Activated:Connect(function()
 			selectedTrack = track
+			if Players.LocalPlayer then
+				Players.LocalPlayer:SetAttribute("SelectedMasteryTrack", selectedTrack)
+			end
 			zoomFactor = 1.0
 			panOffset = Vector2.zero
 			local list = (MasteryConfig.TreeByTrack :: { [MasteryTrack]: { string } })[track]
@@ -294,6 +309,7 @@ function ShdMasteryWeb.Render(
 	})
 
 	local respecBtn: TextButton = make("TextButton", topBar, {
+		Name = "MasteryRespecBtn",
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -8, 0.5, 0),
 		Size = UDim2.fromOffset(110, 36),
@@ -322,8 +338,22 @@ function ShdMasteryWeb.Render(
 		BackgroundColor3 = C.Obsidian,
 		BackgroundTransparency = 0.08,
 		ClipsDescendants = true,
+		Active = true,
 	})
 	ShdUiTheme.AddStroke(viewport, C.Hairline, 1, 0.4)
+
+	-- Full-size interactive drag catcher behind nodes so SurfaceGui reliably receives pointer & wheel input
+	local dragCatcher: TextButton = make("TextButton", viewport, {
+		Name = "PanDragCatcher",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Text = "",
+		AutoButtonColor = false,
+		Active = true,
+		Selectable = false,
+		ZIndex = 0,
+	})
+	dragCatcher:SetAttribute("ShdSkipHoverFx", true)
 
 	-- Fixed-space Graph Canvas centered inside viewport + driven by UIScale so Lines & Nodes NEVER misalign!
 	local canvas: Frame = make("Frame", viewport, {
@@ -352,12 +382,9 @@ function ShdMasteryWeb.Render(
 		local actualScale = getFitScale() * zoomFactor
 		local scaledW = CANVAS_W * actualScale
 		local scaledH = CANVAS_H * actualScale
-		-- At 100% fit view, bounds are (0, 0) so any drag rubber-bands right back to center
-		local maxX = math.max(0, (scaledW - vp.X) * 0.5 + 16)
-		local maxY = math.max(0, (scaledH - vp.Y) * 0.5 + 16)
-		if zoomFactor <= 1.01 then
-			return 0, 0
-		end
+		-- Allow comfortable panning at 100% fit zoom too, expanding naturally when zoomed in
+		local maxX = math.max(140, (scaledW - vp.X) * 0.5 + 80)
+		local maxY = math.max(110, (scaledH - vp.Y) * 0.5 + 80)
 		return maxX, maxY
 	end
 
@@ -365,8 +392,10 @@ function ShdMasteryWeb.Render(
 	local rawDragOffset: Vector2 = panOffset
 
 	local function applyZoomAndPan(allowOvershoot: boolean?, animateSnap: boolean?)
-		-- Max zoom out is strictly locked to full-fit (zoomFactor >= 1.0)
-		zoomFactor = math.clamp(zoomFactor, 1.0, MAX_ZOOM_FACTOR)
+		if not root.Parent then
+			return
+		end
+		zoomFactor = math.clamp(zoomFactor, MIN_ZOOM_FACTOR, MAX_ZOOM_FACTOR)
 		local actualScale = getFitScale() * zoomFactor
 		uiScale.Scale = actualScale
 
@@ -396,7 +425,7 @@ function ShdMasteryWeb.Render(
 			if animateSnap and needsSnap then
 				local tw = TweenService:Create(
 					canvas,
-					TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+					TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
 					{ Position = targetPos }
 				)
 				activeSpringTween = tw
@@ -415,9 +444,10 @@ function ShdMasteryWeb.Render(
 	local zoomBar: Frame = make("Frame", viewport, {
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -10, 0, 10),
-		Size = UDim2.fromOffset(176, 36),
+		Size = UDim2.fromOffset(186, 40),
 		BackgroundColor3 = C.SmokeGlass,
-		BackgroundTransparency = 0.1,
+		BackgroundTransparency = 0.08,
+		Active = true,
 		ZIndex = 10,
 	})
 	ShdUiTheme.AddCorner(zoomBar, 4)
@@ -430,22 +460,22 @@ function ShdMasteryWeb.Render(
 	zLayout.Parent = zoomBar
 
 	local zOut: TextButton = make("TextButton", zoomBar, {
-		Size = UDim2.fromOffset(32, 28), BackgroundColor3 = C.SurfaceAlt, TextColor3 = C.TextPrimary,
-		Font = F.Bold, TextSize = 16, Text = "-", AutoButtonColor = false, ZIndex = 11,
+		Size = UDim2.fromOffset(34, 32), BackgroundColor3 = C.SurfaceAlt, TextColor3 = C.TextPrimary,
+		Font = F.Bold, TextSize = 16, Text = "-", AutoButtonColor = false, Active = true, ZIndex = 11,
 	})
 	ShdUiTheme.AddCorner(zOut, 3)
 	zoomLbl = make("TextLabel", zoomBar, {
-		Size = UDim2.fromOffset(48, 28), BackgroundTransparency = 1, TextColor3 = C.SignalOrange,
+		Size = UDim2.fromOffset(50, 32), BackgroundTransparency = 1, TextColor3 = C.SignalOrange,
 		Font = F.Mono, TextSize = 12, Text = string.format("%d%%", math.floor(zoomFactor * 100 + 0.5)), ZIndex = 11,
 	})
 	local zIn: TextButton = make("TextButton", zoomBar, {
-		Size = UDim2.fromOffset(32, 28), BackgroundColor3 = C.SurfaceAlt, TextColor3 = C.TextPrimary,
-		Font = F.Bold, TextSize = 16, Text = "+", AutoButtonColor = false, ZIndex = 11,
+		Size = UDim2.fromOffset(34, 32), BackgroundColor3 = C.SurfaceAlt, TextColor3 = C.TextPrimary,
+		Font = F.Bold, TextSize = 16, Text = "+", AutoButtonColor = false, Active = true, ZIndex = 11,
 	})
 	ShdUiTheme.AddCorner(zIn, 3)
 	local zReset: TextButton = make("TextButton", zoomBar, {
-		Size = UDim2.fromOffset(46, 28), BackgroundColor3 = C.Surface, TextColor3 = C.TextSecondary,
-		Font = F.Mono, TextSize = 11, Text = "FIT", AutoButtonColor = false, ZIndex = 11,
+		Size = UDim2.fromOffset(48, 32), BackgroundColor3 = C.Surface, TextColor3 = C.TextSecondary,
+		Font = F.Mono, TextSize = 12, Text = "FIT", AutoButtonColor = false, Active = true, ZIndex = 11,
 	})
 	ShdUiTheme.AddCorner(zReset, 3)
 
@@ -464,44 +494,191 @@ function ShdMasteryWeb.Render(
 		applyZoomAndPan(false, true)
 	end)
 
-	-- Sync fit scale on initial layout & viewport resize
+	-- Sync fit scale on initial layout, deferred first frame, & viewport resize
 	applyZoomAndPan(false, false)
+	task.defer(function()
+		applyZoomAndPan(false, false)
+	end)
 	table.insert(activeConnections, viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		applyZoomAndPan(false, false)
 	end))
 
-	-- Mouse wheel zoom & elastic rubber-band drag-pan on viewport
-	local draggingPan = false
-	local lastPanPos = Vector2.zero
-	viewport.InputBegan:Connect(function(input: InputObject)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-			draggingPan = true
-			if activeSpringTween then
-				activeSpringTween:Cancel()
-				activeSpringTween = nil
+	local function isViewportInteractable(): boolean
+		if not root.Parent or not viewport.Parent or not hostPane.Visible then
+			return false
+		end
+		local cur: Instance? = viewport
+		while cur do
+			if cur:IsA("GuiObject") and not cur.Visible then
+				return false
+			elseif cur:IsA("LayerCollector") and not cur.Enabled then
+				return false
 			end
-			rawDragOffset = panOffset
-			lastPanPos = Vector2.new(input.Position.X, input.Position.Y)
+			cur = cur.Parent
 		end
-	end)
-	viewport.InputChanged:Connect(function(input: InputObject)
-		if input.UserInputType == Enum.UserInputType.MouseWheel then
-			zoomFactor += input.Position.Z * 0.14
+		return true
+	end
+
+	-- Sink camera wheel zoom while Mastery tab is visible so scroll wheel zooms the constellation on 3D SurfaceGui
+	ContextActionService:BindActionAtPriority(
+		WHEEL_SINK_ACTION,
+		function(_actionName: string, _inputState: Enum.UserInputState, input: InputObject)
+			if not isViewportInteractable() then
+				return Enum.ContextActionResult.Pass
+			end
+			if input.UserInputType == Enum.UserInputType.MouseWheel and input.Position.Z ~= 0 then
+				zoomFactor += input.Position.Z * 0.16
+				applyZoomAndPan(false, false)
+				return Enum.ContextActionResult.Sink
+			end
+			return Enum.ContextActionResult.Pass
+		end,
+		false,
+		Enum.ContextActionPriority.High.Value + 500,
+		Enum.UserInputType.MouseWheel
+	)
+
+	-- Consistent screen-space drag-pan + 2-finger pinch zoom (works identically on 3D SurfaceGui & 2D ScreenGui)
+	local draggingPan = false
+	local dragIsTouch = false
+	local lastPanPos = Vector2.zero
+	local dragMovedPx = 0
+	local lastCompletedDragPx = 0
+	local activeTouches: { [InputObject]: Vector2 } = {}
+	local lastPinchDist: number? = nil
+	local isSurfaceGui = viewport:FindFirstAncestorOfClass("SurfaceGui") ~= nil
+	local panGain = if isSurfaceGui then 1.25 else 1.0
+
+	local function startMouseDrag()
+		if not isViewportInteractable() then
+			return
+		end
+		draggingPan = true
+		dragIsTouch = false
+		dragMovedPx = 0
+		lastCompletedDragPx = 0
+		if activeSpringTween then
+			activeSpringTween:Cancel()
+			activeSpringTween = nil
+		end
+		rawDragOffset = panOffset
+		lastPanPos = UserInputService:GetMouseLocation()
+	end
+
+	local function beginViewportDrag(input: InputObject)
+		if not isViewportInteractable() then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then
+			startMouseDrag()
+		elseif input.UserInputType == Enum.UserInputType.Touch then
+			local pt = Vector2.new(input.Position.X, input.Position.Y)
+			activeTouches[input] = pt
+			local pts: { Vector2 } = {}
+			for _, v in activeTouches do
+				table.insert(pts, v)
+			end
+			if #pts >= 2 then
+				lastPinchDist = (pts[1] - pts[2]).Magnitude
+				draggingPan = false
+			else
+				lastPinchDist = nil
+				draggingPan = true
+				dragIsTouch = true
+				dragMovedPx = 0
+				lastCompletedDragPx = 0
+				if activeSpringTween then
+					activeSpringTween:Cancel()
+					activeSpringTween = nil
+				end
+				rawDragOffset = panOffset
+				lastPanPos = pt
+			end
+		end
+	end
+
+	dragCatcher.MouseButton1Down:Connect(startMouseDrag)
+	dragCatcher.InputBegan:Connect(beginViewportDrag)
+	viewport.InputBegan:Connect(beginViewportDrag)
+
+	-- Drive mouse click-drag every frame via RenderStepped so 3D SurfaceGui never drops MouseMovement events
+	table.insert(activeConnections, RunService.RenderStepped:Connect(function()
+		if not draggingPan or dragIsTouch then
+			return
+		end
+		if not isViewportInteractable() or not UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+			draggingPan = false
+			lastCompletedDragPx = dragMovedPx
 			applyZoomAndPan(false, true)
+			return
 		end
-	end)
-	table.insert(activeConnections, UserInputService.InputChanged:Connect(function(input: InputObject)
-		if draggingPan and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-			local cur = Vector2.new(input.Position.X, input.Position.Y)
-			rawDragOffset += (cur - lastPanPos)
+		local cur = UserInputService:GetMouseLocation()
+		local delta = cur - lastPanPos
+		if delta.Magnitude > 0.01 then
+			dragMovedPx += delta.Magnitude
+			rawDragOffset += delta * panGain
 			lastPanPos = cur
 			applyZoomAndPan(true, false)
 		end
 	end))
+
+	-- Fallback wheel handler for direct 2D ScreenGui hover
+	viewport.InputChanged:Connect(function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.MouseWheel and isViewportInteractable() then
+			zoomFactor += input.Position.Z * 0.16
+			applyZoomAndPan(false, false)
+		end
+	end)
+
+	table.insert(activeConnections, UserInputService.InputChanged:Connect(function(input: InputObject)
+		if not isViewportInteractable() then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.Touch and activeTouches[input] then
+			local pt = Vector2.new(input.Position.X, input.Position.Y)
+			activeTouches[input] = pt
+			local pts: { Vector2 } = {}
+			for _, v in activeTouches do
+				table.insert(pts, v)
+			end
+			if #pts >= 2 then
+				local dist = (pts[1] - pts[2]).Magnitude
+				if lastPinchDist and lastPinchDist > 12 then
+					local ratio = dist / lastPinchDist
+					zoomFactor *= math.clamp(ratio, 0.85, 1.15)
+					applyZoomAndPan(false, false)
+				end
+				lastPinchDist = dist
+				return
+			elseif draggingPan and dragIsTouch then
+				local delta = pt - lastPanPos
+				dragMovedPx += delta.Magnitude
+				rawDragOffset += delta
+				lastPanPos = pt
+				applyZoomAndPan(true, false)
+			end
+		elseif draggingPan and not dragIsTouch and input.UserInputType == Enum.UserInputType.MouseMovement then
+			local cur = UserInputService:GetMouseLocation()
+			local delta = cur - lastPanPos
+			dragMovedPx += delta.Magnitude
+			rawDragOffset += delta * panGain
+			lastPanPos = cur
+			applyZoomAndPan(true, false)
+		end
+	end))
+
 	table.insert(activeConnections, UserInputService.InputEnded:Connect(function(input: InputObject)
-		if draggingPan and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+		if input.UserInputType == Enum.UserInputType.Touch then
+			activeTouches[input] = nil
+			lastPinchDist = nil
+			if draggingPan and dragIsTouch then
+				draggingPan = false
+				lastCompletedDragPx = dragMovedPx
+				applyZoomAndPan(false, true)
+			end
+		elseif draggingPan and not dragIsTouch and input.UserInputType == Enum.UserInputType.MouseButton1 then
 			draggingPan = false
-			-- Spring elastically back inside bounds (or recenter to 0,0 at fit zoom)
+			lastCompletedDragPx = dragMovedPx
 			applyZoomAndPan(false, true)
 		end
 	end))
@@ -524,7 +701,7 @@ function ShdMasteryWeb.Render(
 				BackgroundColor3 = C.SmokeGlass,
 				BackgroundTransparency = 0.2,
 				Font = F.Mono,
-				TextSize = 11,
+				TextSize = 13,
 				TextColor3 = C.TextMuted,
 				Text = branches[i] or "",
 				ZIndex = 2,
@@ -685,7 +862,12 @@ function ShdMasteryWeb.Render(
 			ZIndex = 4,
 		})
 
+		nodeBtn.MouseButton1Down:Connect(startMouseDrag)
+		nodeBtn.InputBegan:Connect(beginViewportDrag)
 		nodeBtn.Activated:Connect(function()
+			if lastCompletedDragPx >= 10 then
+				return
+			end
 			selectedNodeId = nId
 			onRefresh()
 		end)
@@ -693,6 +875,7 @@ function ShdMasteryWeb.Render(
 
 	-- Right Inspector Panel
 	local insp: Frame = make("Frame", root, {
+		Name = "MasteryInspectorPanel",
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, 0, 0, bodyY),
 		Size = UDim2.new(0, inspWidth, 1, -bodyY),
@@ -735,10 +918,10 @@ function ShdMasteryWeb.Render(
 			Size = UDim2.new(1, -80, 0, 16),
 			BackgroundTransparency = 1,
 			Font = F.Mono,
-			TextSize = 11,
+			TextSize = 13,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = if cur.IsKeystone then C.AmberWarning else C.SignalOrange,
-			Text = string.format("%s // %s", cur.NodeCode, if cur.IsKeystone then "KEYSTONE" else "PASSIVE"),
+			Text = string.format("%s - %s", cur.NodeCode, if cur.IsKeystone then "KEYSTONE" else "PASSIVE"),
 		})
 
 		make("TextLabel", insp, {
@@ -790,6 +973,7 @@ function ShdMasteryWeb.Render(
 		})
 
 		local actBtn: TextButton = make("TextButton", insp, {
+			Name = "MasteryUnlockActionBtn",
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.new(0, 14, 1, -16),
 			Size = UDim2.new(1, -28, 0, 48),

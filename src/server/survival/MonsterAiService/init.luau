@@ -14,6 +14,7 @@ local MonsterConfig = require(SurvivalShared:WaitForChild("MonsterConfig"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 
 local MonsterComponentService = require(script.Parent:WaitForChild("MonsterComponentService"))
+local MonsterRigBuilder = require(script.Parent:WaitForChild("MonsterRigBuilder"))
 local ZoneService = require(script.Parent:WaitForChild("ZoneService"))
 
 local Types = require(script.Types)
@@ -44,6 +45,7 @@ local getMonsterFolder = wh.getMonsterFolder
 local setPatrolHabitAttribute = slotStep.setPatrolHabitAttribute
 local emitAggroSfxIfDue = slotStep.emitAggroSfxIfDue
 local applySlotPose = slotStep.applySlotPose
+local rememberTargetPos = slotStep.rememberTargetPos
 local broadcastTelegraphCancel = vfx.broadcastTelegraphCancel
 
 local function registerSlot(
@@ -290,9 +292,15 @@ function MonsterAiService.NotifyGunshotNoise(shooter: Player, noiseOrigin: Vecto
 		if not rig or not rt or not rt.Alive then
 			continue
 		end
+		if slot.Phase == "Chase" and slot.Species.BlindAcousticOnly and slot.TargetPlayer == shooter then
+			if (noiseOrigin - slot.Position).Magnitude <= radiusStuds * wh.getSenseMult(slot) then
+				slot.HeardUntil = math.max(slot.HeardUntil or 0.0, nowClock + MonsterConfig.LurkerKit.ShotHeardSec)
+				rememberTargetPos(slot, noiseOrigin, nowClock)
+			end
+		end
 		if slot.Phase == "Patrol" or slot.Phase == "Return" then
 			local dist = (noiseOrigin - slot.Position).Magnitude
-			if dist <= radiusStuds then
+			if dist <= radiusStuds * wh.getSenseMult(slot) then
 				local homeToShooter = (shooterHrp.Position - slot.HomePosition).Magnitude
 				if homeToShooter <= MonsterConfig.MaxAcousticLeashStuds then
 					slot.TargetPlayer = shooter
@@ -300,6 +308,7 @@ function MonsterAiService.NotifyGunshotNoise(shooter: Player, noiseOrigin: Vecto
 					slot.PatrolWaiting = false
 					setPatrolHabitAttribute(slot, "None")
 					slot.LastCombatAt = nowClock
+					rememberTargetPos(slot, noiseOrigin, nowClock)
 					slot.AlertExpiresAt = nowClock + MonsterConfig.GunshotInvestigateHoldSec
 					slot.AlertLeashBonus = math.max(slot.AlertLeashBonus, homeToShooter + 36.0)
 					emitAggroSfxIfDue(slot, rig, nowClock)
@@ -332,6 +341,7 @@ function MonsterAiService.NotifyGunshotNoise(shooter: Player, noiseOrigin: Vecto
 							slot.PatrolWaiting = false
 							setPatrolHabitAttribute(slot, "None")
 							slot.LastCombatAt = nowClock
+							rememberTargetPos(slot, noiseOrigin, nowClock)
 							slot.AlertExpiresAt = nowClock + MonsterConfig.GunshotInvestigateHoldSec
 							slot.AlertLeashBonus = math.max(slot.AlertLeashBonus, homeToShooter + 48.0)
 							emitAggroSfxIfDue(slot, rig, nowClock)
@@ -615,7 +625,13 @@ function MonsterAiService.SpawnMonster(speciesId: string, spawnCF: CFrame): Mode
 end
 
 -- Ragdolls every monster in range and throws it; the slot resumes from where the body lands
-function MonsterAiService.LaunchRadial(origin: Vector3, radiusStuds: number, ragdollSec: number, velocityAt: (Vector3) -> Vector3)
+function MonsterAiService.LaunchRadial(
+	origin: Vector3,
+	radiusStuds: number,
+	ragdollSec: number,
+	velocityAt: (Vector3) -> Vector3,
+	immediate: boolean?
+)
 	for _, slot in serviceState.Slots do
 		local rig = slot.Rig
 		if not rig or not rig.Model.Parent then
@@ -627,8 +643,10 @@ function MonsterAiService.LaunchRadial(origin: Vector3, radiusStuds: number, rag
 		end
 		slot.FallRagdollUntil = os.clock() + ragdollSec
 		local velocity = velocityAt(position) * (if slot.Species.Id == "CinderGoliath" then 0.5 else 1.0)
-		-- Wait for the AI step to switch the rig to FullRagdoll, otherwise AlignPosition cancels the launch
-		task.delay(0.15, function()
+		local function applyLaunchVelocity()
+			if not rig.Model.Parent then
+				return
+			end
 			for _, part in rig.Model:GetDescendants() do
 				if part:IsA("BasePart") and not part.Anchored then
 					pcall(function()
@@ -637,7 +655,21 @@ function MonsterAiService.LaunchRadial(origin: Vector3, radiusStuds: number, rag
 					part.AssemblyLinearVelocity = velocity
 				end
 			end
-		end)
+		end
+		if immediate then
+			-- Switch immediately to FullRagdoll so high-speed vehicle impacts launch on frame 0
+			MonsterRigBuilder.SetPhysicsMode(
+				rig,
+				"FullRagdoll",
+				rig.CrippledLeft,
+				rig.CrippledRight
+			)
+			applyLaunchVelocity()
+			task.defer(applyLaunchVelocity)
+		else
+			-- Wait for the AI step to switch the rig to FullRagdoll, otherwise AlignPosition cancels the launch
+			task.delay(0.15, applyLaunchVelocity)
+		end
 	end
 end
 

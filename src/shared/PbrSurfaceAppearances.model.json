@@ -12,6 +12,36 @@
       }
     },
     {
+      "Name": "TacticalHatchet",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://81241345973309",
+        "NormalMap": "rbxassetid://133107256734427",
+        "MetalnessMap": "rbxassetid://82512350207582",
+        "RoughnessMap": "rbxassetid://71937840281650"
+      }
+    },
+    {
+      "Name": "TacticalCombatKnife",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://135945375071259",
+        "NormalMap": "rbxassetid://75988100013714",
+        "MetalnessMap": "rbxassetid://92563043025497",
+        "RoughnessMap": "rbxassetid://96794477950510"
+      }
+    },
+    {
+      "Name": "ScrapGreatHammer",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://120255456272841",
+        "NormalMap": "rbxassetid://86817922627419",
+        "MetalnessMap": "rbxassetid://117132224673365",
+        "RoughnessMap": "rbxassetid://130384342358058"
+      }
+    },
+    {
       "Name": "Firearms",
       "ClassName": "SurfaceAppearance",
       "Properties": {
@@ -19,6 +49,16 @@
         "NormalMap": "rbxassetid://108481747134550",
         "MetalnessMap": "rbxassetid://121272864091898",
         "RoughnessMap": "rbxassetid://132977187097146"
+      }
+    },
+    {
+      "Name": "ServicePistol9mm",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://133533062293402",
+        "NormalMap": "rbxassetid://87889026056334",
+        "MetalnessMap": "rbxassetid://123441973279000",
+        "RoughnessMap": "rbxassetid://121283634668526"
       }
     },
     {
@@ -38,11 +78,11 @@
       "Name": "StalkerHound",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://105597803976081",
-        "NormalMap": "rbxassetid://80898992951197",
-        "MetalnessMap": "rbxassetid://70985391272481",
-        "RoughnessMap": "rbxassetid://102766973512832",
-        "EmissiveMaskContent": "rbxassetid://124830959984338",
+        "ColorMap": "rbxassetid://136177025928289",
+        "NormalMap": "rbxassetid://93046455583310",
+        "MetalnessMap": "rbxassetid://72293927520117",
+        "RoughnessMap": "rbxassetid://92817355651296",
+        "EmissiveMaskContent": "rbxassetid://121524603330602",
         "EmissiveStrength": 1.15,
         "EmissiveTint": [1.0, 1.0, 1.0]
       }
@@ -237,6 +277,26 @@
         "NormalMap": "rbxassetid://114330189239163",
         "MetalnessMap": "rbxassetid://105433459906409",
         "RoughnessMap": "rbxassetid://83374888566294"
+      }
+    },
+    {
+      "Name": "Pickup4x4_Hilux",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://77492416518583",
+        "NormalMap": "rbxassetid://88564602026903",
+        "MetalnessMap": "rbxassetid://124881262786200",
+        "RoughnessMap": "rbxassetid://95655766472000"
+      }
+    },
+    {
+      "Name": "LootTrailer",
+      "ClassName": "SurfaceAppearance",
+      "Properties": {
+        "ColorMap": "rbxassetid://136930240735823",
+        "NormalMap": "rbxassetid://80013686508118",
+        "MetalnessMap": "rbxassetid://103604162719687",
+        "RoughnessMap": "rbxassetid://91836116797892"
       }
     }
   ]

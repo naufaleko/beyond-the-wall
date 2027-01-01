@@ -25,30 +25,36 @@ local function makeRayParams(character)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { character }
+	params.RespectCanCollide = true
 	return params
 end
 
+-- Faded parts are usually hitboxes, so prefer a visible floor below them; stand on them if nothing else is there
 local function groundCast(origin, distance, sensorSize, params)
-	local curOrigin = origin
-	local curDist = distance
+	local castParams = params
+	local fadedHit = nil
 	for _ = 1, 4 do
 		local hit
 		if sensorSize then
-			hit = workspace:Blockcast(CFrame.new(curOrigin), sensorSize, Vector3.new(0, -curDist, 0), params)
+			hit = workspace:Blockcast(CFrame.new(origin), sensorSize, Vector3.new(0, -distance, 0), castParams)
 		else
-			hit = workspace:Raycast(curOrigin, Vector3.new(0, -curDist, 0), params)
+			hit = workspace:Raycast(origin, Vector3.new(0, -distance, 0), castParams)
 		end
-		if not hit then return nil end
+		if not hit then break end
 		local inst = hit.Instance
-		if inst.CanCollide and inst.Transparency < 0.85 then
+		if inst == workspace.Terrain or inst.Transparency < 0.8 then
 			return hit
 		end
-		local covered = curOrigin.Y - hit.Position.Y
-		curDist -= (covered + 0.05)
-		if curDist <= 0.1 then return nil end
-		curOrigin = Vector3.new(curOrigin.X, hit.Position.Y - 0.05, curOrigin.Z)
+		fadedHit = hit
+		-- Exclude the part instead of restarting below it: a cast that starts inside Terrain never hits it
+		local nextParams = RaycastParams.new()
+		nextParams.FilterType = Enum.RaycastFilterType.Exclude
+		nextParams.FilterDescendantsInstances = castParams.FilterDescendantsInstances
+		nextParams.RespectCanCollide = true
+		nextParams:AddToFilter(inst)
+		castParams = nextParams
 	end
-	return nil
+	return fadedHit
 end
 
 GaitMath.wrapRad = wrapRad

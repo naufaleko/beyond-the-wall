@@ -24,7 +24,7 @@ function TrajectoryQuery.computeDesiredSpeedScale(self, clipKey, actualSpeed)
 	if not meta or meta.oneShot or meta.refSpeed < 0.5 then
 		return 1.0
 	end
-	local s = math.clamp(actualSpeed / meta.refSpeed, 0.70, 1.85)
+	local s = math.clamp(actualSpeed / (meta.playRef or meta.refSpeed), 0.70, 1.85)
 	return if meta.reverse then -s else s
 end
 

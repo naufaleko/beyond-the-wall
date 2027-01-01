@@ -19,6 +19,7 @@ local MasteryConfig = require(SurvivalShared:WaitForChild("MasteryConfig"))
 local MedicalConfig = require(SurvivalShared:WaitForChild("MedicalConfig"))
 local PartyConfig = require(SurvivalShared:WaitForChild("PartyConfig"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
+local WorkbenchConfig = require(SurvivalShared:WaitForChild("WorkbenchConfig"))
 local ZoneConfig = require(SurvivalShared:WaitForChild("ZoneConfig"))
 
 local SurvivalClientFolder = script.Parent:WaitForChild("survival")
@@ -35,8 +36,10 @@ local LimbHudPcLayout = require(LimbUiFolder:WaitForChild("LimbHudPcLayout"))
 local LimbHudMobileLayout = require(LimbUiFolder:WaitForChild("LimbHudMobileLayout"))
 local ShdInventoryView = require(LimbUiFolder:WaitForChild("ShdInventoryView"))
 local ShdWeaponBoard = require(LimbUiFolder:WaitForChild("ShdWeaponBoard"))
+local ShdBagGrid = require(LimbUiFolder:WaitForChild("ShdBagGrid"))
 local ShdTerminalHolo = require(LimbUiFolder:WaitForChild("ShdTerminalHolo"))
 local ShdMasteryWeb = require(LimbUiFolder:WaitForChild("ShdMasteryWeb"))
+local ShdGyroSettingsPanel = require(LimbUiFolder:WaitForChild("ShdGyroSettingsPanel"))
 local ShdTacticalMapClient = require(UiFolder:WaitForChild("ShdTacticalMapClient"))
 
 type LimbName = LimbTypes.LimbName
@@ -98,11 +101,14 @@ type HotbarSlotWidget = {
 
 type StatRowWidget = {
 	Row: Frame,
+	RowStroke: UIStroke,
 	CodeLbl: TextLabel,
 	NameLbl: TextLabel,
 	SummaryLbl: TextLabel,
 	BonusLbl: TextLabel,
 	ValueLbl: TextLabel,
+	ProgressFill: Frame,
+	SoftCapTag: TextLabel,
 	MinusBtn: TextButton,
 	MinusStroke: UIStroke,
 	PlusBtn: TextButton,
@@ -199,6 +205,8 @@ export type LimbHUD = typeof(setmetatable(
 		TabNavs: { [TerminalTabId]: TabNavWidget },
 		TabPips: { [TerminalTabId]: Frame },
 		ScoreLevelLbl: TextLabel?,
+		ScoreXpLbl: TextLabel?,
+		ScoreXpBar: any,
 		ScoreArmorLbl: TextLabel?,
 		ScoreGoldLbl: TextLabel?,
 		DirectiveTitleLbl: TextLabel?,
@@ -219,6 +227,7 @@ export type LimbHUD = typeof(setmetatable(
 		SettingsPresetSummaryLbl: TextLabel,
 		SettingsPresetWidgets: { [PerfPresetId]: SettingsPresetWidget },
 		SettingsSteppers: { [string]: SettingsStepperWidget },
+		SettingsGyroPanel: ShdGyroSettingsPanel.GyroSettingsPanel?,
 		SettingsTelemetryAccum: number,
 		ArmorHeaderTotalLbl: TextLabel,
 		ArmorInjuryHintLbl: TextLabel,
@@ -238,6 +247,9 @@ export type LimbHUD = typeof(setmetatable(
 		StatsSpBadgeLbl: TextLabel,
 		StatsZoneRuleLbl: TextLabel,
 		StatRowWidgets: { [AgentStatId]: StatRowWidget },
+		StatsBpTitleLbl: TextLabel,
+		StatsBpLines: { TextLabel },
+		SelectedStatId: AgentStatId,
 		StatsResetBtn: TextButton,
 		StatsResetStroke: UIStroke,
 		MasteryEquippedSummaryLbl: TextLabel,
@@ -369,6 +381,7 @@ local function createDefaultBackpackSnapshot(): BackpackSnapshot
 		AmmoReserve = ammoRes,
 		OwnedWeapons = ownedWeapons,
 		MonsterLoot = {},
+		UnsecuredLoot = {},
 		EquippedArmor = eq,
 		OwnedArmor = owned,
 	}
@@ -419,16 +432,24 @@ local function getPlayerControls(): any
 end
 
 local function formatStatLiveBonus(statId: AgentStatId, pts: number): string
+	local eff = MasteryConfig.GetEffectiveStatPoints(pts)
+	local capTag = if pts > MasteryConfig.SoftCapThreshold then " [SC]" else ""
 	if statId == "VIT" then
-		return string.format("+%d HP | -%d%% Bleed", pts * 4, math.min(55, pts * 3))
+		return string.format("+%.0f HP | -%.0f%% Bleed%s", eff * 4.0, math.min(55, eff * 2.5), capTag)
 	elseif statId == "END" then
-		return string.format("+%d STM | -%.0f%% Frac", pts * 5, math.min(45, pts * 2.5))
+		return string.format("+%.0f STM | -%.0f%% Frac%s", eff * 5.0, math.min(45, eff * 2.2), capTag)
 	elseif statId == "STR" then
-		return string.format("+%d%% Melee & Tear", pts * 4)
+		return string.format("+%.0f%% Melee & Tear%s", eff * 3.5, capTag)
 	elseif statId == "PRC" then
-		return string.format("+%d%% Crit | +%d%% Rld", pts * 4, pts * 2)
+		return string.format("+%.0f%% Crit | +%.0f%% Rld%s", eff * 3.5, eff * 2.0, capTag)
+	elseif statId == "AGI" then
+		return string.format("+%.0f%% Spd | -%.0f%% Dodge%s", eff * 1.8, math.min(50, eff * 2.5), capTag)
+	elseif statId == "RES" then
+		return string.format("+%.0f%% Skill [V] | -%.0f%% CD%s", eff * 3.5, math.min(55, eff * 1.8), capTag)
+	elseif statId == "COM" then
+		return string.format("+%.0f%% Poise | -%.0f%% Guard%s", eff * 3.5, math.min(55, eff * 2.0), capTag)
 	else
-		return string.format("+%d%% Spd | -%d%% Dodge", pts * 2, math.min(45, pts * 3))
+		return string.format("-%.0f%% Noise | +%.0f%% Field%s", math.min(60, eff * 2.2), eff * 2.5, capTag)
 	end
 end
 
@@ -441,7 +462,8 @@ function LimbHUD.new(callbacks: LimbHUDCallbacks): LimbHUD
 	screenGui.Name = "ShdCharacterTerminalHUD"
 	screenGui.ResetOnSpawn = false
 	screenGui.IgnoreGuiInset = true
-	screenGui.DisplayOrder = 22
+	-- Draw mobile terminal above PlayerVitalHud (24) so the vital card never hides the screen guide.
+	screenGui.DisplayOrder = if isTouch then 26 else 22
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
 
@@ -474,6 +496,8 @@ function LimbHUD.new(callbacks: LimbHUDCallbacks): LimbHUD
 		TabNavs = {} :: any,
 		TabPips = {} :: any,
 		ScoreLevelLbl = nil,
+		ScoreXpLbl = nil,
+		ScoreXpBar = nil,
 		ScoreArmorLbl = nil,
 		ScoreGoldLbl = nil,
 		DirectiveTitleLbl = nil,
@@ -495,6 +519,7 @@ function LimbHUD.new(callbacks: LimbHUDCallbacks): LimbHUD
 		SettingsPresetSummaryLbl = nil :: any,
 		SettingsPresetWidgets = {} :: any,
 		SettingsSteppers = {},
+		SettingsGyroPanel = nil,
 		SettingsTelemetryAccum = 0.0,
 		ArmorHeaderTotalLbl = nil :: any,
 		ArmorInjuryHintLbl = nil :: any,
@@ -514,6 +539,9 @@ function LimbHUD.new(callbacks: LimbHUDCallbacks): LimbHUD
 		StatsSpBadgeLbl = nil :: any,
 		StatsZoneRuleLbl = nil :: any,
 		StatRowWidgets = {} :: any,
+		StatsBpTitleLbl = nil :: any,
+		StatsBpLines = {},
+		SelectedStatId = "VIT" :: AgentStatId,
 		StatsResetBtn = nil :: any,
 		StatsResetStroke = nil :: any,
 		MasteryEquippedSummaryLbl = nil :: any,
@@ -530,7 +558,7 @@ function LimbHUD.new(callbacks: LimbHUDCallbacks): LimbHUD
 		InspectorActionStroke = nil,
 		ActiveTab = "Body" :: TerminalTabId,
 		SelectedArmorSlot = "Chest" :: ArmorSlotId,
-		SelectedBagTab = "Weapons" :: BagCompartmentId,
+		SelectedBagTab = "Items" :: BagCompartmentId,
 		SelectedPerkId = "ArmorShatter",
 		PickedWeapon = nil,
 		SelectedMobileTrack = "Breaker" :: MasteryTrack,
@@ -566,6 +594,7 @@ function LimbHUD.new(callbacks: LimbHUDCallbacks): LimbHUD
 		game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 	end)
 
+	local lastTabToggleAt = -10.0
 	table.insert(
 		self.Connections,
 		UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
@@ -574,10 +603,26 @@ function LimbHUD.new(callbacks: LimbHUDCallbacks): LimbHUD
 			end
 
 			if input.KeyCode == Enum.KeyCode.Tab then
+				local now = os.clock()
+				if (now - lastTabToggleAt) < 0.16 then
+					return
+				end
 				if self.IsTerminalOpen then
-					self:Toggle()
-				elseif not gameProcessed and localPlayer:GetAttribute("ShdMapOpen") ~= true then
-					self:Toggle()
+					lastTabToggleAt = now
+					self:Close()
+				elseif
+					not gameProcessed
+					and localPlayer:GetAttribute("ShdMapOpen") ~= true
+					and localPlayer:GetAttribute("ShdModalOpen") ~= true
+				then
+					local char = localPlayer.Character
+					-- Prevent accidental inventory popup mid-duel while locked onto an opponent
+					local duelLocked = char ~= nil
+						and (char:GetAttribute("ShdDuelLocked") == true or char:GetAttribute("DuelLockedOn") == true)
+					if not duelLocked then
+						lastTabToggleAt = now
+						self:Toggle()
+					end
 				end
 				return
 			elseif input.KeyCode == Enum.KeyCode.B then
@@ -589,7 +634,9 @@ function LimbHUD.new(callbacks: LimbHUDCallbacks): LimbHUD
 					end
 				elseif not gameProcessed and localPlayer:GetAttribute("ShdMapOpen") ~= true then
 					local char = localPlayer.Character
-					if not (char and char:GetAttribute(SurvivalTypes.Attributes.IsCarrying) == true) then
+					local duelLocked = char ~= nil
+						and (char:GetAttribute("ShdDuelLocked") == true or char:GetAttribute("DuelLockedOn") == true)
+					if not duelLocked and not (char and char:GetAttribute(SurvivalTypes.Attributes.IsCarrying) == true) then
 						self:Open("Arsenal", false)
 					end
 				end
@@ -623,6 +670,13 @@ function LimbHUD.new(callbacks: LimbHUDCallbacks): LimbHUD
 	bindPlayerAttr(ATTR.MedicalBandageCount)
 	bindPlayerAttr(ATTR.MedicalSplintCount)
 	bindPlayerAttr(ATTR.MedicalMedkitCount)
+	bindPlayerAttr(ATTR.ThrowableDecoyCount)
+	bindPlayerAttr(ATTR.ThrowableAcidCount)
+	bindPlayerAttr(WorkbenchConfig.ShockCountAttribute)
+	bindPlayerAttr(ATTR.SuppressorShots)
+	bindPlayerAttr(ATTR.UnsecuredSalvageCount)
+	bindPlayerAttr(BackpackConfig.BagUsedAttribute)
+	bindPlayerAttr(BackpackConfig.BagCapacityAttribute)
 	bindPlayerAttr(ATTR.AgentLevel)
 	for _, ammoType in BackpackConfig.AmmoTypesOrder do
 		bindPlayerAttr(BackpackConfig.GetReserveAttrName(ammoType))
@@ -707,6 +761,8 @@ function LimbHUD:_buildUI()
 	self.TabNavs = nav.TabNavs :: any
 	self.TabPips = nav.TabPips
 	self.ScoreLevelLbl = nav.ScoreLevelLbl
+	self.ScoreXpLbl = (nav :: any).ScoreXpLbl
+	self.ScoreXpBar = (nav :: any).ScoreXpBar
 	self.ScoreArmorLbl = nav.ScoreArmorLbl
 	self.ScoreGoldLbl = nav.ScoreGoldLbl
 	self.DirectiveTitleLbl = nav.DirectiveTitleLbl
@@ -827,7 +883,7 @@ function LimbHUD:_buildUI()
 			sTag.Size = UDim2.new(1, -60, 0, 15)
 			sTag.BackgroundTransparency = 1
 			sTag.Font = ShdUiTheme.Fonts.Heavy
-			sTag.TextSize = 11
+			sTag.TextSize = 13
 			sTag.TextXAlignment = Enum.TextXAlignment.Left
 			sTag.TextColor3 = ShdUiTheme.Colors.SignalOrange
 			sTag.Text = BackpackConfig.ArmorSlotLabels[slotId]
@@ -914,7 +970,7 @@ function LimbHUD:_buildUI()
 		trSum.TextSize = 12
 		trSum.TextXAlignment = Enum.TextXAlignment.Left
 		trSum.TextColor3 = ShdUiTheme.Colors.CriticalRed
-		trSum.Text = "TRAUMA DETECTED // QUICK FIELD TRIAGE"
+		trSum.Text = "TRAUMA DETECTED - QUICK FIELD TRIAGE"
 		trSum.Parent = triage
 		self.ArmorTriageSummaryLbl = trSum
 
@@ -1036,7 +1092,7 @@ function LimbHUD:_buildUI()
 			mLbl.Size = UDim2.new(1, -12, 0, 15)
 			mLbl.BackgroundTransparency = 1
 			mLbl.Font = ShdUiTheme.Fonts.Bold
-			mLbl.TextSize = 11
+			mLbl.TextSize = 13
 			mLbl.TextXAlignment = Enum.TextXAlignment.Left
 			mLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 			mLbl.Text = ""
@@ -1143,7 +1199,7 @@ function LimbHUD:_buildUI()
 		pouchHdr.Size = UDim2.new(1, -16, 0, 15)
 		pouchHdr.BackgroundTransparency = 1
 		pouchHdr.Font = ShdUiTheme.Fonts.Heavy
-		pouchHdr.TextSize = 11
+		pouchHdr.TextSize = 13
 		pouchHdr.TextXAlignment = Enum.TextXAlignment.Left
 		pouchHdr.TextColor3 = ShdUiTheme.Colors.SignalOrange
 		pouchHdr.Text = "RESERVE AMMO POUCH"
@@ -1169,7 +1225,7 @@ function LimbHUD:_buildUI()
 			kL.Size = UDim2.new(0.48, 0, 1, 0)
 			kL.BackgroundTransparency = 1
 			kL.Font = ShdUiTheme.Fonts.Bold
-			kL.TextSize = 11
+			kL.TextSize = 13
 			kL.TextXAlignment = Enum.TextXAlignment.Left
 			kL.TextColor3 = ShdUiTheme.Colors.TextSecondary
 			kL.Text = shortAmmoLabels[ammoType] or ammoType
@@ -1196,17 +1252,19 @@ function LimbHUD:_buildUI()
 		rightCol.Parent = self.BackpackPane
 
 		local bagTabBar = Instance.new("Frame")
+		bagTabBar.Name = "InventoryBagTabBar"
 		bagTabBar.Size = UDim2.new(1, 0, 0, 44)
 		bagTabBar.BackgroundTransparency = 1
 		bagTabBar.Parent = rightCol
 
 		local bagTabs: { { Id: BagCompartmentId, Label: string } } = {
-			{ Id = "Weapons", Label = layoutSpec.BackpackWeaponsTabLabel },
-			{ Id = "Loot", Label = "MONSTER LOOT" },
 			{ Id = "Items", Label = layoutSpec.BackpackItemsTabLabel },
+			{ Id = "Weapons", Label = layoutSpec.BackpackWeaponsTabLabel },
+			{ Id = "Loot", Label = "LOCKER" },
 		}
 		for idx, bt in bagTabs do
 			local b = Instance.new("TextButton")
+			b.Name = "BagTab_" .. bt.Id
 			b.Position = UDim2.new((idx - 1) / 3, if idx == 1 then 0 else 4, 0, 0)
 			b.Size = UDim2.new(1 / 3, -4, 1, 0)
 			b.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
@@ -1223,6 +1281,7 @@ function LimbHUD:_buildUI()
 			local chosenSub = bt.Id
 			b.Activated:Connect(function()
 				self.SelectedBagTab = chosenSub
+				localPlayer:SetAttribute("SelectedInventoryBagTab", chosenSub)
 				self:_refreshBackpackPane()
 				ShdUiMotion.Blink(self.BagContentScroll)
 			end)
@@ -1261,6 +1320,7 @@ function LimbHUD:_buildUI()
 	-- ==================== PANE 3: AGENT STATS (+/- ALLOCATION) ====================
 	do
 		local topCard = Instance.new("Frame")
+		topCard.Name = "AgentLevelCard"
 		topCard.Size = UDim2.new(1, 0, 0, 74)
 		topCard.BackgroundColor3 = ShdUiTheme.Colors.Surface
 		topCard.BackgroundTransparency = 0.08
@@ -1333,8 +1393,9 @@ function LimbHUD:_buildUI()
 		self.StatsZoneRuleLbl = ruleLbl
 
 		local rowsScroll = Instance.new("ScrollingFrame")
+		rowsScroll.Name = "StatRowsList"
 		rowsScroll.Position = UDim2.fromOffset(0, 82)
-		rowsScroll.Size = UDim2.new(1, 0, 1, -134)
+		rowsScroll.Size = UDim2.new(1, 0, 1, -242)
 		rowsScroll.BackgroundTransparency = 1
 		rowsScroll.BorderSizePixel = 0
 		rowsScroll.CanvasSize = UDim2.fromOffset(0, 0)
@@ -1348,7 +1409,7 @@ function LimbHUD:_buildUI()
 		rowsList.SortOrder = Enum.SortOrder.LayoutOrder
 		rowsList.Parent = rowsScroll
 
-		local rowH = layoutSpec.BackpackEquipRowHeight
+		local rowH = math.max(58, layoutSpec.BackpackEquipRowHeight)
 		for idx, statId in MasteryConfig.StatOrder do
 			local def = MasteryConfig.StatDefinitions[statId]
 			local r = Instance.new("Frame")
@@ -1358,11 +1419,19 @@ function LimbHUD:_buildUI()
 			r.BorderSizePixel = 0
 			r.LayoutOrder = idx
 			r.Parent = rowsScroll
-			ShdUiTheme.AddStroke(r, ShdUiTheme.Colors.HairlineBright, 1, 0.42)
+			local rowSt = ShdUiTheme.AddStroke(r, ShdUiTheme.Colors.HairlineBright, 1, 0.42)
+
+			local selectOverlay = Instance.new("TextButton")
+			selectOverlay.Size = UDim2.new(1, -110, 1, 0)
+			selectOverlay.BackgroundTransparency = 1
+			selectOverlay.Text = ""
+			selectOverlay.AutoButtonColor = false
+			selectOverlay.ZIndex = 2
+			selectOverlay.Parent = r
 
 			local codeL = Instance.new("TextLabel")
-			codeL.Position = UDim2.fromOffset(10, 6)
-			codeL.Size = UDim2.fromOffset(42, 20)
+			codeL.Position = UDim2.fromOffset(10, 5)
+			codeL.Size = UDim2.fromOffset(42, 18)
 			codeL.BackgroundTransparency = 1
 			codeL.Font = ShdUiTheme.Fonts.Heavy
 			codeL.TextSize = 15
@@ -1372,8 +1441,8 @@ function LimbHUD:_buildUI()
 			codeL.Parent = r
 
 			local nameL = Instance.new("TextLabel")
-			nameL.Position = UDim2.fromOffset(52, 6)
-			nameL.Size = UDim2.new(1, -206, 0, 20)
+			nameL.Position = UDim2.fromOffset(52, 5)
+			nameL.Size = UDim2.new(1, -210, 0, 18)
 			nameL.BackgroundTransparency = 1
 			nameL.Font = ShdUiTheme.Fonts.Heavy
 			nameL.TextSize = 14
@@ -1382,9 +1451,21 @@ function LimbHUD:_buildUI()
 			nameL.Text = string.upper(def.DisplayName)
 			nameL.Parent = r
 
+			local softTag = Instance.new("TextLabel")
+			softTag.AnchorPoint = Vector2.new(1, 0)
+			softTag.Position = UDim2.new(1, -108, 0, 5)
+			softTag.Size = UDim2.fromOffset(64, 16)
+			softTag.BackgroundTransparency = 1
+			softTag.Font = ShdUiTheme.Fonts.Mono
+			softTag.TextSize = 12
+			softTag.TextXAlignment = Enum.TextXAlignment.Right
+			softTag.TextColor3 = ShdUiTheme.Colors.AmberWarning
+			softTag.Text = ""
+			softTag.Parent = r
+
 			local sumL = Instance.new("TextLabel")
-			sumL.Position = UDim2.fromOffset(10, 28)
-			sumL.Size = UDim2.new(1, -162, 0, 18)
+			sumL.Position = UDim2.fromOffset(10, 24)
+			sumL.Size = UDim2.new(1, -122, 0, 16)
 			sumL.BackgroundTransparency = 1
 			sumL.Font = ShdUiTheme.Fonts.Bold
 			sumL.TextSize = 12
@@ -1394,34 +1475,61 @@ function LimbHUD:_buildUI()
 			sumL.Text = def.PerPointSummary
 			sumL.Parent = r
 
+			-- 20-point progress bar with Breakpoint ticks (5/10/15/20) and Soft Cap (12)
+			local barBg = Instance.new("Frame")
+			barBg.Position = UDim2.fromOffset(10, rowH - 12)
+			barBg.Size = UDim2.new(1, -124, 0, 6)
+			barBg.BackgroundColor3 = Color3.fromRGB(22, 30, 42)
+			barBg.BorderSizePixel = 0
+			barBg.Parent = r
+
+			local barFill = Instance.new("Frame")
+			barFill.Size = UDim2.fromScale(0, 1)
+			barFill.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
+			barFill.BorderSizePixel = 0
+			barFill.Parent = barBg
+
+			for _, bpVal in MasteryConfig.BreakpointThresholds do
+				if bpVal < MasteryConfig.MaxPointsPerStat then
+					local tick = Instance.new("Frame")
+					tick.AnchorPoint = Vector2.new(0.5, 0)
+					tick.Position = UDim2.fromScale(bpVal / MasteryConfig.MaxPointsPerStat, 0)
+					tick.Size = UDim2.new(0, 2, 1, 0)
+					tick.BackgroundColor3 = Color3.fromRGB(14, 18, 26)
+					tick.BorderSizePixel = 0
+					tick.ZIndex = 3
+					tick.Parent = barBg
+				end
+			end
+			local scTick = Instance.new("Frame")
+			scTick.AnchorPoint = Vector2.new(0.5, 0.5)
+			scTick.Position = UDim2.fromScale(MasteryConfig.SoftCapThreshold / MasteryConfig.MaxPointsPerStat, 0.5)
+			scTick.Size = UDim2.new(0, 2, 1, 4)
+			scTick.BackgroundColor3 = ShdUiTheme.Colors.AmberWarning
+			scTick.BorderSizePixel = 0
+			scTick.ZIndex = 4
+			scTick.Parent = barBg
+
 			local bonL = Instance.new("TextLabel")
 			bonL.Visible = false
 			bonL.Parent = r
 
+			-- Hidden legacy MinusBtn kept for strict struct compatibility (respec is 150G Reset All)
 			local minusB = Instance.new("TextButton")
-			minusB.AnchorPoint = Vector2.new(1, 0.5)
-			minusB.Position = UDim2.new(1, -98, 0.5, 0)
-			minusB.Size = UDim2.fromOffset(44, 44)
-			minusB.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
-			minusB.BorderSizePixel = 0
-			minusB.Font = ShdUiTheme.Fonts.Heavy
-			minusB.TextSize = 18
-			minusB.TextColor3 = ShdUiTheme.Colors.TextPrimary
-			minusB.Text = "-"
-			minusB.AutoButtonColor = false
+			minusB.Visible = false
 			minusB.Parent = r
-			local minSt = ShdUiTheme.AddStroke(minusB, ShdUiTheme.Colors.HairlineBright, 1, 0.35)
+			local minSt = ShdUiTheme.AddStroke(minusB, ShdUiTheme.Colors.Hairline, 1, 0.8)
 
 			local valL = Instance.new("TextLabel")
 			valL.AnchorPoint = Vector2.new(1, 0.5)
-			valL.Position = UDim2.new(1, -54, 0.5, 0)
-			valL.Size = UDim2.fromOffset(42, 44)
+			valL.Position = UDim2.new(1, -56, 0.5, 0)
+			valL.Size = UDim2.fromOffset(52, 44)
 			valL.BackgroundTransparency = 1
 			valL.Font = ShdUiTheme.Fonts.Heavy
-			valL.TextSize = 17
-			valL.TextXAlignment = Enum.TextXAlignment.Center
+			valL.TextSize = 15
+			valL.TextXAlignment = Enum.TextXAlignment.Right
 			valL.TextColor3 = ShdUiTheme.Colors.TextPrimary
-			valL.Text = "0"
+			valL.Text = "0/20"
 			valL.Parent = r
 
 			local plusB = Instance.new("TextButton")
@@ -1435,16 +1543,20 @@ function LimbHUD:_buildUI()
 			plusB.TextColor3 = ShdUiTheme.Colors.OrangeInk
 			plusB.Text = "+"
 			plusB.AutoButtonColor = false
+			plusB.ZIndex = 3
 			plusB.Parent = r
 			local plusSt = ShdUiTheme.AddStroke(plusB, ShdUiTheme.Colors.OrangeGlow, 1, 0.15)
 
 			self.StatRowWidgets[statId] = {
 				Row = r,
+				RowStroke = rowSt,
 				CodeLbl = codeL,
 				NameLbl = nameL,
 				SummaryLbl = sumL,
 				BonusLbl = bonL,
 				ValueLbl = valL,
+				ProgressFill = barFill,
+				SoftCapTag = softTag,
 				MinusBtn = minusB,
 				MinusStroke = minSt,
 				PlusBtn = plusB,
@@ -1452,19 +1564,60 @@ function LimbHUD:_buildUI()
 			}
 
 			local chosenStat = statId
-			minusB.Activated:Connect(function()
-				if self.SurvivalRemotes then
-					self.SurvivalRemotes.StatAdjustRequest:FireServer("Sub", chosenStat)
-				end
+			selectOverlay.Activated:Connect(function()
+				self.SelectedStatId = chosenStat
+				self:_refreshStatsPane()
 			end)
 			plusB.Activated:Connect(function()
+				self.SelectedStatId = chosenStat
 				if self.SurvivalRemotes then
 					self.SurvivalRemotes.StatAdjustRequest:FireServer("Add", chosenStat)
 				end
 			end)
 		end
 
+		-- Breakpoint Inspector Card (5 / 10 / 15 / 20) for the selected stat
+		local bpCard = Instance.new("Frame")
+		bpCard.Name = "StatBreakpointCard"
+		bpCard.AnchorPoint = Vector2.new(0, 1)
+		bpCard.Position = UDim2.new(0, 0, 1, -52)
+		bpCard.Size = UDim2.new(1, 0, 0, 102)
+		bpCard.BackgroundColor3 = ShdUiTheme.Colors.Surface
+		bpCard.BackgroundTransparency = 0.06
+		bpCard.BorderSizePixel = 0
+		bpCard.Parent = self.StatsPane
+		ShdUiTheme.AddStroke(bpCard, ShdUiTheme.Colors.SignalOrange, 1, 0.35)
+
+		local bpTitle = Instance.new("TextLabel")
+		bpTitle.Position = UDim2.fromOffset(10, 5)
+		bpTitle.Size = UDim2.new(1, -20, 0, 16)
+		bpTitle.BackgroundTransparency = 1
+		bpTitle.Font = ShdUiTheme.Fonts.Heavy
+		bpTitle.TextSize = 12
+		bpTitle.TextXAlignment = Enum.TextXAlignment.Left
+		bpTitle.TextColor3 = ShdUiTheme.Colors.SignalOrange
+		bpTitle.Text = "VIT BREAKPOINTS (SOFT CAP 12)"
+		bpTitle.Parent = bpCard
+		self.StatsBpTitleLbl = bpTitle
+
+		self.StatsBpLines = {}
+		for bpIdx = 1, 4 do
+			local line = Instance.new("TextLabel")
+			line.Position = UDim2.fromOffset(10, 22 + (bpIdx - 1) * 19)
+			line.Size = UDim2.new(1, -20, 0, 18)
+			line.BackgroundTransparency = 1
+			line.Font = ShdUiTheme.Fonts.Bold
+			line.TextSize = 13
+			line.TextXAlignment = Enum.TextXAlignment.Left
+			line.TextTruncate = Enum.TextTruncate.AtEnd
+			line.TextColor3 = ShdUiTheme.Colors.TextSecondary
+			line.Text = ""
+			line.Parent = bpCard
+			self.StatsBpLines[bpIdx] = line
+		end
+
 		local resetBtn = Instance.new("TextButton")
+		resetBtn.Name = "StatsResetBtn"
 		resetBtn.AnchorPoint = Vector2.new(0, 1)
 		resetBtn.Position = UDim2.fromScale(0, 1)
 		resetBtn.Size = UDim2.new(1, 0, 0, 44)
@@ -1473,7 +1626,7 @@ function LimbHUD:_buildUI()
 		resetBtn.Font = ShdUiTheme.Fonts.Heavy
 		resetBtn.TextSize = 14
 		resetBtn.TextColor3 = ShdUiTheme.Colors.TextPrimary
-		resetBtn.Text = "RESET ALL INVESTED STATS (SAFE SHELTER)"
+		resetBtn.Text = string.format("RESET ALL STATS (%d GOLD, SAFE SHELTER)", MasteryConfig.RespecGoldCost)
 		resetBtn.AutoButtonColor = false
 		resetBtn.Parent = self.StatsPane
 		self.StatsResetStroke = ShdUiTheme.AddStroke(resetBtn, ShdUiTheme.Colors.HairlineBright, 1, 0.38)
@@ -1500,7 +1653,7 @@ function LimbHUD:_buildUI()
 		eqLbl.TextSize = layoutSpec.BackpackEquipTextSize
 		eqLbl.TextXAlignment = Enum.TextXAlignment.Left
 		eqLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
-		eqLbl.Text = "MASTERY SKILL TREE // ACTIVE PERKS 0/2"
+		eqLbl.Text = "MASTERY SKILL TREE - ACTIVE PERKS 0/2"
 		eqLbl.Parent = topStrip
 		self.MasteryEquippedSummaryLbl = eqLbl
 
@@ -1602,10 +1755,10 @@ function LimbHUD:_buildUI()
 				tLv.Size = UDim2.new(1, -12, 0, 14)
 				tLv.BackgroundTransparency = 1
 				tLv.Font = ShdUiTheme.Fonts.Bold
-				tLv.TextSize = 11
+				tLv.TextSize = 13
 				tLv.TextXAlignment = Enum.TextXAlignment.Left
 				tLv.TextColor3 = ShdUiTheme.Colors.TextSecondary
-				tLv.Text = "LV 01 // 0/100"
+				tLv.Text = "LV 01 | 0/100"
 				tLv.Parent = tHead
 				self.MasteryTrackLevels[track] = tLv
 
@@ -1666,10 +1819,10 @@ function LimbHUD:_buildUI()
 					tierLbl.Size = UDim2.new(1, -12, 0, 14)
 					tierLbl.BackgroundTransparency = 1
 					tierLbl.Font = ShdUiTheme.Fonts.Bold
-					tierLbl.TextSize = 11
+					tierLbl.TextSize = 13
 					tierLbl.TextXAlignment = Enum.TextXAlignment.Left
 					tierLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
-					tierLbl.Text = string.format("%s // LV %d", def.NodeCode, def.UnlockLevel)
+					tierLbl.Text = string.format("%s - LV %d", def.NodeCode, def.UnlockLevel)
 					tierLbl.Parent = nBtn
 
 					local nmLbl = Instance.new("TextLabel")
@@ -1691,7 +1844,7 @@ function LimbHUD:_buildUI()
 					stLbl.Size = UDim2.new(1, -12, 0, 14)
 					stLbl.BackgroundTransparency = 1
 					stLbl.Font = ShdUiTheme.Fonts.Heavy
-					stLbl.TextSize = 11
+					stLbl.TextSize = 13
 					stLbl.TextXAlignment = Enum.TextXAlignment.Left
 					stLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
 					stLbl.Text = "READY"
@@ -1754,7 +1907,7 @@ function LimbHUD:_buildUI()
 			iMeta.TextSize = 12
 			iMeta.TextXAlignment = Enum.TextXAlignment.Left
 			iMeta.TextColor3 = ShdUiTheme.Colors.SignalOrange
-			iMeta.Text = "BREAKER // TIER I (LV 1)"
+			iMeta.Text = "BREAKER - TIER I (LV 1)"
 			iMeta.Parent = insp
 			self.InspectorMetaLbl = iMeta
 
@@ -1811,6 +1964,7 @@ function LimbHUD:_buildUI()
 	-- ==================== PANE 5: CO-OP SQUAD (MAX 4 // 100% ANTI-FRIENDLY-FIRE) ====================
 	do
 		local topCard = Instance.new("Frame")
+		topCard.Name = "SquadHeaderCard"
 		topCard.Size = UDim2.new(1, 0, 0, 54)
 		topCard.BackgroundColor3 = ShdUiTheme.Colors.Surface
 		topCard.BackgroundTransparency = 0.08
@@ -1827,7 +1981,7 @@ function LimbHUD:_buildUI()
 		sqTitle.TextSize = layoutSpec.SquadTitleTextSize
 		sqTitle.TextXAlignment = Enum.TextXAlignment.Left
 		sqTitle.TextColor3 = ShdUiTheme.Colors.TextPrimary
-		sqTitle.Text = "SHD CO-OP SQUAD"
+		sqTitle.Text = "CO-OP SQUAD"
 		sqTitle.Parent = topCard
 
 		local sqBadge = Instance.new("TextLabel")
@@ -1839,7 +1993,7 @@ function LimbHUD:_buildUI()
 		sqBadge.TextSize = 14
 		sqBadge.TextXAlignment = Enum.TextXAlignment.Right
 		sqBadge.TextColor3 = SQUAD_CYAN
-		sqBadge.Text = "SOLO // 1/4"
+		sqBadge.Text = "SOLO | 1/4"
 		sqBadge.Parent = topCard
 		self.SquadCountBadgeLbl = sqBadge
 
@@ -1898,7 +2052,7 @@ function LimbHUD:_buildUI()
 			capL.Size = UDim2.new(1, 0, 0, 16)
 			capL.BackgroundTransparency = 1
 			capL.Font = ShdUiTheme.Fonts.Bold
-			capL.TextSize = 11
+			capL.TextSize = 13
 			capL.TextXAlignment = Enum.TextXAlignment.Left
 			capL.TextColor3 = ShdUiTheme.Colors.TextSecondary
 			capL.Text = capText
@@ -1950,6 +2104,7 @@ function LimbHUD:_buildUI()
 		presetHdr.Parent = setScroll
 
 		local presetRow = Instance.new("Frame")
+		presetRow.Name = "SettingsPresetRow"
 		presetRow.Size = UDim2.new(1, -4, 0, 54)
 		presetRow.BackgroundTransparency = 1
 		presetRow.LayoutOrder = 2
@@ -1988,7 +2143,7 @@ function LimbHUD:_buildUI()
 			sL.Size = UDim2.new(1, -8, 0, 18)
 			sL.BackgroundTransparency = 1
 			sL.Font = ShdUiTheme.Fonts.Bold
-			sL.TextSize = 11
+			sL.TextSize = 13
 			sL.TextXAlignment = Enum.TextXAlignment.Center
 			sL.TextColor3 = ShdUiTheme.Colors.TextSecondary
 			sL.Text = pm.Sub
@@ -2146,6 +2301,7 @@ function LimbHUD:_buildUI()
 		makeStepperRow(7, "AmbienceSfx", "MONSTERS & AMBIENCE", "Hound/Behemoth footsteps, roars, and world audio", function(d: number)
 			PerformanceTierClient.AdjustAmbienceSfxPct(d)
 		end)
+		self.SettingsGyroPanel = ShdGyroSettingsPanel.Mount(setScroll, 8)
 	end
 
 	self:_setTab("Body")
@@ -2251,12 +2407,19 @@ end
 
 function LimbHUD:_setTab(tab: TerminalTabId)
 	self.ActiveTab = tab
+	localPlayer:SetAttribute("SelectedTerminalTab", tab)
+	if tab == "Arsenal" then
+		localPlayer:SetAttribute("SelectedInventoryBagTab", self.SelectedBagTab)
+	end
 	self.ArmorPane.Visible = (tab == "Body")
 	self.BackpackPane.Visible = (tab == "Arsenal")
 	self.StatsPane.Visible = (tab == "Stats")
 	self.MasteryPane.Visible = (tab == "Mastery")
 	self.SquadPane.Visible = (tab == "Squad")
 	self.SettingsPane.Visible = (tab == "Settings")
+	if self.SettingsGyroPanel then
+		self.SettingsGyroPanel:SetTestActive(self.IsTerminalOpen and tab == "Settings")
+	end
 
 	local safeTopY = UiPlatform.GetSafeTopInsetY()
 	local stageMode = self.LayoutSpec.ApplyWorkspaceBounds(self.RightWorkspace, tab, safeTopY)
@@ -2424,12 +2587,21 @@ function LimbHUD:Open(tab: TerminalTabId?, fromStation: boolean?)
 	if tab then
 		self.ActiveTab = tab
 	end
+	if self.ActiveTab == "Arsenal" and localPlayer:GetAttribute("ShdOpenBagItemsRequested") == true then
+		localPlayer:SetAttribute("ShdOpenBagItemsRequested", false)
+		self.SelectedBagTab = "Items"
+	end
 	self.OpenedFromStation = (fromStation == true)
 	self.PickedWeapon = nil
 	self.IsTerminalOpen = true
+	localPlayer:SetAttribute("SelectedTerminalTab", self.ActiveTab)
+	localPlayer:SetAttribute("SelectedInventoryBagTab", self.SelectedBagTab)
 	localPlayer:SetAttribute("ShdTerminalOpen", true)
 	localPlayer:SetAttribute("ShdStageViewMode", self.LayoutSpec.ResolveStageViewMode(self.ActiveTab))
 	fireTerminalStateRemote(self, true)
+	if self.SurvivalRemotes then
+		self.SurvivalRemotes.BackpackAction:FireServer("RequestSync")
+	end
 
 	self:_setMovementLocked(true)
 	self.VignetteRoot.Visible = true
@@ -2442,7 +2614,7 @@ function LimbHUD:Open(tab: TerminalTabId?, fromStation: boolean?)
 		function(_actionName: string, inputState: Enum.UserInputState, inputObj: InputObject)
 			if inputState == Enum.UserInputState.Begin then
 				local kc = inputObj.KeyCode
-				if kc == Enum.KeyCode.Backspace or kc == Enum.KeyCode.Tab then
+				if kc == Enum.KeyCode.Backspace then
 					self:Close()
 				elseif kc == Enum.KeyCode.Q then
 					self.OpenedFromStation = false
@@ -2607,6 +2779,9 @@ function LimbHUD:_closeImmediate()
 	self.VignetteRoot.Visible = false
 	self.ModalCursorUnlocker.Visible = false
 	self.StageAtmosphere:SetActive(false, nil)
+	if self.SettingsGyroPanel then
+		self.SettingsGyroPanel:SetTestActive(false)
+	end
 
 	if wasOpen and self.Callbacks.OnOpenChanged then
 		self.Callbacks.OnOpenChanged(false)
@@ -2626,6 +2801,9 @@ function LimbHUD:Close()
 	self:_clearLimbHighlights()
 	self.VignetteRoot.Visible = false
 	self.ModalCursorUnlocker.Visible = false
+	if self.SettingsGyroPanel then
+		self.SettingsGyroPanel:SetTestActive(false)
+	end
 
 	if self.Callbacks.OnOpenChanged then
 		self.Callbacks.OnOpenChanged(false)
@@ -2837,10 +3015,13 @@ function LimbHUD:_refreshArmorPane()
 				local matDef = BackpackConfig.GetMaterialDef(matId)
 				local matName = if matDef then matDef.DisplayName else matId
 				local haveCnt = bag.MonsterLoot[matId] or 0
+				local bagCnt = if bag.UnsecuredLoot then (bag.UnsecuredLoot[matId] or 0) else 0
 				local canCraft = haveCnt >= reqCnt
 				actB.BackgroundColor3 = if canCraft then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
 				actB.TextColor3 = if canCraft then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextSecondary
-				actB.Text = string.format("CRAFT & EQUIP (%d/%d %s)", haveCnt, reqCnt, matName)
+				actB.Text = if bagCnt > 0
+					then string.format("CRAFT & EQUIP (%d+%d/%d %s)", haveCnt, bagCnt, reqCnt, matName)
+					else string.format("CRAFT & EQUIP (%d/%d %s)", haveCnt, reqCnt, matName)
 				local chosenArmor = armorId
 				actB.Activated:Connect(function()
 					if self.SurvivalRemotes then
@@ -2857,12 +3038,12 @@ function LimbHUD:_refreshBackpackPane()
 	local liveSlots = if self.WeaponStrip then self.WeaponStrip:GetOrderedSlots() else {}
 	local inShelter = isInSafeShelter()
 
-	local lootTotalCount = 0
-	for _, cnt in bag.MonsterLoot do
-		lootTotalCount += cnt
-	end
 	if self.TabNavs.Arsenal then
-		self.TabNavs.Arsenal.TagLbl.Text = string.format("%d+%d", #bag.ReserveWeapons, lootTotalCount)
+		local rawUsed = localPlayer:GetAttribute(BackpackConfig.BagUsedAttribute)
+		local rawCap = localPlayer:GetAttribute(BackpackConfig.BagCapacityAttribute)
+		local used = if typeof(rawUsed) == "number" then math.max(0, math.floor(rawUsed)) else 0
+		local cap = if typeof(rawCap) == "number" and rawCap > 0 then math.floor(rawCap) else BackpackConfig.BagSlots
+		self.TabNavs.Arsenal.TagLbl.Text = string.format("%d/%d", used, cap)
 	end
 
 	-- 1. Left Column: Active Hotbar Slots [1-3] + Reserve Ammo Pouch
@@ -2881,14 +3062,14 @@ function LimbHUD:_refreshBackpackPane()
 		w.NameLbl.Text = if cat then cat.DisplayName elseif snap then snap.ShortName else "OPEN SLOT"
 		if snap and (not snap.IsMelee) then
 			w.MetaLbl.Text = string.format(
-				"MAG %02d/%02d | RSV %02d // %s",
+				"MAG %02d/%02d | RSV %02d - %s",
 				snap.AmmoInMag or 0,
 				snap.MagSize or 0,
 				snap.AmmoReserve or 0,
 				if snap.IsEquipped then "EQUIPPED" else "HOLSTER"
 			)
 		elseif cat then
-			w.MetaLbl.Text = cat.RoleTag .. (if snap and snap.IsEquipped then " // EQUIPPED" else "")
+			w.MetaLbl.Text = cat.RoleTag .. (if snap and snap.IsEquipped then " - EQUIPPED" else "")
 		else
 			w.MetaLbl.Text = "CRAFT OR ASSIGN WEAPON"
 		end
@@ -2944,140 +3125,193 @@ function LimbHUD:_refreshBackpackPane()
 			return
 		end
 
-		local items: { { Id: string, Slot: number? } } = {}
-		for i, wid in bag.HotbarWeapons do
-			table.insert(items, { Id = wid, Slot = i })
-		end
-		for _, wid in bag.ReserveWeapons do
-			table.insert(items, { Id = wid, Slot = nil })
-		end
+		local function renderMobileWeaponGroup(
+			sectionName: string,
+			headerText: string,
+			layoutOrder: number,
+			groupItems: { { Id: string, Slot: number? } },
+			emptyText: string
+		)
+			local wrap = Instance.new("Frame")
+			wrap.Name = sectionName
+			wrap.LayoutOrder = layoutOrder
+			wrap.Size = UDim2.new(1, -8, 0, 0)
+			wrap.AutomaticSize = Enum.AutomaticSize.Y
+			wrap.BackgroundTransparency = 1
+			wrap.Parent = self.BagContentScroll
 
-		local cells = math.max(6, #items + #items % 2)
-		local grid = Instance.new("Frame")
-		grid.Size = UDim2.new(1, -8, 0, (cells / 2) * 96)
-		grid.BackgroundTransparency = 1
-		grid.Parent = self.BagContentScroll
-		local layout = Instance.new("UIGridLayout")
-		layout.CellSize = UDim2.new(0.5, -4, 0, 88)
-		layout.CellPadding = UDim2.fromOffset(8, 8)
-		layout.SortOrder = Enum.SortOrder.LayoutOrder
-		layout.Parent = grid
+			local wLayout = Instance.new("UIListLayout")
+			wLayout.FillDirection = Enum.FillDirection.Vertical
+			wLayout.SortOrder = Enum.SortOrder.LayoutOrder
+			wLayout.Padding = UDim.new(0, 6)
+			wLayout.Parent = wrap
 
-		for idx = 1, cells do
-			local item = items[idx]
-			local cell = Instance.new("TextButton")
-			cell.LayoutOrder = idx
-			cell.Text = ""
-			cell.AutoButtonColor = false
-			cell.BorderSizePixel = 0
-			cell.BackgroundColor3 = ShdUiTheme.Colors.Surface
-			cell.BackgroundTransparency = if item then 0.05 else 0.65
-			cell.Parent = grid
-			if not item then
-				continue
+			local hdr = Instance.new("TextLabel")
+			hdr.LayoutOrder = 1
+			hdr.Size = UDim2.new(1, 0, 0, 20)
+			hdr.BackgroundTransparency = 1
+			hdr.Font = ShdUiTheme.Fonts.Heavy
+			hdr.TextSize = 14
+			hdr.TextXAlignment = Enum.TextXAlignment.Left
+			hdr.TextColor3 = ShdUiTheme.Colors.SignalOrange
+			hdr.Text = headerText
+			hdr.Parent = wrap
+
+			if #groupItems == 0 then
+				local emptyLbl = Instance.new("TextLabel")
+				emptyLbl.LayoutOrder = 2
+				emptyLbl.Size = UDim2.new(1, 0, 0, 36)
+				emptyLbl.BackgroundColor3 = ShdUiTheme.Colors.Surface
+				emptyLbl.BackgroundTransparency = 0.35
+				emptyLbl.BorderSizePixel = 0
+				emptyLbl.Font = ShdUiTheme.Fonts.Body
+				emptyLbl.TextSize = 14
+				emptyLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
+				emptyLbl.Text = emptyText
+				emptyLbl.Parent = wrap
+				return
 			end
 
-			local wid, slot = item.Id, item.Slot
-			local cat = BackpackConfig.GetWeaponEntry(wid)
-			local snap = if slot then liveSlots[slot] else nil
-			local open = self.PickedWeapon == wid
-			ShdUiTheme.AddStroke(cell, if open then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.Hairline, 1, if open then 0 else 0.7)
-			if snap and snap.IsEquipped then
-				ShdUiTheme.AddLeftAccent(cell, ShdUiTheme.Colors.SignalOrange, 2)
-			end
+			local cells = #groupItems + (#groupItems % 2)
+			local grid = Instance.new("Frame")
+			grid.LayoutOrder = 2
+			grid.Size = UDim2.new(1, 0, 0, (cells / 2) * 96)
+			grid.BackgroundTransparency = 1
+			grid.Parent = wrap
+			local layout = Instance.new("UIGridLayout")
+			layout.CellSize = UDim2.new(0.5, -4, 0, 88)
+			layout.CellPadding = UDim2.fromOffset(8, 8)
+			layout.SortOrder = Enum.SortOrder.LayoutOrder
+			layout.Parent = grid
 
-			local function label(y: number, text: string, size: number, color: Color3)
-				local l = Instance.new("TextLabel")
-				l.Position = UDim2.fromOffset(12, y)
-				l.Size = UDim2.new(1, -24, 0, 18)
-				l.BackgroundTransparency = 1
-				l.Font = ShdUiTheme.Fonts.Bold
-				l.TextSize = size
-				l.TextXAlignment = Enum.TextXAlignment.Left
-				l.TextTruncate = Enum.TextTruncate.AtEnd
-				l.TextColor3 = color
-				l.Text = text
-				l.Parent = cell
-			end
-			label(10, if cat then cat.DisplayName else wid, 14, ShdUiTheme.Colors.TextPrimary)
-
-			if not open then
-				label(30, if cat then cat.RoleTag else "", 11, ShdUiTheme.Colors.TextMuted)
-				label(62, if slot then "SLOT " .. slot else "IN BAG", 11, if slot then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.TextMuted)
-				local gBox = Instance.new("Frame")
-				gBox.Position = UDim2.new(1, -44, 0, 64)
-				gBox.Size = UDim2.fromOffset(32, 14)
-				gBox.BackgroundTransparency = 1
-				gBox.Parent = cell
-				ShdUiTheme.CreateWeaponGlyph(gBox, wid, ShdUiTheme.Colors.TextSecondary)
-			else
-				label(27, if cat then string.format("DMG %d   TEAR %d", cat.DamageLabel, cat.TearLabel) else "", 11, ShdUiTheme.Colors.TextMuted)
-				local actions: { { Text: string, Run: () -> () } } = {}
-				local function send(action: string, a: any, b: any)
-					if self.SurvivalRemotes then
-						self.SurvivalRemotes.BackpackAction:FireServer(action, a, b)
-					end
+			for idx = 1, cells do
+				local item = groupItems[idx]
+				local cell = Instance.new("TextButton")
+				cell.LayoutOrder = idx
+				cell.Text = ""
+				cell.AutoButtonColor = false
+				cell.BorderSizePixel = 0
+				cell.BackgroundColor3 = ShdUiTheme.Colors.Surface
+				cell.BackgroundTransparency = if item then 0.05 else 0.65
+				cell.Parent = grid
+				if not item then
+					continue
 				end
-				if slot then
-					table.insert(actions, { Text = "DRAW", Run = function()
-						if self.WeaponStrip then
-							self.WeaponStrip:EquipSlot(slot)
-						end
-					end })
-					if slot > 1 then
-						table.insert(actions, { Text = "MOVE UP", Run = function()
-							send("MoveHotbarSlot", slot, -1)
-						end })
-					end
+
+				local wid, slot = item.Id, item.Slot
+				local cat = BackpackConfig.GetWeaponEntry(wid)
+				local snap = if slot then liveSlots[slot] else nil
+				local open = self.PickedWeapon == wid
+				ShdUiTheme.AddStroke(cell, if open then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.Hairline, 1, if open then 0 else 0.7)
+				if snap and snap.IsEquipped then
+					ShdUiTheme.AddLeftAccent(cell, ShdUiTheme.Colors.SignalOrange, 2)
+				end
+
+				local function label(y: number, text: string, size: number, color: Color3)
+					local l = Instance.new("TextLabel")
+					l.Position = UDim2.fromOffset(12, y)
+					l.Size = UDim2.new(1, -24, 0, 18)
+					l.BackgroundTransparency = 1
+					l.Font = ShdUiTheme.Fonts.Bold
+					l.TextSize = size
+					l.TextXAlignment = Enum.TextXAlignment.Left
+					l.TextTruncate = Enum.TextTruncate.AtEnd
+					l.TextColor3 = color
+					l.Text = text
+					l.Parent = cell
+				end
+				label(10, if cat then cat.DisplayName else wid, 14, ShdUiTheme.Colors.TextPrimary)
+
+				if not open then
+					label(30, if cat then cat.RoleTag else "", 11, ShdUiTheme.Colors.TextMuted)
+					label(62, if slot then "SLOT " .. slot else "IN BAG", 11, if slot then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.TextMuted)
+					local gBox = Instance.new("Frame")
+					gBox.Position = UDim2.new(1, -44, 0, 64)
+					gBox.Size = UDim2.fromOffset(32, 14)
+					gBox.BackgroundTransparency = 1
+					gBox.Parent = cell
+					ShdUiTheme.CreateWeaponGlyph(gBox, wid, ShdUiTheme.Colors.TextSecondary)
 				else
-					for s = 1, BackpackConfig.MaxHotbarSlots do
-						table.insert(actions, { Text = "SLOT " .. s, Run = function()
-							send("SwapReserveToSlot", wid, s)
+					label(27, if cat then string.format("DMG %d   TEAR %d", cat.DamageLabel, cat.TearLabel) else "", 11, ShdUiTheme.Colors.TextMuted)
+					local actions: { { Text: string, Run: () -> () } } = {}
+					local function send(action: string, a: any, b: any)
+						if self.SurvivalRemotes then
+							self.SurvivalRemotes.BackpackAction:FireServer(action, a, b)
+						end
+					end
+					if slot then
+						table.insert(actions, { Text = "DRAW", Run = function()
+							if self.WeaponStrip then
+								self.WeaponStrip:EquipSlot(slot)
+							end
 						end })
+						if slot > 1 then
+							table.insert(actions, { Text = "MOVE UP", Run = function()
+								send("MoveHotbarSlot", slot, -1)
+							end })
+						end
+					else
+						for s = 1, BackpackConfig.MaxHotbarSlots do
+							table.insert(actions, { Text = "SLOT " .. s, Run = function()
+								send("SwapReserveToSlot", wid, s)
+							end })
+						end
+					end
+					table.insert(actions, { Text = "DROP", Run = function()
+						send("DropWeapon", wid, nil)
+					end })
+
+					local n = #actions
+					for i, a in actions do
+						local b = Instance.new("TextButton")
+						b.Position = UDim2.new((i - 1) / n, 6, 1, -40)
+						b.Size = UDim2.new(1 / n, -8, 0, 34)
+						b.BorderSizePixel = 0
+						b.BackgroundColor3 = if i == 1 then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
+						b.TextColor3 = if i == 1 then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextPrimary
+						b.Font = ShdUiTheme.Fonts.Bold
+						b.TextSize = 13
+						b.Text = a.Text
+						b.Parent = cell
+						b.Activated:Connect(function()
+							self.PickedWeapon = nil
+							a.Run()
+							task.delay(0.15, function()
+								if self.IsTerminalOpen then
+									self:_refreshBackpackPane()
+								end
+							end)
+						end)
 					end
 				end
-				table.insert(actions, { Text = "DROP", Run = function()
-					send("DropWeapon", wid, nil)
-				end })
 
-				local n = #actions
-				for i, a in actions do
-					local b = Instance.new("TextButton")
-					b.Position = UDim2.new((i - 1) / n, 6, 1, -40)
-					b.Size = UDim2.new(1 / n, -8, 0, 34)
-					b.BorderSizePixel = 0
-					b.BackgroundColor3 = if i == 1 then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
-					b.TextColor3 = if i == 1 then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextPrimary
-					b.Font = ShdUiTheme.Fonts.Bold
-					b.TextSize = 11
-					b.Text = a.Text
-					b.Parent = cell
-					b.Activated:Connect(function()
-						self.PickedWeapon = nil
-						a.Run()
-						task.delay(0.15, function()
-							if self.IsTerminalOpen then
-								self:_refreshBackpackPane()
-							end
-						end)
-					end)
-				end
+				cell.Activated:Connect(function()
+					self.PickedWeapon = if self.PickedWeapon == wid then nil else wid
+					self:_refreshBackpackPane()
+				end)
 			end
-
-			cell.Activated:Connect(function()
-				self.PickedWeapon = if self.PickedWeapon == wid then nil else wid
-				self:_refreshBackpackPane()
-			end)
 		end
+
+		local hotbarItems: { { Id: string, Slot: number? } } = {}
+		for i, wid in bag.HotbarWeapons do
+			table.insert(hotbarItems, { Id = wid, Slot = i })
+		end
+		local spareItems: { { Id: string, Slot: number? } } = {}
+		for _, wid in bag.ReserveWeapons do
+			table.insert(spareItems, { Id = wid, Slot = nil })
+		end
+		renderMobileWeaponGroup("WeaponEquippedList", "HOTBAR SLOTS", 1, hotbarItems, "No weapons in your hotbar.")
+		renderMobileWeaponGroup("WeaponSpareList", "SPARES IN BAG", 2, spareItems, "No spare weapons in your bag.")
 	elseif self.SelectedBagTab == "Loot" then
 		self.BagZoneHintLbl.Text = if inShelter
-			then "SAFE SHELTER TRADE ACTIVE // SELL MONSTER LOOT OR CRAFT T2 ARMOR"
-			else "OUTSIDE SAFE SHELTER // RETURN TO SHELTER TO SELL MATERIALS FOR GOLD"
+			then "Stored here for good. Craft with it at the workbench, or sell it."
+			else "Your Locker is in the shelter. You can sell from it there."
 		self.BagZoneHintLbl.TextColor3 = if inShelter then ShdUiTheme.Colors.SafeEmerald else ShdUiTheme.Colors.SignalOrange
 
 		local shown = 0
 		for _, matId in BackpackConfig.MaterialsOrder do
-			local count = bag.MonsterLoot[matId] or 0
+			local securedCnt = bag.MonsterLoot[matId] or 0
+			local count = securedCnt
 			local def = BackpackConfig.GetMaterialDef(matId)
 			if count > 0 and def then
 				shown += 1
@@ -3090,7 +3324,8 @@ function LimbHUD:_refreshBackpackPane()
 				row.Parent = self.BagContentScroll
 				ShdUiTheme.AddStroke(
 					row,
-					if def.Tier >= 2 then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.HairlineBright,
+					if def.Tier >= 2 then ShdUiTheme.Colors.SignalOrange
+						else ShdUiTheme.Colors.HairlineBright,
 					1,
 					0.32
 				)
@@ -3121,7 +3356,7 @@ function LimbHUD:_refreshBackpackPane()
 
 				local desc = Instance.new("TextLabel")
 				desc.Position = UDim2.fromOffset(10, 28)
-				desc.Size = UDim2.new(1, -156, 0, 32)
+				desc.Size = UDim2.new(1, -156, 0, 34)
 				desc.BackgroundTransparency = 1
 				desc.Font = ShdUiTheme.Fonts.Body
 				desc.TextSize = 12
@@ -3129,19 +3364,22 @@ function LimbHUD:_refreshBackpackPane()
 				desc.TextXAlignment = Enum.TextXAlignment.Left
 				desc.TextYAlignment = Enum.TextYAlignment.Top
 				desc.TextColor3 = ShdUiTheme.Colors.TextSecondary
-				desc.Text = def.Description
+				desc.Text = if def.OriginHint and def.OriginHint ~= "" then ("Source: " .. def.OriginHint)
+					else def.Description
 				desc.Parent = row
 
 				local sellBtn = Instance.new("TextButton")
 				sellBtn.AnchorPoint = Vector2.new(1, 0.5)
 				sellBtn.Position = UDim2.new(1, -8, 0.5, 0)
 				sellBtn.Size = UDim2.fromOffset(134, 44)
-				sellBtn.BackgroundColor3 = if inShelter then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
+				sellBtn.BackgroundColor3 = if inShelter and securedCnt > 0 then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
 				sellBtn.BorderSizePixel = 0
 				sellBtn.Font = ShdUiTheme.Fonts.Heavy
 				sellBtn.TextSize = 13
-				sellBtn.TextColor3 = if inShelter then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextSecondary
-				sellBtn.Text = if inShelter then string.format("SELL +%d G", def.SellGold) else string.format("%d G (SHELTER)", def.SellGold)
+				sellBtn.TextColor3 = if inShelter and securedCnt > 0 then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextSecondary
+				sellBtn.Text = if inShelter and securedCnt > 0
+					then string.format("SELL +%d G", def.SellGold)
+					else string.format("%d G (SHELTER)", def.SellGold)
 				sellBtn.AutoButtonColor = false
 				sellBtn.Parent = row
 
@@ -3163,100 +3401,16 @@ function LimbHUD:_refreshBackpackPane()
 			empty.TextWrapped = true
 			empty.TextXAlignment = Enum.TextXAlignment.Left
 			empty.TextColor3 = ShdUiTheme.Colors.TextSecondary
-			empty.Text = "No monster materials in backpack yet. Break monster armor plates or carve downed beasts in the Frontier to harvest loot."
+			empty.Text = "Your Locker is empty. Bring materials back to the shelter and they are stored here."
 			empty.Parent = self.BagContentScroll
 		end
 	else
-		self.BagZoneHintLbl.Text = "FIELD MEDICAL POUCH & CONSUMABLES // RESTOCK AT SAFE SHELTER STATION"
+		self.BagZoneHintLbl.Text = "Hotbar weapons, worn armor and ammo do not use bag slots."
 		self.BagZoneHintLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
-
-		local bHeal = MedicalConfig.Items.Bandage.VitalityRestore
-		local mHeal = MedicalConfig.Items.FieldMedkit.VitalityRestore
-		local items: { { Id: MedicalItemId, Code: string, AttrName: string, Desc: string } } = {
-			{
-				Id = "Bandage",
-				Code = "B",
-				AttrName = ATTR.MedicalBandageCount,
-				Desc = string.format("Stops active bleeding immediately and restores +%d Vitality.", bHeal),
-			},
-			{
-				Id = "Splint",
-				Code = "S",
-				AttrName = ATTR.MedicalSplintCount,
-				Desc = "Braces fractured legs and crippled limbs to restore mobility.",
-			},
-			{
-				Id = "FieldMedkit",
-				Code = "M",
-				AttrName = ATTR.MedicalMedkitCount,
-				Desc = string.format("Full trauma kit restoring +%d Vitality and damaged limb HP.", mHeal),
-			},
-		}
-		for idx, it in items do
-			local def = MedicalConfig.GetItem(it.Id)
-			local cnt = readMedCount(it.AttrName, if def then def.StartingCount else 0)
-			local row = Instance.new("Frame")
-			row.Size = UDim2.new(1, -4, 0, 66)
-			row.BackgroundColor3 = ShdUiTheme.Colors.Surface
-			row.BackgroundTransparency = 0.06
-			row.BorderSizePixel = 0
-			row.LayoutOrder = idx
-			row.Parent = self.BagContentScroll
-			ShdUiTheme.AddStroke(row, ShdUiTheme.Colors.HairlineBright, 1, 0.36)
-
-			local nm = Instance.new("TextLabel")
-			nm.Position = UDim2.fromOffset(10, 6)
-			nm.Size = UDim2.new(1, -170, 0, 20)
-			nm.BackgroundTransparency = 1
-			nm.Font = ShdUiTheme.Fonts.Heavy
-			nm.TextSize = 14
-			nm.TextXAlignment = Enum.TextXAlignment.Left
-			nm.TextColor3 = ShdUiTheme.Colors.TextPrimary
-			nm.Text = string.format("[%s] %s", it.Code, if def then string.upper(def.DisplayName) else it.Id)
-			nm.Parent = row
-
-			local qty = Instance.new("TextLabel")
-			qty.AnchorPoint = Vector2.new(1, 0)
-			qty.Position = UDim2.new(1, -118, 0, 6)
-			qty.Size = UDim2.fromOffset(48, 20)
-			qty.BackgroundTransparency = 1
-			qty.Font = ShdUiTheme.Fonts.Heavy
-			qty.TextSize = 15
-			qty.TextXAlignment = Enum.TextXAlignment.Right
-			qty.TextColor3 = if cnt > 0 then ShdUiTheme.Colors.SafeEmerald else ShdUiTheme.Colors.CriticalRed
-			qty.Text = string.format("x%02d", cnt)
-			qty.Parent = row
-
-			local d = Instance.new("TextLabel")
-			d.Position = UDim2.fromOffset(10, 28)
-			d.Size = UDim2.new(1, -124, 0, 32)
-			d.BackgroundTransparency = 1
-			d.Font = ShdUiTheme.Fonts.Body
-			d.TextSize = 12
-			d.TextWrapped = true
-			d.TextXAlignment = Enum.TextXAlignment.Left
-			d.TextYAlignment = Enum.TextYAlignment.Top
-			d.TextColor3 = ShdUiTheme.Colors.TextSecondary
-			d.Text = it.Desc
-			d.Parent = row
-
-			local useB = Instance.new("TextButton")
-			useB.AnchorPoint = Vector2.new(1, 0.5)
-			useB.Position = UDim2.new(1, -8, 0.5, 0)
-			useB.Size = UDim2.fromOffset(102, 44)
-			useB.BackgroundColor3 = if cnt > 0 then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
-			useB.BorderSizePixel = 0
-			useB.Font = ShdUiTheme.Fonts.Heavy
-			useB.TextSize = 13
-			useB.TextColor3 = if cnt > 0 then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextMuted
-			useB.Text = "USE ITEM"
-			useB.AutoButtonColor = false
-			useB.Parent = row
-
-			local chosenItem = it.Id
-			useB.Activated:Connect(function()
-				if self.SurvivalRemotes then
-					self.SurvivalRemotes.MedicalUse:FireServer(chosenItem)
+		if self.SurvivalRemotes then
+			ShdBagGrid.Render(self.BagContentScroll, bag, self.SurvivalRemotes, if self.IsTouch then 3 else 5, function()
+				if self.IsTerminalOpen then
+					self:_refreshBackpackPane()
 				end
 			end)
 		end
@@ -3266,17 +3420,23 @@ end
 function LimbHUD:_refreshStatsPane()
 	local snap = self.MasteryData
 	local sp = snap.StatPointsAvailable or 0
+	local totalSp = snap.StatPointsTotal or 5
 	local lv = snap.AgentLevel or 1
 	local xp = snap.AgentXp or 0
 	local nextXp = math.max(1, snap.AgentNextXp or 120)
 	local inShelter = isInSafeShelter()
+	local rawGold = localPlayer:GetAttribute(ATTR.GoldBalance)
+	local gold = if typeof(rawGold) == "number" then math.floor(rawGold) else 0
+	local respecCost = MasteryConfig.RespecGoldCost
 
 	self.StatsLevelLbl.Text = string.format("AGENT LV %02d", lv)
 	self.StatsXpLbl.Text = string.format("%d / %d AGENT XP", xp, nextXp)
 	self.StatsXpFill.Size = UDim2.fromScale(math.clamp(xp / nextXp, 0, 1), 1)
-	self.StatsSpBadgeLbl.Text = string.format("%d SP AVAILABLE", sp)
+	self.StatsSpBadgeLbl.Text = string.format("%d / %d SP FREE", sp, totalSp)
 	self.StatsSpBadgeLbl.TextColor3 = if sp > 0 then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.TextSecondary
-	self.StatsZoneRuleLbl.Text = if inShelter then "SAFE SHELTER: +/- & RESET UNLOCKED" else "FRONTIER: + ACTIVE | -/RESET IN SHELTER"
+	self.StatsZoneRuleLbl.Text = if inShelter
+		then string.format("SHELTER: RESET %dG | SOFT CAP %d", respecCost, MasteryConfig.SoftCapThreshold)
+		else string.format("+ ANYWHERE | RESET %dG IN SHELTER", respecCost)
 	self.StatsZoneRuleLbl.TextColor3 = if inShelter then ShdUiTheme.Colors.SafeEmerald else ShdUiTheme.Colors.SignalOrange
 
 	if self.TabNavs.Stats then
@@ -3284,6 +3444,18 @@ function LimbHUD:_refreshStatsPane()
 	end
 	if self.ScoreLevelLbl then
 		self.ScoreLevelLbl.Text = string.format("LV %02d", lv)
+	end
+	if self.ScoreXpLbl then
+		if snap.AgentLevel >= MasteryConfig.MaxAgentLevel then
+			self.ScoreXpLbl.Text = "XP MAX"
+		else
+			local pctInt = math.floor(math.clamp(xp / nextXp, 0, 1) * 100 + 0.5)
+			self.ScoreXpLbl.Text = string.format("XP %d / %d (%d%%)", xp, nextXp, pctInt)
+		end
+	end
+	if self.ScoreXpBar then
+		local ratio = if snap.AgentLevel >= MasteryConfig.MaxAgentLevel then 1 else math.clamp(xp / nextXp, 0, 1)
+		self.ScoreXpBar.SetRatio(ratio, Color3.fromRGB(242, 169, 34))
 	end
 
 	local spentTotal = 0
@@ -3294,26 +3466,67 @@ function LimbHUD:_refreshStatsPane()
 		local w = self.StatRowWidgets[statId]
 		local def = MasteryConfig.StatDefinitions[statId]
 		if w and def then
-			w.ValueLbl.Text = tostring(pts)
-			w.ValueLbl.TextColor3 = if pts > 0 then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.TextPrimary
+			local isSelected = self.SelectedStatId == statId
+			w.ValueLbl.Text = string.format("%d/%d", pts, def.MaxPoints)
+			w.ValueLbl.TextColor3 = if pts >= def.MaxPoints
+				then ShdUiTheme.Colors.SafeEmerald
+				elseif pts > MasteryConfig.SoftCapThreshold then ShdUiTheme.Colors.AmberWarning
+				elseif pts > 0 then ShdUiTheme.Colors.SignalOrange
+				else ShdUiTheme.Colors.TextPrimary
 			w.SummaryLbl.Text = if pts > 0 then formatStatLiveBonus(statId, pts) else def.PerPointSummary
 			w.SummaryLbl.TextColor3 = if pts > 0 then ShdUiTheme.Colors.SafeEmerald else ShdUiTheme.Colors.TextSecondary
+			w.ProgressFill.Size = UDim2.fromScale(math.clamp(pts / math.max(1, def.MaxPoints), 0, 1), 1)
+			w.ProgressFill.BackgroundColor3 = if pts >= def.MaxPoints
+				then ShdUiTheme.Colors.SafeEmerald
+				elseif pts > MasteryConfig.SoftCapThreshold then ShdUiTheme.Colors.AmberWarning
+				else ShdUiTheme.Colors.SignalOrange
+			w.SoftCapTag.Text = if pts > MasteryConfig.SoftCapThreshold then "SOFT CAP" else ""
+			w.RowStroke.Color = if isSelected then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.HairlineBright
+			w.RowStroke.Transparency = if isSelected then 0.12 else 0.45
 
 			local canAdd = sp > 0 and pts < def.MaxPoints
 			w.PlusBtn.BackgroundColor3 = if canAdd then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
 			w.PlusBtn.TextColor3 = if canAdd then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextMuted
 			w.PlusStroke.Color = if canAdd then ShdUiTheme.Colors.OrangeGlow else ShdUiTheme.Colors.Hairline
 			w.PlusStroke.Transparency = if canAdd then 0.10 else 0.55
-
-			local canSub = inShelter and pts > 0
-			w.MinusBtn.BackgroundColor3 = if canSub then ShdUiTheme.Colors.SurfaceAlt else ShdUiTheme.Colors.Surface
-			w.MinusBtn.TextColor3 = if canSub then ShdUiTheme.Colors.TextPrimary else ShdUiTheme.Colors.TextMuted
-			w.MinusStroke.Color = if canSub then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.Hairline
-			w.MinusStroke.Transparency = if canSub then 0.25 else 0.65
 		end
 	end
 
-	local canReset = inShelter and spentTotal > 0
+	-- Refresh Breakpoint Inspector Card for the selected stat
+	local selId = self.SelectedStatId or "VIT"
+	local selDef = MasteryConfig.StatDefinitions[selId]
+	local selPts = (stats :: any)[selId] or 0
+	local bps = (MasteryConfig.StatBreakpoints :: { [string]: { MasteryConfig.StatBreakpointDef } })[selId]
+	if self.StatsBpTitleLbl and selDef then
+		self.StatsBpTitleLbl.Text = string.format(
+			"%s (%s) BREAKPOINTS: %d/%d  |  SOFT CAP AT %d",
+			selDef.ShortCode,
+			string.upper(selDef.DisplayName),
+			selPts,
+			selDef.MaxPoints,
+			MasteryConfig.SoftCapThreshold
+		)
+	end
+	if bps and self.StatsBpLines then
+		for idx, line in self.StatsBpLines do
+			local bp = bps[idx]
+			if bp then
+				local unlocked = selPts >= bp.Threshold
+				line.Text = string.format("[%02d] %s: %s", bp.Threshold, bp.Title, bp.Description)
+				line.TextColor3 = if unlocked then ShdUiTheme.Colors.SafeEmerald else ShdUiTheme.Colors.TextMuted
+			else
+				line.Text = ""
+			end
+		end
+	end
+
+	local hasGold = gold >= respecCost
+	local canReset = inShelter and spentTotal > 0 and hasGold
+	self.StatsResetBtn.Text = if not inShelter
+		then string.format("RESET ALL STATS (%dG, SAFE SHELTER ONLY)", respecCost)
+		elseif spentTotal <= 0 then "NO INVESTED STATS TO RESET"
+		elseif not hasGold then string.format("NEED %d GOLD TO RESET (HAVE %dG)", respecCost, gold)
+		else string.format("RESET ALL STATS (-%d GOLD)", respecCost)
 	self.StatsResetBtn.BackgroundColor3 = if canReset then Color3.fromRGB(36, 20, 22) else ShdUiTheme.Colors.SurfaceAlt
 	self.StatsResetBtn.TextColor3 = if canReset then ShdUiTheme.Colors.CriticalRed else ShdUiTheme.Colors.TextMuted
 	self.StatsResetStroke.Color = if canReset then ShdUiTheme.Colors.CriticalRed else ShdUiTheme.Colors.Hairline
@@ -3328,7 +3541,7 @@ function LimbHUD:_refreshMasteryPane()
 		self.TabNavs.Mastery.TagLbl.Text = string.format("%d MP", snap.MasteryPointsAvailable or 0)
 	end
 
-	ShdMasteryWeb.Render(self.MasteryPane, snap, inShelter, self.IsTouch, self.Remotes, function()
+	ShdMasteryWeb.Render(self.MasteryPane, snap, inShelter, self.IsTouch, self.SurvivalRemotes, function()
 		self:_refreshMasteryPane()
 	end)
 	return
@@ -3377,7 +3590,7 @@ function LimbHUD:_legacyUnusedMasteryPaneRefresh()
 			trHdr.TextSize = 14
 			trHdr.TextXAlignment = Enum.TextXAlignment.Left
 			trHdr.TextColor3 = ShdUiTheme.Colors.SignalOrange
-			trHdr.Text = string.format("%s DISCIPLINE // LV %02d (%d / %d XP)", string.upper(track), lv, xp, nextXp)
+			trHdr.Text = string.format("%s DISCIPLINE - LV %02d (%d / %d XP)", string.upper(track), lv, xp, nextXp)
 			trHdr.LayoutOrder = 0
 			trHdr.Parent = mobScroll
 
@@ -3466,7 +3679,7 @@ function LimbHUD:_legacyUnusedMasteryPaneRefresh()
 			local lvLbl = self.MasteryTrackLevels[track]
 			local bar = self.MasteryTrackBars[track]
 			if lvLbl then
-				lvLbl.Text = string.format("LV %02d // %d/%d", lv, xp, nextXp)
+				lvLbl.Text = string.format("LV %02d | %d/%d", lv, xp, nextXp)
 			end
 			if bar then
 				bar.Size = UDim2.fromScale(math.clamp(xp / nextXp, 0, 1), 1)
@@ -3527,7 +3740,7 @@ function LimbHUD:_legacyUnusedMasteryPaneRefresh()
 			local isUnlocked = lv >= selDef.UnlockLevel
 
 			self.InspectorTitleLbl.Text = selDef.DisplayName
-			self.InspectorMetaLbl.Text = string.format("%s // TIER %d (UNLOCK LV %d)", string.upper(selDef.Track), selDef.Tier, selDef.UnlockLevel)
+			self.InspectorMetaLbl.Text = string.format("%s - TIER %d (UNLOCK LV %d)", string.upper(selDef.Track), selDef.Tier, selDef.UnlockLevel)
 			self.InspectorDescLbl.Text = selDef.Description
 
 			if isEquipped then
@@ -3574,8 +3787,8 @@ function LimbHUD:_refreshSquadPane()
 	end
 
 	self.SquadCountBadgeLbl.Text = if inParty
-		then string.format("ACTIVE // %d/%d", memberCount, PartyConfig.MaxMembers)
-		else string.format("SOLO // 1/%d", PartyConfig.MaxMembers)
+		then string.format("ACTIVE | %d/%d", memberCount, PartyConfig.MaxMembers)
+		else string.format("SOLO | 1/%d", PartyConfig.MaxMembers)
 	self.SquadCountBadgeLbl.TextColor3 = if inParty then SQUAD_CYAN else ShdUiTheme.Colors.TextSecondary
 
 	clearDynamicChildren(self.SquadContentScroll)
@@ -3618,7 +3831,7 @@ function LimbHUD:_refreshSquadPane()
 		fL.TextXAlignment = Enum.TextXAlignment.Left
 		fL.TextTruncate = Enum.TextTruncate.AtEnd
 		fL.TextColor3 = ShdUiTheme.Colors.TextPrimary
-		fL.Text = string.format("%s (@%s) // %d/%d AGENTS", pendingInv.InviterDisplayName, pendingInv.InviterName, pendingInv.MemberCount, PartyConfig.MaxMembers)
+		fL.Text = string.format("%s (@%s) | %d/%d MEMBERS", pendingInv.InviterDisplayName, pendingInv.InviterName, pendingInv.MemberCount, PartyConfig.MaxMembers)
 		fL.Parent = invCard
 
 		local accB = Instance.new("TextButton")
@@ -3754,8 +3967,8 @@ function LimbHUD:_refreshSquadPane()
 			subL.TextTruncate = Enum.TextTruncate.AtEnd
 			subL.TextColor3 = if isDowned then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SafeEmerald
 			subL.Text = if isDowned
-				then string.format("@%s // %s // DOWNED", m.Name, zDef.ShortLabel)
-				else string.format("@%s // %s // HP %d%% // FF: OFF", m.Name, zDef.ShortLabel, vitPct)
+				then string.format("@%s | %s | DOWNED", m.Name, zDef.ShortLabel)
+				else string.format("@%s | %s | HP %d%% | FF: OFF", m.Name, zDef.ShortLabel, vitPct)
 			subL.Parent = row
 
 			if isMe and partyHud then
@@ -3877,7 +4090,7 @@ function LimbHUD:_refreshSquadPane()
 			subL.TextXAlignment = Enum.TextXAlignment.Left
 			subL.TextTruncate = Enum.TextTruncate.AtEnd
 			subL.TextColor3 = ShdUiTheme.Colors.TextSecondary
-			subL.Text = string.format("@%s // %s", plr.Name, zDef.ShortLabel)
+			subL.Text = string.format("@%s | %s", plr.Name, zDef.ShortLabel)
 			subL.Parent = row
 
 			local canInvite = (not squadFull) and (partyHud ~= nil)
@@ -3960,6 +4173,10 @@ function LimbHUD:_refreshSettingsPane()
 		aSfxW.ValueLbl.Text = string.format("%d%%", PerformanceTierClient.GetAmbienceSfxPct())
 	end
 
+	if self.SettingsGyroPanel then
+		self.SettingsGyroPanel:SetTestActive(self.IsTerminalOpen and self.ActiveTab == "Settings")
+		self.SettingsGyroPanel:Refresh()
+	end
 	self:_refreshSettingsTelemetry()
 end
 
@@ -4092,6 +4309,10 @@ function LimbHUD:Destroy()
 		conn:Disconnect()
 	end
 	table.clear(self.Connections)
+	if self.SettingsGyroPanel then
+		self.SettingsGyroPanel:Destroy()
+		self.SettingsGyroPanel = nil
+	end
 	self.StageAtmosphere:Destroy()
 	self.HighlightFolder:Destroy()
 	self.ScreenGui:Destroy()

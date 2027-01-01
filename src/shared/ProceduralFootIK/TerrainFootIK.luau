@@ -43,6 +43,7 @@ function TerrainFootIK.stepHealthyTerrainIK(
 	idlePlantTarget: number?
 ): HealthyTerrainIKResult
 	local safeDt = math.clamp(dt, 1.0 / 240.0, 0.10)
+	self.DragFilterVersion = LegSolver.filterDraggedBodies(self.RayParams, self.Character, self.DragFilterVersion)
 	local legScale = self:GetLegScale()
 	local rootCF = self.RootPart.CFrame
 	local baseRootWorldRot = (rootCF * self.RootAttach0.CFrame * baseRootTransform).Rotation

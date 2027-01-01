@@ -45,6 +45,7 @@ end
 function Board.Render(container: GuiObject, bag: any, live: any, strip: any, remotes: any, refresh: () -> (), height: number)
 	local root = make("Frame", container, { Size = UDim2.new(1, -8, 0, height), BackgroundTransparency = 1 })
 	local list = make("ScrollingFrame", root, {
+		Name = "WeaponSpareList",
 		Size = UDim2.new(0.5, -8, 1, 0),
 		BackgroundTransparency = 1,
 		ScrollBarThickness = 3,
@@ -170,9 +171,15 @@ function Board.Render(container: GuiObject, bag: any, live: any, strip: any, rem
 	end
 	showDetail(if Config.GetWeaponEntry(selected) then selected else bag.HotbarWeapons[1])
 
-	text(detail, "EQUIPPED", 12, 168, 12, C.SignalOrange)
+	local equippedBox = make("Frame", detail, {
+		Name = "WeaponEquippedList",
+		Position = UDim2.fromOffset(0, 166),
+		Size = UDim2.new(1, 0, 0, 22 + Config.MaxHotbarSlots * 50),
+		BackgroundTransparency = 1,
+	})
+	text(equippedBox, "EQUIPPED", 12, 2, 12, C.SignalOrange)
 	for s = 1, Config.MaxHotbarSlots do
-		slotRows[s] = row(detail, 188 + (s - 1) * 50, bag.HotbarWeapons[s], s)
+		slotRows[s] = row(equippedBox, 22 + (s - 1) * 50, bag.HotbarWeapons[s], s)
 	end
 	text(list, "BACKPACK", 8, 0, 12, C.SignalOrange)
 	for i, id in bag.ReserveWeapons do
@@ -201,7 +208,7 @@ function Board.Render(container: GuiObject, bag: any, live: any, strip: any, rem
 		local inset = GuiService:GetGuiInset()
 		ghost.Position = UDim2.fromOffset(input.Position.X + inset.X + 12, input.Position.Y + inset.Y + 8)
 		local def = Config.GetWeaponEntry(d.Id)
-		ghost.Text = if contains(root, input.Position) then (if def then def.DisplayName else d.Id) else "LEPAS UNTUK DROP"
+		ghost.Text = if contains(root, input.Position) then (if def then def.DisplayName else d.Id) else "RELEASE TO DROP"
 	end))
 
 	table.insert(conns, UserInputService.InputEnded:Connect(function(input: InputObject)

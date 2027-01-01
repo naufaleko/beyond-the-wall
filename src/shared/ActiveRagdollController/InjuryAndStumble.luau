@@ -124,6 +124,9 @@ function ActiveRagdollController:_refreshLegInjuryState(forceReason: string?)
 		self.LeftLegStrength = 1.0
 		self.RightLegStrength = 1.0
 		self.EffectiveLimpSide = "None"
+		if self.IsLocalOwner and self.Character:GetAttribute("ActiveLimpSide") ~= "None" then
+			self.Character:SetAttribute("ActiveLimpSide", "None")
+		end
 		return
 	end
 
@@ -175,6 +178,9 @@ function ActiveRagdollController:_refreshLegInjuryState(forceReason: string?)
 	self.LeftLegStrength = math.clamp(1.0 - effLeft, 0.0, 1.0)
 	self.RightLegStrength = math.clamp(1.0 - effRight, 0.0, 1.0)
 	self.EffectiveLimpSide = nextSide
+	if self.IsLocalOwner and self.Character:GetAttribute("ActiveLimpSide") ~= nextSide then
+		self.Character:SetAttribute("ActiveLimpSide", nextSide)
+	end
 
 	if self.Initialized then
 		if self.InternalState == "ActiveWalk" then
@@ -288,6 +294,9 @@ function ActiveRagdollController:_refreshLegInjuryState(forceReason: string?)
 			if canAnimatedStand then
 				local targetMode = self.CurrentMode
 				self.IsCrawling = false
+				if self.IsLocalOwner and self.Character:GetAttribute("ActiveIsCrawling") == true then
+					self.Character:SetAttribute("ActiveIsCrawling", false)
+				end
 				self.IsActiveWalkLimpTuned = false
 				self.IsCatchStepping = false
 				self.CatchStepHoldTimer = 0.0
@@ -376,6 +385,9 @@ function ActiveRagdollController:_setCrawlState(active: boolean)
 		return
 	end
 	self.IsCrawling = active
+	if self.IsLocalOwner and self.Character:GetAttribute("ActiveIsCrawling") ~= active then
+		self.Character:SetAttribute("ActiveIsCrawling", active)
+	end
 
 	local humanoid = self.Humanoid
 	local rootPart = self.RootPart
@@ -785,7 +797,9 @@ function ActiveRagdollController:_stepLimpMotion(dt: number)
 	)
 	local hipTwist = self.SmoothedHipTwist
 
-	local rootTransform = CFrame.new(pelvisShiftX, -pelvisDip, 0.0)
+	local limpScale = self:_getAvatarLegScale()
+	local standLift = if self.FootIK then self.FootIK:GetStandLift(dt, isGrounded) else 0.0
+	local rootTransform = CFrame.new(pelvisShiftX * limpScale, standLift - pelvisDip * limpScale, 0.0)
 		* CFrame.Angles(self.SpringPitchPos * 0.22, hipTwist, pelvisRoll)
 
 	local joints = self.JointsByName
@@ -931,6 +945,15 @@ function ActiveRagdollController:_stepLimpMotion(dt: number)
 	)
 
 	if self.IsLocalOwner then
+		local autoRotateOwnedExternally = self.IsCatchStepping
+			or self.DuelLocked
+			or self.Character:GetAttribute(SURVIVAL_ATTR.DuelLockedOn) == true
+			or self.WasHoldingFirearm
+			or self.WeaponAimPitch ~= nil
+			or self.AlsOwnsAutoRotate
+		if not autoRotateOwnedExternally and humanoid.AutoRotate ~= self.OriginalAutoRotate then
+			humanoid.AutoRotate = self.OriginalAutoRotate
+		end
 		if catchSpeed then
 			humanoid.WalkSpeed = catchSpeed
 		else
@@ -1010,6 +1033,42 @@ function ActiveRagdollController:_stepLimpMotion(dt: number)
 	end
 end
 
+-- Humanoid's own balancing is too soft for a staggering body and rocks the root by up to 30 degrees.
+-- Holding only the up axis leaves yaw free and makes every visible lean come from the balancer.
+function ActiveRagdollController:_updateStumbleUpright(active: boolean)
+	local align = self.StumbleUprightAlign
+	if not active then
+		if align then
+			align.Enabled = false
+		end
+		return
+	end
+
+	local rootPart = self.RootPart
+	if not self.IsLocalOwner or not rootPart or not rootPart.Parent then
+		return
+	end
+	if not align or not align.Parent then
+		local attachment = Instance.new("Attachment")
+		attachment.Name = "StumbleUprightAttachment"
+		attachment.CFrame = CFrame.fromMatrix(Vector3.zero, Vector3.yAxis, -Vector3.xAxis, Vector3.zAxis)
+		attachment.Parent = rootPart
+
+		local created = Instance.new("AlignOrientation")
+		created.Name = "StumbleUprightAlign"
+		created.Mode = Enum.OrientationAlignmentMode.OneAttachment
+		created.AlignType = Enum.AlignType.PrimaryAxisParallel
+		created.Attachment0 = attachment
+		created.PrimaryAxis = Vector3.yAxis
+		created.MaxTorque = 100000
+		created.Responsiveness = 50
+		created.Parent = rootPart
+		align = created
+		self.StumbleUprightAlign = created
+	end
+	(align :: AlignOrientation).Enabled = true
+end
+
 function ActiveRagdollController:_stepDrunkStumbleMotion(dt: number)
 	local cfg = RagdollConfig.StumbleMotion
 	local bal = RagdollConfig.ActiveBalance
@@ -1025,34 +1084,6 @@ function ActiveRagdollController:_stepDrunkStumbleMotion(dt: number)
 	local t = self.MotionClock
 	local seed = self.NoiseSeed
 
-	-- Sample external tilt strictly from HumanoidRootPart (never UpperTorso) to avoid Waist self-feedback jitter
-	local rootLocalUp = rootPart.CFrame:VectorToObjectSpace(Vector3.yAxis)
-	local rawRootLeanFwd = math.atan2(rootLocalUp.Z, math.max(rootLocalUp.Y, 0.1))
-	local rawRootLeanRight = math.atan2(-rootLocalUp.X, math.max(rootLocalUp.Y, 0.1))
-
-	local smoothAlpha = 1.0 - math.exp(-bal.SmoothingRate * dt)
-	self.SmoothedLeanForward += (rawRootLeanFwd - self.SmoothedLeanForward) * smoothAlpha
-	self.SmoothedLeanRight += (rawRootLeanRight - self.SmoothedLeanRight) * smoothAlpha
-
-	-- Continuous ~1s random directional weight shift guarantees constant drunken swaying without dead pauses
-	self.WeightShiftTimer -= dt
-	if self.WeightShiftTimer <= 0.0 then
-		self.WeightShiftTimer = cfg.WeightShiftIntervalMin
-			+ math.random() * (cfg.WeightShiftIntervalMax - cfg.WeightShiftIntervalMin)
-		local turnSign = if math.random() < 0.5 then -1.0 else 1.0
-		-- Shift at least 105 deg from previous lean so weight actively transfers across center each cycle
-		local deltaAngle = math.rad(105.0 + math.random() * 70.0) * turnSign
-		self.WeightShiftAngle = (self.WeightShiftAngle + deltaAngle) % (math.pi * 2.0)
-		local shiftAmp = 0.72 + math.random() * 0.28
-		self.WeightShiftTargetRoll = math.cos(self.WeightShiftAngle) * shiftAmp
-		self.WeightShiftTargetPitch = math.sin(self.WeightShiftAngle) * shiftAmp
-	end
-
-	-- Layer subtle Perlin micro-sway onto the continuous directional target for organic unsteadiness
-	local microRoll = sampleOrganicWave(t, seed + 3.1, 0.95, 2.05) * 0.24
-	local microPitch = sampleOrganicWave(t, seed + 19.7, 0.85, 1.85) * 0.22
-	local swayRoll = math.clamp(self.WeightShiftTargetRoll + microRoll, -1.15, 1.15)
-	local swayPitch = math.clamp(self.WeightShiftTargetPitch + microPitch, -1.15, 1.15)
 	local lurchWave = sampleOrganicWave(t, seed + 37.4, 0.72, 1.55)
 
 	local localForward = -self.SmoothedLocalVel.Z
@@ -1082,7 +1113,7 @@ function ActiveRagdollController:_stepDrunkStumbleMotion(dt: number)
 	local inertiaPitch = math.clamp(forwardAccel * cfg.InertialLagGain, -0.28, 0.28)
 	local inertiaRoll = math.clamp(-strafeAccel * cfg.InertialLagGain - self.SmoothedYawRate * 0.12, -0.30, 0.30)
 
-	-- Cause-driven stumble profile eases pain and fatigue so transitions never snap
+	-- Pain and fatigue ease in so transitions never snap
 	local stumbleMods = if self.HitReaction
 		then self.HitReaction:GetStumbleModifiers(hasLimp)
 		else { SwayScale = 1.0, DriftScale = 1.0, SpeedScale = 1.0, ExhaustDip = 0.0, AllowIdleStagger = true }
@@ -1090,13 +1121,59 @@ function ActiveRagdollController:_stepDrunkStumbleMotion(dt: number)
 	local painUntil = self.Character:GetAttribute(SURVIVAL_ATTR.PainStumbleUntil)
 	local tiredUntil = self.Character:GetAttribute(SURVIVAL_ATTR.DuelExhaustUntil)
 	local wantPain = if typeof(painUntil) == "number" and painUntil > nowServer then 1.0 else hurtSev
-	local wantTired = if typeof(tiredUntil) == "number" and tiredUntil > nowServer then 1.0 else 0.0
+	local vitality = if self.HitReaction then (self.HitReaction:GetVitalityState()) else 1.0
+	local wantTired = if typeof(tiredUntil) == "number" and tiredUntil > nowServer
+		then 1.0
+		else math.clamp((0.35 - vitality) / 0.35, 0.0, 1.0)
 	self.PainLevel += (wantPain - self.PainLevel) * (1.0 - math.exp(-6.0 * dt))
 	self.FatigueLevel += (wantTired - self.FatigueLevel) * (1.0 - math.exp(-2.5 * dt))
 	local profile = StumbleBalance.GetProfile(self.PainLevel, self.FatigueLevel)
 
-	local rawTargetRoll = (swayRoll * cfg.TorsoRollRad * intensity * stumbleMods.SwayScale * profile.SwayGain) + inertiaRoll + slopeLeanRoll
-	local rawTargetPitch = (swayPitch * cfg.TorsoPitchRad * intensity * stumbleMods.SwayScale * profile.SwayGain) + inertiaPitch + slopeLeanPitch - 0.04
+	-- Unsteadiness is a weak push on the balancer, so every sway ends in a step that answers it
+	local steadyAim = if self.WasHoldingFirearm or self.WeaponAimPitch ~= nil then 0.4 else 1.0
+	local swayScale = profile.SwayForce * stumbleMods.SwayScale * standupRamp * steadyAim
+	local balanceForce = Vector3.new(
+		sampleOrganicWave(t, seed + 3.1, 0.55, 1.30),
+		0.0,
+		sampleOrganicWave(t, seed + 19.7, 0.50, 1.20)
+	) * swayScale
+	if slopeCfg.Enabled and slopeAngleDeg >= slopeCfg.SlopeStepThresholdDeg then
+		balanceForce += downhillDir * (math.sin(math.rad(slopeAngleDeg)) * 12.0)
+	end
+	if hurtSide ~= 0 then
+		-- Weight falls toward the leg that cannot hold it
+		balanceForce += rootPart.CFrame.RightVector * (hurtSide * hurtSev * 0.9)
+	end
+
+	-- The balancer thinks in reference-size studs; bodyScale converts to this avatar at the edges
+	local bodyScale = self:_getAvatarLegScale()
+	local balance = self.Balance
+	if self.OwnerMode == "LocalPlayer" then
+		if self.WasPlayerSteering and not playerSteering and planarSpeed >= bal.BrakingOvershootMinSpeed then
+			StumbleBalance.Push(balance, rootPart.AssemblyLinearVelocity * (0.45 / bodyScale))
+		end
+		self.WasPlayerSteering = playerSteering
+	end
+	if isGrounded then
+		local wallNormal = Vector3.new(self.WallBraceWorldNormal.X, 0.0, self.WallBraceWorldNormal.Z)
+		StumbleBalance.StepBalance(balance, dt, {
+			Force = balanceForce,
+			LegCapacity = 0.45 + 0.275 * (self.LeftLegStrength + self.RightLegStrength),
+			Fatigue = self.FatigueLevel,
+			WallNormal = if self.WallBraceActive and self.WallBraceBlend > 0.35 and wallNormal.Magnitude > 0.05
+				then wallNormal.Unit
+				else nil,
+		})
+	end
+	if balance.IsLost or not isGrounded then
+		StumbleBalance.Rescue(balance, dt)
+	end
+
+	local leanRoll, leanPitch = StumbleBalance.GetLean(balance, rootPart.CFrame)
+	-- The balancer already leans against its own braking, so walking inertia must not count it twice
+	local inertiaScale = if balance.IsStepping then 0.15 else 1.0
+	local rawTargetRoll = leanRoll * 1.2 + inertiaRoll * inertiaScale + slopeLeanRoll * 0.4
+	local rawTargetPitch = leanPitch * 1.2 + inertiaPitch * inertiaScale + slopeLeanPitch * 0.4 - 0.04
 	if hurtSide ~= 0 then
 		rawTargetRoll += -hurtSide * (0.14 * hurtSev)
 	end
@@ -1109,10 +1186,10 @@ function ActiveRagdollController:_stepDrunkStumbleMotion(dt: number)
 	rawTargetPitch += -profile.HunchRad + math.sin(self.BreathPhase) * profile.BreathRad
 
 	self.SpringRollPos, self.SpringRollVel = StumbleBalance.Spring(
-		self.SpringRollPos, self.SpringRollVel, rawTargetRoll, profile.Stiffness, profile.RollDamping, stepDt
+		self.SpringRollPos, self.SpringRollVel, rawTargetRoll, profile.Stiffness, profile.RollDamping, dt
 	)
 	self.SpringPitchPos, self.SpringPitchVel = StumbleBalance.Spring(
-		self.SpringPitchPos, self.SpringPitchVel, rawTargetPitch, profile.Stiffness, profile.PitchDamping, stepDt
+		self.SpringPitchPos, self.SpringPitchVel, rawTargetPitch, profile.Stiffness, profile.PitchDamping, dt
 	)
 
 	-- Irregular knee give-way sells both injury and exhaustion
@@ -1131,61 +1208,65 @@ function ActiveRagdollController:_stepDrunkStumbleMotion(dt: number)
 	local targetTorsoRoll = self.SpringRollPos
 	local targetTorsoPitch = self.SpringPitchPos
 
-	local totalLeanMag = math.sqrt(
-		(targetTorsoRoll - self.SmoothedLeanRight) ^ 2
-			+ (targetTorsoPitch + self.SmoothedLeanForward) ^ 2
-	)
-	local rawDanger = if bal.Enabled then math.clamp((totalLeanMag - 0.14) / 0.38, 0.0, 1.0) else 0.0
-	self.SmoothedDanger += (rawDanger - self.SmoothedDanger) * smoothAlpha
+	local rawDanger = if bal.Enabled then StumbleBalance.GetDanger(balance) else 0.0
+	-- Panic arrives at once and fades slowly
+	local dangerRate = if rawDanger > self.SmoothedDanger then 16.0 else 4.0
+	self.SmoothedDanger += (rawDanger - self.SmoothedDanger) * (1.0 - math.exp(-dangerRate * dt))
 	local danger = self.SmoothedDanger
 
-	local driftRoll = swayRoll + (if hurtSide ~= 0 then -hurtSide * 0.25 * hurtSev else 0.0)
-	local catchSpeed = self:_stepEuphoriaCatchAndDrift(
-		dt,
-		isGrounded,
-		isMoving,
-		playerSteering,
-		slopeAngleDeg,
-		downhillDir,
-		targetTorsoRoll,
-		targetTorsoPitch,
-		driftRoll,
-		cfg.LateralDriftStrength * stumbleMods.DriftScale,
-		bal.BrakingOvershootMinSpeed,
-		stumbleMods.AllowIdleStagger
-	)
+	local walkScale = math.clamp(self.OriginalWalkSpeed / 16.0, 0.55, 1.0)
+	local steerSpeed = math.max(3.5, (cfg.BaseWalkSpeed + lurchWave * cfg.SpeedLurchAmplitude) * walkScale)
+	local catchSpeed: number? = nil
 	if self.IsLocalOwner then
+		-- Player input bends the stagger instead of cancelling it
+		local moveVel = balance.StepVelocity * bodyScale + self.StumbleIntent * (steerSpeed * profile.SpeedScale * 0.6)
+		if isGrounded and balance.StepVelocity.Magnitude > 0.8 and moveVel.Magnitude > 0.1 then
+			self.IsCatchStepping = true
+			self.CatchStepDir = moveVel.Unit
+			catchSpeed = moveVel.Magnitude
+			humanoid.AutoRotate = false
+		elseif self.IsCatchStepping then
+			self.IsCatchStepping = false
+			self.CatchStepHoldTimer = 0.0
+			humanoid:Move(self.StumbleIntent, false)
+		end
+	end
+	if self.IsLocalOwner then
+		local autoRotateOwnedExternally = self.IsCatchStepping
+			or self.DuelLocked
+			or self.Character:GetAttribute(SURVIVAL_ATTR.DuelLockedOn) == true
+			or self.WasHoldingFirearm
+			or self.WeaponAimPitch ~= nil
+			or self.AlsOwnsAutoRotate
+		if not autoRotateOwnedExternally and humanoid.AutoRotate ~= self.OriginalAutoRotate then
+			humanoid.AutoRotate = self.OriginalAutoRotate
+		end
 		if catchSpeed then
 			humanoid.WalkSpeed = catchSpeed
 		else
-			local walkScale = math.clamp(self.OriginalWalkSpeed / 16.0, 0.55, 1.0)
-			humanoid.WalkSpeed = math.max(3.5, (cfg.BaseWalkSpeed + lurchWave * cfg.SpeedLurchAmplitude) * walkScale)
+			-- Injured legs compound into a heavy slow stagger in Mode X
+			local limpScale = if hasLimp then 1.0 - hurtSev * 0.48 else 1.0
+			humanoid.WalkSpeed = math.max(2.0, steerSpeed * limpScale * stumbleMods.SpeedScale * profile.SpeedScale)
 		end
-
-		-- Injured legs compound into a heavy slow stagger in Mode X
-		if hasLimp then
-			humanoid.WalkSpeed = math.max(2.6, humanoid.WalkSpeed * (1.0 - hurtSev * 0.48))
-		end
-		if stumbleMods.SpeedScale < 0.999 then
-			humanoid.WalkSpeed = math.max(2.0, humanoid.WalkSpeed * stumbleMods.SpeedScale)
-		end
-		humanoid.WalkSpeed = math.max(2.0, humanoid.WalkSpeed * profile.SpeedScale)
 	end
 
 	-- Pelvis hinge & balance crouch: compute Root transform first so 2-Bone FootIK solves from exact hip sockets
-	local pelvisRoll = math.clamp(targetTorsoRoll * 0.52, -0.22, 0.22)
-	local pelvisShiftX = if bal.Enabled
-		then math.clamp(targetTorsoRoll * bal.HipCounterShiftStuds * 1.15, -0.20, 0.20)
-		else 0.0
-	local pelvisDip = (0.28 + 0.38 * math.abs(targetTorsoRoll)) * cfg.PelvisDipStuds * intensity
+	-- Hips travel with the fall and carry a third of the lean, so the whole body topples and not just the chest
+	local pelvisRoll = math.clamp(targetTorsoRoll * 0.34, -0.22, 0.22)
+	local pelvisPitch = math.clamp(targetTorsoPitch * 0.30, -0.22, 0.22)
+	local localOffset = rootPart.CFrame:VectorToObjectSpace(balance.Offset)
+	local pelvisShiftX = math.clamp(localOffset.X * 0.28, -0.34, 0.34) * bodyScale
+	local pelvisShiftZ = math.clamp(localOffset.Z * 0.28, -0.34, 0.34) * bodyScale
+	local pelvisDip = ((0.28 + 0.38 * math.abs(targetTorsoRoll)) * cfg.PelvisDipStuds * intensity
 		+ (danger * bal.BalanceCrouchDipStuds)
 		+ (if hasLimp then 0.06 * hurtSev else 0.0)
 		+ stumbleMods.ExhaustDip
-		+ self.PelvisBouncePos
+		+ self.PelvisBouncePos) * bodyScale
 	local hipTwist = self.SmoothedHipTwist
 
-	local rootTransform = CFrame.new(pelvisShiftX, -pelvisDip, 0.0)
-		* CFrame.Angles(targetTorsoPitch * 0.16, hipTwist + targetTorsoRoll * 0.18, pelvisRoll)
+	local standLift = if self.FootIK then self.FootIK:GetStandLift(dt, isGrounded) else 0.0
+	local rootTransform = CFrame.new(pelvisShiftX, standLift - pelvisDip, pelvisShiftZ)
+		* CFrame.Angles(pelvisPitch, hipTwist + targetTorsoRoll * 0.18, pelvisRoll)
 
 	local joints = self.JointsByName
 	local footIK = self.FootIK
@@ -1199,7 +1280,7 @@ function ActiveRagdollController:_stepDrunkStumbleMotion(dt: number)
 				JitterScale = 1.0,
 			}
 			else nil
-		local legIK = footIK:Step(dt, rootTransform, isGrounded, danger, downhillDir, slopeAngleDeg, stumbleLimpProfile)
+		local legIK = footIK:Step(dt, rootTransform, isGrounded, danger, downhillDir, slopeAngleDeg, stumbleLimpProfile, if balance.IsStepping then balance.Capture * bodyScale else nil)
 		self:_setAbsoluteTransform(joints.LeftHip, legIK.LeftHip)
 		self:_setAbsoluteTransform(joints.LeftKnee, legIK.LeftKnee)
 		self:_setAbsoluteTransform(joints.LeftAnkle, legIK.LeftAnkle)
@@ -1308,6 +1389,18 @@ function ActiveRagdollController:_stepDrunkStumbleMotion(dt: number)
 		1.55
 	)
 
+	-- Arms wheel out of phase only once the fall is real; a calm sway keeps them low
+	local windmill = math.clamp((danger - 0.22) / 0.45, 0.0, 1.0)
+	self.WindmillPhase = (self.WindmillPhase + dt * bal.WindmillSpeed * (0.45 + 0.55 * danger) * math.pi * 2.0) % (math.pi * 2.0)
+	if windmill > 0.0 then
+		local leftPhase = self.WindmillPhase
+		local rightPhase = leftPhase + 2.3
+		leftShoulderPitch += (0.30 + math.sin(leftPhase) * bal.WindmillAmplitudeRad) * windmill
+		rightShoulderPitch += (0.30 + math.sin(rightPhase) * bal.WindmillAmplitudeRad) * windmill
+		leftShoulderRoll -= (0.40 + math.cos(leftPhase) * bal.WindmillAmplitudeRad * 0.6) * windmill
+		rightShoulderRoll += (0.40 + math.cos(rightPhase) * bal.WindmillAmplitudeRad * 0.6) * windmill
+	end
+
 	-- Softly relaxed moving wrists complement low forearm torque for natural trailing hands
 	local leftWristPitch = -0.14 + leftArmNoiseA * 0.16
 	local leftWristRoll = 0.08 + leftArmNoiseB * 0.14
@@ -1368,7 +1461,7 @@ function ActiveRagdollController:_stepDrunkStumbleMotion(dt: number)
 
 	self:_setAbsoluteTransform(
 		joints.Waist,
-		CFrame.Angles(targetTorsoPitch, -stepCounterTwist * 0.85 - targetTorsoRoll * 0.22, targetTorsoRoll)
+		CFrame.Angles(targetTorsoPitch * 0.85, -stepCounterTwist * 0.85 - targetTorsoRoll * 0.22, targetTorsoRoll * 0.85)
 	)
 	self:_setAbsoluteTransform(
 		joints.Neck,

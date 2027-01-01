@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Map Icons Option 1: SHD Tactical Badges - Beyond the Wall</title>
+<style>
+  :root {
+    --bg: #070b12;
+    --surface: #0e1622;
+    --surface-2: #162233;
+    --orange: #ff7a1a;
+    --cyan: #38bdf8;
+    --emerald: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --text: #f3f7fc;
+    --muted: #9eb3c9;
+    --border: rgba(148, 174, 204, 0.24);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #04070c;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    background: #0b111b;
+    border-bottom: 1px solid var(--border);
+  }
+  .bar h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; }
+  .bar h1 span { color: var(--orange); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn.active { background: var(--orange); color: #090d12; border-color: var(--orange); }
+  button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 16px;
+    padding: 18px;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+
+  .map-stage {
+    position: relative;
+    min-height: 560px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background:
+      linear-gradient(rgba(56,189,248,0.06) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, rgba(56,189,248,0.06) 1px, transparent 1px) 0 0 / 48px 48px,
+      radial-gradient(circle at 46% 56%, rgba(34,197,94,0.14), rgba(7,11,18,0.98) 65%);
+  }
+  .zone-ring {
+    position: absolute;
+    left: 16%;
+    top: 22%;
+    width: 68%;
+    height: 62%;
+    border-radius: 36% 42% 38% 44%;
+    border: 2px dashed rgba(34, 197, 94, 0.55);
+    background: rgba(34, 197, 94, 0.05);
+    pointer-events: none;
+  }
+  .zone-tag {
+    position: absolute;
+    left: 18%;
+    top: 16%;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--emerald);
+    background: rgba(7,11,18,0.88);
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(34,197,94,0.4);
+  }
+
+  /* SHD Tactical Hex/Shield Icon Marker */
+  .marker {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .badge-hex {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: rgba(10, 16, 25, 0.94);
+    border: 2px solid var(--m-col, var(--cyan));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .marker:hover .badge-hex, .marker.selected .badge-hex {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 5px rgba(255, 122, 26, 0.25), 0 8px 22px rgba(0,0,0,0.65);
+  }
+  .badge-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+    background: rgba(8, 13, 20, 0.92);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .inspector {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--orange);
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .ins-cat { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--orange); margin-bottom: 4px; }
+  .ins-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .ins-desc { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+  .service-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .service-list li {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .price { color: var(--amber); font-weight: 700; white-space: nowrap; }
+  .cta {
+    min-height: 46px;
+    width: 100%;
+    border: none;
+    border-radius: 6px;
+    background: var(--orange);
+    color: #080d14;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .leg-item { display: flex; align-items: center; gap: 6px; }
+  .leg-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>OPTION 1: <span>SHD TACTICAL BADGES</span> (Icon Siluet Unik + Filter Kategori + Detail Harga Toko)</h1>
+    <div class="controls" id="filterRow">
+      <button class="btn active" data-filter="ALL" type="button">All Icons</button>
+      <button class="btn" data-filter="SHOP" type="button">Shelter Shops</button>
+      <button class="btn" data-filter="FORGE" type="button">Forge & Armory</button>
+      <button class="btn" data-filter="CLINIC" type="button">Medical</button>
+      <button class="btn" data-filter="WORLD" type="button">World POIs</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="map-stage" id="mapStage">
+      <div class="zone-ring"></div>
+      <div class="zone-tag">SAFE SHELTER DISTRICT (9 SHOPS & STATIONS)</div>
+    </div>
+
+    <aside class="inspector">
+      <div>
+        <div class="ins-cat" id="insCat">SHELTER SHOP</div>
+        <h2 class="ins-title" id="insTitle">Iron Wall Munitions Shop</h2>
+        <p class="ins-desc" id="insDesc">Purchase ballistic ammunition for pistols, shotguns, and heavy sniper rifles.</p>
+        <ul class="service-list" id="insServices"></ul>
+      </div>
+      <div>
+        <button class="cta" id="wpBtn" type="button">SET 3D WAYPOINT [F]</button>
+        <div class="legend" style="margin-top:12px;">
+          <div class="leg-item"><span class="leg-dot" style="background:#f59e0b"></span>Ammo / Ordnance</div>
+          <div class="leg-item"><span class="leg-dot" style="background:#22c55e"></span>Clinic / Exchange</div>
+          <div class="leg-item"><span class="leg-dot" style="background:#ff7a1a"></span>Artisan Forge</div>
+          <div class="leg-item"><span class="leg-dot" style="background:#38bdf8"></span>Armory / Warden</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+<script>
+  const icons = {
+    ammo: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 20h4V9l-2-5-2 5v11zM13 20h4V9l-2-5-2 5v11z"/></svg>`,
+    bomb: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="14" r="6"/><path d="M15 9l3-3M17 4h3v3"/></svg>`,
+    coin: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5c0-1 1-1.5 2.5-1.5s2.5.6 2.5 1.5-1 1.5-2.5 1.5-2.5.6-2.5 1.5 1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/></svg>`,
+    med: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>`,
+    forge: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 13h16l-2 5H6l-2-5zM9 13V7l3-3 3 3v6"/></svg>`,
+    shield: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>`,
+    skull: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="10" r="6"/><path d="M9 16v3h6v-3M10 10h.01M14 10h.01"/></svg>`
+  };
+
+  const markers = [
+    { id: "munitions", cat: "SHOP", name: "Iron Wall Munitions", short: "AMMO", x: 56, y: 38, col: "#f59e0b", icon: "ammo", desc: "Ballistic ammo quartermaster near North Gate.", services: [["+24 Light Rounds", "35g"], ["+10 12ga Shells", "45g"], ["+10 Heavy & +4 .50 BMG", "75g"]] },
+    { id: "ordnance", cat: "SHOP", name: "Tactical Ordnance", short: "GRENADE", x: 47, y: 47, col: "#ff7a1a", icon: "bomb", desc: "Grenadier supply rack for lures and acid armor breakers.", services: [["+2 Acoustic Decoys", "30g"], ["+1 Acid Vial", "45g"]] },
+    { id: "exchange", cat: "SHOP", name: "Salvage & Trophy Exchange", short: "EXCHANGE", x: 35, y: 42, col: "#22c55e", icon: "coin", desc: "Bank unsecured salvage safely or sell monster parts for Gold.", services: [["Deposit Unsecured Loot", "FREE"], ["Sell Monster Trophy", "+45..175g"]] },
+    { id: "westclinic", cat: "CLINIC", name: "West Avenue Triage Clinic", short: "CLINIC", x: 24, y: 39, col: "#22c55e", icon: "med", desc: "Restock bandages/splints and repair crippled limbs.", services: [["Medical Rations Restock", "FREE"], ["Full Limb Surgery", "50g"]] },
+    { id: "apothecary", cat: "CLINIC", name: "South Bazaar Apothecary", short: "MED-S", x: 48, y: 74, col: "#22c55e", icon: "med", desc: "Southern clinic triage counter and trauma cot.", services: [["Medical Rations Restock", "FREE"], ["Full Limb Surgery", "50g"]] },
+    { id: "westforge", cat: "FORGE", name: "West District Weaponsmith", short: "FORGE-W", x: 22, y: 55, col: "#ff7a1a", icon: "forge", desc: "Artisan Workbench for crafting, upgrading, and calibrating weapons.", services: [["Weapon Calibration", "60g"], ["3-Stage Forging", "Materials"]] },
+    { id: "centralforge", cat: "FORGE", name: "Central Market Forge", short: "FORGE", x: 40, y: 63, col: "#ff7a1a", icon: "forge", desc: "Main shelter forge for tools, ammo pressing, and special weapons.", services: [["Smelt & Mold Parts", "Materials"], ["Weapon Calibration", "60g"]] },
+    { id: "armory", cat: "FORGE", name: "SHD Tactical Armory", short: "ARMORY", x: 61, y: 65, col: "#38bdf8", icon: "shield", desc: "Configure Mastery Perks or claim emergency starter ammo.", services: [["Mastery Perk Bench", "FREE"], ["Emergency Ammo Ration", "FREE"]] },
+    { id: "warden", cat: "SHOP", name: "Wall Warden HQ", short: "WARDEN", x: 67, y: 49, col: "#38bdf8", icon: "shield", desc: "Check bounty ledger and claim patrol stipend when low on Gold.", services: [["Patrol Stipend (<30g)", "+60g"]] },
+    { id: "ring3", cat: "WORLD", name: "Ring 3 Ground Zero Crater", short: "BOSS", x: 86, y: 18, col: "#ef4444", icon: "skull", desc: "Volcanic endgame zone guarded by Cinder Goliath Apex Boss.", services: [["Threat Level", "EXTREME"], ["Extraction Finale", "Ring 3"]] }
+  ];
+
+  let activeFilter = "ALL";
+  let selectedId = "munitions";
+  const stage = document.getElementById("mapStage");
+
+  function renderInspector(m) {
+    document.getElementById("insCat").textContent = m.cat + " // MAP POI";
+    document.getElementById("insCat").style.color = m.col;
+    document.getElementById("insTitle").textContent = m.name;
+    document.getElementById("insDesc").textContent = m.desc;
+    const ul = document.getElementById("insServices");
+    ul.innerHTML = "";
+    m.services.forEach(([label, price]) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span>${label}</span><span class="price">${price}</span>`;
+      ul.appendChild(li);
+    });
+  }
+
+  function render() {
+    stage.querySelectorAll(".marker").forEach(n => n.remove());
+    markers.forEach(m => {
+      if (activeFilter !== "ALL" && m.cat !== activeFilter) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "marker" + (m.id === selectedId ? " selected" : "");
+      btn.style.left = m.x + "%";
+      btn.style.top = m.y + "%";
+      btn.style.setProperty("--m-col", m.col);
+      btn.innerHTML = `<div class="badge-hex" style="color:${m.col}">${icons[m.icon]}</div><span class="badge-label">${m.short}</span>`;
+      btn.onclick = () => { selectedId = m.id; render(); };
+      stage.appendChild(btn);
+    });
+    const sel = markers.find(x => x.id === selectedId) || markers[0];
+    renderInspector(sel);
+  }
+
+  document.querySelectorAll("#filterRow .btn").forEach(b => {
+    b.onclick = () => {
+      activeFilter = b.dataset.filter;
+      document.querySelectorAll("#filterRow .btn").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      render();
+    };
+  });
+  document.getElementById("wpBtn").onclick = () => {
+    const sel = markers.find(x => x.id === selectedId);
+    alert("3D Waypoint set to: " + sel.name);
+  };
+  render();
+</script>
+</body>
+</html>

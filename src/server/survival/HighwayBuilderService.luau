@@ -133,7 +133,7 @@ local function cloneAndPlaceAsset(
 				pl.Parent = desc
 			elseif desc.Name == "PortalBanner" then
 				CloudModelLoader.ApplyPbrToPart(desc, key)
-				local labelStr = bannerText or "UNDERPASS TANJUNG BARAT // MAX 4.2M"
+				local labelStr = bannerText or "TANJUNG BARAT UNDERPASS - MAX 4.2M"
 				for _, faceId in { Enum.NormalId.Back, Enum.NormalId.Front } do
 					local sg = Instance.new("SurfaceGui")
 					sg.Face = faceId
@@ -165,7 +165,7 @@ local function cloneAndPlaceAsset(
 				txt.Font = Enum.Font.RobotoMono
 				txt.TextScaled = true
 				txt.TextColor3 = Color3.fromRGB(255, 112, 36)
-				txt.Text = "TOL JORR // QUARANTINE ZONE AHEAD"
+				txt.Text = "JORR TOLLWAY - QUARANTINE ZONE AHEAD"
 				txt.Parent = sg
 				table.insert(vmsLabels, txt)
 			else
@@ -305,7 +305,7 @@ local function buildRealisticJpo(worldCF: CFrame, spanWidth: number, parentFolde
 		lbl.Font = Enum.Font.BuilderSansBold
 		lbl.TextScaled = true
 		lbl.TextColor3 = Color3.fromRGB(20, 64, 132)
-		lbl.Text = "TOL JORR TB SIMATUPANG // SEKTOR SELATAN"
+		lbl.Text = "JORR TB SIMATUPANG - SOUTH SECTOR"
 		lbl.Parent = sg
 
 		local plaque = makePart(model, "TollPlaque", Vector3.new(18.0, 3.2, 0.35), worldCF * CFrame.new(-spanWidth * 0.24, deckHeight - 0.8, zFace), Enum.Material.SmoothPlastic, Color3.fromRGB(245, 245, 242), false)
@@ -322,7 +322,7 @@ local function buildRealisticJpo(worldCF: CFrame, spanWidth: number, parentFolde
 		plbl.Font = Enum.Font.BuilderSansBold
 		plbl.TextScaled = true
 		plbl.TextColor3 = Color3.fromRGB(28, 32, 38)
-		plbl.Text = "GERBANG TOL LENTENG AGUNG 3"
+		plbl.Text = "LENTENG AGUNG TOLL GATE 3"
 		plbl.Parent = psg
 	end
 
@@ -415,6 +415,76 @@ local function bindPrebuiltTollwayFolder(rootFolder: Folder)
 	end
 end
 
+local function findGroundBelowPier(pos: Vector3, rootFolder: Instance): number
+	local rcParams = RaycastParams.new()
+	rcParams.FilterType = Enum.RaycastFilterType.Exclude
+	rcParams.FilterDescendantsInstances = { rootFolder }
+
+	-- Probe center and small offsets so piers over steep valley rims still find solid terrain below
+	local offsets = {
+		Vector3.new(0, 0, 0),
+		Vector3.new(8, 0, 0),
+		Vector3.new(-8, 0, 0),
+		Vector3.new(0, 0, 8),
+		Vector3.new(0, 0, -8),
+	}
+	local lowestHitY: number? = nil
+	for _, off in offsets do
+		local origin = Vector3.new(pos.X + off.X, pos.Y + 6.0, pos.Z + off.Z)
+		local hit = Workspace:Raycast(origin, Vector3.new(0, -600.0, 0), rcParams)
+		if hit then
+			if lowestHitY == nil or hit.Position.Y < lowestHitY then
+				lowestHitY = hit.Position.Y
+			end
+		end
+	end
+	if lowestHitY ~= nil then
+		return lowestHitY
+	end
+	return pos.Y - 96.0
+end
+
+local function groundPierModelToTerrain(pierModel: Model?, yawRad: number, rootFolder: Instance, colWidthX: number, colDepthZ: number)
+	if not pierModel then
+		return
+	end
+	local boxCF, boxSize = pierModel:GetBoundingBox()
+	local pierBottomY = boxCF.Position.Y - boxSize.Y * 0.5
+	local groundY = findGroundBelowPier(Vector3.new(boxCF.Position.X, pierBottomY + 4.0, boxCF.Position.Z), rootFolder)
+	local targetFootY = groundY - 10.0
+	if pierBottomY <= targetFootY + 2.0 then
+		return
+	end
+
+	-- Extend a matching concrete pier shaft from inside the pier base down into the ground so no flyover support floats
+	local topJoinY = pierBottomY + 2.5
+	local extHeight = math.max(4.0, topJoinY - targetFootY)
+	local extCF = CFrame.new(boxCF.Position.X, targetFootY + extHeight * 0.5, boxCF.Position.Z) * CFrame.Angles(0, yawRad, 0)
+	local shaft = makePart(
+		pierModel,
+		"PierColumnExtension",
+		Vector3.new(colWidthX, extHeight, colDepthZ),
+		extCF,
+		Enum.Material.Concrete,
+		Color3.fromRGB(162, 166, 170),
+		true
+	)
+	shaft.CastShadow = true
+
+	-- Concrete footing plinth seated at terrain level
+	local plinthCF = CFrame.new(boxCF.Position.X, groundY - 3.0, boxCF.Position.Z) * CFrame.Angles(0, yawRad, 0)
+	local plinth = makePart(
+		pierModel,
+		"PierFootingPlinth",
+		Vector3.new(colWidthX + 3.2, 8.0, colDepthZ + 3.2),
+		plinthCF,
+		Enum.Material.Concrete,
+		Color3.fromRGB(134, 138, 144),
+		true
+	)
+	plinth.CastShadow = true
+end
+
 local function buildTollwayIntoAreaFolder(rootFolder: Folder)
 	table.clear(nightLights)
 	table.clear(vmsLabels)
@@ -449,14 +519,16 @@ local function buildTollwayIntoAreaFolder(rootFolder: Folder)
 				clearTerrainAboveDeck(segCF, seg.Length)
 			end
 
-			-- Match actual spline segment length (+0.45 stud overlap) and alternate 0.005 stud Y to seal joints without Z-fighting
-			local deckScale = Vector3.new(1, 1, (seg.Length + 0.45) / 32.0)
+			-- Compensate 2D spline length for slope pitch (+0.65 stud overlap) so steep flyovers never split apart
+			local slopeLen3D = seg.Length / math.max(0.5, math.cos(seg.PitchRad))
+			local deckScale = Vector3.new(1, 1, (slopeLen3D + 0.65) / 32.0)
 			local antiZFightY = if idx % 2 == 0 then 0.005 else 0.0
 			cloneAndPlaceAsset("TollwayDeck_Straight32", segCF * CFrame.new(0, antiZFightY, 0), rootFolder :: Instance, false, "Top", deckScale)
 
 			if seg.Layer >= 1 or seg.IsBridge then
 				if idx % 2 == 0 then
-					cloneAndPlaceAsset("TollwayElevated_PierT", segCF * CFrame.new(0, -1.6, 0), rootFolder :: Instance, true, "Top")
+					local pierModel = cloneAndPlaceAsset("TollwayElevated_PierT", segCF * CFrame.new(0, -1.6, 0), rootFolder :: Instance, true, "Top")
+					groundPierModelToTerrain(pierModel, seg.YawRad, rootFolder, 9.6, 5.4)
 				end
 			end
 
@@ -616,7 +688,7 @@ local function buildTollwayIntoAreaFolder(rootFolder: Folder)
 				true,
 				"Bottom",
 				nil,
-				"UNDERPASS TANJUNG BARAT // MAX 4.2M"
+				"TANJUNG BARAT UNDERPASS - MAX 4.2M"
 			)
 			cloneAndPlaceAsset(
 				"UnderpassPortal_TwinChevron",
@@ -625,7 +697,7 @@ local function buildTollwayIntoAreaFolder(rootFolder: Folder)
 				true,
 				"Bottom",
 				nil,
-				"UNDERPASS TANJUNG BARAT // MAX 4.2M"
+				"TANJUNG BARAT UNDERPASS - MAX 4.2M"
 			)
 
 			-- 11 seamless 32.65-stud TunnelBox_Interior32 segments beneath the solid earth cap & U-turn cross-roads
@@ -683,8 +755,9 @@ local function buildTollwayIntoAreaFolder(rootFolder: Folder)
 
 		-- Site 3: Flyover Timur Jl. Kesehatan / Gedong (Perpendicular 2-Span Concrete Girder Overpass + Central T-Pier + Anti-Throw Mesh)
 		do
-			local overpassCF = CFrame.new(3631.85, 34.6, 2995.9) * CFrame.Angles(0, -1.5144, 0)
-			cloneAndPlaceAsset("Overpass_CrossGirder_TPier", overpassCF, rootFolder :: Instance, true, "Bottom")
+			local overpassCF = CFrame.new(3631.85, 64.0, 2995.9) * CFrame.Angles(0, -1.5144, 0)
+			local overpassModel = cloneAndPlaceAsset("Overpass_CrossGirder_TPier", overpassCF, rootFolder :: Instance, true, "Bottom")
+			groundPierModelToTerrain(overpassModel, -1.5144, rootFolder, 12.0, 10.0)
 		end
 
 		-- Site 4: Tapal Kuda U-turn loops removed per user request (disconnected from ground roads)
@@ -717,7 +790,7 @@ local function buildTollwayIntoAreaFolder(rootFolder: Folder)
 					true,
 					"Bottom",
 					pmPortalScale,
-					"UNDERPASS PASAR MINGGU // MAX 4.2M"
+					"PASAR MINGGU UNDERPASS - MAX 4.2M"
 				)
 			end
 
