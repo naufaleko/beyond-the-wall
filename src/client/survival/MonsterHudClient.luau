@@ -487,8 +487,6 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 		local now = os.clock()
 		local engaged, engagedAt = focusClient:GetLastEngagedMonster()
 		local engagedFresh = engaged ~= nil and engaged.Parent ~= nil and (now - engagedAt) <= ENGAGED_MEMORY_SEC
-		local scanActive = focusClient:IsScanActive()
-		local scanRange = MonsterConfig.FocusScanBaseRangeStuds
 
 		local bestBoss: Model? = nil
 		local bestBossDist = math.huge

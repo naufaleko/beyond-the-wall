@@ -292,9 +292,17 @@ function MonsterAiService.NotifyGunshotNoise(shooter: Player, noiseOrigin: Vecto
 		if not rig or not rt or not rt.Alive then
 			continue
 		end
-		if slot.Phase == "Chase" and slot.Species.BlindAcousticOnly and slot.TargetPlayer == shooter then
+		if slot.Phase == "Chase" and slot.TargetPlayer == shooter then
 			if (noiseOrigin - slot.Position).Magnitude <= radiusStuds * wh.getSenseMult(slot) then
-				slot.HeardUntil = math.max(slot.HeardUntil or 0.0, nowClock + MonsterConfig.LurkerKit.ShotHeardSec)
+				if slot.Species.BlindAcousticOnly then
+					slot.HeardUntil = math.max(slot.HeardUntil or 0.0, nowClock + MonsterConfig.LurkerKit.ShotHeardSec)
+				end
+				-- A hunter on a long detour must not turn around while the prey still gives itself away
+				local homeToShooter = (shooterHrp.Position - slot.HomePosition).Magnitude
+				if homeToShooter <= MonsterConfig.MaxAcousticLeashStuds then
+					slot.AlertExpiresAt = math.max(slot.AlertExpiresAt, nowClock + MonsterConfig.GunshotInvestigateHoldSec)
+					slot.AlertLeashBonus = math.max(slot.AlertLeashBonus, homeToShooter + 36.0)
+				end
 				rememberTargetPos(slot, noiseOrigin, nowClock)
 			end
 		end

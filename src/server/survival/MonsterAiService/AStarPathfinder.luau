@@ -1,5 +1,7 @@
 --!strict
 
+local RunService = game:GetService("RunService")
+
 local NavWorld = require(script.Parent.NavWorld)
 
 type Agent = NavWorld.Agent
@@ -39,6 +41,9 @@ local HEURISTIC_WEIGHT = 1.2
 local PLAN_MARGIN = 0.35
 -- Server time all running searches may use together in one frame
 local FRAME_BUDGET_SEC = 0.002
+-- A slow server has fewer frames, so each one gives more. Otherwise a hunter waits many seconds for its route.
+local FRAME_SHARE = 0.12
+local FRAME_BUDGET_MAX_SEC = 0.01
 local POCKET_NODES = 36
 local NEAR_NODES = 45
 local PULL_MAX_STUDS = 64.0
@@ -109,12 +114,17 @@ local function heapPop(ids: { number }, fs: { number }): number
 end
 
 local runningSearches = 0
+local frameBudget = FRAME_BUDGET_SEC
+
+RunService.Heartbeat:Connect(function(dt: number)
+	frameBudget = math.clamp(dt * FRAME_SHARE, FRAME_BUDGET_SEC, FRAME_BUDGET_MAX_SEC)
+end)
 
 -- Each search gives the frame back after its share of the budget
 local function makeBreather(): () -> ()
 	local sliceStart = os.clock()
 	return function()
-		if os.clock() - sliceStart >= FRAME_BUDGET_SEC / math.max(1, runningSearches) then
+		if os.clock() - sliceStart >= frameBudget / math.max(1, runningSearches) then
 			task.wait()
 			sliceStart = os.clock()
 		end

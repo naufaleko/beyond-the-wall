@@ -18,6 +18,8 @@ export type LegState = "Idle" | "Planning" | "Ready" | "Bad"
 
 local MAX_CONCURRENT_PLANS = 4
 local CHASE_MAX_NODES = 3200
+-- Second try after the normal budget ran out, enough for a way around of several hundred studs
+local DEEP_MAX_NODES = 9000
 local PATROL_MAX_NODES = 1400
 local TAIL_MAX_NODES = 260
 local TAIL_MAX_STUDS = 36.0
@@ -48,6 +50,8 @@ type Nav = {
 	DropLimit: number,
 	LegFrom: Vector3,
 	Version: number,
+	-- Skipped corners and a finished route. Separate from Version, which would throw away a tail plan.
+	Progress: number,
 	Planning: boolean,
 	PlanToken: number,
 	ForcePlan: boolean,
@@ -60,6 +64,8 @@ type Nav = {
 	NextSkipAt: number,
 	FailCount: number,
 	PartialCount: number,
+	-- The last way took a deep search, so a short one would only point in the wrong direction again
+	NeedsDeep: boolean,
 	BlockedSpots: { BlockedSpot },
 	RawGoal: Vector3?,
 	SnappedGoal: Vector3?,
@@ -127,6 +133,7 @@ return function(state: ServiceState, _wh: any)
 			DropLimit = NavWorld.MAX_DROP_STUDS,
 			LegFrom = slot.Position,
 			Version = 0,
+			Progress = 0,
 			Planning = false,
 			PlanToken = 0,
 			ForcePlan = false,
@@ -138,6 +145,7 @@ return function(state: ServiceState, _wh: any)
 			NextSkipAt = 0.0,
 			FailCount = 0,
 			PartialCount = 0,
+			NeedsDeep = false,
 			BlockedSpots = {},
 			RawGoal = nil,
 			SnappedGoal = nil,
@@ -239,10 +247,11 @@ return function(state: ServiceState, _wh: any)
 	end
 
 	-- Packmates on the same prey take the other way around a building when it costs about the same
-	local function buildCellCosts(slot: MonsterSlot, nav: Nav, goal: Vector3, now: number): { [number]: number }?
+	local function buildCellCosts(slot: MonsterSlot, nav: Nav, goal: Vector3, now: number, isDeep: boolean): { [number]: number }?
 		local costs: { [number]: number } = {}
 		local feet = feetOf(slot)
-		local hunting = slot.Phase == "Chase" and slot.TargetPlayer ~= nil
+		-- On a very long way there is rarely a second one, and the extra cost would use up the search
+		local hunting = slot.Phase == "Chase" and slot.TargetPlayer ~= nil and not isDeep
 		local isAhead = true
 		for _, other in state.Slots do
 			if other == slot then
@@ -302,7 +311,8 @@ return function(state: ServiceState, _wh: any)
 		local chase = slot.Phase == "Chase"
 		local agent = getAgent(slot)
 		local from = feetOf(slot)
-		local costs = buildCellCosts(slot, nav, goal, now)
+		local isDeep = slot.Phase ~= "Patrol" and (nav.PartialCount >= 1 or nav.NeedsDeep)
+		local costs = buildCellCosts(slot, nav, goal, now, isDeep)
 		nav.Planning = true
 		nav.PlanToken += 1
 		nav.ForcePlan = false
@@ -310,13 +320,17 @@ return function(state: ServiceState, _wh: any)
 		nav.LastFullPlanAt = now
 		local token = nav.PlanToken
 		activePlans += 1
+		local maxNodes = if isDeep
+			then DEEP_MAX_NODES
+			elseif chase then CHASE_MAX_NODES
+			else PATROL_MAX_NODES
 
 		task.spawn(function()
 			local ok, result = pcall(AStarPathfinder.FindPath, {
 				Agent = agent,
 				From = from,
 				To = goal,
-				MaxNodes = if chase then CHASE_MAX_NODES else PATROL_MAX_NODES,
+				MaxNodes = maxNodes,
 				CellCosts = costs,
 				-- A target far above is on a roof, and no detour on the ground gets closer to it
 				StayClose = nav.PartialCount >= 1 or math.abs(goal.Y - from.Y) > 14.0,
@@ -341,7 +355,13 @@ return function(state: ServiceState, _wh: any)
 				end
 			end
 			setRoute(slot, nav, result.Points, result.Status, goal, result.HasLeap)
-			nav.PartialCount = if result.Status == "Partial" then nav.PartialCount + 1 else 0
+			local ranOut = result.Status == "Partial" or (result.Status == "Closed" and result.Nodes >= maxNodes)
+			nav.PartialCount = if ranOut then nav.PartialCount + 1 else 0
+			nav.NeedsDeep = result.Status == "Reached" and result.Nodes > CHASE_MAX_NODES
+			-- The open end of a short search can be the wrong way, so the deep one starts while the monster walks
+			if nav.PartialCount == 1 and slot.Phase ~= "Patrol" then
+				nav.ForcePlan = true
+			end
 			if result.Status == "Reached" or (result.Status == "Partial" and #result.Points > 0) then
 				nav.FailCount = 0
 			else
@@ -574,6 +594,9 @@ return function(state: ServiceState, _wh: any)
 			if d <= (if isLast then 0.5 else REACH_STUDS) or passed then
 				nav.LegFrom = wp
 				slot.PathIndex = index + 1
+				if isLast then
+					nav.Progress += 1
+				end
 				continue
 			end
 			if not isLast then
@@ -584,6 +607,7 @@ return function(state: ServiceState, _wh: any)
 					if NavWorld.LineReaches(agent, feet, nextWp, agent.Radius + 0.25, NavWorld.MAX_DROP_STUDS) then
 						nav.LegFrom = feet
 						slot.PathIndex = index + 1
+						nav.Progress += 1
 						continue
 					end
 				end
@@ -849,7 +873,7 @@ return function(state: ServiceState, _wh: any)
 
 	local function getRouteVersion(slot: MonsterSlot): number
 		local nav = navBySlot[slot]
-		return if nav then nav.Version else 0
+		return if nav then nav.Version + nav.Progress else 0
 	end
 
 	-- Open floor for a patrol stop, with a second look from higher up for spots on a hill

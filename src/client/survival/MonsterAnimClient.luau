@@ -56,6 +56,8 @@ type LegPinTracker = {
 	IkTarget: Attachment?,
 	IkInitAttempted: boolean,
 	OnGround: boolean,
+	-- Foot part rotation under a level body, because imported meshes can face backwards
+	FootRest: CFrame,
 }
 
 type TrackedMonster = {
@@ -121,6 +123,8 @@ local IDLE_VOICE_MAX_DIST = 65.0
 -- A pack must not growl in chorus
 local IDLE_VOICE_SHARED_GAP_SEC = 1.6
 local DUST_MAX_DIST = 82.0
+-- Radians per stud of lift, about 20 degrees at the top of a step
+local SWING_TOE_DROP = 1.0
 
 local MonsterAnimClient = {}
 MonsterAnimClient.__index = MonsterAnimClient
@@ -192,6 +196,7 @@ local function makeLegTracker(
 		IkTarget = nil,
 		IkInitAttempted = false,
 		OnGround = true,
+		FootRest = CFrame.identity,
 	}
 end
 
@@ -207,10 +212,10 @@ local PAW_RESTS: { [string]: { Vector3 } } = {
 	StalkerHound = HOUND_PAW_RESTS,
 	NocturnalAlphaHound = HOUND_PAW_RESTS,
 	RukoLurker = {
-		Vector3.new(-1.35, 0.15, -2.06),
-		Vector3.new(1.35, 0.15, -2.06),
-		Vector3.new(-1.167, 0.267, 1.476),
-		Vector3.new(1.167, 0.267, 1.476),
+		Vector3.new(-1.30, 0.285, -1.88),
+		Vector3.new(1.30, 0.285, -1.88),
+		Vector3.new(-1.12, 0.342, 1.30),
+		Vector3.new(1.12, 0.342, 1.30),
 	},
 	CiliwungCrawler = {
 		Vector3.new(-1.825, 0.224, -1.655),
@@ -225,8 +230,11 @@ local PAW_RESTS: { [string]: { Vector3 } } = {
 		Vector3.new(1.68, 0.39, 1.56),
 	},
 }
-local RIG_ROOT_HEIGHTS: { [string]: number } = { CiliwungCrawler = 1.9 }
+local RIG_ROOT_HEIGHTS: { [string]: number } = { CiliwungCrawler = 1.9, ArmoredBehemoth = 4.3 }
 local RIG_ROOT_HEIGHT = 2.6
+-- An enabled IKControl still bends the leg at weight 0, so it is switched off below this
+local IK_OFF_WEIGHT = 0.05
+local ROUGH_GROUND_STUDS = 0.2
 
 local function ensureLegIkControl(rec: TrackedMonster, leg: LegPinTracker)
 	if leg.IkInitAttempted then
@@ -274,6 +282,8 @@ local function ensureLegIkControl(rec: TrackedMonster, leg: LegPinTracker)
 		ik = ctrl
 	end
 
+	local footLook = rec.RootPart.CFrame:VectorToObjectSpace(endEffector.CFrame.LookVector)
+	leg.FootRest = if footLook.Z > 0.0 then CFrame.Angles(0, math.pi, 0) else CFrame.identity
 	leg.IkTarget = targetAtt
 	leg.IkControl = ik
 end
@@ -303,7 +313,7 @@ local function stepBipedFootPin(
 	end
 	leg.CurrentXZ = footXZ
 
-	local groundY = sampleGroundFn(footXZ, refGroundY, fwdXZ, useHalfRate)
+	local groundY, slopeRad = sampleGroundFn(footXZ, refGroundY, fwdXZ, useHalfRate)
 	local targetY = groundY + leg.SoleHeight
 	local groundClearance = footPos.Y - targetY
 
@@ -318,7 +328,7 @@ local function stepBipedFootPin(
 		return {
 			AnkleWorldPos = Vector3.new(leg.PlantedXZ.X, leg.GroundY + leg.SoleHeight, leg.PlantedXZ.Z),
 			SwingAlpha = 0.0,
-			GroundSlopePitchRad = 0.0,
+			GroundSlopePitchRad = slopeRad,
 			PinWeight = 0.72,
 		}
 	end
@@ -332,7 +342,7 @@ local function stepBipedFootPin(
 		return {
 			AnkleWorldPos = Vector3.new(footPos.X, targetY, footPos.Z),
 			SwingAlpha = 0.0,
-			GroundSlopePitchRad = 0.0,
+			GroundSlopePitchRad = slopeRad,
 			PinWeight = 0.52 * contactAlpha,
 		}
 	end
@@ -340,7 +350,7 @@ local function stepBipedFootPin(
 	return {
 		AnkleWorldPos = footPos,
 		SwingAlpha = 0.50,
-		GroundSlopePitchRad = 0.0,
+		GroundSlopePitchRad = slopeRad,
 		PinWeight = 0.0,
 	}
 end
@@ -360,6 +370,11 @@ local function stepNativeFootIKBlending(
 	local hasWendigoPose = typeof(rawWendigoPose) == "string" and rawWendigoPose ~= "None" and rawWendigoPose ~= ""
 	local suppressIk = (teleState ~= "None") or legCollapsed or (isBipedal and hasWendigoPose)
 	local blendAlpha = math.clamp(dt * 14.0, 0.0, 1.0)
+	-- The Wendigo stands on its toes, every other species puts the whole sole down
+	local levelSole = rec.SpeciesId ~= "WendigoWalker"
+
+	-- A half released pin drags the paw, so planted clips get their legs back quickly
+	local releaseAlpha = if rec.PlantedClips then math.min(1.0, dt * 30.0) else blendAlpha
 
 	local function updateBipedLeg(leg: LegPinTracker, pin: WorldFootPin?)
 		ensureLegIkControl(rec, leg)
@@ -369,18 +384,28 @@ local function stepNativeFootIKBlending(
 			return
 		end
 		if suppressIk or not pin then
-			ik.Weight = ik.Weight + (0.0 - ik.Weight) * blendAlpha
+			ik.Weight = ik.Weight + (0.0 - ik.Weight) * releaseAlpha
+			ik.Enabled = ik.Weight > IK_OFF_WEIGHT
 			return
 		end
-		-- Track XZ without lerping behind the Blender ALS stride; honor pin weight directly.
-		if rec.StepLock then
-			att.Position = rec.LockShownRoot:PointToObjectSpace(pin.AnkleWorldPos)
-		else
-			att.WorldPosition = pin.AnkleWorldPos
+		-- A position goal alone lets the leg swing the sole up, so the foot would land on its heel
+		local shownRoot = if rec.StepLock then rec.LockShownRoot else rec.RootPart.CFrame
+		local goal = CFrame.new(pin.AnkleWorldPos)
+		if levelSole then
+			goal *= CFrame.Angles(0, extractYawFromLook(shownRoot.LookVector), 0)
+				* CFrame.Angles(pin.GroundSlopePitchRad, 0, 0)
+				* leg.FootRest
+			if ik.Type ~= Enum.IKControlType.Transform then
+				ik.Type = Enum.IKControlType.Transform
+			end
 		end
+		-- Track XZ without lerping behind the Blender ALS stride; honor pin weight directly.
+		att.CFrame = shownRoot:ToObjectSpace(goal)
 		ik.SmoothTime = if rec.StepLock then 0.0 else 0.03
 		local targetWeight = math.clamp(pin.PinWeight, 0.0, if rec.StepLock then 1.0 else 0.72)
-		ik.Weight = ik.Weight + (targetWeight - ik.Weight) * (if rec.StepLock then math.min(1.0, dt * 30.0) else blendAlpha)
+		local alpha = if rec.StepLock or targetWeight < ik.Weight then releaseAlpha else blendAlpha
+		ik.Weight = ik.Weight + (targetWeight - ik.Weight) * alpha
+		ik.Enabled = ik.Weight > IK_OFF_WEIGHT
 	end
 
 	local function updateQuadLeg(leg: LegPinTracker, pin: WorldFootPin?, allowed: boolean)
@@ -1071,6 +1096,7 @@ function MonsterAnimClient.new(options: MonsterAnimClientOptions?): MonsterAnimC
 					end
 				end
 
+				local levelGroundY = curPos.Y - (RIG_ROOT_HEIGHTS[rec.SpeciesId] or RIG_ROOT_HEIGHT)
 				local function stepPlantedClipPin(leg: LegPinTracker): WorldFootPin?
 					local pin = stepBipedFootPin(leg, rec.Scale, effectiveStepSpeed, sampleGround, refGroundY, fwdXZ, useHalfRate)
 					local onGround = pin ~= nil and pin.PinWeight > 0.05
@@ -1078,6 +1104,11 @@ function MonsterAnimClient.new(options: MonsterAnimClientOptions?): MonsterAnimC
 						emitFootfallFx(rec, leg, pin.AnkleWorldPos - Vector3.new(0, leg.SoleHeight, 0), gait.GaitTier, now)
 					end
 					leg.OnGround = onGround
+					if pin and effectiveStepSpeed > 0.25 then
+						-- The clip already plants the paw on level ground, and a pin one frame late would drag it along
+						local unevenness = math.abs(leg.GroundY - levelGroundY)
+						pin.PinWeight *= math.clamp((unevenness - 0.08) / 0.20, 0.0, 1.0)
+					end
 					return pin
 				end
 
@@ -1088,7 +1119,7 @@ function MonsterAnimClient.new(options: MonsterAnimClientOptions?): MonsterAnimC
 					local moved = curPos - rec.LockPos
 					local follow = math.min(1.0, realDt * 25.0)
 					if moved.Magnitude < 8.0 then
-						rec.LockVelocity = rec.LockVelocity:Lerp(Vector3.new(moved.X, 0.0, moved.Z) / realDt, follow)
+						rec.LockVelocity = rec.LockVelocity:Lerp(moved / realDt, follow)
 						rec.LockYawRate += (angleDiffRad(curYaw, rec.LockYaw) / realDt - rec.LockYawRate) * follow
 					else
 						rec.LockVelocity, rec.LockYawRate = Vector3.zero, 0.0
@@ -1098,9 +1129,14 @@ function MonsterAnimClient.new(options: MonsterAnimClientOptions?): MonsterAnimC
 					-- Running and turning at once mixes clips that step in a different order, and their average slides
 					local turnTravel = math.abs(rec.LockYawRate) * rec.TurnRadius
 					local free = teleState == "None" and not legCollapsed and not anyCrippled and actionPose == "None"
+					-- The clips are made for level ground, so on a slope every paw is placed on its own spot
+					local onRough = false
+					for _, leg in lockLegs do
+						onRough = onRough or (leg.Initialized and math.abs(leg.GroundY - levelGroundY) > ROUGH_GROUND_STUDS)
+					end
 					if not free then
 						rec.StepLock = false
-					elseif turnTravel > 1.4 and rec.SmoothedSpeed > 1.2 and turnTravel > rec.SmoothedSpeed * 0.15 then
+					elseif rec.SmoothedSpeed > 1.2 and (onRough or (turnTravel > 1.4 and turnTravel > rec.SmoothedSpeed * 0.15)) then
 						if not rec.StepLock then
 							rec.StepLock = true
 							rec.Paws = {}
@@ -1108,7 +1144,7 @@ function MonsterAnimClient.new(options: MonsterAnimClientOptions?): MonsterAnimC
 								-- Takes over from wherever the clip left the paw, so nothing snaps
 								local foot = leg.FootPart
 								local at = if foot then foot.Position else curPos
-								local low = at.Y - (curPos.Y - (RIG_ROOT_HEIGHTS[rec.SpeciesId] or RIG_ROOT_HEIGHT)) - rec.PawRests[index].Y < 0.2
+								local low = at.Y - (if leg.Initialized then leg.GroundY else levelGroundY) - rec.PawRests[index].Y < 0.2
 								rec.Paws[index] = PawPlanter.newPaw(rec.PawRests[index], if index == 1 or index == 4 then 1 else 2, at, low)
 								leg.OnGround = low
 							end
@@ -1161,7 +1197,8 @@ function MonsterAnimClient.new(options: MonsterAnimClientOptions?): MonsterAnimC
 					local pins: { WorldFootPin } = {}
 					for index, leg in lockLegs do
 						local paw = rec.Paws[index]
-						local gy = sampleGround(paw.Pos, refGroundY, fwdXZ, useHalfRate)
+						local gy, slopeRad = sampleGround(paw.Pos, refGroundY, fwdXZ, useHalfRate)
+						leg.GroundY = gy
 						if paw.Planted and not leg.OnGround then
 							emitFootfallFx(rec, leg, Vector3.new(paw.Pos.X, gy, paw.Pos.Z), gait.GaitTier, now)
 						end
@@ -1169,7 +1206,8 @@ function MonsterAnimClient.new(options: MonsterAnimClientOptions?): MonsterAnimC
 						pins[index] = {
 							AnkleWorldPos = Vector3.new(paw.Pos.X, gy + rec.PawRests[index].Y + paw.Lift, paw.Pos.Z),
 							SwingAlpha = 0.0,
-							GroundSlopePitchRad = 0.0,
+							-- Toes hang while the paw is in the air
+							GroundSlopePitchRad = slopeRad - paw.Lift * SWING_TOE_DROP,
 							PinWeight = 1.0,
 						}
 					end
