@@ -472,7 +472,7 @@ local function buildBountyBoard(parent: Instance, name: string, pos: Vector3, ya
 	header.Position = UDim2.fromOffset(10, 6)
 	header.Size = UDim2.new(1, -20, 0, 34)
 	header.BackgroundTransparency = 1
-	header.Font = Enum.Font.GothamBold
+	header.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 	header.TextSize = 24
 	header.TextColor3 = accentColor
 	header.TextXAlignment = Enum.TextXAlignment.Left
@@ -484,7 +484,7 @@ local function buildBountyBoard(parent: Instance, name: string, pos: Vector3, ya
 	body.Position = UDim2.fromOffset(10, 44)
 	body.Size = UDim2.new(1, -20, 1, -54)
 	body.BackgroundTransparency = 1
-	body.Font = Enum.Font.Code
+	body.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Regular)
 	body.TextSize = 16
 	body.TextColor3 = Color3.fromRGB(228, 234, 242)
 	body.TextXAlignment = Enum.TextXAlignment.Left
@@ -568,7 +568,7 @@ local function buildDuelRing(
 		lbl.Size = UDim2.fromScale(1, 1)
 		lbl.BackgroundColor3 = Color3.fromRGB(16, 20, 28)
 		lbl.BorderSizePixel = 0
-		lbl.Font = Enum.Font.GothamBold
+		lbl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 		lbl.TextScaled = true
 		lbl.TextColor3 = accentColor
 		lbl.Text = title
@@ -757,13 +757,10 @@ local function spawnGuardNpc(spec: GuardSpec, parentFolder: Instance, ignoreFold
 
 	local bg = Instance.new("Frame")
 	bg.Size = UDim2.fromScale(1, 1)
-	bg.BackgroundColor3 = Color3.fromRGB(9, 14, 22)
+	bg.BackgroundColor3 = Color3.fromRGB(12, 13, 15)
 	bg.BackgroundTransparency = 0.14
 	bg.BorderSizePixel = 0
 	bg.Parent = bb
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 5)
-	corner.Parent = bg
 	local stroke = Instance.new("UIStroke")
 	stroke.Color = spec.AccentColor
 	stroke.Thickness = 1.3
@@ -774,8 +771,8 @@ local function spawnGuardNpc(spec: GuardSpec, parentFolder: Instance, ignoreFold
 	nLbl.Position = UDim2.fromOffset(6, 3)
 	nLbl.Size = UDim2.new(1, -12, 0, 17)
 	nLbl.BackgroundTransparency = 1
-	nLbl.Font = Enum.Font.GothamBold
-	nLbl.TextSize = 13
+	nLbl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
+	nLbl.TextSize = 14
 	nLbl.TextColor3 = Color3.fromRGB(243, 247, 252)
 	nLbl.Text = spec.Name
 	nLbl.Parent = bg
@@ -784,8 +781,8 @@ local function spawnGuardNpc(spec: GuardSpec, parentFolder: Instance, ignoreFold
 	rLbl.Position = UDim2.fromOffset(6, 20)
 	rLbl.Size = UDim2.new(1, -12, 0, 14)
 	rLbl.BackgroundTransparency = 1
-	rLbl.Font = Enum.Font.Code
-	rLbl.TextSize = 10
+	rLbl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Regular)
+	rLbl.TextSize = 12
 	rLbl.TextColor3 = spec.AccentColor
 	rLbl.Text = string.upper(spec.Role)
 	rLbl.Parent = bg
@@ -858,14 +855,10 @@ local function showRefereeAnnouncement(guardId: string, text: string, accentColo
 
 	local bg = Instance.new("Frame")
 	bg.Size = UDim2.fromScale(1, 1)
-	bg.BackgroundColor3 = Color3.fromRGB(9, 14, 22)
+	bg.BackgroundColor3 = Color3.fromRGB(12, 13, 15)
 	bg.BackgroundTransparency = 0.08
 	bg.BorderSizePixel = 0
 	bg.Parent = bb
-
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 6)
-	corner.Parent = bg
 
 	local stroke = Instance.new("UIStroke")
 	stroke.Color = accentColor
@@ -876,7 +869,7 @@ local function showRefereeAnnouncement(guardId: string, text: string, accentColo
 	lbl.Position = UDim2.fromOffset(10, 6)
 	lbl.Size = UDim2.new(1, -20, 1, -12)
 	lbl.BackgroundTransparency = 1
-	lbl.Font = Enum.Font.GothamBold
+	lbl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 	lbl.TextSize = 14
 	lbl.TextWrapped = true
 	lbl.TextColor3 = Color3.fromRGB(245, 248, 252)

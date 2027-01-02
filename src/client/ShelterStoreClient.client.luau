@@ -3,10 +3,10 @@
 -- 1) Initial 3D AR Shoulder Dialogue (ShdHoloPlane3D tethered to NPC shoulder, max-size clamped on zoom-out)
 -- 2) Full 3D AR SHD Quartermaster Store Terminal (Option 1 grid + Option 3 x1/x2/x3 qty stepper)
 
+local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -60,7 +60,8 @@ modalBtn.Parent = cursorUnlockGui
 -- =========================================================================
 -- 1. 3D AR SHOULDER DIALOGUE PLANE (Tethered to NPC Shoulder, Max-Size Clamped)
 -- =========================================================================
-local DIALOG_CANVAS = Vector2.new(480, 200)
+-- Phone canvases are close to screen points, so text and buttons keep their real size
+local DIALOG_CANVAS = if isMobile then Vector2.new(440, 168) else Vector2.new(480, 200)
 local dialogHolo = ShdHoloPlane3D.new({
 	Name = "ShdNpcShoulderDialogue3D",
 	CanvasSize = DIALOG_CANVAS,
@@ -96,7 +97,7 @@ dlgHeader.Position = UDim2.fromOffset(18, 12)
 dlgHeader.Size = UDim2.new(1, -36, 0, 24)
 dlgHeader.BackgroundTransparency = 1
 dlgHeader.FontFace = F.Mono
-dlgHeader.TextSize = 16
+dlgHeader.TextSize = if isMobile then 14 else 16
 dlgHeader.TextXAlignment = Enum.TextXAlignment.Left
 dlgHeader.TextColor3 = ACCENT_ORANGE
 dlgHeader.Text = "SGT. DARMA - QUARTERMASTER"
@@ -104,11 +105,11 @@ dlgHeader.ZIndex = 2
 dlgHeader.Parent = dlgCard
 
 local dlgQuote = Instance.new("TextLabel")
-dlgQuote.Position = UDim2.fromOffset(18, 40)
-dlgQuote.Size = UDim2.new(1, -36, 0, 88)
+dlgQuote.Position = UDim2.fromOffset(18, if isMobile then 36 else 40)
+dlgQuote.Size = UDim2.new(1, -36, 0, if isMobile then 64 else 88)
 dlgQuote.BackgroundTransparency = 1
 dlgQuote.FontFace = F.Body
-dlgQuote.TextSize = 22
+dlgQuote.TextSize = if isMobile then 17 else 22
 dlgQuote.LineHeight = 1.15
 dlgQuote.TextWrapped = true
 dlgQuote.TextXAlignment = Enum.TextXAlignment.Left
@@ -153,7 +154,7 @@ local dlgLeaveBtn = makeDlgBtn(0.77, 0.23, "LEAVE", SURFACE_ALT, TEXT_MUTED, C.H
 -- =========================================================================
 -- 2. 3D AR QUARTERMASTER STORE TERMINAL (Option 1 Grid + Option 3 Qty Stepper)
 -- =========================================================================
-local STORE_CANVAS = Vector2.new(1020, 620)
+local STORE_CANVAS = if isMobile then Vector2.new(640, 312) else Vector2.new(1020, 620)
 local storeHolo = ShdHoloPlane3D.new({
 	Name = "ShdQuartermasterStore3D",
 	CanvasSize = STORE_CANVAS,
@@ -327,10 +328,31 @@ for q = 1, 3 do
 	qtyBtns[q] = qb
 end
 
--- Scrollable 3-Column Item Grid
+if isMobile then
+	-- The Roblox menu buttons sit over the top left corner, so the header text starts to the right of them
+	npcStrip.Size = UDim2.new(1, 0, 0, 52)
+	avatarBox.Visible = false
+	storeNpcQuote.Visible = false
+	storeNpcName.Position = UDim2.fromOffset(104, 4)
+	storeNpcName.Size = UDim2.new(1, -428, 0, 44)
+	storeNpcName.TextWrapped = true
+	goldPill.Position = UDim2.new(1, -108, 0.5, 0)
+	goldPill.Size = UDim2.fromOffset(112, 44)
+	goldPill.TextSize = 15
+	closeStoreBtn.Position = UDim2.new(1, -12, 0.5, 0)
+	closeStoreBtn.Size = UDim2.fromOffset(88, 44)
+	closeStoreBtn.Text = "CLOSE"
+	controlStrip.Position = UDim2.fromOffset(0, 56)
+	controlStrip.Size = UDim2.new(1, 0, 0, 48)
+	tabsFrame.Position = UDim2.fromOffset(12, 2)
+	sectionBadge.TextSize = 14
+	qtyFrame.Position = UDim2.new(1, -12, 0.5, 0)
+end
+
+-- Scrollable item grid: 3 columns on PC, 2 on phones
 local gridScroll = Instance.new("ScrollingFrame")
-gridScroll.Position = UDim2.fromOffset(20, 166)
-gridScroll.Size = UDim2.new(1, -40, 1, -184)
+gridScroll.Position = if isMobile then UDim2.fromOffset(12, 110) else UDim2.fromOffset(20, 166)
+gridScroll.Size = if isMobile then UDim2.new(1, -24, 1, -116) else UDim2.new(1, -40, 1, -184)
 gridScroll.BackgroundTransparency = 1
 gridScroll.BorderSizePixel = 0
 gridScroll.ScrollBarThickness = 6
@@ -340,8 +362,8 @@ gridScroll.CanvasSize = UDim2.fromOffset(0, 0)
 gridScroll.Parent = storeShell
 
 local gridLayout = Instance.new("UIGridLayout")
-gridLayout.CellSize = UDim2.fromOffset(314, 152)
-gridLayout.CellPadding = UDim2.fromOffset(14, 14)
+gridLayout.CellSize = if isMobile then UDim2.fromOffset(298, 152) else UDim2.fromOffset(314, 152)
+gridLayout.CellPadding = if isMobile then UDim2.fromOffset(10, 10) else UDim2.fromOffset(14, 14)
 gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
 gridLayout.Parent = gridScroll
 
@@ -401,8 +423,23 @@ local function setActivePromptEnabled(npcModel: Model?, enabled: boolean)
 	end
 end
 
+local KEY_SINK = "ShdStoreKeys"
+
+local ownsMenuFlag = false
+
+-- ShdTerminalOpen hides the whole HUD, which would otherwise draw over the shop
+local function setHudHidden(hidden: boolean)
+	if hidden == ownsMenuFlag then
+		return
+	end
+	ownsMenuFlag = hidden
+	localPlayer:SetAttribute("ShdTerminalOpen", hidden)
+end
+
 local function closeAll()
 	mode = "Closed"
+	setHudHidden(false)
+	ContextActionService:UnbindAction(KEY_SINK)
 	activeNpcDef = nil
 	activeNpcModel = nil
 	setActivePromptEnabled(nil, true)
@@ -423,7 +460,7 @@ local function renderStoreGrid()
 				stockCount += 1
 			end
 		end
-		sectionBadge.Text = string.format("%s   |   %d ITEMS   |   BUY & SELL", def.StoreSectionTitle, stockCount)
+		sectionBadge.Text = string.format(if isMobile then "%s   |   %d ITEMS" else "%s   |   %d ITEMS   |   BUY & SELL", def.StoreSectionTitle, stockCount)
 		sectionBadge.TextColor3 = def.AccentColor
 	end
 
@@ -567,6 +604,8 @@ for q, qb in qtyBtns do
 	end)
 end
 
+local bindStoreKeys: () -> ()
+
 local function openDialogueForShop(shopId: string, goldAmt: number)
 	if mode == "Store" and activeNpcDef and activeNpcDef.ShopId == shopId then
 		return
@@ -580,6 +619,8 @@ local function openDialogueForShop(shopId: string, goldAmt: number)
 	-- Hide the active NPC's ProximityPrompt so its AlwaysOnTop BillboardGui cannot steal SurfaceGui clicks
 	setActivePromptEnabled(activeNpcModel, false)
 	localPlayer:SetAttribute("ShdStoreOpen", true)
+	bindStoreKeys()
+	setHudHidden(isMobile)
 
 	dlgHeader.Text = string.upper(def.NpcName .. " - " .. def.Role)
 	dlgHeader.TextColor3 = def.AccentColor
@@ -599,6 +640,7 @@ local function openStoreTerminal()
 		return
 	end
 	mode = "Store"
+	setHudHidden(true)
 	activeCategory = def.DefaultCategory
 	selectedQty = 1
 
@@ -608,7 +650,7 @@ local function openStoreTerminal()
 	storeStroke.Color = def.AccentColor
 	topBarAccent.BackgroundColor3 = def.AccentColor
 	storeHolo:SetAccentColor(def.AccentColor)
-	storeNpcName.Text = string.upper(def.NpcName .. " - " .. def.Role)
+	storeNpcName.Text = string.upper(if isMobile then def.NpcName else def.NpcName .. " - " .. def.Role)
 	storeNpcName.TextColor3 = def.AccentColor
 	storeNpcQuote.Text = '"' .. def.Greeting .. '"'
 
@@ -644,16 +686,19 @@ end)
 bindHoloButton(dlgLeaveBtn, closeAll)
 bindHoloButton(closeStoreBtn, closeAll)
 
-UserInputService.InputBegan:Connect(function(input: InputObject, gp: boolean)
-	if gp or mode == "Closed" then
-		return
-	end
-	if input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.X then
-		closeAll()
-	elseif mode == "Dialogue" and (input.KeyCode == Enum.KeyCode.One or input.KeyCode == Enum.KeyCode.Return) then
-		openStoreTerminal()
-	end
-end)
+-- X also means prone and 1 also draws a weapon, so the shop keeps these keys to itself while it is open
+bindStoreKeys = function()
+	ContextActionService:BindActionAtPriority(KEY_SINK, function(_name: string, state: Enum.UserInputState, input: InputObject)
+		if state == Enum.UserInputState.Begin then
+			if input.KeyCode == Enum.KeyCode.X or input.KeyCode == Enum.KeyCode.Escape then
+				closeAll()
+			elseif mode == "Dialogue" and (input.KeyCode == Enum.KeyCode.One or input.KeyCode == Enum.KeyCode.Return) then
+				openStoreTerminal()
+			end
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.ContextActionPriority.High.Value + 50, Enum.KeyCode.X, Enum.KeyCode.Escape, Enum.KeyCode.One, Enum.KeyCode.Return, Enum.KeyCode.Tab, Enum.KeyCode.B, Enum.KeyCode.M)
+end
 
 localPlayer:GetAttributeChangedSignal(ATTR.GoldBalance):Connect(function()
 	if mode == "Store" then
@@ -719,11 +764,23 @@ RunService.RenderStepped:Connect(function()
 			planeH = planeW * (DIALOG_CANVAS.Y / DIALOG_CANVAS.X)
 		end
 
+		if isMobile then
+			local pointScale = math.clamp(vp.Y / 360, 1.0, 1.4)
+			planeH = halfH * 2 * DIALOG_CANVAS.Y * pointScale / math.max(1, vp.Y)
+			planeW = planeH * (DIALOG_CANVAS.X / DIALOG_CANVAS.Y)
+		end
+
 		local projScale = renderDepth / npcDist
 		local localX = math.clamp(npcInCam.X * projScale + planeW * 0.68, -halfW * 0.25, halfW - planeW * 0.58)
 		local localY = math.clamp(npcInCam.Y * projScale + planeH * 0.22, -halfH * 0.45, halfH - planeH * 0.58)
 		local planePos = camCF:PointToWorldSpace(Vector3.new(localX, localY, -renderDepth))
 		local facing = CFrame.lookAt(planePos, camCF.Position, camCF.UpVector) * CFrame.Angles(0, math.rad(-5), 0)
+		if isMobile then
+			-- A large panel at the side of a phone tilts off screen, so it sits flat at the bottom, right of the thumbstick
+			local studsPerPoint = halfH * 2 / math.max(1, vp.Y)
+			planePos = camCF:PointToWorldSpace(Vector3.new(24 * studsPerPoint, planeH * 0.5 - halfH + 12 * studsPerPoint, -renderDepth))
+			facing = CFrame.lookAt(planePos, planePos - camCF.LookVector, camCF.UpVector)
+		end
 
 		dialogHolo:SetTransform(facing, Vector2.new(planeW, planeH))
 		dialogHolo:UpdateTether(npcAnchorPos, Vector3.new(-planeW * 0.46, -planeH * 0.22, 0), activeNpcDef.AccentColor)
@@ -742,7 +799,13 @@ RunService.RenderStepped:Connect(function()
 			targetH = targetW * (STORE_CANVAS.Y / STORE_CANVAS.X)
 		end
 
-		local planePos = camCF:PointToWorldSpace(Vector3.new(0, 0.04, -renderDepth))
+		if isMobile then
+			local pointScale = math.min(vp.Y * 0.94 / STORE_CANVAS.Y, vp.X * 0.92 / STORE_CANVAS.X, 1.5)
+			targetH = halfH * 2 * STORE_CANVAS.Y * pointScale / math.max(1, vp.Y)
+			targetW = targetH * (STORE_CANVAS.X / STORE_CANVAS.Y)
+		end
+
+		local planePos = camCF:PointToWorldSpace(Vector3.new(0, if isMobile then 0 else 0.04, -renderDepth))
 		local facing = CFrame.lookAt(planePos, camCF.Position, camCF.UpVector) * CFrame.Angles(math.rad(1.5), 0, 0)
 		storeHolo:SetTransform(facing, Vector2.new(targetW, targetH))
 		storeHolo:UpdateTether(npcAnchorPos, Vector3.new(-targetW * 0.46, -targetH * 0.35, 0), activeNpcDef.AccentColor)
@@ -782,6 +845,11 @@ task.spawn(function()
 			end
 			if typeof(data.Quote) == "string" and data.Quote ~= "" then
 				storeNpcQuote.Text = '"' .. data.Quote .. '"'
+				if isMobile then
+					-- The phone header has room for one text, so the purchase result takes the place of the name
+					storeNpcName.Text = data.Quote
+					storeNpcName.TextColor3 = if data.Ok == true then TEXT_PRIMARY else C.CriticalRed
+				end
 			end
 			if mode == "Store" then
 				renderStoreGrid()

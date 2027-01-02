@@ -286,11 +286,11 @@ function ShdIcons.Decorate(button: TextButton, kind: string, caption: string, co
 	local lbl = Instance.new("TextLabel")
 	lbl.Name = "SubLabel"
 	lbl.AnchorPoint = Vector2.new(0.5, 1)
-	lbl.Position = UDim2.new(0.5, 0, 1, -4)
-	lbl.Size = UDim2.new(1, -4, 0, 11)
+	lbl.Position = UDim2.new(0.5, 0, 1, -3)
+	lbl.Size = UDim2.new(1, -2, 0, 13)
 	lbl.BackgroundTransparency = 1
 	lbl.FontFace = ShdUiTheme.Fonts.Bold
-	lbl.TextSize = 11
+	lbl.TextSize = 12
 	lbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	lbl.TextTruncate = Enum.TextTruncate.AtEnd
 	lbl.Text = caption

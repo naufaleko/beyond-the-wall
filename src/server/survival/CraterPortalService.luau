@@ -236,7 +236,7 @@ local function buildPortal()
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.BuilderSansBold
+	label.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 	label.TextSize = 18
 	label.TextColor3 = Color3.fromRGB(240, 248, 252)
 	label.TextStrokeTransparency = 0.4

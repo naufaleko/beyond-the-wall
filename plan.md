@@ -1,21 +1,22 @@
 # Project Plan
 
-## [claude] 2027-01-02 - Focus Scan Markers, Real Monster Routes, Smarter Pathfinding [IN PROGRESS]
+## [claude] 2027-01-02 - Focus Scan Markers, Real Monster Routes, Smarter Pathfinding [DONE]
 - User asked: make the [C] scan reliable, keep a timed marker on scanned monsters after the scan ends, make the track path match where the monster really goes, and make all monsters choose better ways.
 - Added by user: scanned drops and monsters get a small upside-down triangle and stay highlighted after the scan. A scanned monster that was attacked keeps a small health bar.
 - Found: the first scan destroys the track beams, `waveRayParams` is used before it exists, the client shows monsters the server never counts as scanned, and the A* search is too small (220 cells) to get around a building.
 - Files: `MonsterFocusClient/*` (new `ScanMarkers.luau`, `TrackRoutes.luau`), `MonsterAiService/` (`SmartNav`, `AStarPathfinder`, `WorldHelpers`, `SlotStep`, `BehemothKit`, new `NavWorld`, `Locomotion`, `RoutePublisher`), `MonsterConfig.luau` (scan numbers).
 - **Paused 2027-01-02 12:03, usage limit. Code is complete on paper, the client half never ran.**
 - Done: new pathfinding for all monsters, tested in a simulation and in one Play run. Server sends the real route. Scan markers, small health bar and route lines are written and connected.
-- Left, in this order:
-  1. Compile check in Studio of `MonsterFocusClient/{init,ScanMarkers,TrackRoutes,FocusHelpers}.luau`.
-  2. Play test of the scan: triangle and glow after the scan for 20 s, drops too, small health bar after a hit, no flicker on a second scan. Test on a new empty map, the user does not want tests in the main place.
-  3. Play test of the route lines. They need the Track Scanner perk.
-  4. Live chase, return home and a pack in Play. Only patrol ran there so far.
-  5. Scan range: client, wave and server must agree. The base is now 180 studs, before 125.
-  6. Guardrails, release the claim in `log.md`, mark this entry done.
+- Finished on the laptop, all steps checked. Results and limits are in `log.md`.
+- **Reopened 2027-01-02 by the user.** Added: monsters walk on their heels, and the steps while turning must be checked for all 7 species.
+  1. [x] Chase a running player.
+  2. [x] Find the heel walk: the foot IK set only a position, so it tilted the sole.
+  3. [x] Level sole in `MonsterAnimClient.luau`, checked on all 7 species.
+  4. [x] Turning steps, straight runs and slopes for Hound, Ruko and Alpha, measured in slowed time. The user updates the other species later.
+  5. [x] Alpha Hound in the maze (`SmartNav.luau` remembers long routes).
+  6. [x] Guardrails, build, log.
 
-## [claude] 2027-01-02 - UI/UX Overhaul, The Division Look [IN PROGRESS]
+## [claude] 2027-01-02 - UI/UX Overhaul, The Division Look [DONE, NOT PUBLISHED]
 - User asked: the whole UI should look like Tom Clancy's The Division, but stay easy to read and easy to navigate.
 - Look: one font family (Roboto Condensed, same height as the old font but narrower, so small text goes up 1 to 3 px), flat charcoal glass panels, square corners, fills instead of outlines, orange only for the selected or urgent thing.
 - HUD (PC): minimap bottom left, mission text top right without a box, weapons and throwable bottom right as one cluster, larger combat panel beside the character, key list closed by default.
@@ -27,7 +28,8 @@
 - Added by user: a richer mastery tree with an unlock animation, and the Tab menu must always keep the move to the room with the player's own character.
 - **Paused 2027-01-02 12:03, usage limit.**
 - Done: theme, icon set, PC HUD, Tab menu, mastery tree with unlock animation (checked frame by frame), normal phone HUD without overlaps.
-- Left, in this order:
+- **Finished 2027-01-03 on the laptop.** All steps below are done, results and limits are in `log.md`.
+- Steps that were left:
   1. Run the phone overlap test again. The last edit made `MobileHudLayout` follow the height of the Roblox top bar and changed 16 files that use it. It never ran.
   2. Rare phone panels: duel, death, carrying a teammate, day and night banner, squad invite. Then the menu and the mastery tree on a phone.
   3. Look at the Weapons tab, the Armor icons and the plus buttons in Stats.

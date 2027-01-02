@@ -445,7 +445,8 @@ function ShdMasteryWeb.Render(
 		Name = "ZoomBar",
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, -8, 1, -8),
-		Size = UDim2.fromOffset(zoomPx, zoomPx * 3 + 4),
+		-- Touch zooms with two fingers, so phones only need the button that resets the view
+		Size = UDim2.fromOffset(zoomPx, if isTouch then zoomPx else zoomPx * 3 + 4),
 		BackgroundTransparency = 1,
 		Active = true,
 		ZIndex = 10,
@@ -464,15 +465,17 @@ function ShdMasteryWeb.Render(
 		ShdIcons.Create(btn, kind, 16, C.TextPrimary, 12)
 		btn.Activated:Connect(onPress)
 	end
-	zoomButton(0, "Plus", function()
-		zoomFactor += 0.18
-		applyZoomAndPan(false, true)
-	end)
-	zoomButton(1, "Minus", function()
-		zoomFactor -= 0.18
-		applyZoomAndPan(false, true)
-	end)
-	zoomButton(2, "Fit", function()
+	if not isTouch then
+		zoomButton(0, "Plus", function()
+			zoomFactor += 0.18
+			applyZoomAndPan(false, true)
+		end)
+		zoomButton(1, "Minus", function()
+			zoomFactor -= 0.18
+			applyZoomAndPan(false, true)
+		end)
+	end
+	zoomButton(if isTouch then 0 else 2, "Fit", function()
 		zoomFactor = 1.0
 		panOffset = Vector2.zero
 		rawDragOffset = Vector2.zero
@@ -489,6 +492,8 @@ function ShdMasteryWeb.Render(
 	end)
 	table.insert(activeConnections, viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		applyZoomAndPan(false, false)
+		-- The first focus can run before the pane has its real size, which left the tree off center
+		focusNode(selectedNodeId, false)
 	end))
 
 	local function isViewportInteractable(): boolean

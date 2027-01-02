@@ -117,7 +117,7 @@ local function computeMobileStripScale(visibleSlots: number): number
 	local vp = if cam and cam.ViewportSize.Y > 1 then cam.ViewportSize else Vector2.new(874, REF_MOBILE_HEIGHT)
 	local naturalW = MOBILE_HERO_W + 10 + visibleSlots * (MOBILE_SLOT_W + MOBILE_SLOT_GAP)
 	local fitW = (vp.X - MOBILE_THUMB_MARGIN * 2) / naturalW
-	return math.clamp(math.min(math.max(vp.Y / REF_MOBILE_HEIGHT, 0.95), fitW), 0.8, 1.05)
+	return math.clamp(math.min(math.max(vp.Y / REF_MOBILE_HEIGHT, 1.0), fitW), 0.8, 1.05)
 end
 
 -- Compact Option 2 Split Focus Dock for Mobile bottom-center:
@@ -329,22 +329,22 @@ local function createBuiltInMobileWeaponLayout(
 		gHolder.Parent = btn
 
 		local codeLbl = Instance.new("TextLabel")
-		codeLbl.Position = UDim2.fromOffset(2, 19)
-		codeLbl.Size = UDim2.new(1, -4, 0, 10)
+		codeLbl.Position = UDim2.fromOffset(2, 17)
+		codeLbl.Size = UDim2.new(1, -4, 0, 14)
 		codeLbl.BackgroundTransparency = 1
 		codeLbl.FontFace = ShdUiTheme.Fonts.Bold
-		codeLbl.TextSize = 11
+		codeLbl.TextSize = 12
 		codeLbl.TextXAlignment = Enum.TextXAlignment.Center
 		codeLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 		codeLbl.Text = "--"
 		codeLbl.Parent = btn
 
 		local subLbl = Instance.new("TextLabel")
-		subLbl.Position = UDim2.fromOffset(2, 28)
-		subLbl.Size = UDim2.new(1, -4, 0, 10)
+		subLbl.Position = UDim2.fromOffset(2, 29)
+		subLbl.Size = UDim2.new(1, -4, 0, 14)
 		subLbl.BackgroundTransparency = 1
 		subLbl.FontFace = ShdUiTheme.Fonts.Mono
-		subLbl.TextSize = 11
+		subLbl.TextSize = 12
 		subLbl.TextXAlignment = Enum.TextXAlignment.Center
 		subLbl.TextColor3 = ShdUiTheme.Colors.CriticalRed
 		subLbl.Text = "EMPTY"
@@ -974,7 +974,11 @@ function ShdWeaponStripClient.new(options: WeaponStripOptions?): ShdWeaponStripC
 			if gameProcessed or GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox() ~= nil then
 				return
 			end
-			if localPlayer:GetAttribute("ShdTerminalOpen") == true then
+			if
+				localPlayer:GetAttribute("ShdTerminalOpen") == true
+				or localPlayer:GetAttribute("ShdWorkbenchOpen") == true
+				or localPlayer:GetAttribute("ShdStoreOpen") == true
+			then
 				return
 			end
 			local slot = KEYCODE_TO_SLOT[input.KeyCode]

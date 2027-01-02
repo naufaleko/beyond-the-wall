@@ -1820,10 +1820,11 @@ function WorkbenchClient.Start()
 		-- Reserve right header space for both Guide (84px) and Close (104px) so tabs never collide.
 		tabStrip.AnchorPoint = Vector2.new(0, 0.5)
 		tabStrip.Position = UDim2.new(0, if isCompact then 152 else 240, 0.5, 0)
-		tabStrip.Size = UDim2.new(1, -(if isCompact then 352 else 448), 0, 42)
+		tabStrip.Size = UDim2.new(1, -(if isCompact then 352 else 448), 0, 44)
 		tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
 		tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
-		tabLayout.Padding = UDim.new(0, 6)
+		tabLayout.Padding = UDim.new(0, if isCompact then 4 else 6)
+		tabStrip.ScrollBarThickness = if isCompact then 0 else 2
 
 		local tabMeta: { { Id: string, Label: string } }
 		if stationMode == "smelt" then
@@ -1838,11 +1839,11 @@ function WorkbenchClient.Start()
 			activeCategory = "mold"
 		else
 			tabMeta = {
-				{ Id = "special", Label = "[1] SPECIAL" },
-				{ Id = "weapons", Label = "[2] WEAPONS" },
-				{ Id = "ammo", Label = "[3] AMMO" },
-				{ Id = "gadgets", Label = "[4] TOOLS" },
-				{ Id = "upgrades", Label = "[5] UPGRADE 3D" },
+				{ Id = "special", Label = if isCompact then "SPECIAL" else "[1] SPECIAL" },
+				{ Id = "weapons", Label = if isCompact then "WEAPONS" else "[2] WEAPONS" },
+				{ Id = "ammo", Label = if isCompact then "AMMO" else "[3] AMMO" },
+				{ Id = "gadgets", Label = if isCompact then "TOOLS" else "[4] TOOLS" },
+				{ Id = "upgrades", Label = if isCompact then "UPGRADE" else "[5] UPGRADE 3D" },
 			}
 			if activeCategory == "smelt" or activeCategory == "mold" then
 				activeCategory = "special"
@@ -1855,7 +1856,11 @@ function WorkbenchClient.Start()
 			local tBtn = Instance.new("TextButton")
 			tBtn.Name = "WorkbenchTabBtn_" .. meta.Id
 			tBtn.LayoutOrder = idx
-			tBtn.Size = UDim2.fromOffset(if isCompact then 84 else 112, 36)
+			-- Phones have no number keys and little width, so all five tabs share the row
+			tBtn.Size = if not isCompact
+				then UDim2.fromOffset(112, 36)
+				elseif #tabMeta == 1 then UDim2.fromOffset(120, 44)
+				else UDim2.new(1 / #tabMeta, -4, 0, 44)
 			tBtn.BackgroundColor3 = if isAct then COLORS.SignalOrange else COLORS.Surface
 			tBtn.BorderSizePixel = 0
 			tBtn.FontFace = FONTS.Bold
@@ -2184,7 +2189,8 @@ function WorkbenchClient.Start()
 
 			local desc = Instance.new("TextLabel")
 			desc.LayoutOrder = 3
-			desc.Size = UDim2.new(1, 0, 0, 54)
+			desc.Size = UDim2.new(1, 0, 0, 0)
+			desc.AutomaticSize = Enum.AutomaticSize.Y
 			desc.BackgroundTransparency = 1
 			desc.FontFace = FONTS.Body
 			desc.TextSize = 14

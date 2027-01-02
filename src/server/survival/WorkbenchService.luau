@@ -135,7 +135,7 @@ local function createBenchSign(parent: BasePart, title: string, subtitle: string
 	gui.Name = "WorkbenchWorldSign"
 	-- Use stud-based Scale with tactical SHD sharp geometry
 	gui.Size = UDim2.fromScale(5.8, 1.55)
-	gui.StudsOffset = Vector3.new(0, 5.2, 0)
+	gui.StudsOffset = Vector3.new(0, 6.1, 0)
 	gui.MaxDistance = 42
 	gui.AlwaysOnTop = false
 	gui.LightInfluence = 0
@@ -176,7 +176,7 @@ local function createBenchSign(parent: BasePart, title: string, subtitle: string
 	tag.Size = UDim2.fromScale(0.90, 0.20)
 	tag.Position = UDim2.fromScale(0.06, 0.10)
 	tag.BackgroundTransparency = 1
-	tag.Font = Enum.Font.RobotoMono
+	tag.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Regular)
 	tag.TextScaled = true
 	tag.TextXAlignment = Enum.TextXAlignment.Left
 	tag.TextColor3 = shdOrange
@@ -187,7 +187,7 @@ local function createBenchSign(parent: BasePart, title: string, subtitle: string
 	h.Size = UDim2.fromScale(0.90, 0.34)
 	h.Position = UDim2.fromScale(0.06, 0.32)
 	h.BackgroundTransparency = 1
-	h.Font = Enum.Font.BuilderSansBold
+	h.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 	h.TextScaled = true
 	h.TextXAlignment = Enum.TextXAlignment.Left
 	h.TextColor3 = Color3.fromRGB(242, 245, 248)
@@ -198,7 +198,7 @@ local function createBenchSign(parent: BasePart, title: string, subtitle: string
 	sub.Size = UDim2.fromScale(0.90, 0.24)
 	sub.Position = UDim2.fromScale(0.06, 0.68)
 	sub.BackgroundTransparency = 1
-	sub.Font = Enum.Font.BuilderSansMedium
+	sub.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Regular)
 	sub.TextScaled = true
 	sub.TextXAlignment = Enum.TextXAlignment.Left
 	sub.TextColor3 = Color3.fromRGB(178, 188, 200)

@@ -112,7 +112,7 @@ local function createDummyModel(spec)
 		local lbl = Instance.new('TextLabel')
 		lbl.Size = UDim2.new(1, 0, 0, 18)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.BuilderSansBold
+		lbl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 		lbl.TextSize = 13
 		lbl.TextColor3 = Color3.fromRGB(244, 246, 250)
 		lbl.TextStrokeTransparency = 0.5

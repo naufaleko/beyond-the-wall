@@ -1435,7 +1435,8 @@ function LimbHUD:_buildUI()
 		local rowsScroll = Instance.new("ScrollingFrame")
 		rowsScroll.Name = "StatRowsList"
 		rowsScroll.Position = UDim2.fromOffset(0, 82)
-		rowsScroll.Size = UDim2.new(1, 0, 1, -242)
+		-- Phones are too short for fixed cards under the list, so the bonuses and reset scroll with it
+		rowsScroll.Size = UDim2.new(1, 0, 1, if self.IsTouch then -82 else -242)
 		rowsScroll.BackgroundTransparency = 1
 		rowsScroll.BorderSizePixel = 0
 		rowsScroll.CanvasSize = UDim2.fromOffset(0, 0)
@@ -1457,7 +1458,7 @@ function LimbHUD:_buildUI()
 			r.BackgroundColor3 = ShdUiTheme.Colors.Surface
 			r.BackgroundTransparency = 0.08
 			r.BorderSizePixel = 0
-			r.LayoutOrder = idx
+			r.LayoutOrder = idx * 10
 			r.Parent = rowsScroll
 			local rowSt = ShdUiTheme.AddStroke(r, ShdUiTheme.Colors.HairlineBright, 1, 0.42)
 
@@ -1624,11 +1625,11 @@ function LimbHUD:_buildUI()
 		bpCard.Name = "StatBreakpointCard"
 		bpCard.AnchorPoint = Vector2.new(0, 1)
 		bpCard.Position = UDim2.new(0, 0, 1, -52)
-		bpCard.Size = UDim2.new(1, 0, 0, 102)
+		bpCard.Size = UDim2.new(1, if self.IsTouch then -8 else 0, 0, if self.IsTouch then 0 else 102)
 		bpCard.BackgroundColor3 = ShdUiTheme.Colors.Surface
 		bpCard.BackgroundTransparency = 0.06
 		bpCard.BorderSizePixel = 0
-		bpCard.Parent = self.StatsPane
+		bpCard.Parent = if self.IsTouch then rowsScroll else self.StatsPane
 		ShdUiTheme.AddStroke(bpCard, ShdUiTheme.Colors.HairlineBright, 1, 0.8)
 
 		local bpTitle = Instance.new("TextLabel")
@@ -1642,12 +1643,29 @@ function LimbHUD:_buildUI()
 		bpTitle.Text = "VIT BREAKPOINTS (SOFT CAP 12)"
 		bpTitle.Parent = bpCard
 		self.StatsBpTitleLbl = bpTitle
+		if self.IsTouch then
+			bpCard.AutomaticSize = Enum.AutomaticSize.Y
+			local bpList = Instance.new("UIListLayout")
+			bpList.Padding = UDim.new(0, 4)
+			bpList.SortOrder = Enum.SortOrder.LayoutOrder
+			bpList.Parent = bpCard
+			local bpPad = Instance.new("UIPadding")
+			bpPad.PaddingLeft = UDim.new(0, 10)
+			bpPad.PaddingTop = UDim.new(0, 6)
+			bpPad.PaddingBottom = UDim.new(0, 8)
+			bpPad.Parent = bpCard
+		end
 
 		self.StatsBpLines = {}
 		for bpIdx = 1, 4 do
 			local line = Instance.new("TextLabel")
 			line.Position = UDim2.fromOffset(10, 22 + (bpIdx - 1) * 19)
 			line.Size = UDim2.new(1, -20, 0, 18)
+			line.LayoutOrder = bpIdx
+			if self.IsTouch then
+				line.TextWrapped = true
+				line.AutomaticSize = Enum.AutomaticSize.Y
+			end
 			line.BackgroundTransparency = 1
 			line.FontFace = ShdUiTheme.Fonts.Bold
 			line.TextSize = 14
@@ -1663,7 +1681,8 @@ function LimbHUD:_buildUI()
 		resetBtn.Name = "StatsResetBtn"
 		resetBtn.AnchorPoint = Vector2.new(0, 1)
 		resetBtn.Position = UDim2.fromScale(0, 1)
-		resetBtn.Size = UDim2.new(1, 0, 0, 44)
+		resetBtn.Size = UDim2.new(1, if self.IsTouch then -8 else 0, 0, 44)
+		resetBtn.LayoutOrder = 1000
 		resetBtn.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 		resetBtn.BorderSizePixel = 0
 		resetBtn.FontFace = ShdUiTheme.Fonts.Heavy
@@ -1671,7 +1690,7 @@ function LimbHUD:_buildUI()
 		resetBtn.TextColor3 = ShdUiTheme.Colors.TextPrimary
 		resetBtn.Text = string.format("RESET ALL STATS (%d GOLD, SAFE SHELTER)", MasteryConfig.RespecGoldCost)
 		resetBtn.AutoButtonColor = false
-		resetBtn.Parent = self.StatsPane
+		resetBtn.Parent = if self.IsTouch then rowsScroll else self.StatsPane
 		self.StatsResetStroke = ShdUiTheme.AddStroke(resetBtn, ShdUiTheme.Colors.HairlineBright, 1, 0.38)
 		self.StatsResetBtn = resetBtn
 
@@ -1995,7 +2014,7 @@ function LimbHUD:_buildUI()
 			exitBtn.FontFace = ShdUiTheme.Fonts.Bold
 			exitBtn.TextSize = 14
 			exitBtn.TextColor3 = ShdUiTheme.Colors.TextPrimary
-			exitBtn.Text = "EXIT TERMINAL [M]"
+			exitBtn.Text = "CLOSE [TAB]"
 			exitBtn.Parent = insp
 			ShdUiTheme.AddStroke(exitBtn, ShdUiTheme.Colors.HairlineBright, 1, 0.38)
 			exitBtn.Activated:Connect(function()
@@ -3039,7 +3058,7 @@ function LimbHUD:_refreshArmorPane()
 			if isEq then
 				actB.BackgroundColor3 = Color3.fromRGB(16, 46, 36)
 				actB.TextColor3 = ShdUiTheme.Colors.SafeEmerald
-				actB.Text = "EQUIPPED ON AGENT"
+				actB.Text = "EQUIPPED"
 			elseif isOwned then
 				actB.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
 				actB.TextColor3 = ShdUiTheme.Colors.OrangeInk
@@ -3149,6 +3168,10 @@ function LimbHUD:_refreshBackpackPane()
 	end
 
 	clearDynamicChildren(self.BagContentScroll)
+	-- Phones show no hint on Items, so the list takes that line to fit the Use button.
+	local bagTop = if self.IsTouch and self.SelectedBagTab == "Items" then 48 else 72
+	self.BagContentScroll.Position = UDim2.fromOffset(0, bagTop)
+	self.BagContentScroll.Size = UDim2.new(1, 0, 1, -bagTop)
 
 	if self.SelectedBagTab == "Weapons" then
 		local ammo: { string } = {}
@@ -3265,7 +3288,7 @@ function LimbHUD:_refreshBackpackPane()
 				label(10, if cat then cat.DisplayName else wid, 14, ShdUiTheme.Colors.TextPrimary)
 
 				if not open then
-					label(30, if cat then cat.RoleTag else "", 11, ShdUiTheme.Colors.TextMuted)
+					label(30, if cat then cat.RoleTag else "", 13, ShdUiTheme.Colors.TextMuted)
 					label(62, if slot then "SLOT " .. slot else "IN BAG", 11, if slot then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.TextMuted)
 					local gBox = Instance.new("Frame")
 					gBox.Position = UDim2.new(1, -44, 0, 64)
@@ -3274,7 +3297,7 @@ function LimbHUD:_refreshBackpackPane()
 					gBox.Parent = cell
 					ShdUiTheme.CreateWeaponGlyph(gBox, wid, ShdUiTheme.Colors.TextSecondary)
 				else
-					label(27, if cat then string.format("DMG %d   TEAR %d", cat.DamageLabel, cat.TearLabel) else "", 11, ShdUiTheme.Colors.TextMuted)
+					label(27, if cat then string.format("DMG %d   TEAR %d", cat.DamageLabel, cat.TearLabel) else "", 13, ShdUiTheme.Colors.TextMuted)
 					local actions: { { Text: string, Run: () -> () } } = {}
 					local function send(action: string, a: any, b: any)
 						if self.SurvivalRemotes then
@@ -3447,10 +3470,10 @@ function LimbHUD:_refreshBackpackPane()
 			empty.Parent = self.BagContentScroll
 		end
 	else
-		self.BagZoneHintLbl.Text = "Hotbar weapons, worn armor and ammo do not use bag slots."
+		self.BagZoneHintLbl.Text = if self.IsTouch then "" else "Hotbar weapons, worn armor and ammo do not use bag slots."
 		self.BagZoneHintLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 		if self.SurvivalRemotes then
-			ShdBagGrid.Render(self.BagContentScroll, bag, self.SurvivalRemotes, if self.IsTouch then 3 else 5, function()
+			ShdBagGrid.Render(self.BagContentScroll, bag, self.SurvivalRemotes, if self.IsTouch then 3 else 5, self.IsTouch, function()
 				if self.IsTerminalOpen then
 					self:_refreshBackpackPane()
 				end
@@ -3540,6 +3563,9 @@ function LimbHUD:_refreshStatsPane()
 	local bps = (MasteryConfig.StatBreakpoints :: { [string]: { MasteryConfig.StatBreakpointDef } })[selId]
 	if self.StatsBpTitleLbl and selDef then
 		self.StatsBpTitleLbl.Text = string.format("%s BONUSES", string.upper(selDef.DisplayName))
+		local card = self.StatsBpTitleLbl.Parent :: Frame
+		-- On phones the card opens right under the chosen stat
+		card.LayoutOrder = (table.find(MasteryConfig.StatOrder, self.SelectedStatId) or 0) * 10 + 1
 	end
 	if bps and self.StatsBpLines then
 		for idx, line in self.StatsBpLines do
@@ -4174,7 +4200,7 @@ function LimbHUD:_refreshSettingsPane()
 	local spec = PerformanceTierClient.GetSpec()
 
 	if self.TabNavs.Settings then
-		self.TabNavs.Settings.TagLbl.Text = presetId .. " graphics"
+		self.TabNavs.Settings.TagLbl.Text = presetId
 	end
 
 	if not self.IsTerminalOpen then

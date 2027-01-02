@@ -3,11 +3,47 @@
 ## File yang sedang di-claim
 | File | Agent | Task |
 |---|---|---|
-| `MonsterFocusClient/*`, `MonsterAiService/` (`SmartNav`, `AStarPathfinder`, `WorldHelpers`, `SlotStep`, `Types`, `init`), `MonsterComponentService/init.luau`, `MonsterConfig.luau` | claude (paused, free to take over) | Scan markers, monster routes, pathfinding |
-| `src/client/ui/**`, `LimbHUD.luau`, `MissionTracker`, `ScreenGuide`, `TutorialHud`, `ShelterStoreClient`, `ApexBossHud` | claude (paused, free to take over) | UI/UX overhaul, The Division look |
-| `src/client/survival/`: `WorkbenchClient`, `PlayerVitalHudClient`, `PartyHudClient`, `SurvivalHudClient`, `MonsterHudClient`, `DownedActionWheelClient`, `LimbReattachClient`, `OutlawBoardClient`, `BleedOutClient`, `CraterPortalClient`, `ShoulderLightClient`, `DuelGuardWidgetClient`, `MobileControlsClient`, `DevVehicleController` (HUD only), `VictimFeedbackClient`, `ui/*`, `PistolClient/ReticleHud` | claude (paused, free to take over) | UI/UX overhaul, The Division look |
 
 ## Riwayat Perubahan
+
+- **[claude] 2027-01-03 - UI Overhaul, The Division Look [DONE, NOT PUBLISHED]**:
+  - Phone HUD: on 5 device sizes 0 overlaps, 0 cut texts, 0 buttons under 44 px, also with the rare panels (duel, death, gun, carry, limb, squad invite). Combinations of rare panels were forced visible, not played.
+  - Big map: 44 px buttons and readable panels. Mission marker: works, shows the distance and moves to the next target.
+  - Tab menu: the room with the character shows on every viewed tab on PC and phone. The PC Inventory camera (`SmoothCameraController.luau`) no longer puts the player card over the face. The mastery tree is centered.
+  - Shop (`ShelterStoreClient`): new phone layout, text was about 5 px high and the HUD covered it. The HUD now hides behind the shop, the purchase result shows in the phone header.
+  - Key bug fixed: X closed the shop and also made the character go prone, 1 in the dialogue or at the workbench also drew a weapon.
+  - Workbench on phones: all five tabs fit, no number key hints, the description is no longer cut. The world sign no longer sits behind the lamp.
+  - World signs and name plates use Roboto Condensed: `NpcWanderService`, `DummyArena`, `CraterPortalService`, `HighwayBuilderService`, `HubPopulatorService`, `SandboxWorldBuilder`, `ShelterStoreService`, `WorkbenchService`.
+  - **Checks**: `rojo sourcemap`, `rojo build` and guardrails pass, no script errors in Play.
+  - **Not tested**: a real phone, a complete purchase (the click reaches the server, the test map has the shopkeeper in another place), the Smelter and Molding panels, the small monster card on PC, shop and workbench on other device sizes than `samsung_galaxy_a06` and PC, several players.
+  - Seen: in the workbench the hologram of the Override Twins is only a plain bar in the test map. Two meshes (123480233606534, 111092388570647) did not load after 3 tries there. Causes not checked.
+
+- **[claude] 2027-01-02 - Level Monster Soles, Planted Steps and Long Routes [DONE, NOT PUBLISHED]**:
+  - Heel walk: the clips are level (about 3 degrees), but the foot `IKControl` used type `Position`, so the sole swung up with the leg: front about +30, hind about -15 to -30 degrees. `MonsterAnimClient.luau` now uses type `Transform` with a level sole that follows the ground slope. Average sole tilt on the ground is now 0 to 9 degrees. The Wendigo keeps its toe stand.
+  - Maze: `SmartNav.luau` remembers that the last way needed the deep search and skips the pack detour cost there. Before this the Alpha Hound missed 130 s. Now 3 of 3 in 38 to 44 s, and all 7 species in 43 to 66 s. Fence 7 of 7 there and back. No body in a wall.
+  - Running player: 6 of 7 species get within 10 studs in 25 s. The Ruko Lurker does not, it is blind and follows the last sound.
+  - Sliding paws, straight: the foot IK held the paw half strength one frame late and dragged it against the clip. On level ground the clip now owns the paw. An `IKControl` at weight 0 still bent the leg, so it is switched off below 0.05, and it lets go faster after a turn.
+  - Sliding paws, slopes: the clips are made for level ground. On ground that is more than 0.2 studs off, each paw is now placed on its own spot with the steps used for turning.
+  - Ruko Lurker: the paw rest positions were still from the old model, so the toes sank 0.14 studs into the ground in turns. Now 0.01.
+  - Toe slide on the ground, median of Hound, Ruko and Alpha in studs per second: straight 2.1 to 2.4 (was 6 to 10.5), curve 3.1 to 3.6, ramp of 14 degrees 3.7 to 4.6 (was 15 to 18). In curves each leg takes 5 to 6 steps per second.
+  - **How it was measured**: Studio runs at 10 FPS on the laptop, and below 15 FPS the engine plays clips at 66 percent of real time, so feet always slide there. The test copy slowed the monsters 6 times and gave the clips that time back. The game code has no such change.
+  - **Left alone at the user's request**: clips of the species that still get their update. Noted for the Goliath: in `Attack2` (4.10 s) the fists land about 2 s in, but the server starts it at the moment of damage, and it keeps playing while the Goliath runs again.
+  - **Not tested**: normal frame rate, Crawler and Behemoth after the last edit, a live server, several players.
+
+### 2027-01-02 - [claude] Focus Scan and Monster Routes Finished [DONE, NOT PUBLISHED]
+- Tested on a separate empty map (streets, fence with one gap, dead end, ramp to a deck, maze), not in the main place. Studio ran at about 7.5 server frames per second on the laptop.
+- **Fixes**
+  - `MonsterAiService/init.luau`: a monster that already hunts the shooter now also hears new shots. Before, it turned around after 14 s in the middle of a detour.
+  - `SmartNav.luau`: when the normal search runs out (3200 cells), a deep search (9000) starts at once. A short search could send a hunter the wrong way. Skipped corners and a finished route are now sent to the scan line.
+  - `AStarPathfinder.luau`: on a slow server each frame gives more search time (12 percent of the frame, 2 to 10 ms).
+  - `MonsterHudClient.luau`: two unused locals removed.
+- **Chase, seven species**: fence 7 of 7, ramp 7 of 7, city blocks 7 of 7, maze 6 of 7 (0 of 7 in 40 s before the fix). The Alpha Hound missed the 130 s limit in the maze. Dead end 7 of 7 and a pack of four 4 of 4 in an earlier run with the same pathfinding code.
+- **Return home**: fence, ramp, city 7 of 7 each. Maze 7 of 7 in the earlier run, up to 580 studs of way.
+- **Walls**: no body inside a wall outside the maze. In the maze 4 samples (Alpha 3, Behemoth 1).
+- **Route line**: mostly 1 stud or less from the real way on average. Short jumps of several studs happen while a monster leaps or gets a new route, the line hides itself above 12 studs.
+- **Scan**: triangle and glow stay 20 s after the scan, also on drops. Second scan without flicker. Small health bar (53 to 58 px wide) appears only on monsters that were hit and stays after the marker is gone, until the monster is healed or dead.
+- **Scan range**: wave, markers and server all use 180 studs times the perk bonus.
+- **Checks**: `rojo sourcemap`, `rojo build` and guardrails pass. Not tested: a live server, several players, the party share of a scan.
 
 ### 2027-01-02 - [claude] Handoff from PC to Laptop: Two Tasks Paused Midway
 - Everything in the working folder is committed and pushed to `main`. Two sessions stopped at 12:03 at the usage limit. The open steps of both are in `plan.md`, in the two entries at the top.

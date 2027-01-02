@@ -424,7 +424,7 @@ function MasteryService.AddXp(player: Player, track: MasteryTrack, amount: numbe
 			player,
 			"Mastery",
 			string.format(
-				"AGENT LEVEL %d (+%d MP, +%d SP! Open [M] -> Mastery).",
+				"AGENT LEVEL %d (+%d MP, +%d SP! Spend them in Menu > Mastery).",
 				agentLeveledTo,
 				MasteryConfig.MasteryPointsPerAgentLevel,
 				MasteryConfig.StatPointsPerAgentLevel

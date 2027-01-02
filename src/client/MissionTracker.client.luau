@@ -405,9 +405,11 @@ local function showUnlockBanner(ringNum: number)
 	unlockBanner.Visible = true
 	unlockBanner.BackgroundTransparency = 0.06
 	if not isMobile then
-		unlockBanner.Position = UDim2.new(0.5, 0, 0, safeTopY + 6)
+		-- The boss card uses the same spot, so the banner drops below it
+		local top = safeTopY + (if localPlayer:GetAttribute("ShdBossBarVisible") == true then 156 else 20)
+		unlockBanner.Position = UDim2.new(0.5, 0, 0, top - 14)
 		TweenService:Create(unlockBanner, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-			Position = UDim2.new(0.5, 0, 0, safeTopY + 20),
+			Position = UDim2.new(0.5, 0, 0, top),
 		}):Play()
 	end
 
@@ -455,7 +457,9 @@ local function renderTracker()
 		setMissionText(
 			mDef.Title,
 			string.format("%s  %d/%d", stepTitle, stepProg, stepGoal),
-			if stepDef then stepDef.Instruction else mDef.ObjectiveText,
+			if stepDef
+				then (if isMobile and stepDef.TouchInstruction then stepDef.TouchInstruction else stepDef.Instruction)
+				else mDef.ObjectiveText,
 			C.SignalOrange
 		)
 

@@ -778,9 +778,10 @@ function SmoothCameraController:_stepTerminalCamera(camera: Camera, dt: number, 
 	if viewMode == "Backpack" then
 		-- Face the agent head-on while the inventory is open
 		goalYawBias = 0.0
-		goalDistMult = 0.96
+		goalDistMult = if UserInputService.TouchEnabled then 0.96 else 1.0
 		goalHeightBias = 0.24
-		goalNormX = if UserInputService.TouchEnabled then 0.20 else 0.19
+		-- On PC the player card sits at the left, so the face has to stay right of it
+		goalNormX = if UserInputService.TouchEnabled then 0.20 else 0.225
 	elseif viewMode == "AR" then
 		goalNormX = 0.21
 	elseif viewMode == "MobileLeft" then

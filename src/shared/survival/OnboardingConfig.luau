@@ -211,9 +211,9 @@ OnboardingConfig.ScreenGuides = table.freeze({
 		{ { "WbRightCard" }, "Upgrade or attach", "Shows upgrades for the selected slot. Frame upgrades raise damage for good. Part slots let you preview, craft, or install attachments.", "Check the cost, then select a part card or the upgrade button." },
 	}),
 	["Map"] = guide("Map", {
-		{ { "MegaMapViewport" }, "The map", "The shelter is safe. Rings 1 to 3 get more dangerous, with better loot. Locked rings open when you finish missions.", "Drag to move and scroll to zoom." },
+		{ { "MegaMapViewport" }, "The map", "The shelter is safe. Rings 1 to 3 get more dangerous, with better loot. Locked rings open when you finish missions.", "Drag to move. Scroll or pinch to zoom." },
 		{ { "TopFilterRibbon" }, "Filters", "Show only what you are looking for, such as shops.", "Select a filter." },
-		{ { "FloatingLeftInspector" }, "Place details", "Tells you about the place you selected.", "Select a place, then set a waypoint with F." },
+		{ { "FloatingLeftInspector" }, "Place details", "Tells you about the place you selected.", "Select a place, then select Set waypoint." },
 	}),
 	["Store"] = guide("Shop", {
 		{ {}, "Shop", "Each shopkeeper sells different things for Gold. You get Gold from missions and from selling materials.", "Choose how many you want at the top, then select an item to buy it." },

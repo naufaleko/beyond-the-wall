@@ -145,7 +145,7 @@ local function cloneAndPlaceAsset(
 					txt.Size = UDim2.fromScale(1, 1)
 					txt.BackgroundColor3 = Color3.fromRGB(242, 245, 249)
 					txt.BorderSizePixel = 0
-					txt.Font = Enum.Font.BuilderSansBold
+					txt.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 					txt.TextScaled = true
 					txt.TextColor3 = Color3.fromRGB(20, 56, 118)
 					txt.Text = labelStr
@@ -162,7 +162,7 @@ local function cloneAndPlaceAsset(
 				local txt = Instance.new("TextLabel")
 				txt.Size = UDim2.fromScale(1, 1)
 				txt.BackgroundColor3 = Color3.fromRGB(14, 16, 20)
-				txt.Font = Enum.Font.RobotoMono
+				txt.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Regular)
 				txt.TextScaled = true
 				txt.TextColor3 = Color3.fromRGB(255, 112, 36)
 				txt.Text = "JORR TOLLWAY - QUARANTINE ZONE AHEAD"
@@ -302,7 +302,7 @@ local function buildRealisticJpo(worldCF: CFrame, spanWidth: number, parentFolde
 		lbl.Size = UDim2.fromScale(1, 1)
 		lbl.BackgroundColor3 = Color3.fromRGB(238, 242, 248)
 		lbl.BorderSizePixel = 0
-		lbl.Font = Enum.Font.BuilderSansBold
+		lbl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 		lbl.TextScaled = true
 		lbl.TextColor3 = Color3.fromRGB(20, 64, 132)
 		lbl.Text = "JORR TB SIMATUPANG - SOUTH SECTOR"
@@ -319,7 +319,7 @@ local function buildRealisticJpo(worldCF: CFrame, spanWidth: number, parentFolde
 		plbl.Size = UDim2.fromScale(1, 1)
 		plbl.BackgroundColor3 = Color3.fromRGB(246, 246, 242)
 		plbl.BorderSizePixel = 0
-		plbl.Font = Enum.Font.BuilderSansBold
+		plbl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 		plbl.TextScaled = true
 		plbl.TextColor3 = Color3.fromRGB(28, 32, 38)
 		plbl.Text = "LENTENG AGUNG TOLL GATE 3"

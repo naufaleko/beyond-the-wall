@@ -609,10 +609,13 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 	local function refreshVisibility()
 		local mapOpen = localPlayer:GetAttribute("ShdMapOpen") == true
 		local workbenchOpen = localPlayer:GetAttribute("ShdWorkbenchOpen") == true
+			or localPlayer:GetAttribute("ShdStoreOpen") == true
 		local termOpen = localPlayer:GetAttribute("ShdTerminalOpen") == true
 			or (if opts.IsTerminalOpen then opts.IsTerminalOpen() else false)
-		local hideForMobileArsenal = isMobile and localPlayer:GetAttribute("SelectedTerminalTab") == "Arsenal"
-		screenGui.Enabled = termOpen and not mapOpen and not workbenchOpen and not hideForMobileArsenal
+		local tab = localPlayer:GetAttribute("SelectedTerminalTab")
+		-- Arsenal and Mastery fill the phone; Stats already shows level and XP, and the card would cover the face
+		local hideForWideTab = isMobile and (tab == "Arsenal" or tab == "Mastery" or tab == "Stats")
+		screenGui.Enabled = termOpen and not mapOpen and not workbenchOpen and not hideForWideTab
 	end
 
 	local function applyXpDisplay(level: number, xp: number, nextXp: number, allowPopup: boolean)

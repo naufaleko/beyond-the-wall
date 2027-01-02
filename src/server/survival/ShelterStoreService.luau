@@ -256,14 +256,10 @@ local function spawnShopkeeperNpc(folder: Folder, def: ShelterNpcDef, orderIdx: 
 
 	local bg = Instance.new("Frame")
 	bg.Size = UDim2.fromScale(1, 1)
-	bg.BackgroundColor3 = Color3.fromRGB(9, 14, 22)
+	bg.BackgroundColor3 = Color3.fromRGB(12, 13, 15)
 	bg.BackgroundTransparency = 0.14
 	bg.BorderSizePixel = 0
 	bg.Parent = bb
-
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 5)
-	corner.Parent = bg
 
 	local stroke = Instance.new("UIStroke")
 	stroke.Color = def.AccentColor
@@ -275,8 +271,8 @@ local function spawnShopkeeperNpc(folder: Folder, def: ShelterNpcDef, orderIdx: 
 	nameLbl.Position = UDim2.fromOffset(6, 3)
 	nameLbl.Size = UDim2.new(1, -12, 0, 17)
 	nameLbl.BackgroundTransparency = 1
-	nameLbl.Font = Enum.Font.GothamBold
-	nameLbl.TextSize = 13
+	nameLbl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
+	nameLbl.TextSize = 14
 	nameLbl.TextColor3 = Color3.fromRGB(243, 247, 252)
 	nameLbl.Text = def.NpcName
 	nameLbl.Parent = bg
@@ -285,8 +281,8 @@ local function spawnShopkeeperNpc(folder: Folder, def: ShelterNpcDef, orderIdx: 
 	roleLbl.Position = UDim2.fromOffset(6, 20)
 	roleLbl.Size = UDim2.new(1, -12, 0, 14)
 	roleLbl.BackgroundTransparency = 1
-	roleLbl.Font = Enum.Font.Code
-	roleLbl.TextSize = 10
+	roleLbl.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Regular)
+	roleLbl.TextSize = 12
 	roleLbl.TextColor3 = def.AccentColor
 	roleLbl.Text = string.upper(def.Role)
 	roleLbl.Parent = bg

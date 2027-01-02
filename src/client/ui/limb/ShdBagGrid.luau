@@ -89,7 +89,7 @@ local function describe(stack: BagStack): (string, string)
 	return def.DisplayName, source .. "Drops if you go down outside. The shelter stores it in your Locker."
 end
 
-function ShdBagGrid.Render(container: GuiObject, bag: any, remotes: any, columns: number, refresh: () -> ())
+function ShdBagGrid.Render(container: GuiObject, bag: any, remotes: any, columns: number, isTouch: boolean, refresh: () -> ())
 	local stacks = BackpackConfig.BuildBagStacks(bag.ReserveWeapons, bag.UnsecuredLoot or {}, function(attribute: string): number
 		local value = localPlayer:GetAttribute(attribute)
 		return if typeof(value) == "number" then value else 0
@@ -120,21 +120,26 @@ function ShdBagGrid.Render(container: GuiObject, bag: any, remotes: any, columns
 	local track = make("Frame", meter, { Position = UDim2.fromOffset(0, 28), Size = UDim2.new(1, 0, 0, 6), BackgroundColor3 = C.TrackDark })
 	make("Frame", track, { Size = UDim2.fromScale(math.clamp(used / capacity, 0, 1), 1), BackgroundColor3 = tone })
 
+	local current = stacks[selectedIndex]
 	local detail = make("Frame", container, {
 		Name = "BagItemDetail",
-		LayoutOrder = 2,
-		Size = UDim2.new(1, -8, 0, 92),
+		-- Phones show two rows at most, so the details open under the tapped row and stay slim until then
+		LayoutOrder = if isTouch and current then 11 + math.ceil(selectedIndex / columns) * 2 else 2,
+		Size = UDim2.new(1, -8, 0, if not isTouch then 92 elseif current then 66 else 30),
 		BackgroundColor3 = C.Surface,
 		BackgroundTransparency = 0.06,
 	})
-	local current = stacks[selectedIndex]
 	if not current then
 		label(
 			detail,
 			if used == 0 then "Your bag is empty. Search scrap piles outside the gate." else "Select an item to see what it does.",
 			14,
 			C.TextSecondary,
-			{ Position = UDim2.fromOffset(12, 12), Size = UDim2.new(1, -24, 1, -24) }
+			{
+				Position = UDim2.fromOffset(12, if isTouch then 0 else 12),
+				Size = UDim2.new(1, -24, 1, if isTouch then 0 else -24),
+				TextYAlignment = if isTouch then Enum.TextYAlignment.Center else Enum.TextYAlignment.Top,
+			}
 		)
 	else
 		local name, note = describe(current)
@@ -181,18 +186,25 @@ function ShdBagGrid.Render(container: GuiObject, bag: any, remotes: any, columns
 	end
 
 	local rows = math.ceil(math.max(capacity, used) / columns)
-	local grid = make("Frame", container, {
-		Name = "BagSlotGrid",
-		LayoutOrder = 3,
-		Size = UDim2.new(1, -8, 0, rows * 78),
-		BackgroundTransparency = 1,
-	})
-	make("UIGridLayout", grid, {
-		CellSize = UDim2.new(1 / columns, -6, 0, 72),
-		CellPadding = UDim2.fromOffset(6, 6),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	})
+	local function makeGrid(order: number, rowCount: number): Frame
+		local frame: Frame = make("Frame", container, {
+			Name = "BagSlotGrid",
+			LayoutOrder = order,
+			Size = UDim2.new(1, -8, 0, rowCount * 78 - 6),
+			BackgroundTransparency = 1,
+		})
+		make("UIGridLayout", frame, {
+			CellSize = UDim2.new(1 / columns, -6, 0, 72),
+			CellPadding = UDim2.fromOffset(6, 6),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		})
+		return frame
+	end
+	local grid = makeGrid(if isTouch then 12 else 3, if isTouch then 1 else rows)
 	for index = 1, math.max(capacity, used) do
+		if isTouch and index > 1 and (index - 1) % columns == 0 then
+			grid = makeGrid(10 + math.ceil(index / columns) * 2, 1)
+		end
 		local stack = stacks[index]
 		if not stack then
 			local empty = make("Frame", grid, { LayoutOrder = index, BackgroundColor3 = C.Surface, BackgroundTransparency = 0.65 })

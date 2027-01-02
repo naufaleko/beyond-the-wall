@@ -39,6 +39,7 @@ local DIM_COLOR = Color3.fromRGB(7, 8, 10)
 local DIM_ALPHA = 0.56
 local PAD = 6
 local CARD_GAP = 14
+local MIN_CARD_W = 216
 local MARGIN = 12
 
 -- Check full ancestor visibility so hidden tabs never steal a target match.
@@ -543,6 +544,10 @@ function HighlightOverlay.new(host: LayerCollector, callbacks: HighlightCallback
 			else math.clamp(math.floor(hostW * 0.34), 288, math.min(376, hostW - MARGIN * 2))
 		card.Size = UDim2.new(0, cardW, 0, 0)
 		card.AutomaticSize = Enum.AutomaticSize.Y
+		-- The title already says what the part is, so short screens spend that line on the target instead
+		purposeHeader.Visible = not isShortHost
+		backBtn.Size = UDim2.fromOffset(104, 44)
+		nextBtn.Size = UDim2.fromOffset(140, 44)
 		local fallbackCardH = if btnRow.Visible
 			then (if isShortHost then 210 else 248)
 			else (if isShortHost then 156 else 188)
@@ -614,6 +619,15 @@ function HighlightOverlay.new(host: LayerCollector, callbacks: HighlightCallback
 
 				local bestHoriz = math.max(spaceRight, spaceLeft)
 				local bestVert = math.max(spaceBottom, spaceTop)
+
+				-- Phones rarely have room for the full card, so a narrower one keeps the explained part in view
+				local sideRoom = bestHoriz - CARD_GAP - MARGIN
+				if sideRoom < cardW and sideRoom >= MIN_CARD_W and bestVert < estCardH + CARD_GAP + MARGIN then
+					cardW = math.floor(sideRoom)
+					card.Size = UDim2.new(0, cardW, 0, 0)
+					backBtn.Size = UDim2.fromOffset(72, 44)
+					nextBtn.Size = UDim2.fromOffset(cardW - 24 - 72 - 8, 44)
+				end
 
 				if bestHoriz >= cardW + CARD_GAP + MARGIN and bestHoriz >= bestVert then
 					if spaceRight >= spaceLeft then

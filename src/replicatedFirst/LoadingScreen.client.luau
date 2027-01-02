@@ -279,6 +279,11 @@ local function getSafeTopY(): number
 end
 
 -- Existing orange/obsidian identity becomes a tactical frame, with no external GUI assets.
+-- Same family as ShdUiTheme, which is not replicated yet this early
+local FONT_FAMILY = "rbxasset://fonts/families/RobotoCondensed.json"
+local FACE_REGULAR = Font.new(FONT_FAMILY, Enum.FontWeight.Regular)
+local FACE_BOLD = Font.new(FONT_FAMILY, Enum.FontWeight.Bold)
+
 local topBar = Instance.new("Frame")
 topBar.Name = "SystemTopBar"
 topBar.Size = UDim2.new(1, 0, 0, 44)
@@ -304,8 +309,8 @@ topBarLabel.Name = "SystemLabel"
 topBarLabel.Position = UDim2.fromOffset(36, 0)
 topBarLabel.Size = UDim2.new(0.55, -36, 1, 0)
 topBarLabel.BackgroundTransparency = 1
-topBarLabel.Font = Enum.Font.RobotoMono
-topBarLabel.TextSize = 12
+topBarLabel.FontFace = FACE_REGULAR
+topBarLabel.TextSize = 14
 topBarLabel.TextColor3 = COLOR_TEXT_MUTED
 topBarLabel.TextXAlignment = Enum.TextXAlignment.Left
 topBarLabel.Text = "INITIALIZING WORLD"
@@ -318,59 +323,13 @@ topStatusLabel.AnchorPoint = Vector2.new(1, 0)
 topStatusLabel.Position = UDim2.new(1, -36, 0, 0)
 topStatusLabel.Size = UDim2.new(0.45, -36, 1, 0)
 topStatusLabel.BackgroundTransparency = 1
-topStatusLabel.Font = Enum.Font.RobotoMono
-topStatusLabel.TextSize = 12
+topStatusLabel.FontFace = FACE_BOLD
+topStatusLabel.TextSize = 14
 topStatusLabel.TextColor3 = COLOR_ORANGE
 topStatusLabel.TextXAlignment = Enum.TextXAlignment.Right
 topStatusLabel.Text = "LOADING"
 topStatusLabel.ZIndex = 9
 topStatusLabel.Parent = topBar
-
-local function createCornerBracket(
-	name: string,
-	anchorX: number,
-	anchorY: number,
-	offsetX: number,
-	offsetY: number,
-	accent: boolean
-)
-	local bracket = Instance.new("Frame")
-	bracket.Name = name
-	bracket.AnchorPoint = Vector2.new(anchorX, anchorY)
-	bracket.Position = UDim2.new(anchorX, offsetX, anchorY, offsetY)
-	bracket.Size = UDim2.fromOffset(42, 42)
-	bracket.BackgroundTransparency = 1
-	bracket.ZIndex = 12
-	bracket.Parent = rootCanvas
-
-	local lineColor = if accent then COLOR_ORANGE else COLOR_TEXT_MUTED
-	local horizontal = Instance.new("Frame")
-	horizontal.Name = "Horizontal"
-	horizontal.AnchorPoint = Vector2.new(if anchorX == 1 then 1 else 0, 0)
-	horizontal.Position = UDim2.new(if anchorX == 1 then 1 else 0, 0, 0, 0)
-	horizontal.Size = UDim2.fromOffset(42, 2)
-	horizontal.BackgroundColor3 = lineColor
-	horizontal.BackgroundTransparency = 0.22
-	horizontal.BorderSizePixel = 0
-	horizontal.ZIndex = 12
-	horizontal.Parent = bracket
-
-	local vertical = Instance.new("Frame")
-	vertical.Name = "Vertical"
-	vertical.AnchorPoint = Vector2.new(0, if anchorY == 1 then 1 else 0)
-	vertical.Position = UDim2.new(0, 0, if anchorY == 1 then 1 else 0, 0)
-	vertical.Size = UDim2.fromOffset(2, 42)
-	vertical.BackgroundColor3 = lineColor
-	vertical.BackgroundTransparency = 0.22
-	vertical.BorderSizePixel = 0
-	vertical.ZIndex = 12
-	vertical.Parent = bracket
-end
-
-createCornerBracket("HudCornerTopLeft", 0, 0, 32, getSafeTopY() + 72, true)
-createCornerBracket("HudCornerTopRight", 1, 0, -32, getSafeTopY() + 72, false)
-createCornerBracket("HudCornerBottomLeft", 0, 1, 32, -32, false)
-createCornerBracket("HudCornerBottomRight", 1, 1, -32, -32, true)
 
 local crtOverlay = Instance.new("CanvasGroup")
 crtOverlay.Name = "CrtOverlay"
@@ -471,8 +430,8 @@ sectorTagLabel.Name = "SectorTag"
 sectorTagLabel.Position = UDim2.fromOffset(14, 0)
 sectorTagLabel.Size = UDim2.new(1, -14, 1, 0)
 sectorTagLabel.BackgroundTransparency = 1
-sectorTagLabel.Font = Enum.Font.RobotoMono
-sectorTagLabel.TextSize = 13
+sectorTagLabel.FontFace = FACE_REGULAR
+sectorTagLabel.TextSize = 14
 sectorTagLabel.TextColor3 = COLOR_TEXT_MUTED
 sectorTagLabel.TextXAlignment = Enum.TextXAlignment.Left
 sectorTagLabel.Text = "RING 0 - SAFE SHELTER"
@@ -483,7 +442,7 @@ sectorTitleLabel.Name = "SectorTitle"
 sectorTitleLabel.Position = UDim2.fromOffset(0, 20)
 sectorTitleLabel.Size = UDim2.new(1, 0, 0, 26)
 sectorTitleLabel.BackgroundTransparency = 1
-sectorTitleLabel.Font = Enum.Font.BuilderSansBold
+sectorTitleLabel.FontFace = FACE_BOLD
 sectorTitleLabel.TextSize = 20
 sectorTitleLabel.TextColor3 = COLOR_TEXT_PRIMARY
 sectorTitleLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -538,8 +497,8 @@ frontierLabel.Name = "FrontierLabel"
 frontierLabel.Size = UDim2.new(0.75, 0, 0, 18)
 frontierLabel.Position = UDim2.fromOffset(0, 4)
 frontierLabel.BackgroundTransparency = 1
-frontierLabel.Font = Enum.Font.RobotoMono
-frontierLabel.TextSize = 13
+frontierLabel.FontFace = FACE_REGULAR
+frontierLabel.TextSize = 14
 frontierLabel.TextColor3 = COLOR_TEXT_MUTED
 frontierLabel.TextXAlignment = Enum.TextXAlignment.Left
 frontierLabel.Text = "SOUTH JAKARTA FRONTIER"
@@ -550,7 +509,7 @@ titleLabel.Name = "GameTitle"
 titleLabel.Size = UDim2.new(0.75, 0, 0, 44)
 titleLabel.Position = UDim2.fromOffset(0, 22)
 titleLabel.BackgroundTransparency = 1
-titleLabel.Font = Enum.Font.Oswald
+titleLabel.FontFace = FACE_BOLD
 titleLabel.TextSize = 40
 titleLabel.TextColor3 = COLOR_TEXT_PRIMARY
 titleLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -563,7 +522,7 @@ pctLabel.AnchorPoint = Vector2.new(1, 1)
 pctLabel.Position = UDim2.new(1, 0, 1, -2)
 pctLabel.Size = UDim2.fromOffset(130, 46)
 pctLabel.BackgroundTransparency = 1
-pctLabel.Font = Enum.Font.RobotoMono
+pctLabel.FontFace = FACE_BOLD
 pctLabel.TextSize = 36
 pctLabel.TextColor3 = COLOR_ORANGE
 pctLabel.TextXAlignment = Enum.TextXAlignment.Right
@@ -580,7 +539,7 @@ skipButton.Size = UDim2.fromOffset(124, 44)
 skipButton.BackgroundColor3 = COLOR_OBSIDIAN
 skipButton.BackgroundTransparency = 0.18
 skipButton.BorderSizePixel = 0
-skipButton.Font = Enum.Font.BuilderSansBold
+skipButton.FontFace = FACE_BOLD
 skipButton.TextSize = 18
 skipButton.TextColor3 = COLOR_TEXT_PRIMARY
 skipButton.Text = "SKIP"
@@ -625,8 +584,8 @@ end
 
 local lowerBottomRow = Instance.new("Frame")
 lowerBottomRow.Name = "BottomRow"
-lowerBottomRow.Position = UDim2.fromOffset(0, 92)
-lowerBottomRow.Size = UDim2.new(1, 0, 0, 28)
+lowerBottomRow.Position = UDim2.fromOffset(0, 96)
+lowerBottomRow.Size = UDim2.new(1, 0, 0, 36)
 lowerBottomRow.BackgroundTransparency = 1
 lowerBottomRow.Parent = lowerThird
 
@@ -634,10 +593,11 @@ local stageLabel = Instance.new("TextLabel")
 stageLabel.Name = "StageLabel"
 stageLabel.Size = UDim2.new(0.48, 0, 1, 0)
 stageLabel.BackgroundTransparency = 1
-stageLabel.Font = Enum.Font.RobotoMono
+stageLabel.FontFace = FACE_REGULAR
 stageLabel.TextSize = 14
 stageLabel.TextColor3 = COLOR_TEXT_SECONDARY
 stageLabel.TextXAlignment = Enum.TextXAlignment.Left
+stageLabel.TextYAlignment = Enum.TextYAlignment.Top
 stageLabel.Text = "Connecting to server..."
 stageLabel.Parent = lowerBottomRow
 
@@ -647,11 +607,12 @@ subtitleLabel.AnchorPoint = Vector2.new(1, 0)
 subtitleLabel.Position = UDim2.fromScale(1, 0)
 subtitleLabel.Size = UDim2.new(0.50, 0, 1, 0)
 subtitleLabel.BackgroundTransparency = 1
-subtitleLabel.Font = Enum.Font.BuilderSansMedium
+subtitleLabel.FontFace = FACE_REGULAR
 subtitleLabel.TextSize = 14
 subtitleLabel.TextColor3 = COLOR_TEXT_MUTED
 subtitleLabel.TextXAlignment = Enum.TextXAlignment.Right
-subtitleLabel.TextTruncate = Enum.TextTruncate.AtEnd
+subtitleLabel.TextWrapped = true
+subtitleLabel.TextYAlignment = Enum.TextYAlignment.Top
 subtitleLabel.Text = slides[1].Subtitle
 subtitleLabel.Parent = lowerBottomRow
 
@@ -704,13 +665,32 @@ cmdStatusSquare.BorderSizePixel = 0
 cmdStatusSquare.ZIndex = 21
 cmdStatusSquare.Parent = cmdOverlay
 
+-- Roblox's own buttons sit on top of this bar, and on a phone the log would cover Skip and the percentage
+local function fitToScreen()
+	local camera = workspace.CurrentCamera
+	local height = if camera then camera.ViewportSize.Y else 720
+	local inset = GuiService.TopbarInset
+	local left = math.max(36, math.ceil(inset.Min.X) + 12)
+	topBar.Size = UDim2.new(1, 0, 0, math.max(44, math.ceil(inset.Max.Y)))
+	topBarLabel.Position = UDim2.fromOffset(left, 0)
+	topBarLabel.Size = UDim2.new(0.55, -left, 1, 0)
+	sectorHeader.Position = UDim2.fromOffset(36, getSafeTopY())
+	cmdOverlay.Position = UDim2.new(1, -36, 0, topBar.Size.Y.Offset + 16)
+	cmdOverlay.Visible = height >= 560
+end
+fitToScreen()
+GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(fitToScreen)
+if workspace.CurrentCamera then
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fitToScreen)
+end
+
 local cmdHeader = Instance.new("TextLabel")
 cmdHeader.Name = "Header"
 cmdHeader.Position = UDim2.fromOffset(30, 10)
 cmdHeader.Size = UDim2.new(1, -32, 0, 18)
 cmdHeader.BackgroundTransparency = 1
-cmdHeader.Font = Enum.Font.RobotoMono
-cmdHeader.TextSize = 12
+cmdHeader.FontFace = FACE_BOLD
+cmdHeader.TextSize = 14
 cmdHeader.TextColor3 = COLOR_TEXT_MUTED
 cmdHeader.TextXAlignment = Enum.TextXAlignment.Left
 cmdHeader.Text = "LOADING LOG"
@@ -722,8 +702,8 @@ cmdLogLabel.Name = "Log"
 cmdLogLabel.Position = UDim2.fromOffset(16, 36)
 cmdLogLabel.Size = UDim2.new(1, -32, 1, -48)
 cmdLogLabel.BackgroundTransparency = 1
-cmdLogLabel.Font = Enum.Font.RobotoMono
-cmdLogLabel.TextSize = 12
+cmdLogLabel.FontFace = FACE_REGULAR
+cmdLogLabel.TextSize = 14
 cmdLogLabel.TextColor3 = COLOR_TEXT_SECONDARY
 cmdLogLabel.TextXAlignment = Enum.TextXAlignment.Left
 cmdLogLabel.TextYAlignment = Enum.TextYAlignment.Top

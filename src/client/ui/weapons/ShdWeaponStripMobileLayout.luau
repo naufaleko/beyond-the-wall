@@ -745,7 +745,7 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 			btn.BackgroundTransparency = 0.22
 			btn.TextColor3 = ShdUiTheme.Colors.SignalOrange
 			btn.FontFace = ShdUiTheme.Fonts.Heavy
-			btn.TextSize = 11
+			btn.TextSize = 12
 			local st = ensureStroke(btn, ShdUiTheme.Colors.SignalOrange, 1.1, 0.35)
 			harmonized[btn] = { Target = btn, Kind = "RldLock", ScaleInst = nil, StrokeInst = st }
 			applyAllHarmonizedPositions()
@@ -756,7 +756,7 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 			btn.BackgroundTransparency = 0.26
 			btn.TextColor3 = ShdUiTheme.Colors.PostureCyan
 			btn.FontFace = ShdUiTheme.Fonts.Heavy
-			btn.TextSize = 11
+			btn.TextSize = 12
 			textReentryGuard[btn] = true
 			btn.Text = "CRCH"
 			textReentryGuard[btn] = false
@@ -770,7 +770,7 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 			btn.BackgroundTransparency = 0.26
 			btn.TextColor3 = ShdUiTheme.Colors.PostureCyan
 			btn.FontFace = ShdUiTheme.Fonts.Heavy
-			btn.TextSize = 11
+			btn.TextSize = 12
 			textReentryGuard[btn] = true
 			btn.Text = "PRN"
 			textReentryGuard[btn] = false
@@ -823,7 +823,7 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 			btn.BackgroundTransparency = 0.22
 			btn.TextColor3 = ShdUiTheme.Colors.TextPrimary
 			btn.FontFace = ShdUiTheme.Fonts.Heavy
-			btn.TextSize = 11
+			btn.TextSize = 12
 			textReentryGuard[btn] = true
 			btn.Text = "SWP"
 			textReentryGuard[btn] = false

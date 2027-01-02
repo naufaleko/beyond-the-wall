@@ -493,11 +493,11 @@ local function placeGuideButton(btn: TextButton, info: OpenScreenInfo)
 	elseif info.Family == "Map" then
 		btn.Size = UDim2.fromOffset(84, 44)
 		btn.AnchorPoint = Vector2.new(1, 1)
-		btn.Position = UDim2.new(1, if isMobile then -228 else -248, 1, -2)
+		btn.Position = UDim2.new(1, if isMobile then -298 else -304, 1, -4)
 	elseif info.Family == "Store" then
 		btn.Size = UDim2.fromOffset(84, 44)
 		btn.AnchorPoint = Vector2.new(1, 0.5)
-		btn.Position = UDim2.new(1, -288, 0, 48)
+		btn.Position = if isMobile then UDim2.new(1, -228, 0, 30) else UDim2.new(1, -288, 0, 48)
 	elseif info.Family == "Bounty" then
 		btn.Size = UDim2.fromOffset(84, 44)
 		btn.AnchorPoint = Vector2.new(1, 0)

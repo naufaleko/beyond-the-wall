@@ -48,7 +48,7 @@ MobileHudLayout.GadgetLeftX = 32
 MobileHudLayout.RowBottom = 62
 MobileHudLayout.StealthBottom = 112
 MobileHudLayout.CarryBottom = 110
-MobileHudLayout.CarryLeftX = 52
+MobileHudLayout.CarryLeftX = 32
 MobileHudLayout.TopButtonSize = 44
 MobileHudLayout.MinimapLeft = MINIMAP_LEFT
 MobileHudLayout.MinimapPx = MINIMAP_PX
@@ -83,7 +83,7 @@ function MobileHudLayout.PlaceThumb(target: GuiObject, slot: string)
 	local spec = (THUMB :: { [string]: { number } })[slot]
 	assert(spec, "unknown thumb slot " .. slot)
 	bindViewport(target, function(scale: number)
-		local size = math.round(spec[3] * scale)
+		local size = math.max(44, math.round(spec[3] * scale))
 		target.AnchorPoint = Vector2.new(0.5, 0.5)
 		target.Position = UDim2.new(1, -math.round(spec[1] * scale), 1, -math.round(spec[2] * scale))
 		target.Size = UDim2.fromOffset(size, size)

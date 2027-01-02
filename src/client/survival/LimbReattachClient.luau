@@ -383,7 +383,7 @@ function LimbReattachClient.new(remotes: SurvivalRemoteBundle): LimbReattachClie
 	carryTitle.Name = "Title"
 	carryTitle.Position = UDim2.fromOffset(14, if isPhone then 3 else 7)
 	carryTitle.TextTruncate = Enum.TextTruncate.AtEnd
-	carryTitle.Size = UDim2.new(1, -118, 0, 18)
+	carryTitle.Size = UDim2.new(1, if isPhone then -84 else -118, 0, 18)
 	carryTitle.BackgroundTransparency = 1
 	carryTitle.FontFace = ShdUiTheme.Fonts.Bold
 	carryTitle.TextSize = 14
@@ -397,7 +397,7 @@ function LimbReattachClient.new(remotes: SurvivalRemoteBundle): LimbReattachClie
 	carrySub.Name = "Sub"
 	carrySub.Position = UDim2.fromOffset(14, if isPhone then 23 else 28)
 	carrySub.TextTruncate = Enum.TextTruncate.AtEnd
-	carrySub.Size = UDim2.new(1, -118, 0, 16)
+	carrySub.Size = UDim2.new(1, if isPhone then -84 else -118, 0, 16)
 	carrySub.BackgroundTransparency = 1
 	carrySub.FontFace = ShdUiTheme.Fonts.Mono
 	carrySub.TextSize = 13
@@ -411,7 +411,7 @@ function LimbReattachClient.new(remotes: SurvivalRemoteBundle): LimbReattachClie
 	dropBtn.Name = "DropLimbBtn"
 	dropBtn.AnchorPoint = Vector2.new(1, 0.5)
 	dropBtn.Position = UDim2.new(1, -6, 0.5, 0)
-	dropBtn.Size = UDim2.fromOffset(96, 44)
+	dropBtn.Size = UDim2.fromOffset(if isPhone then 60 else 96, 44)
 	dropBtn.BackgroundColor3 = COLOR_CRIMSON_BG
 	dropBtn.BorderSizePixel = 0
 	dropBtn.AutoButtonColor = false
