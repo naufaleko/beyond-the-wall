@@ -3,6 +3,7 @@
 local SkillFX = require(script:WaitForChild('SkillFX'))
 local Primitives = require(script:WaitForChild('Primitives'))
 local SlashAndHitFX = require(script:WaitForChild('SlashAndHitFX'))
+local GroundFracture = require(script:WaitForChild('GroundFracture'))
 local GroundSlamFX = require(script:WaitForChild('GroundSlamFX'))
 
 local VFX = {}
@@ -17,10 +18,14 @@ VFX.setTrailsEnabled = Primitives.setTrailsEnabled
 VFX.spawnSlashWave = SlashAndHitFX.spawnSlashWave
 VFX.spawnHitFX = SlashAndHitFX.spawnHitFX
 VFX.spawnGroundSlam = GroundSlamFX.spawnGroundSlam
+VFX.playGroundSlam = GroundSlamFX.play
+VFX.setSlamQuality = GroundSlamFX.setQuality
+VFX.castFloor = GroundFracture.castFloor
+VFX.groundStyleOf = GroundFracture.styleOf
+VFX.dressGroundTop = GroundFracture.dressTop
 
 VFX.chargeAura = SkillFX.chargeAura
 VFX.solarWave = SkillFX.solarWave
-VFX.lavaCracks = SkillFX.lavaCracks
 VFX.stormCharge = SkillFX.stormCharge
 VFX.phaseStep = SkillFX.phaseStep
 

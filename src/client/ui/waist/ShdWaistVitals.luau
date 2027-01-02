@@ -13,13 +13,13 @@ local C = Theme.Colors
 local ATTR = SurvivalTypes.Attributes
 local player = Players.LocalPlayer
 
-local AMBER = Color3.fromRGB(242, 169, 34)
-local GOLD = Color3.fromRGB(247, 201, 72)
+local AMBER = C.TextSecondary
+local GOLD = C.SignalOrange
 
 -- Change these to add or remove boxes
 local HP_SEGMENTS = 10
 local ENERGY_SEGMENTS = 20
-local FOCUS_SEGMENTS = 12
+local FOCUS_SEGMENTS = 1
 local XP_SEGMENTS = 10
 
 local ShdWaistVitals = {}
@@ -40,7 +40,7 @@ local function label(parent: Instance, x: number, y: number, h: number, color: C
 	l.BackgroundTransparency = 1
 	l.Position = UDim2.fromOffset(x, y)
 	l.Size = UDim2.new(1, -x * 2, 0, h)
-	l.Font = Theme.Fonts.Heavy
+	l.FontFace = Theme.Fonts.Heavy
 	l.TextSize = textSize or 13
 	l.TextColor3 = color
 	l.TextXAlignment = if right then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left
@@ -55,10 +55,9 @@ local function row(parent: Instance, y: number, h: number): Frame
 	f.Position = UDim2.fromOffset(0, y)
 	f.Size = UDim2.new(1, 0, 0, h)
 	f.BackgroundColor3 = C.Obsidian
-	f.BackgroundTransparency = 0.05
+	f.BackgroundTransparency = 0.2
 	f.BorderSizePixel = 0
 	f.Parent = parent
-	Theme.AddStroke(f, C.HairlineBright, 1, 0.42)
 	return f
 end
 
@@ -68,45 +67,41 @@ function ShdWaistVitals.Create(bars: Frame, root: Frame, compact: boolean)
 
 	label(bars, 0, 0, 14, C.TextSecondary, false, 12).Text = "HP"
 	local hpText = label(bars, 0, 0, 14, C.TextPrimary, true, 13)
-	local hp = Theme.CreateSegmentedBar(bars, "HealthBoxes", UDim2.fromOffset(0, 15), UDim2.new(1, 0, 0, 15), HP_SEGMENTS, C.SignalOrange, 4)
+	local hp = Theme.CreateSegmentedBar(bars, "HealthBoxes", UDim2.fromOffset(0, 15), UDim2.new(1, 0, 0, 15), HP_SEGMENTS, C.TextPrimary, 4)
 	label(bars, 0, 33, 14, C.TextSecondary, false, 12).Text = "ENERGY"
 	local energyText = label(bars, 0, 33, 14, C.TextPrimary, true, 13)
-	local energy = Theme.CreateSegmentedBar(bars, "EnergyBoxes", UDim2.fromOffset(0, 48), UDim2.new(1, 0, 0, 9), ENERGY_SEGMENTS, C.TextPrimary, 3)
+	local energy = Theme.CreateSegmentedBar(bars, "EnergyBoxes", UDim2.fromOffset(0, 48), UDim2.new(1, 0, 0, 9), ENERGY_SEGMENTS, C.AmberWarning, 3)
 
-	local focusText: TextLabel?, statusText: TextLabel?, medText: TextLabel? = nil, nil, nil
+	local focusText: TextLabel?, statusText: TextLabel? = nil, nil
 	local focus: any = nil
 	if not compact then
-		local focusRow = row(root, 72, 26)
-		Theme.AddLeftAccent(focusRow, C.PostureCyan, 3)
-		label(focusRow, 10, 0, 26, C.PostureCyan, false, 13).Text = "FOCUS"
-		focus = Theme.CreateSegmentedBar(focusRow, "FocusBoxes", UDim2.fromOffset(66, 8), UDim2.new(1, -158, 0, 10), FOCUS_SEGMENTS, C.PostureCyan, 4)
-		focusText = label(focusRow, 8, 0, 26, C.TextPrimary, true, 12)
-		local statusRow = row(root, 102, 24)
-		statusText = label(statusRow, 10, 0, 24, C.SafeEmerald, false, 12)
-		medText = label(statusRow, 8, 0, 24, C.TextPrimary, true, 12)
+		-- Body state on the left, scan state on the right, and the scan timer as a thin line below
+		local stateRow = row(root, 72, 24)
+		statusText = label(stateRow, 10, 0, 22, C.SafeEmerald, false, 15)
+		focusText = label(stateRow, 10, 0, 22, C.TextPrimary, true, 15)
+		focus = Theme.CreateSegmentedBar(stateRow, "FocusBoxes", UDim2.new(0, 0, 1, -2), UDim2.new(1, 0, 0, 2), FOCUS_SEGMENTS, C.PostureCyan, 4)
 	end
 
 	-- Local player's Level, segmented XP bar, and +XP popup inside the 3D waist HUD
-	local xpRowY = if compact then 72 else 130
-	local xpRowH = if compact then 32 else 36
+	local xpRowY = if compact then 72 else 100
+	local xpRowH = 20
 	local xpRow = row(root, xpRowY, xpRowH)
 	xpRow.Name = "WaistLevelXpRow"
-	Theme.AddLeftAccent(xpRow, AMBER, 3)
-	local xpRowStroke = Theme.AddStroke(xpRow, AMBER, 1.2, 0.45)
+	local xpRowStroke = Theme.AddStroke(xpRow, GOLD, 1, 1)
+	xpRowStroke.Enabled = false
 
-	local lvLbl = label(xpRow, 10, 2, 16, C.SignalOrange, false, 13)
-	lvLbl.Font = Theme.Fonts.Mono
+	local lvLbl = label(xpRow, 10, 0, 20, C.TextPrimary, false, 14)
 	lvLbl.Text = "LV 1"
 
-	local xpLbl = label(xpRow, 10, 2, 16, AMBER, true, 12)
-	xpLbl.Font = Theme.Fonts.Mono
+	local xpLbl = label(xpRow, 10, 0, 20, AMBER, true, 13)
+	xpLbl.FontFace = Theme.Fonts.Mono
 	xpLbl.Text = "XP 0 / 120 (0%)"
 
 	local xpBar = Theme.CreateSegmentedBar(
 		xpRow,
 		"WaistXpBoxes",
-		UDim2.fromOffset(10, if compact then 20 else 22),
-		UDim2.new(1, -18, 0, if compact then 8 else 9),
+		UDim2.fromOffset(52, 8),
+		UDim2.new(1, -144, 0, 4),
 		XP_SEGMENTS,
 		AMBER,
 		4
@@ -123,8 +118,8 @@ function ShdWaistVitals.Create(bars: Frame, root: Frame, compact: boolean)
 		pop.Position = UDim2.new(1, -2, 0, -2)
 		pop.Size = UDim2.fromOffset(168, 22)
 		pop.BackgroundTransparency = 1
-		pop.Font = Theme.Fonts.Mono
-		pop.TextSize = if isLevelUp then 15 else 13
+		pop.FontFace = Theme.Fonts.Mono
+		pop.TextSize = if isLevelUp then 15 else 14
 		pop.TextXAlignment = Enum.TextXAlignment.Right
 		pop.TextColor3 = col
 		pop.TextStrokeColor3 = Color3.new(0, 0, 0)
@@ -145,10 +140,11 @@ function ShdWaistVitals.Create(bars: Frame, root: Frame, compact: boolean)
 		end)
 
 		if isLevelUp then
-			xpRowStroke.Color = GOLD
+			xpRowStroke.Enabled = true
+			xpRowStroke.Transparency = 0
 			task.delay(1.1, function()
 				if xpRowStroke.Parent then
-					xpRowStroke.Color = AMBER
+					xpRowStroke.Enabled = false
 				end
 			end)
 		end
@@ -184,7 +180,7 @@ function ShdWaistVitals.Create(bars: Frame, root: Frame, compact: boolean)
 			xpBar.SetRatio(1, GOLD)
 		else
 			local pct = math.clamp(curXp / nextXp, 0, 1)
-			xpLbl.Text = string.format("XP %s/%s (%d%%)", formatCommaInt(curXp), formatCommaInt(nextXp), math.floor(pct * 100 + 0.5))
+			xpLbl.Text = string.format("%s/%s XP", formatCommaInt(curXp), formatCommaInt(nextXp))
 			xpBar.SetRatio(pct, AMBER)
 		end
 		if popupMsg then
@@ -225,11 +221,11 @@ function ShdWaistVitals.Create(bars: Frame, root: Frame, compact: boolean)
 	refreshWaistXp(false)
 
 	return function(data: any)
-		hp.SetRatio(data.Hp, if data.Downed or data.Hp < 0.33 then C.CriticalRed else C.SignalOrange)
+		hp.SetRatio(data.Hp, if data.Downed or data.Hp < 0.33 then C.CriticalRed else C.TextPrimary)
 		hpText.Text = string.format("%d%%", math.floor(data.Hp * 100 + 0.5))
-		energy.SetRatio(data.Energy, if data.ShieldBreak then C.CriticalRed elseif data.EnergyLow then C.AmberWarning else C.TextPrimary)
+		energy.SetRatio(data.Energy, if data.ShieldBreak then C.CriticalRed elseif data.EnergyLow then C.SignalOrange else C.AmberWarning)
 		energyText.Text = tostring(math.floor(data.EnergyValue + 0.5))
-		if not (focus and focusText and statusText and medText) then
+		if not (focus and focusText and statusText) then
 			return
 		end
 
@@ -239,25 +235,24 @@ function ShdWaistVitals.Create(bars: Frame, root: Frame, compact: boolean)
 		local startedAt = tonumber(player:GetAttribute("ShdLastFocusScanAt")) or 0
 		if now < activeEnd then
 			focus.SetRatio((activeEnd - now) / math.max(0.1, activeEnd - startedAt), C.PostureCyan)
-			focusText.Text = string.format("ON %dS", math.ceil(activeEnd - now))
+			focusText.Text = string.format("SCANNING %ds", math.ceil(activeEnd - now))
 		elseif now < readyAt then
 			focus.SetRatio(0, C.SignalOrange)
-			focusText.Text = "WAIT"
+			focusText.Text = string.format("SCAN %ds", math.ceil(readyAt - now))
 		else
 			focus.SetRatio(1, C.PostureCyan)
-			focusText.Text = "[C] READY"
+			focusText.Text = "SCAN READY"
 		end
 
-		local text, color = "BODY STABLE", C.SafeEmerald
+		local text, color = "STABLE", C.SafeEmerald
 		if data.Bleeding then
-			text, color = "BLEEDING [H]", C.CriticalRed
+			text, color = "BLEEDING, PRESS H", C.CriticalRed
 		elseif data.Broken then
-			text, color = "FRACTURE [T]", C.CriticalRed
+			text, color = "FRACTURE, PRESS T", C.CriticalRed
 		elseif data.Damaged then
-			text, color = "WOUNDED [J]", C.AmberWarning
+			text, color = "WOUNDED, PRESS J", C.AmberWarning
 		end
 		statusText.Text, statusText.TextColor3 = text, color
-		medText.Text = string.format("BND %d  SPL %d  KIT %d", data.Counts.Bandage, data.Counts.Splint, data.Counts.FieldMedkit)
 	end
 end
 

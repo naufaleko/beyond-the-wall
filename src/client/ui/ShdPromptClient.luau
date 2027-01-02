@@ -24,7 +24,7 @@ local function label(parent: Instance, x: number, y: number, w: UDim, size: numb
 	l.BackgroundTransparency = 1
 	l.Position = UDim2.fromOffset(x, y)
 	l.Size = UDim2.new(w.Scale, w.Offset, 0, size + 4)
-	l.Font = Theme.Fonts.Heavy
+	l.FontFace = Theme.Fonts.Heavy
 	l.TextSize = size
 	l.TextColor3 = color
 	l.TextXAlignment = Enum.TextXAlignment.Left

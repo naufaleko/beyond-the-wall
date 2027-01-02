@@ -32,7 +32,7 @@ local function text(parent: Instance, str: string, x: number, y: number, size: n
 	return make("TextLabel", parent, {
 		Position = UDim2.fromOffset(x, y),
 		Size = UDim2.new(1, -x - 10, 0, size + 4),
-		Font = if size >= 14 then Theme.Fonts.Heavy else Theme.Fonts.Bold,
+		FontFace = if size >= 14 then Theme.Fonts.Heavy else Theme.Fonts.Bold,
 		TextSize = size,
 		TextColor3 = color,
 		Text = str,
@@ -80,25 +80,23 @@ local function render(container: GuiObject, viewId: string, items: { Item }, hei
 
 	for i, item in items do
 		local on = item == current
-		local ink = if on then C.OrangeInk else C.TextPrimary
+		local ink = C.TextPrimary
 		local row = make("TextButton", list, {
 			Position = UDim2.fromOffset(0, (i - 1) * 70),
 			Size = UDim2.new(1, -8, 0, 64),
-			BackgroundColor3 = if on then C.SignalOrange else C.Surface,
-			BackgroundTransparency = if on then 0 else 0.15,
+			BackgroundColor3 = if on then C.SurfaceAlt else C.Surface,
+			BackgroundTransparency = if on then 0 else 0.3,
 			Text = "",
 		})
-		if not on then
-			local glow = make("Frame", row, { Size = UDim2.new(0.4, 0, 1, 0), BackgroundColor3 = C.DivisionAmber, BackgroundTransparency = 0 })
-			make("UIGradient", glow, { Transparency = NumberSequence.new(0.45, 1) })
+		if on then
+			make("Frame", row, { Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = C.SignalOrange, BackgroundTransparency = 0 })
 		end
-		make("Frame", row, { Size = UDim2.new(0, 3, 1, 0), BackgroundColor3 = if item.Equipped then C.TextPrimary else C.SignalOrange, BackgroundTransparency = 0 })
 		if item.Glyph then
 			local box = make("Frame", row, { Position = UDim2.fromOffset(16, 24), Size = UDim2.fromOffset(32, 14) })
 			Theme.CreateWeaponGlyph(box, item.Glyph, ink)
 		end
 		text(row, item.Name, if item.Glyph then 64 else 16, 7, 15, ink)
-		text(row, item.Badge, if item.Glyph then 64 else 16, 7, 13, ink, true)
+		text(row, item.Badge, if item.Glyph then 64 else 16, 7, 13, if item.Equipped then C.SignalOrange else C.TextMuted, true)
 		for s, stat in item.Stats do
 			local mine, ref = stat.Value, stat.Value
 			for _, other in base.Stats do
@@ -106,11 +104,13 @@ local function render(container: GuiObject, viewId: string, items: { Item }, hei
 					ref = other.Value
 				end
 			end
-			local arrow = if mine > ref then " ▲" elseif mine < ref then " ▼" else ""
-			local color = if on then C.OrangeInk elseif mine > ref then C.SafeEmerald elseif mine < ref then C.CriticalRed else C.TextSecondary
+			-- The signed difference says how much better, which an arrow alone does not
+			local diff = mine - ref
+			local change = if diff > 0 then string.format("  +%d", diff) elseif diff < 0 then string.format("  %d", diff) else ""
+			local color = if diff > 0 then C.SafeEmerald elseif diff < 0 then C.CriticalRed else C.TextPrimary
 			local x = (if item.Glyph then 64 else 16) + (s - 1) * 78
-			text(row, stat.Label, x, 29, 10, if on then C.OrangeInk else C.TextMuted)
-			text(row, tostring(mine) .. arrow, x, 42, 14, color)
+			text(row, stat.Label, x, 27, 12, C.TextMuted)
+			text(row, tostring(mine) .. change, x, 41, 15, color)
 		end
 		row.Activated:Connect(function()
 			selected[viewId] = item.Id
@@ -125,34 +125,42 @@ local function render(container: GuiObject, viewId: string, items: { Item }, hei
 		BackgroundTransparency = 0.08,
 		ClipsDescendants = true,
 	})
-	local head = make("Frame", detail, { Size = UDim2.new(1, 0, 0, 50), BackgroundColor3 = C.SignalOrange, BackgroundTransparency = 0 })
-	text(head, current.Name, 12, 8, 17, C.OrangeInk)
-	text(head, current.Tag, 12, 30, 11, C.OrangeInk)
+	local head = make("Frame", detail, { Size = UDim2.new(1, 0, 0, 54), BackgroundColor3 = C.SurfaceAlt, BackgroundTransparency = 0 })
+	make("Frame", head, { Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = C.SignalOrange, BackgroundTransparency = 0 })
+	text(head, current.Name, 12, 9, 19, C.TextPrimary)
+	text(head, current.Tag, 12, 32, 13, C.TextMuted)
 	for s, stat in current.Stats do
 		local y = 62 + (s - 1) * 34
-		text(detail, stat.Label, 12, y, 12, C.TextMuted)
+		text(detail, stat.Label, 12, y + 1, 14, C.TextSecondary)
 		text(detail, tostring(stat.Value), 12, y, 16, C.TextPrimary, true)
 		local track = make("Frame", detail, { Position = UDim2.fromOffset(12, y + 23), Size = UDim2.new(1, -24, 0, 3), BackgroundColor3 = C.TrackDark, BackgroundTransparency = 0 })
 		make("Frame", track, { Size = UDim2.fromScale(math.clamp(stat.Value / stat.Max, 0, 1), 1), BackgroundColor3 = C.TextPrimary, BackgroundTransparency = 0 })
 	end
 	local noteY = 70 + #current.Stats * 34
-	local note = text(detail, current.Note, 12, noteY, 13, C.TextSecondary)
-	note.Size = UDim2.new(1, -24, 0, 54)
+	local note = text(detail, current.Note, 12, noteY, 15, C.TextSecondary)
+	note.FontFace = Theme.Fonts.Body
+	note.Size = UDim2.new(1, -24, 0, 78)
 	note.TextWrapped = true
 	note.TextYAlignment = Enum.TextYAlignment.Top
 	note.TextTruncate = Enum.TextTruncate.None
 
 	for i, action in current.Actions do
 		local button = make("TextButton", detail, {
-			Position = UDim2.new((i - 1) % 2 * 0.5, 8, 1, -46 - math.floor((i - 1) / 2) * 42),
-			Size = UDim2.new(0.5, -12, 0, 36),
+			Position = UDim2.new((i - 1) % 2 * 0.5, 8, 1, -52 - math.floor((i - 1) / 2) * 50),
+			Size = UDim2.new(0.5, -12, 0, 44),
 			BackgroundColor3 = if i == 1 then C.SignalOrange else C.SurfaceAlt,
 			BackgroundTransparency = 0,
 			TextColor3 = if i == 1 then C.OrangeInk else C.TextPrimary,
-			Font = Theme.Fonts.Heavy,
-			TextSize = 12,
-			Text = string.format("[%s] %s", action.Key.Name, action.Label),
+			FontFace = Theme.Fonts.Heavy,
+			TextSize = 15,
+			Text = action.Label,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			AutoButtonColor = true,
 		})
+		make("UIPadding", button, { PaddingLeft = UDim.new(0, 40) })
+		local cap = Theme.CreateKeyCap(button, action.Key.Name, 20)
+		cap.AnchorPoint = Vector2.new(0, 0.5)
+		cap.Position = UDim2.new(0, -30, 0.5, 0)
 		button.Activated:Connect(action.Run)
 	end
 
@@ -277,7 +285,7 @@ function View.Armor(container: GuiObject, bag: any, slotId: any, remotes: any, h
 			Name = def.DisplayName,
 			Tag = "TIER " .. def.Tier,
 			Badge = if equipped then "EQUIPPED" elseif owned then "OWNED" else "LOCKED",
-			Stats = { { Label = "ARMOR %", Value = def.MitigationPct, Max = 40 }, { Label = "TIER", Value = def.Tier, Max = 3 } },
+			Stats = { { Label = "Blocks %", Value = def.MitigationPct, Max = 40 }, { Label = "Tier", Value = def.Tier, Max = 3 } },
 			Note = note,
 			Equipped = equipped,
 			Actions = actions,

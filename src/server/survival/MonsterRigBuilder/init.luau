@@ -430,7 +430,7 @@ local function applySpeciesTint(part: BasePart, partName: string, species: Monst
 		or string.find(partName, "LowerLeg") ~= nil
 		or partName == "Head"
 	local tint = if partName == "Head" and species.HeadTint then species.HeadTint elseif isArmor then species.ArmorTint else species.BodyTint
-	if not tint or partName == "OpticVisor" or partName == "Comp_AcidSac" or string.find(partName, "Tendon") then
+	if not tint or partName == "OpticVisor" or partName == "Comp_AcidSac" or string.find(partName, "Tendon") or (partName == "Comp_ReactorCore" and species.Id == "ArmoredBehemoth") then
 		return
 	end
 	local surface = part:FindFirstChildOfClass("SurfaceAppearance")

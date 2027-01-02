@@ -8,7 +8,7 @@ from scipy import ndimage
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.dont_write_bytecode = True
-import hound  # noqa: E402
+from species import NAME, cfg, model as hound  # noqa: E402
 
 work, outdir = map(Path, sys.argv[1:3])
 outdir.mkdir(parents=True, exist_ok=True)
@@ -25,6 +25,7 @@ sat = col.max(1) - col.min(1)
 
 METAL = dict(dark=.25, grey=.25, plate2=.25, bonegrey=.1, servoC=.3, servoY=.25, chrome=.8, cable=.05, black=.1)
 ROUGH = dict(muscle=.58, sac=.36, tendon=.55, dark=.6, grey=.66, plate2=.6, bone=.5, bonegrey=.6, cable=.6, black=.42, chrome=.34, cyan=.25, lampY=.25, servoC=.42, servoY=.45)
+METAL.update(cfg("METAL", {})); ROUGH.update(cfg("ROUGH", {}))
 metal = np.vectorize(lambda m: METAL.get(m, 0.0), otypes=[float])(mat)
 rough = np.vectorize(lambda m: ROUGH.get(m, .55), otypes=[float])(mat)
 hard = metal > .05
@@ -43,7 +44,12 @@ cy[mat == "cyan"] = np.maximum(cy, ramp(g, .55, .8))[mat == "cyan"]
 ring = (mat == "lampY") & np.array([p["name"] == "back_ring" for p in hound.PIECES])[piece]
 ye[ring] = 0
 glow = cy[:, None] * [.28, .88, .94] + ye[:, None] * [1.0, .68, .08]
-glow += ((mat == "sac") * ramp(lum, .45, .8) * .16)[:, None] * [1.0, .72, .08]
+if NAME == "RukoLurker":
+    glow += (mat == "lampG")[:, None] * [.35, 1.0, .45]
+    glow += ((mat == "sac") * ramp(lum, .35, .75) * .18)[:, None] * [.45, 1.0, .40]
+    glow += ((mat == "tendon") * ramp(np.minimum(g, b) - r, .15, .35) * ramp(lum, .3, .6) * .30)[:, None] * [.10, .95, 1.0]
+else:
+    glow += ((mat == "sac") * ramp(lum, .45, .8) * .16)[:, None] * [1.0, .72, .08]
 
 
 def img(v, fill=0.0):
@@ -77,7 +83,7 @@ def save(name, v, gray=False, normal=False):
         if normal:
             m /= np.linalg.norm(m, axis=-1, keepdims=True); m = m * .5 + .5
         m = (np.clip(m, 0, 1) * 255 + .5).astype("u1")[::-1]
-        cv2.imwrite(str(outdir / f"StalkerHound_{name}{'_2K' if o == 2048 else ''}.png"), m[..., 0] if gray else m[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 9])
+        cv2.imwrite(str(outdir / f"{NAME}_{name}{'_2K' if o == 2048 else ''}.png"), m[..., 0] if gray else m[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 9])
 
 
 save("Albedo", np.clip(col, 0, 1)); save("Normal", ts, normal=True); save("Emissive", np.clip(glow, 0, 1))

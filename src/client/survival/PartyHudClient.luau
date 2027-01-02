@@ -17,6 +17,7 @@ local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
 local OutlawMarker = require(UiFolder:WaitForChild("OutlawMarker"))
 local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
+local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
 
 export type PartyMemberInfo = PartyConfig.PartyMemberInfo
 export type PartyStateSnapshot = PartyConfig.PartyStateSnapshot
@@ -137,7 +138,7 @@ local function createAllyChevronGui(adornPart: BasePart, playerGui: Instance, di
 	card.AnchorPoint = Vector2.new(0.5, 0.5)
 	card.Position = UDim2.fromScale(0.5, 0.5)
 	card.Size = UDim2.fromOffset(178, 38)
-	card.BackgroundColor3 = Color3.fromRGB(8, 16, 26)
+	card.BackgroundColor3 = Color3.fromRGB(15, 16, 18)
 	card.BackgroundTransparency = 0.14
 	card.BorderSizePixel = 0
 	card.Parent = bill
@@ -147,7 +148,7 @@ local function createAllyChevronGui(adornPart: BasePart, playerGui: Instance, di
 	local avatarWrap = Instance.new("Frame")
 	avatarWrap.Position = UDim2.fromOffset(6, 5)
 	avatarWrap.Size = UDim2.fromOffset(28, 28)
-	avatarWrap.BackgroundColor3 = Color3.fromRGB(16, 26, 38)
+	avatarWrap.BackgroundColor3 = Color3.fromRGB(24, 25, 27)
 	avatarWrap.BorderSizePixel = 0
 	avatarWrap.Parent = card
 	local avCorner = Instance.new("UICorner")
@@ -179,8 +180,8 @@ local function createAllyChevronGui(adornPart: BasePart, playerGui: Instance, di
 	nameLbl.Position = UDim2.fromOffset(51, 4)
 	nameLbl.Size = UDim2.new(1, -56, 0, 16)
 	nameLbl.BackgroundTransparency = 1
-	nameLbl.Font = ShdUiTheme.Fonts.Heavy
-	nameLbl.TextSize = 12
+	nameLbl.FontFace = ShdUiTheme.Fonts.Heavy
+	nameLbl.TextSize = 13
 	nameLbl.TextXAlignment = Enum.TextXAlignment.Left
 	nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	nameLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -190,7 +191,7 @@ local function createAllyChevronGui(adornPart: BasePart, playerGui: Instance, di
 	local barTrack = Instance.new("Frame")
 	barTrack.Position = UDim2.fromOffset(40, 25)
 	barTrack.Size = UDim2.new(1, -48, 0, 5)
-	barTrack.BackgroundColor3 = Color3.fromRGB(20, 30, 42)
+	barTrack.BackgroundColor3 = Color3.fromRGB(28, 29, 31)
 	barTrack.BorderSizePixel = 0
 	barTrack.Parent = card
 
@@ -205,8 +206,8 @@ local function createAllyChevronGui(adornPart: BasePart, playerGui: Instance, di
 	stateLbl.Position = UDim2.new(1, -6, 0, 4)
 	stateLbl.Size = UDim2.fromOffset(88, 16)
 	stateLbl.BackgroundTransparency = 1
-	stateLbl.Font = ShdUiTheme.Fonts.Mono
-	stateLbl.TextSize = 10
+	stateLbl.FontFace = ShdUiTheme.Fonts.Mono
+	stateLbl.TextSize = 12
 	stateLbl.TextXAlignment = Enum.TextXAlignment.Right
 	stateLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
 	stateLbl.Text = ""
@@ -227,7 +228,7 @@ local function createAllyChevronGui(adornPart: BasePart, playerGui: Instance, di
 	farCircle.AnchorPoint = Vector2.new(0.5, 0)
 	farCircle.Position = UDim2.new(0.5, 0, 0, 0)
 	farCircle.Size = UDim2.fromOffset(38, 38)
-	farCircle.BackgroundColor3 = Color3.fromRGB(12, 20, 30)
+	farCircle.BackgroundColor3 = Color3.fromRGB(19, 20, 22)
 	farCircle.BorderSizePixel = 0
 	farCircle.Parent = farWrap
 	local fc = Instance.new("UICorner")
@@ -250,11 +251,11 @@ local function createAllyChevronGui(adornPart: BasePart, playerGui: Instance, di
 	farTrack.AnchorPoint = Vector2.new(0.5, 1)
 	farTrack.Position = UDim2.new(0.5, 0, 1, 0)
 	farTrack.Size = UDim2.fromOffset(40, 6)
-	farTrack.BackgroundColor3 = Color3.fromRGB(16, 24, 34)
+	farTrack.BackgroundColor3 = Color3.fromRGB(23, 24, 26)
 	farTrack.BorderSizePixel = 0
 	farTrack.Parent = farWrap
 	local ftc = Instance.new("UICorner")
-	ftc.CornerRadius = UDim.new(0, 3)
+	ftc.CornerRadius = UDim.new(0, 0)
 	ftc.Parent = farTrack
 
 	local farHpFill = Instance.new("Frame")
@@ -263,7 +264,7 @@ local function createAllyChevronGui(adornPart: BasePart, playerGui: Instance, di
 	farHpFill.BorderSizePixel = 0
 	farHpFill.Parent = farTrack
 	local fhc = Instance.new("UICorner")
-	fhc.CornerRadius = UDim.new(0, 3)
+	fhc.CornerRadius = UDim.new(0, 0)
 	fhc.Parent = farHpFill
 
 	return {
@@ -350,7 +351,7 @@ local function createOutlawBadge(adornPart: BasePart, playerGui: Instance): Outl
 	bountyLbl.BackgroundTransparency = 1
 	bountyLbl.Position = UDim2.fromOffset(0, 36)
 	bountyLbl.Size = UDim2.new(1, 0, 0, 18)
-	bountyLbl.Font = ShdUiTheme.Fonts.Bold
+	bountyLbl.FontFace = ShdUiTheme.Fonts.Bold
 	bountyLbl.TextSize = 15
 	bountyLbl.TextColor3 = ShdUiTheme.Colors.AmberWarning
 	bountyLbl.Parent = bill
@@ -408,26 +409,35 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 	-- =====================================================================
 	-- 1. SHD IN-SQUAD ROSTER PANEL (with Player Profile Photos + OFFLINE)
 	-- =====================================================================
-	local rosterW = if isMobile then 204 else 236
+	-- A phone shows portraits with a health bar under the minimap. Names are in the Squad tab and over their heads.
+	local PHONE_CHIP_W = 28
+	local PHONE_CHIP_GAP = 2
+	local rosterW = 236
 	local rosterPanel = Instance.new("Frame")
 	rosterPanel.Name = "ShdSquadRosterPanel"
 	rosterPanel.AnchorPoint = Vector2.new(0, 0)
-	rosterPanel.Position = UDim2.fromOffset(if isMobile then 10 else 16, safeTopY + (if isMobile then 64 else 88))
+	rosterPanel.Position = UDim2.fromOffset(16, safeTopY + 88)
 	rosterPanel.Size = UDim2.fromOffset(rosterW, 34)
-	rosterPanel.BackgroundColor3 = Color3.fromRGB(8, 14, 22)
+	rosterPanel.BackgroundColor3 = Color3.fromRGB(13, 14, 16)
 	rosterPanel.BackgroundTransparency = 0.08
 	rosterPanel.BorderSizePixel = 0
 	rosterPanel.Visible = false
 	rosterPanel.Parent = screenGui
-	ShdUiTheme.AddStroke(rosterPanel, SQUAD_CYAN, 1.3, 0.22)
-	ShdUiTheme.AddLeftAccent(rosterPanel, SQUAD_CYAN, 3)
+	if isMobile then
+		rosterPanel.BackgroundTransparency = 1
+		MobileHudLayout.PlaceUnderMinimap(rosterPanel, 18)
+	else
+		ShdUiTheme.AddStroke(rosterPanel, SQUAD_CYAN, 1.3, 0.22)
+		ShdUiTheme.AddLeftAccent(rosterPanel, SQUAD_CYAN, 3)
+	end
 
 	local rosterHeader = Instance.new("Frame")
 	rosterHeader.Position = UDim2.fromOffset(0, 0)
 	rosterHeader.Size = UDim2.new(1, 0, 0, 26)
-	rosterHeader.BackgroundColor3 = Color3.fromRGB(12, 22, 34)
+	rosterHeader.BackgroundColor3 = Color3.fromRGB(20, 21, 23)
 	rosterHeader.BackgroundTransparency = 0.25
 	rosterHeader.BorderSizePixel = 0
+	rosterHeader.Visible = not isMobile
 	rosterHeader.Parent = rosterPanel
 
 	local squadDot = Instance.new("Frame")
@@ -443,8 +453,8 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 	rosterTitleLbl.Position = UDim2.fromOffset(24, 0)
 	rosterTitleLbl.Size = UDim2.new(1, -74, 1, 0)
 	rosterTitleLbl.BackgroundTransparency = 1
-	rosterTitleLbl.Font = ShdUiTheme.Fonts.Mono
-	rosterTitleLbl.TextSize = 11
+	rosterTitleLbl.FontFace = ShdUiTheme.Fonts.Mono
+	rosterTitleLbl.TextSize = 12
 	rosterTitleLbl.TextXAlignment = Enum.TextXAlignment.Left
 	rosterTitleLbl.TextColor3 = SQUAD_CYAN
 	rosterTitleLbl.Text = "IN SQUAD"
@@ -455,16 +465,16 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 	rosterCountLbl.Position = UDim2.new(1, -8, 0, 0)
 	rosterCountLbl.Size = UDim2.fromOffset(56, 26)
 	rosterCountLbl.BackgroundTransparency = 1
-	rosterCountLbl.Font = ShdUiTheme.Fonts.Mono
-	rosterCountLbl.TextSize = 11
+	rosterCountLbl.FontFace = ShdUiTheme.Fonts.Mono
+	rosterCountLbl.TextSize = 12
 	rosterCountLbl.TextXAlignment = Enum.TextXAlignment.Right
 	rosterCountLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 	rosterCountLbl.Text = "0/4"
 	rosterCountLbl.Parent = rosterHeader
 
 	local rosterList = Instance.new("Frame")
-	rosterList.Position = UDim2.fromOffset(8, 30)
-	rosterList.Size = UDim2.new(1, -16, 0, 0)
+	rosterList.Position = if isMobile then UDim2.fromOffset(0, 0) else UDim2.fromOffset(8, 30)
+	rosterList.Size = UDim2.new(1, if isMobile then 0 else -16, 0, 0)
 	rosterList.BackgroundTransparency = 1
 	rosterList.Parent = rosterPanel
 
@@ -475,7 +485,7 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 		row.Name = "SquadRow_" .. tostring(i)
 		row.Position = UDim2.fromOffset(0, (i - 1) * (rowH + rowGap))
 		row.Size = UDim2.new(1, 0, 0, rowH)
-		row.BackgroundColor3 = Color3.fromRGB(12, 19, 28)
+		row.BackgroundColor3 = Color3.fromRGB(18, 19, 21)
 		row.BackgroundTransparency = 0.22
 		row.BorderSizePixel = 0
 		row.Visible = false
@@ -485,7 +495,7 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 		local avFrame = Instance.new("Frame")
 		avFrame.Position = UDim2.fromOffset(6, 5)
 		avFrame.Size = UDim2.fromOffset(30, 30)
-		avFrame.BackgroundColor3 = Color3.fromRGB(18, 28, 40)
+		avFrame.BackgroundColor3 = Color3.fromRGB(26, 27, 29)
 		avFrame.BorderSizePixel = 0
 		avFrame.Parent = row
 		local avCorner = Instance.new("UICorner")
@@ -507,8 +517,8 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 		nameLbl.Position = UDim2.fromOffset(42, 4)
 		nameLbl.Size = UDim2.new(1, -92, 0, 17)
 		nameLbl.BackgroundTransparency = 1
-		nameLbl.Font = ShdUiTheme.Fonts.Heavy
-		nameLbl.TextSize = 13
+		nameLbl.FontFace = ShdUiTheme.Fonts.Heavy
+		nameLbl.TextSize = 14
 		nameLbl.TextXAlignment = Enum.TextXAlignment.Left
 		nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 		nameLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -520,8 +530,8 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 		tagLbl.Position = UDim2.new(1, -6, 0, 5)
 		tagLbl.Size = UDim2.fromOffset(42, 15)
 		tagLbl.BackgroundTransparency = 1
-		tagLbl.Font = ShdUiTheme.Fonts.Mono
-		tagLbl.TextSize = 10
+		tagLbl.FontFace = ShdUiTheme.Fonts.Mono
+		tagLbl.TextSize = 12
 		tagLbl.TextXAlignment = Enum.TextXAlignment.Right
 		tagLbl.TextColor3 = SQUAD_CYAN
 		tagLbl.Text = ""
@@ -530,7 +540,7 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 		local hpTrack = Instance.new("Frame")
 		hpTrack.Position = UDim2.fromOffset(42, 26)
 		hpTrack.Size = UDim2.new(1, -50, 0, 5)
-		hpTrack.BackgroundColor3 = Color3.fromRGB(20, 30, 42)
+		hpTrack.BackgroundColor3 = Color3.fromRGB(28, 29, 31)
 		hpTrack.BorderSizePixel = 0
 		hpTrack.Parent = row
 
@@ -544,13 +554,28 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 		offlineLbl.Position = UDim2.fromOffset(42, 21)
 		offlineLbl.Size = UDim2.new(1, -50, 0, 14)
 		offlineLbl.BackgroundTransparency = 1
-		offlineLbl.Font = ShdUiTheme.Fonts.Mono
-		offlineLbl.TextSize = 10
+		offlineLbl.FontFace = ShdUiTheme.Fonts.Mono
+		offlineLbl.TextSize = 12
 		offlineLbl.TextXAlignment = Enum.TextXAlignment.Left
 		offlineLbl.TextColor3 = OFFLINE_GRAY
 		offlineLbl.Text = "OFFLINE - SAVED IN SQUAD"
 		offlineLbl.Visible = false
 		offlineLbl.Parent = row
+
+		if isMobile then
+			row.Position = UDim2.fromOffset((i - 1) * (PHONE_CHIP_W + PHONE_CHIP_GAP), 0)
+			row.Size = UDim2.fromOffset(PHONE_CHIP_W, 36)
+			avFrame.Position = UDim2.fromOffset(2, 2)
+			avFrame.Size = UDim2.fromOffset(24, 24)
+			hpTrack.Position = UDim2.fromOffset(2, 29)
+			hpTrack.Size = UDim2.new(1, -4, 0, 5)
+			nameLbl.Visible = false
+			tagLbl.Visible = false
+			offlineLbl.Position = UDim2.fromOffset(0, 24)
+			offlineLbl.Size = UDim2.new(1, 0, 0, 12)
+			offlineLbl.TextXAlignment = Enum.TextXAlignment.Center
+			offlineLbl.Text = "Off"
+		end
 
 		table.insert(rosterRows, {
 			Row = row,
@@ -570,9 +595,9 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 	local banner = Instance.new("Frame")
 	banner.Name = "IncomingPartyInviteBanner"
 	banner.AnchorPoint = Vector2.new(1, 0)
-	banner.Position = UDim2.new(1, -14, 0, safeTopY + 104)
+	banner.Position = UDim2.new(1, -14, 0, safeTopY + 230)
 	banner.Size = UDim2.fromOffset(252, 96)
-	banner.BackgroundColor3 = Color3.fromRGB(8, 14, 22)
+	banner.BackgroundColor3 = Color3.fromRGB(13, 14, 16)
 	banner.BackgroundTransparency = 0.04
 	banner.BorderSizePixel = 0
 	banner.Visible = false
@@ -580,22 +605,28 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 	ShdUiTheme.AddStroke(banner, SQUAD_CYAN, 1.4, 0.14)
 	ShdUiTheme.AddLeftAccent(banner, SQUAD_CYAN, 3)
 
+	if isMobile then
+		banner.Size = UDim2.fromOffset(252, 78)
+		MobileHudLayout.PlaceBanner(banner, MobileHudLayout.BannerRow2, 252)
+	end
+
 	local invTitle = Instance.new("TextLabel")
 	invTitle.Position = UDim2.fromOffset(12, 6)
 	invTitle.Size = UDim2.new(1, -20, 0, 18)
 	invTitle.BackgroundTransparency = 1
-	invTitle.Font = ShdUiTheme.Fonts.Mono
-	invTitle.TextSize = 12
+	invTitle.FontFace = ShdUiTheme.Fonts.Mono
+	invTitle.TextSize = 13
 	invTitle.TextXAlignment = Enum.TextXAlignment.Left
 	invTitle.TextColor3 = SQUAD_CYAN
 	invTitle.Text = "SQUAD INVITE"
+	invTitle.Visible = not isMobile
 	invTitle.Parent = banner
 
 	local invFromLbl = Instance.new("TextLabel")
-	invFromLbl.Position = UDim2.fromOffset(12, 24)
+	invFromLbl.Position = UDim2.fromOffset(12, if isMobile then 6 else 24)
 	invFromLbl.Size = UDim2.new(1, -20, 0, 18)
 	invFromLbl.BackgroundTransparency = 1
-	invFromLbl.Font = ShdUiTheme.Fonts.Heavy
+	invFromLbl.FontFace = ShdUiTheme.Fonts.Heavy
 	invFromLbl.TextSize = 14
 	invFromLbl.TextXAlignment = Enum.TextXAlignment.Left
 	invFromLbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -605,25 +636,25 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 
 	local acceptBtn = Instance.new("TextButton")
 	acceptBtn.Name = "AcceptPartyInviteBtn"
-	acceptBtn.Position = UDim2.fromOffset(10, 46)
-	acceptBtn.Size = UDim2.fromOffset(112, 44)
+	acceptBtn.Position = UDim2.new(0, 10, 1, -50)
+	acceptBtn.Size = UDim2.new(0.5, -14, 0, 44)
 	acceptBtn.BackgroundColor3 = ShdUiTheme.Colors.SafeEmerald
 	acceptBtn.BorderSizePixel = 0
-	acceptBtn.Font = ShdUiTheme.Fonts.Heavy
-	acceptBtn.TextSize = 13
-	acceptBtn.TextColor3 = Color3.fromRGB(6, 14, 18)
+	acceptBtn.FontFace = ShdUiTheme.Fonts.Heavy
+	acceptBtn.TextSize = 14
+	acceptBtn.TextColor3 = Color3.fromRGB(12, 13, 15)
 	acceptBtn.Text = "ACCEPT"
 	acceptBtn.AutoButtonColor = true
 	acceptBtn.Parent = banner
 
 	local declineBtn = Instance.new("TextButton")
 	declineBtn.Name = "DeclinePartyInviteBtn"
-	declineBtn.Position = UDim2.fromOffset(130, 46)
-	declineBtn.Size = UDim2.fromOffset(112, 44)
+	declineBtn.Position = UDim2.new(0.5, 4, 1, -50)
+	declineBtn.Size = UDim2.new(0.5, -14, 0, 44)
 	declineBtn.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 	declineBtn.BorderSizePixel = 0
-	declineBtn.Font = ShdUiTheme.Fonts.Heavy
-	declineBtn.TextSize = 13
+	declineBtn.FontFace = ShdUiTheme.Fonts.Heavy
+	declineBtn.TextSize = 14
 	declineBtn.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	declineBtn.Text = "DECLINE"
 	declineBtn.AutoButtonColor = true
@@ -636,9 +667,9 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 	local rejoinBanner = Instance.new("Frame")
 	rejoinBanner.Name = "RejoinSquadBanner"
 	rejoinBanner.AnchorPoint = Vector2.new(1, 0)
-	rejoinBanner.Position = UDim2.new(1, -14, 0, safeTopY + 208)
+	rejoinBanner.Position = UDim2.new(1, -14, 0, safeTopY + 334)
 	rejoinBanner.Size = UDim2.fromOffset(252, 96)
-	rejoinBanner.BackgroundColor3 = Color3.fromRGB(8, 14, 22)
+	rejoinBanner.BackgroundColor3 = Color3.fromRGB(13, 14, 16)
 	rejoinBanner.BackgroundTransparency = 0.04
 	rejoinBanner.BorderSizePixel = 0
 	rejoinBanner.Visible = false
@@ -646,23 +677,29 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 	ShdUiTheme.AddStroke(rejoinBanner, ShdUiTheme.Colors.SignalOrange, 1.4, 0.14)
 	ShdUiTheme.AddLeftAccent(rejoinBanner, ShdUiTheme.Colors.SignalOrange, 3)
 
+	if isMobile then
+		rejoinBanner.Size = UDim2.fromOffset(252, 78)
+		MobileHudLayout.PlaceBanner(rejoinBanner, MobileHudLayout.BannerRow2, 252)
+	end
+
 	local rejoinTitle = Instance.new("TextLabel")
 	rejoinTitle.Position = UDim2.fromOffset(12, 6)
 	rejoinTitle.Size = UDim2.new(1, -20, 0, 18)
 	rejoinTitle.BackgroundTransparency = 1
-	rejoinTitle.Font = ShdUiTheme.Fonts.Mono
-	rejoinTitle.TextSize = 12
+	rejoinTitle.FontFace = ShdUiTheme.Fonts.Mono
+	rejoinTitle.TextSize = 13
 	rejoinTitle.TextXAlignment = Enum.TextXAlignment.Left
 	rejoinTitle.TextColor3 = ShdUiTheme.Colors.SignalOrange
-	rejoinTitle.Text = "ACTIVE SQUAD DETECTED"
+	rejoinTitle.Text = "YOUR SQUAD IS STILL PLAYING"
+	rejoinTitle.Visible = not isMobile
 	rejoinTitle.Parent = rejoinBanner
 
 	local rejoinSubLbl = Instance.new("TextLabel")
-	rejoinSubLbl.Position = UDim2.fromOffset(12, 24)
+	rejoinSubLbl.Position = UDim2.fromOffset(12, if isMobile then 6 else 24)
 	rejoinSubLbl.Size = UDim2.new(1, -20, 0, 18)
 	rejoinSubLbl.BackgroundTransparency = 1
-	rejoinSubLbl.Font = ShdUiTheme.Fonts.Heavy
-	rejoinSubLbl.TextSize = 13
+	rejoinSubLbl.FontFace = ShdUiTheme.Fonts.Heavy
+	rejoinSubLbl.TextSize = 14
 	rejoinSubLbl.TextXAlignment = Enum.TextXAlignment.Left
 	rejoinSubLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	rejoinSubLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -671,35 +708,48 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 
 	local rejoinBtn = Instance.new("TextButton")
 	rejoinBtn.Name = "RejoinSquadBtn"
-	rejoinBtn.Position = UDim2.fromOffset(10, 46)
-	rejoinBtn.Size = UDim2.fromOffset(112, 44)
+	rejoinBtn.Position = UDim2.new(0, 10, 1, -50)
+	rejoinBtn.Size = UDim2.new(0.5, -14, 0, 44)
 	rejoinBtn.BackgroundColor3 = ShdUiTheme.Colors.SafeEmerald
 	rejoinBtn.BorderSizePixel = 0
-	rejoinBtn.Font = ShdUiTheme.Fonts.Heavy
-	rejoinBtn.TextSize = 13
-	rejoinBtn.TextColor3 = Color3.fromRGB(6, 14, 18)
+	rejoinBtn.FontFace = ShdUiTheme.Fonts.Heavy
+	rejoinBtn.TextSize = 14
+	rejoinBtn.TextColor3 = Color3.fromRGB(12, 13, 15)
 	rejoinBtn.Text = "REJOIN"
 	rejoinBtn.AutoButtonColor = true
 	rejoinBtn.Parent = rejoinBanner
 
 	local dismissRejoinBtn = Instance.new("TextButton")
 	dismissRejoinBtn.Name = "DismissRejoinBtn"
-	dismissRejoinBtn.Position = UDim2.fromOffset(130, 46)
-	dismissRejoinBtn.Size = UDim2.fromOffset(112, 44)
+	dismissRejoinBtn.Position = UDim2.new(0.5, 4, 1, -50)
+	dismissRejoinBtn.Size = UDim2.new(0.5, -14, 0, 44)
 	dismissRejoinBtn.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 	dismissRejoinBtn.BorderSizePixel = 0
-	dismissRejoinBtn.Font = ShdUiTheme.Fonts.Heavy
-	dismissRejoinBtn.TextSize = 13
+	dismissRejoinBtn.FontFace = ShdUiTheme.Fonts.Heavy
+	dismissRejoinBtn.TextSize = 14
 	dismissRejoinBtn.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	dismissRejoinBtn.Text = "DISMISS"
 	dismissRejoinBtn.AutoButtonColor = true
 	dismissRejoinBtn.Parent = rejoinBanner
 	ShdUiTheme.AddStroke(dismissRejoinBtn, ShdUiTheme.Colors.HairlineBright, 1, 0.35)
 
+	-- Phone only: top row when it is free, one row lower under a boss bar, never over the guard pads
+	local function placePhoneBanner(target: Frame)
+		if not isMobile then
+			return
+		end
+		local row = if localPlayer:GetAttribute("ShdBossBarVisible") == true then MobileHudLayout.BannerRow2 else 0
+		target.Position = UDim2.fromOffset(target.Position.X.Offset, MobileHudLayout.GetTop() + row)
+		if localPlayer:GetAttribute("ShdDuelHudActive") == true then
+			target.Visible = false
+		end
+		localPlayer:SetAttribute("ShdSquadBannerVisible", banner.Visible or rejoinBanner.Visible)
+	end
+
 	local function refreshInviteBanner()
 		if activeInvite and os.clock() < inviteExpiresClock then
 			invFromLbl.Text = string.format(
-				"%s (%d/%d)",
+				if isMobile then "Invite from %s (%d/%d)" else "%s (%d/%d)",
 				activeInvite.InviterDisplayName,
 				activeInvite.MemberCount,
 				PartyConfig.MaxMembers
@@ -709,6 +759,7 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 			activeInvite = nil
 			banner.Visible = false
 		end
+		placePhoneBanner(banner)
 	end
 
 	local function refreshRejoinBanner()
@@ -719,15 +770,26 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 				activeRejoinOffer.OnlineCount,
 				activeRejoinOffer.TotalCount
 			)
-			rejoinBanner.Visible = localPlayer:GetAttribute("ShdTerminalOpen") ~= true
+			rejoinBanner.Visible = localPlayer:GetAttribute("ShdTerminalOpen") ~= true and not (isMobile and banner.Visible)
 		else
 			rejoinBanner.Visible = false
 		end
+		placePhoneBanner(rejoinBanner)
 	end
 
 	local function refreshSquadRoster()
 		local terminalOpen = localPlayer:GetAttribute("ShdTerminalOpen") == true
 		local members = currentSnapshot.Members
+		if isMobile then
+			-- Own health is in the dock already, so the three portraits fit under the minimap
+			local mates = {}
+			for _, m in members do
+				if m.UserId ~= localPlayer.UserId then
+					table.insert(mates, m)
+				end
+			end
+			members = mates
+		end
 		if terminalOpen or currentSnapshot.PartyId == "" or #members == 0 then
 			rosterPanel.Visible = false
 			return
@@ -743,7 +805,9 @@ function PartyHudClient.new(remotesFolder: Instance): PartyHudClient
 		rosterCountLbl.Text = string.format("%d/%d ON", onlineCount, #members)
 
 		local count = math.min(#members, #rosterRows)
-		rosterPanel.Size = UDim2.fromOffset(rosterW, 34 + count * rowH + math.max(0, count - 1) * rowGap + 6)
+		rosterPanel.Size = if isMobile
+			then UDim2.fromOffset(count * (PHONE_CHIP_W + PHONE_CHIP_GAP), 36)
+			else UDim2.fromOffset(rosterW, 34 + count * rowH + math.max(0, count - 1) * rowGap + 6)
 		rosterList.Size = UDim2.new(1, -16, 0, count * rowH + math.max(0, count - 1) * rowGap)
 		rosterPanel.Visible = true
 

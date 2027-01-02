@@ -79,7 +79,6 @@ Config.weapons = {
 		slamLiftVel = 24.0,
 		slamImpulse = 48.0,
 		slamDamage = 36,
-		slamCraterWedges = 10,
 		slamDebrisCount = 16,
 		combos = {
 			{
@@ -146,7 +145,6 @@ Config.weapons = {
 		slamLiftVel = 26.0,
 		slamImpulse = 66.0,
 		slamDamage = 48,
-		slamCraterWedges = 12,
 		slamDebrisCount = 22,
 		combos = {
 			{
@@ -210,7 +208,6 @@ Config.weapons = {
 		slamLiftVel = 28.0,
 		slamImpulse = 44.0,
 		slamDamage = 34,
-		slamCraterWedges = 11,
 		slamDebrisCount = 14,
 		combos = {
 			{
@@ -274,7 +271,6 @@ Config.weapons = {
 		slamLiftVel = 30.0,
 		slamImpulse = 40.0,
 		slamDamage = 32,
-		slamCraterWedges = 9,
 		slamDebrisCount = 12,
 		isDualWield = true,
 		combos = {

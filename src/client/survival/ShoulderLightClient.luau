@@ -18,7 +18,9 @@ local DevAccessConfig = require(SurvivalShared:WaitForChild("DevAccessConfig"))
 local SwordAudioClient = require(script.Parent:WaitForChild("SwordAudioClient"))
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
+local ShdIcons = require(UiFolder:WaitForChild("ShdIcons"))
 local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
+local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
 
 type RigLightState = {
 	Char: Model,
@@ -50,7 +52,10 @@ local actionRemote: RemoteEvent? = nil
 local syncRemote: RemoteEvent? = nil
 
 local mobileBtn: TextButton? = nil
+local mobileBtnIcon: Frame? = nil
+local mobileBtnLbl: TextLabel? = nil
 local alertBanner: TextLabel? = nil
+local alertAccent: Frame? = nil
 
 local rigStates: { [Model]: RigLightState } = {}
 local lastSentDir: Vector3? = nil
@@ -91,7 +96,14 @@ local function showBanner(text: string, bgColor: Color3)
 		return
 	end
 	alertBanner.Text = text
-	alertBanner.BackgroundColor3 = bgColor
+	if alertAccent then
+		alertAccent.BackgroundColor3 = bgColor
+	end
+	if not UiPlatform.IsMobileLayout() then
+		-- A boss bar owns the top centre, so the alert drops below it and its timer
+		local bossUp = Players.LocalPlayer:GetAttribute("ShdBossBarVisible") == true
+		alertBanner.Position = UDim2.new(0.5, 0, 0, ShdUiTheme.GetSafeTopInsetY() + (if bossUp then 192 else 8))
+	end
 	alertBanner.Visible = true
 	task.delay(5.0, function()
 		if alertBanner and alertBanner.Text == text then
@@ -106,9 +118,14 @@ local function refreshMobileButton()
 	end
 	local lp = Players.LocalPlayer
 	local lightOn = if lp then lp:GetAttribute(DayNightConfig.Attributes.FlashlightOn) == true else false
-	mobileBtn.Text = if lightOn then "FL ON" else "FL"
-	mobileBtn.BackgroundColor3 = if lightOn then Color3.fromRGB(196, 138, 42) else Color3.fromRGB(28, 32, 40)
-	mobileBtn.TextColor3 = if lightOn then Color3.fromRGB(18, 20, 24) else Color3.fromRGB(232, 236, 242)
+	local ink = if lightOn then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextPrimary
+	mobileBtn.BackgroundColor3 = if lightOn then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.Obsidian
+	mobileBtn.BackgroundTransparency = if lightOn then 0.05 else 0.34
+	if mobileBtnIcon and mobileBtnLbl then
+		ShdIcons.SetColor(mobileBtnIcon, ink)
+		mobileBtnLbl.TextColor3 = ink
+		mobileBtnLbl.Text = if lightOn then "ON" else "LIGHT"
+	end
 end
 
 local function cleanupRigState(char: Model)
@@ -391,22 +408,26 @@ local function buildMinimalAlertsAndMobileToggle()
 	gui.DisplayOrder = 18
 	gui.Parent = playerGui
 
+	gui.IgnoreGuiInset = true
 	local banner = Instance.new("TextLabel")
 	banner.Name = "PhaseAlertBanner"
 	banner.AnchorPoint = Vector2.new(0.5, 0)
-	banner.Position = UDim2.new(0.5, 0, 0, 74)
+	banner.Position = UDim2.new(0.5, 0, 0, ShdUiTheme.GetSafeTopInsetY() + 8)
 	banner.Size = UDim2.fromOffset(480, 44)
-	banner.BackgroundColor3 = Color3.fromRGB(142, 62, 28)
-	banner.BackgroundTransparency = 0.08
-	banner.Font = Enum.Font.BuilderSansBold
+	banner.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
+	banner.BackgroundTransparency = 0.12
+	banner.BorderSizePixel = 0
+	banner.FontFace = ShdUiTheme.Fonts.Bold
 	banner.TextSize = 16
-	banner.TextColor3 = Color3.fromRGB(255, 244, 224)
+	banner.TextWrapped = true
+	banner.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	banner.Visible = false
 	banner.Parent = gui
-
-	local bCorner = Instance.new("UICorner")
-	bCorner.CornerRadius = UDim.new(0, 8)
-	bCorner.Parent = banner
+	alertAccent = ShdUiTheme.AddLeftAccent(banner, ShdUiTheme.Colors.SignalOrange, 4)
+	if UiPlatform.IsMobileLayout() then
+		banner.TextSize = 14
+		MobileHudLayout.PlaceBanner(banner, MobileHudLayout.BannerRow2, 340)
+	end
 	alertBanner = banner
 
 	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
@@ -423,15 +444,14 @@ local function buildMinimalAlertsAndMobileToggle()
 		end
 		player:GetAttributeChangedSignal("ShdTerminalOpen"):Connect(syncHidden)
 		syncHidden()
-		MobileHudLayout.PlaceTopRight(btn, "Flashlight", ShdUiTheme.GetSafeTopInsetY())
-		btn.Font = Enum.Font.BuilderSansBold
-		btn.TextSize = 11
-		btn.Text = "FL"
+		MobileHudLayout.PlaceTopRight(btn, "Flashlight")
+		btn.BorderSizePixel = 0
 		btn.AutoButtonColor = true
 		btn.Parent = buttonGui
+		mobileBtnIcon, mobileBtnLbl = ShdIcons.Decorate(btn, "Torch", "LIGHT", ShdUiTheme.Colors.TextPrimary)
 
 		local c = Instance.new("UICorner")
-		c.CornerRadius = UDim.new(0, 8)
+		c.CornerRadius = UDim.new(0, 0)
 		c.Parent = btn
 		mobileBtn = btn
 
@@ -444,18 +464,13 @@ local function buildMinimalAlertsAndMobileToggle()
 		if DevAccessConfig.IsAuthorizedUserId(player.UserId) then
 			local devButton = Instance.new("TextButton")
 			devButton.Name = "MobileDevToolsBtn"
-			MobileHudLayout.PlaceTopRight(devButton, "DevTools", ShdUiTheme.GetSafeTopInsetY())
+			MobileHudLayout.PlaceTopRight(devButton, "DevTools")
 			devButton.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
-			devButton.BackgroundTransparency = 0.14
+			devButton.BackgroundTransparency = 0.34
 			devButton.BorderSizePixel = 0
 			devButton.AutoButtonColor = true
-			devButton.Font = ShdUiTheme.Fonts.Heavy
-			devButton.TextSize = 12
-			devButton.TextColor3 = ShdUiTheme.Colors.SignalOrange
-			devButton.Text = "DEV"
 			devButton.Parent = buttonGui
-			ShdUiTheme.AddCorner(devButton, 6)
-			ShdUiTheme.AddStroke(devButton, ShdUiTheme.Colors.SignalOrange, 1.1, 0.25)
+			ShdIcons.Decorate(devButton, "Dev", "DEV", ShdUiTheme.Colors.TextPrimary)
 			devButton.Activated:Connect(function()
 				player:SetAttribute("ShdFloatingDevConsoleToggle", os.clock())
 			end)
@@ -508,13 +523,13 @@ function ShoulderLightClient.Start()
 		local payload = rawPayload :: { [string]: any }
 		if payload.EventKind == "DuskSiren" then
 			playSirenTone(true)
-			showBanner("WATCHTOWER SIREN: Dusk in 2 minutes. Return to shelter or ready shoulder light.", Color3.fromRGB(154, 74, 24))
+			showBanner("Night falls in 2 minutes. Go to the shelter or switch on your light.", Color3.fromRGB(154, 74, 24))
 		elseif payload.EventKind == "NightFall" then
 			playSirenTone(true)
-			showBanner("NIGHTFALL: Alpha Hounds hunting. Kill bonus active (1.35x Gold).", Color3.fromRGB(118, 28, 36))
+			showBanner("Night. Alpha hounds are hunting. Kills pay 35% more gold.", Color3.fromRGB(118, 28, 36))
 		elseif payload.EventKind == "Dawn" then
 			playSirenTone(false)
-			showBanner("DAWN BREAKS: Daylight visibility restored.", Color3.fromRGB(46, 86, 114))
+			showBanner("Morning. You can see clearly again.", Color3.fromRGB(46, 86, 114))
 		end
 	end)
 

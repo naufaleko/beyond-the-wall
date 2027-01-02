@@ -180,7 +180,7 @@ local function setSpecialTrails(model: Model?, enabled: boolean)
 	end
 end
 
-local function spawnSpecialGroundSlamFx(attacker: Model, root: BasePart, wid: string, wCfg: any, scale: number)
+local function spawnSpecialGroundSlamFx(attacker: Model, root: BasePart, wCfg: any, scale: number)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local excl: { Instance } = { attacker }
@@ -198,9 +198,6 @@ local function spawnSpecialGroundSlamFx(attacker: Model, root: BasePart, wid: st
 	local mat = if hit then hit.Material else Enum.Material.Concrete
 	local col = if hit and hit.Instance:IsA("BasePart") then hit.Instance.Color else Color3.fromRGB(130, 130, 128)
 	WeaponsVFX.spawnGroundSlam(pos, norm, mat, col, wCfg, scale, if hit then hit.Instance else nil)
-	if wid == "Warhammer" then
-		WeaponsVFX.lavaCracks(pos, norm, (wCfg.slamRadius or 19) * scale * 0.8, wCfg)
-	end
 	WeaponsVFX.spawnElementBurst(pos + Vector3.new(0, 0.6, 0), wCfg, 1.8 * math.clamp(scale, 0.6, 1.6))
 	WeaponsAudio.playSlam(pos, scale)
 end
@@ -1096,7 +1093,7 @@ function DuelClient.new(remotes: SurvivalRemoteBundle, options: DuelClientOption
 										if destroyed or not attacker.Parent or activeSwingSeqByAttacker[attacker] ~= nextSeq then
 											return
 										end
-										spawnSpecialGroundSlamFx(attacker, liveRoot, wid, wCfg, spec.groundSlamScale)
+										spawnSpecialGroundSlamFx(attacker, liveRoot, wCfg, spec.groundSlamScale)
 									end)
 								end
 							else

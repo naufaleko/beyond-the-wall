@@ -66,7 +66,7 @@ function WeaponHUD.new(character)
 	nameLbl.Size = UDim2.fromOffset(230, 22)
 	nameLbl.Position = UDim2.fromOffset(18, 9)
 	nameLbl.BackgroundTransparency = 1
-	nameLbl.Font = ShdUiTheme.Fonts.Heavy
+	nameLbl.FontFace = ShdUiTheme.Fonts.Heavy
 	nameLbl.TextSize = 16
 	nameLbl.TextXAlignment = Enum.TextXAlignment.Left
 	nameLbl.TextColor3 = C.TextPrimary
@@ -79,8 +79,8 @@ function WeaponHUD.new(character)
 	subLbl.Size = UDim2.fromOffset(240, 16)
 	subLbl.Position = UDim2.fromOffset(18, 30)
 	subLbl.BackgroundTransparency = 1
-	subLbl.Font = ShdUiTheme.Fonts.Mono
-	subLbl.TextSize = 12
+	subLbl.FontFace = ShdUiTheme.Fonts.Mono
+	subLbl.TextSize = 13
 	subLbl.TextXAlignment = Enum.TextXAlignment.Left
 	subLbl.TextColor3 = C.TextMuted
 	subLbl.Text = 'GREATSWORD - SOLAR'
@@ -124,8 +124,8 @@ function WeaponHUD.new(character)
 	hintLbl.Size = UDim2.new(1, -30, 0, 16)
 	hintLbl.Position = UDim2.new(0, 18, 1, -19)
 	hintLbl.BackgroundTransparency = 1
-	hintLbl.Font = ShdUiTheme.Fonts.Mono
-	hintLbl.TextSize = 12
+	hintLbl.FontFace = ShdUiTheme.Fonts.Mono
+	hintLbl.TextSize = 13
 	hintLbl.TextXAlignment = Enum.TextXAlignment.Left
 	hintLbl.TextColor3 = C.TextSecondary
 	hintLbl.Text = promptLabels()

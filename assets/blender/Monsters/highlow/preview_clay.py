@@ -8,13 +8,13 @@ from mathutils import Euler
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.dont_write_bytecode = True
-import hound  # noqa: E402
+from species import NAME, cfg, model as hound  # noqa: E402
 
 args = sys.argv[sys.argv.index("--") + 1:]
 work, kind, png = args[:3]
 COL = dict(muscle=(.42, .05, .04), dark=(.07, .08, .10), grey=(.22, .24, .27), plate2=(.13, .15, .19), black=(.015, .015, .02), bone=(.75, .66, .48),
            bonegrey=(.45, .42, .36), flesh=(.55, .2, .17), cable=(.03, .03, .035), chrome=(.6, .62, .66), cyan=(.02, .75, .85), lampY=(1, .6, .02),
-           servoC=(.02, .55, .65), servoY=(.85, .5, .03), sac=(.75, .62, .03), tendon=(.72, .55, .1))
+           servoC=(.02, .55, .65), servoY=(.85, .5, .03), sac=(.75, .62, .03), tendon=(.72, .55, .1)) | cfg("CLAY", {})
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 d = np.load(Path(work) / "stage1.npz")

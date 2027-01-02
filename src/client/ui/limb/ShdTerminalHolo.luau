@@ -8,7 +8,7 @@ local ShdHoloPlane3D = require(script.Parent.Parent:WaitForChild("ShdHoloPlane3D
 
 local BIND = "ShdTerminalHoloFollow"
 local DISTANCE = 6
-local CANVAS_HEIGHT = 660
+local CANVAS_HEIGHT = 630
 -- Screen area the panel covers; avatar owns left third (TOP=0.105 keeps tilted top-right unclipped)
 local LEFT, RIGHT, TOP, BOTTOM = 0.34, 0.96, 0.105, 0.95
 
@@ -21,6 +21,7 @@ function ShdTerminalHolo.Attach(vigRoot: Frame, rail: Frame?, workspaceFrame: Fr
 		BaseSizeStuds = Vector2.new(5.6, 4.6),
 		ParallaxDepthStuds = 0.18,
 		EnableTether = false,
+		EnableBackPlane = false,
 		Interactive = true,
 	})
 	holo.FrontGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -31,7 +32,7 @@ function ShdTerminalHolo.Attach(vigRoot: Frame, rail: Frame?, workspaceFrame: Fr
 	if rail then
 		-- Reserve 92px on the top-right header for the ScreenGuide button so it never covers pane controls.
 		rail.Position = UDim2.fromOffset(8, 8)
-		rail.Size = UDim2.new(1, -108, 0, 44)
+		rail.Size = UDim2.new(1, -108, 0, 48)
 		rail.Parent = holo.Root
 	end
 
@@ -55,10 +56,10 @@ function ShdTerminalHolo.Attach(vigRoot: Frame, rail: Frame?, workspaceFrame: Fr
 		local my = math.clamp(mouse.Y / math.max(view.Y, 1) - 0.5, -0.5, 0.5)
 		local open = math.clamp((os.clock() - shownAt) / 0.4, 0, 1)
 		local swing = (1 - open) ^ 3
-		-- Right edge leans slightly toward the viewer while keeping the left side large and readable
-		local yaw = math.rad(-8 - 26 * swing + 3 * mx)
+		-- Just enough lean to feel like a hologram: more than this and long rows get hard to follow
+		local yaw = math.rad(-3.5 - 16 * swing + 2 * mx)
 		local offset = CFrame.new(((LEFT + RIGHT) / 2 - 0.5) * width, (0.5 - (TOP + BOTTOM) / 2) * height, -DISTANCE)
-		holo:SetTransform(camera.CFrame * offset * CFrame.Angles(math.rad(3 * my), yaw, 0) * CFrame.Angles(0, math.pi, 0), size)
+		holo:SetTransform(camera.CFrame * offset * CFrame.Angles(math.rad(1.5 * my), yaw, 0) * CFrame.Angles(0, math.pi, 0), size)
 	end
 
 	vigRoot:GetPropertyChangedSignal("Visible"):Connect(function()

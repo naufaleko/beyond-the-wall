@@ -156,7 +156,7 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 	hudCard.AnchorPoint = Vector2.new(0.5, 1)
 	hudCard.Position = UDim2.new(0.5, 0, 1, -24)
 	hudCard.Size = UDim2.fromOffset(316, 104)
-	hudCard.BackgroundColor3 = Color3.fromRGB(10, 14, 22)
+	hudCard.BackgroundColor3 = Color3.fromRGB(14, 15, 17)
 	hudCard.BackgroundTransparency = 0.14
 	hudCard.BorderSizePixel = 0
 	hudCard.Parent = hudGui
@@ -168,7 +168,7 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 	speedLbl.Position = UDim2.fromOffset(10, 8)
 	speedLbl.Size = UDim2.fromOffset(78, 32)
 	speedLbl.BackgroundTransparency = 1
-	speedLbl.Font = ShdUiTheme.Fonts.Heavy
+	speedLbl.FontFace = ShdUiTheme.Fonts.Heavy
 	speedLbl.TextSize = 28
 	speedLbl.TextXAlignment = Enum.TextXAlignment.Left
 	speedLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -179,8 +179,8 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 	unitLbl.Position = UDim2.fromOffset(10, 40)
 	unitLbl.Size = UDim2.fromOffset(80, 16)
 	unitLbl.BackgroundTransparency = 1
-	unitLbl.Font = ShdUiTheme.Fonts.Body
-	unitLbl.TextSize = 11
+	unitLbl.FontFace = ShdUiTheme.Fonts.Body
+	unitLbl.TextSize = 12
 	unitLbl.TextXAlignment = Enum.TextXAlignment.Left
 	unitLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 	unitLbl.Text = "KM/H · N"
@@ -190,8 +190,8 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 	surfaceLbl.Position = UDim2.fromOffset(10, 58)
 	surfaceLbl.Size = UDim2.fromOffset(80, 16)
 	surfaceLbl.BackgroundTransparency = 1
-	surfaceLbl.Font = ShdUiTheme.Fonts.Bold
-	surfaceLbl.TextSize = 11
+	surfaceLbl.FontFace = ShdUiTheme.Fonts.Bold
+	surfaceLbl.TextSize = 12
 	surfaceLbl.TextXAlignment = Enum.TextXAlignment.Left
 	surfaceLbl.TextColor3 = ShdUiTheme.Colors.SafeEmerald
 	surfaceLbl.Text = "ASPHALT"
@@ -201,8 +201,8 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 	cargoHudLbl.Position = UDim2.fromOffset(10, 76)
 	cargoHudLbl.Size = UDim2.fromOffset(80, 16)
 	cargoHudLbl.BackgroundTransparency = 1
-	cargoHudLbl.Font = ShdUiTheme.Fonts.Body
-	cargoHudLbl.TextSize = 11
+	cargoHudLbl.FontFace = ShdUiTheme.Fonts.Body
+	cargoHudLbl.TextSize = 12
 	cargoHudLbl.TextXAlignment = Enum.TextXAlignment.Left
 	cargoHudLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
 	cargoHudLbl.Text = "CARGO: 0"
@@ -240,10 +240,10 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 		sb.Name = "SeatBtn_" .. sDef.ShortLabel
 		sb.Position = UDim2.fromOffset(gc.X, gc.Y)
 		sb.Size = UDim2.fromOffset(58, 36)
-		sb.BackgroundColor3 = Color3.fromRGB(22, 30, 44)
+		sb.BackgroundColor3 = Color3.fromRGB(29, 30, 32)
 		sb.BorderSizePixel = 0
-		sb.Font = ShdUiTheme.Fonts.Heavy
-		sb.TextSize = 12
+		sb.FontFace = ShdUiTheme.Fonts.Heavy
+		sb.TextSize = 13
 		sb.TextColor3 = ShdUiTheme.Colors.TextPrimary
 		sb.Text = sDef.ShortLabel
 		sb.AutoButtonColor = true
@@ -271,10 +271,10 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 	accessBtn.AnchorPoint = Vector2.new(1, 0)
 	accessBtn.Position = UDim2.new(1, -10, 0, 16)
 	accessBtn.Size = UDim2.fromOffset(80, 36)
-	accessBtn.BackgroundColor3 = Color3.fromRGB(24, 34, 48)
+	accessBtn.BackgroundColor3 = Color3.fromRGB(33, 34, 36)
 	accessBtn.BorderSizePixel = 0
-	accessBtn.Font = ShdUiTheme.Fonts.Heavy
-	accessBtn.TextSize = 12
+	accessBtn.FontFace = ShdUiTheme.Fonts.Heavy
+	accessBtn.TextSize = 13
 	accessBtn.TextColor3 = ShdUiTheme.Colors.SignalOrange
 	accessBtn.Text = "ALL"
 	accessBtn.AutoButtonColor = true
@@ -300,8 +300,8 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 	exitBtn.Size = UDim2.fromOffset(80, 36)
 	exitBtn.BackgroundColor3 = Color3.fromRGB(48, 24, 28)
 	exitBtn.BorderSizePixel = 0
-	exitBtn.Font = ShdUiTheme.Fonts.Heavy
-	exitBtn.TextSize = 12
+	exitBtn.FontFace = ShdUiTheme.Fonts.Heavy
+	exitBtn.TextSize = 13
 	exitBtn.TextColor3 = Color3.fromRGB(255, 168, 168)
 	exitBtn.Text = "EXIT [E]"
 	exitBtn.AutoButtonColor = true
@@ -314,8 +314,8 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 	seatCountLbl.Position = UDim2.fromOffset(96, 1)
 	seatCountLbl.Size = UDim2.fromOffset(122, 12)
 	seatCountLbl.BackgroundTransparency = 1
-	seatCountLbl.Font = ShdUiTheme.Fonts.Body
-	seatCountLbl.TextSize = 10
+	seatCountLbl.FontFace = ShdUiTheme.Fonts.Body
+	seatCountLbl.TextSize = 12
 	seatCountLbl.TextXAlignment = Enum.TextXAlignment.Center
 	seatCountLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 	seatCountLbl.Text = "1/4"
@@ -343,7 +343,7 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 	cargoPanel.AnchorPoint = Vector2.new(0.5, 0.5)
 	cargoPanel.Position = UDim2.fromScale(0.5, 0.5)
 	cargoPanel.Size = UDim2.fromOffset(660, 460)
-	cargoPanel.BackgroundColor3 = Color3.fromRGB(10, 14, 22)
+	cargoPanel.BackgroundColor3 = Color3.fromRGB(14, 15, 17)
 	cargoPanel.BackgroundTransparency = 0.04
 	cargoPanel.BorderSizePixel = 0
 	cargoPanel.Parent = cargoGui
@@ -351,7 +351,7 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 
 	local cargoHeader = Instance.new("Frame")
 	cargoHeader.Size = UDim2.new(1, 0, 0, 48)
-	cargoHeader.BackgroundColor3 = Color3.fromRGB(16, 22, 34)
+	cargoHeader.BackgroundColor3 = Color3.fromRGB(22, 23, 25)
 	cargoHeader.BorderSizePixel = 0
 	cargoHeader.Parent = cargoPanel
 
@@ -359,7 +359,7 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 	cargoTitle.Position = UDim2.fromOffset(16, 0)
 	cargoTitle.Size = UDim2.new(1, -120, 1, 0)
 	cargoTitle.BackgroundTransparency = 1
-	cargoTitle.Font = ShdUiTheme.Fonts.Heavy
+	cargoTitle.FontFace = ShdUiTheme.Fonts.Heavy
 	cargoTitle.TextSize = 18
 	cargoTitle.TextXAlignment = Enum.TextXAlignment.Left
 	cargoTitle.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -370,9 +370,9 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 	cargoCloseBtn.AnchorPoint = Vector2.new(1, 0.5)
 	cargoCloseBtn.Position = UDim2.new(1, -8, 0.5, 0)
 	cargoCloseBtn.Size = UDim2.fromOffset(88, 44)
-	cargoCloseBtn.BackgroundColor3 = Color3.fromRGB(28, 36, 52)
+	cargoCloseBtn.BackgroundColor3 = Color3.fromRGB(35, 36, 38)
 	cargoCloseBtn.BorderSizePixel = 0
-	cargoCloseBtn.Font = ShdUiTheme.Fonts.Bold
+	cargoCloseBtn.FontFace = ShdUiTheme.Fonts.Bold
 	cargoCloseBtn.TextSize = 14
 	cargoCloseBtn.TextColor3 = ShdUiTheme.Colors.SignalOrange
 	cargoCloseBtn.Text = "CLOSE"
@@ -397,18 +397,18 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 	loadAllBtn.Size = UDim2.new(0.5, -6, 1, 0)
 	loadAllBtn.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
 	loadAllBtn.BorderSizePixel = 0
-	loadAllBtn.Font = ShdUiTheme.Fonts.Bold
+	loadAllBtn.FontFace = ShdUiTheme.Fonts.Bold
 	loadAllBtn.TextSize = 14
-	loadAllBtn.TextColor3 = Color3.fromRGB(10, 14, 20)
+	loadAllBtn.TextColor3 = Color3.fromRGB(13, 14, 16)
 	loadAllBtn.Text = "LOAD ALL UNSECURED LOOT"
 	loadAllBtn.Parent = actionBar
 
 	local takeAllBtn = Instance.new("TextButton")
 	takeAllBtn.Position = UDim2.new(0.5, 6, 0, 0)
 	takeAllBtn.Size = UDim2.new(0.5, -6, 1, 0)
-	takeAllBtn.BackgroundColor3 = Color3.fromRGB(28, 38, 54)
+	takeAllBtn.BackgroundColor3 = Color3.fromRGB(37, 38, 40)
 	takeAllBtn.BorderSizePixel = 0
-	takeAllBtn.Font = ShdUiTheme.Fonts.Bold
+	takeAllBtn.FontFace = ShdUiTheme.Fonts.Bold
 	takeAllBtn.TextSize = 14
 	takeAllBtn.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	takeAllBtn.Text = "TAKE ALL TO BACKPACK"
@@ -419,7 +419,7 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 		local col = Instance.new("Frame")
 		col.Position = UDim2.new(xScale, xOff, 0, 114)
 		col.Size = UDim2.new(0.5, -20, 1, -128)
-		col.BackgroundColor3 = Color3.fromRGB(14, 19, 29)
+		col.BackgroundColor3 = Color3.fromRGB(19, 20, 22)
 		col.BorderSizePixel = 0
 		col.Parent = cargoPanel
 		ShdUiTheme.AddStroke(col, ShdUiTheme.Colors.HairlineBright, 1, 0.45)
@@ -428,7 +428,7 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 		lbl.Position = UDim2.fromOffset(12, 8)
 		lbl.Size = UDim2.new(1, -24, 0, 24)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = ShdUiTheme.Fonts.Bold
+		lbl.FontFace = ShdUiTheme.Fonts.Bold
 		lbl.TextSize = 14
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
@@ -485,7 +485,7 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 				local row = Instance.new("Frame")
 				row.Name = formatMaterialName(matId)
 				row.Size = UDim2.new(1, -4, 0, 44)
-				row.BackgroundColor3 = Color3.fromRGB(20, 27, 40)
+				row.BackgroundColor3 = Color3.fromRGB(26, 27, 29)
 				row.BorderSizePixel = 0
 				row.Parent = scroll
 
@@ -493,7 +493,7 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 				nameLbl.Position = UDim2.fromOffset(10, 0)
 				nameLbl.Size = UDim2.new(1, -104, 1, 0)
 				nameLbl.BackgroundTransparency = 1
-				nameLbl.Font = ShdUiTheme.Fonts.Body
+				nameLbl.FontFace = ShdUiTheme.Fonts.Body
 				nameLbl.TextSize = 14
 				nameLbl.TextXAlignment = Enum.TextXAlignment.Left
 				nameLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -506,8 +506,8 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 				actBtn.Size = UDim2.fromOffset(82, 34)
 				actBtn.BackgroundColor3 = Color3.fromRGB(36, 48, 68)
 				actBtn.BorderSizePixel = 0
-				actBtn.Font = ShdUiTheme.Fonts.Bold
-				actBtn.TextSize = 13
+				actBtn.FontFace = ShdUiTheme.Fonts.Bold
+				actBtn.TextSize = 14
 				actBtn.TextColor3 = ShdUiTheme.Colors.SignalOrange
 				actBtn.Text = btnLabel
 				actBtn.Parent = row
@@ -520,7 +520,7 @@ function DevVehicleController.new(survivalRemotes: SurvivalRemoteBundle): DevVeh
 			local emptyLbl = Instance.new("TextLabel")
 			emptyLbl.Size = UDim2.new(1, -8, 0, 44)
 			emptyLbl.BackgroundTransparency = 1
-			emptyLbl.Font = ShdUiTheme.Fonts.Body
+			emptyLbl.FontFace = ShdUiTheme.Fonts.Body
 			emptyLbl.TextSize = 14
 			emptyLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 			emptyLbl.Text = "No materials here."
@@ -2045,7 +2045,7 @@ local function isTwoHandedFirearm(tool: Tool?): boolean
 				if isYou then
 					sb.Text = shortLbl
 					sb.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
-					sb.TextColor3 = Color3.fromRGB(8, 12, 18)
+					sb.TextColor3 = Color3.fromRGB(11, 12, 14)
 					sb.Active = false
 					sb.AutoButtonColor = false
 					if stStroke then
@@ -2062,7 +2062,7 @@ local function isTwoHandedFirearm(tool: Tool?): boolean
 					end
 				else
 					sb.Text = shortLbl
-					sb.BackgroundColor3 = Color3.fromRGB(22, 30, 44)
+					sb.BackgroundColor3 = Color3.fromRGB(29, 30, 32)
 					sb.TextColor3 = ShdUiTheme.Colors.TextPrimary
 					sb.Active = true
 					sb.AutoButtonColor = true

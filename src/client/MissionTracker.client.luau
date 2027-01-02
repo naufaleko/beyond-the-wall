@@ -17,6 +17,9 @@ local TutorialConfig = require(SurvivalShared:WaitForChild("TutorialConfig"))
 local UiFolder = script.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
 local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
+local PcHudLayout = require(UiFolder:WaitForChild("PcHudLayout"))
+local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
+local ShdIcons = require(UiFolder:WaitForChild("ShdIcons"))
 
 type MissionSyncSnapshot = MissionConfig.MissionSyncSnapshot
 
@@ -36,84 +39,97 @@ screenGui.DisplayOrder = 19
 screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 screenGui.Parent = playerGui
 
--- Compact SHD Mission Objective Card docked inside TopRightTelemetryRoot (right under the clock bar)
-local cardW = if isMobile then 218 else 274
+-- Mission text, docked inside TopRightTelemetryRoot right under the clock bar
+local cardW = if isMobile then MobileHudLayout.TelemetryWidth else PcHudLayout.ColumnWidth
+local CARD_PAD = if isMobile then 9 else 12
+local TITLE_PX = if isMobile then 14 else 18
+local STEP_PX = if isMobile then 13 else 15
+local DESC_PX = if isMobile then 13 else 15
 local card = Instance.new("Frame")
 card.Name = "ShdMissionTrackerCard"
 card.AnchorPoint = Vector2.new(1, 0)
-card.Position = UDim2.new(1, if isMobile then -24 else -14, 0, safeTopY + (if isMobile then 30 else 332))
+card.Position = UDim2.new(1, -24, 0, safeTopY + 32)
 card.Size = UDim2.fromOffset(cardW, 82)
 card.LayoutOrder = 2
-card.BackgroundColor3 = Color3.fromRGB(8, 14, 22)
-card.BackgroundTransparency = 0.08
+card.BackgroundTransparency = 1
 card.BorderSizePixel = 0
 card.Visible = false
 card.Parent = screenGui
-ShdUiTheme.AddStroke(card, C.SignalOrange, 1.2, 0.24)
-ShdUiTheme.AddLeftAccent(card, C.SignalOrange, 3)
+-- Darkest at the edge the text starts from, so it reads over bright ground without a hard box in the view
+ShdUiTheme.CreateSmokeScrim(
+	card,
+	"MissionScrim",
+	UDim2.fromScale(1, 1),
+	UDim2.fromScale(0, 0),
+	if isMobile then 0.26 else 0.72,
+	if isMobile then 0.62 else 0.26
+)
+local cardAccent = (if isMobile then ShdUiTheme.AddLeftAccent else ShdUiTheme.AddRightAccent)(card, C.SignalOrange, 3)
 
 -- Dock into the same TopRightTelemetryRoot container as the World Clock so nothing ever overlaps.
 task.spawn(function()
 	local combatHud = playerGui:WaitForChild("ShdSpatialCombatHUD", 10)
 	local topRight = if combatHud then combatHud:WaitForChild("TopRightTelemetryRoot", 10) else nil
 	if topRight and topRight:IsA("GuiObject") then
-		card.Size = UDim2.new(1, 0, 0, 82)
 		card.Parent = topRight
+		card.Size = UDim2.new(1, 0, 0, card.Size.Y.Offset)
 	end
 end)
 
-local tagLbl = Instance.new("TextLabel")
-tagLbl.Position = UDim2.fromOffset(12, 4)
-tagLbl.Size = UDim2.new(1, -68, 0, 16)
-tagLbl.BackgroundTransparency = 1
-tagLbl.Font = F.Mono
-tagLbl.TextSize = 12
-tagLbl.TextXAlignment = Enum.TextXAlignment.Left
-tagLbl.TextColor3 = C.SignalOrange
-tagLbl.Text = "ACTIVE MISSION"
-tagLbl.Parent = card
+local function missionLine(face: Font, px: number, color: Color3): TextLabel
+	local lbl = Instance.new("TextLabel")
+	lbl.BackgroundTransparency = 1
+	lbl.FontFace = face
+	lbl.TextSize = px
+	lbl.TextXAlignment = if isMobile then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
+	lbl.TextYAlignment = Enum.TextYAlignment.Top
+	lbl.TextColor3 = color
+	lbl.Text = ""
+	lbl.ZIndex = 2
+	lbl.Parent = card
+	ShdUiTheme.StyleWorldText(lbl, 0.55)
+	return lbl
+end
 
-local progLbl = Instance.new("TextLabel")
-progLbl.AnchorPoint = Vector2.new(1, 0)
-progLbl.Position = UDim2.new(1, -10, 0, 4)
-progLbl.Size = UDim2.fromOffset(52, 16)
-progLbl.BackgroundTransparency = 1
-progLbl.Font = F.Mono
-progLbl.TextSize = 12
-progLbl.TextXAlignment = Enum.TextXAlignment.Right
-progLbl.TextColor3 = C.TextPrimary
-progLbl.Text = "0/2"
-progLbl.Parent = card
-
-local titleLbl = Instance.new("TextLabel")
-titleLbl.Position = UDim2.fromOffset(12, 20)
-titleLbl.Size = UDim2.new(1, -22, 0, 19)
-titleLbl.BackgroundTransparency = 1
-titleLbl.Font = F.Heavy
-titleLbl.TextSize = 14
-titleLbl.TextXAlignment = Enum.TextXAlignment.Left
-titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
-titleLbl.TextColor3 = C.TextPrimary
-titleLbl.Text = ""
-titleLbl.Parent = card
-
-local descLbl = Instance.new("TextLabel")
-descLbl.Position = UDim2.fromOffset(12, 39)
-descLbl.Size = UDim2.new(1, -22, 0, 28)
-descLbl.BackgroundTransparency = 1
-descLbl.Font = F.Body
-descLbl.TextSize = 12
+local titleLbl = missionLine(F.Heavy, TITLE_PX, C.TextPrimary)
+titleLbl.TextWrapped = true
+local stepLbl = missionLine(F.Bold, STEP_PX, C.SignalOrange)
+stepLbl.TextWrapped = true
+local descLbl = missionLine(F.Body, DESC_PX, C.TextPrimary)
 descLbl.TextWrapped = true
-descLbl.TextXAlignment = Enum.TextXAlignment.Left
-descLbl.TextYAlignment = Enum.TextYAlignment.Top
-descLbl.TextColor3 = C.TextSecondary
-descLbl.Text = ""
-descLbl.Parent = card
+
+local function setMissionText(title: string, step: string, desc: string, color: Color3)
+	local innerW = math.max(80, (if card.Parent == screenGui then cardW else ((card.Parent :: GuiObject).Size.X.Offset)) - CARD_PAD * 2)
+	titleLbl.Text = title
+	stepLbl.Text = step
+	stepLbl.TextColor3 = color
+	descLbl.Text = desc
+	cardAccent.BackgroundColor3 = color
+
+	local function heightOf(text: string, px: number, face: Font): number
+		return ShdUiTheme.MeasureText(text, px, face, Vector2.new(innerW - 2, 400)).Y + 2
+	end
+	local y = 6
+	for _, item in
+		{
+			{ titleLbl, heightOf(title, TITLE_PX, F.Heavy) },
+			{ stepLbl, heightOf(step, STEP_PX, F.Bold) },
+			{ descLbl, heightOf(desc, DESC_PX, F.Body) },
+		} :: { { any } }
+	do
+		item[1].Position = UDim2.fromOffset(CARD_PAD, y)
+		item[1].Size = UDim2.new(1, -CARD_PAD * 2, 0, item[2])
+		y += item[2]
+	end
+	card.Size = UDim2.new(card.Size.X, UDim.new(0, y + (if isMobile then 24 else 14)))
+end
 
 local barTrack = Instance.new("Frame")
-barTrack.Position = UDim2.fromOffset(12, 68)
-barTrack.Size = UDim2.new(1, -24, 0, 5)
-barTrack.BackgroundColor3 = Color3.fromRGB(20, 28, 40)
+barTrack.AnchorPoint = Vector2.new(if isMobile then 0 else 1, 1)
+barTrack.Position = UDim2.new(if isMobile then 0 else 1, if isMobile then CARD_PAD else -CARD_PAD, 1, if isMobile then -10 else -6)
+barTrack.Size = UDim2.new(0.5, 0, 0, 3)
+barTrack.ZIndex = 2
+barTrack.BackgroundColor3 = C.TrackDark
 barTrack.BorderSizePixel = 0
 barTrack.Parent = card
 
@@ -121,6 +137,7 @@ local barFill = Instance.new("Frame")
 barFill.Size = UDim2.fromScale(0, 1)
 barFill.BackgroundColor3 = C.SignalOrange
 barFill.BorderSizePixel = 0
+barFill.ZIndex = 2
 barFill.Parent = barTrack
 
 -- Celebratory Sector Map Unlocked Banner (top-center, auto-dismisses after 4.2s)
@@ -129,11 +146,14 @@ unlockBanner.Name = "SectorUnlockedBanner"
 unlockBanner.AnchorPoint = Vector2.new(0.5, 0)
 unlockBanner.Position = UDim2.new(0.5, 0, 0, safeTopY + 18)
 unlockBanner.Size = UDim2.fromOffset(if isMobile then 296 else 368, 62)
-unlockBanner.BackgroundColor3 = Color3.fromRGB(8, 16, 26)
+unlockBanner.BackgroundColor3 = Color3.fromRGB(15, 16, 18)
 unlockBanner.BackgroundTransparency = 0.06
 unlockBanner.BorderSizePixel = 0
 unlockBanner.Visible = false
 unlockBanner.Parent = screenGui
+if isMobile then
+	MobileHudLayout.PlaceBanner(unlockBanner, MobileHudLayout.BannerRow2, 296)
+end
 ShdUiTheme.AddStroke(unlockBanner, C.SafeEmerald, 1.5, 0.14)
 ShdUiTheme.AddLeftAccent(unlockBanner, C.SafeEmerald, 4)
 
@@ -141,8 +161,8 @@ local unlockHeader = Instance.new("TextLabel")
 unlockHeader.Position = UDim2.fromOffset(14, 8)
 unlockHeader.Size = UDim2.new(1, -24, 0, 18)
 unlockHeader.BackgroundTransparency = 1
-unlockHeader.Font = F.Mono
-unlockHeader.TextSize = 13
+unlockHeader.FontFace = F.Mono
+unlockHeader.TextSize = 14
 unlockHeader.TextXAlignment = Enum.TextXAlignment.Left
 unlockHeader.TextColor3 = C.SafeEmerald
 unlockHeader.Text = "MAP UPDATED"
@@ -152,7 +172,7 @@ local unlockBody = Instance.new("TextLabel")
 unlockBody.Position = UDim2.fromOffset(14, 28)
 unlockBody.Size = UDim2.new(1, -24, 0, 24)
 unlockBody.BackgroundTransparency = 1
-unlockBody.Font = F.Heavy
+unlockBody.FontFace = F.Heavy
 unlockBody.TextSize = 15
 unlockBody.TextXAlignment = Enum.TextXAlignment.Left
 unlockBody.TextColor3 = C.TextPrimary
@@ -198,24 +218,17 @@ waypointBill.MaxDistance = 12000
 waypointBill.Enabled = false
 waypointBill.Parent = playerGui
 
-local wpDiamond = Instance.new("Frame")
-wpDiamond.AnchorPoint = Vector2.new(0.5, 0.5)
-wpDiamond.Position = UDim2.new(0.5, 0, 0, 11)
-wpDiamond.Size = UDim2.fromOffset(14, 14)
-wpDiamond.Rotation = 45
-wpDiamond.BackgroundColor3 = C.SignalOrange
-wpDiamond.BorderSizePixel = 0
-wpDiamond.Parent = waypointBill
-ShdUiTheme.AddStroke(wpDiamond, Color3.fromRGB(255, 245, 230), 1.5, 0.1)
+local wpIcon = ShdIcons.Create(waypointBill, "Objective", 20, C.SignalOrange)
+wpIcon.Position = UDim2.new(0.5, 0, 0, 11)
 
 local wpTitleLbl = Instance.new("TextLabel")
 wpTitleLbl.AnchorPoint = Vector2.new(0.5, 0)
 wpTitleLbl.Position = UDim2.new(0.5, 0, 0, 22)
 wpTitleLbl.Size = UDim2.new(1, 0, 0, 15)
 wpTitleLbl.BackgroundTransparency = 1
-wpTitleLbl.Font = F.Heavy
-wpTitleLbl.TextSize = 13
-wpTitleLbl.TextColor3 = C.SignalOrange
+wpTitleLbl.FontFace = F.Heavy
+wpTitleLbl.TextSize = 14
+wpTitleLbl.TextColor3 = C.TextPrimary
 wpTitleLbl.Text = "MISSION"
 wpTitleLbl.Parent = waypointBill
 ShdUiTheme.StyleWorldText(wpTitleLbl, 0.1)
@@ -225,8 +238,8 @@ wpDistLbl.AnchorPoint = Vector2.new(0.5, 0)
 wpDistLbl.Position = UDim2.new(0.5, 0, 0, 36)
 wpDistLbl.Size = UDim2.new(1, 0, 0, 14)
 wpDistLbl.BackgroundTransparency = 1
-wpDistLbl.Font = F.Mono
-wpDistLbl.TextSize = 12
+wpDistLbl.FontFace = F.Mono
+wpDistLbl.TextSize = 13
 wpDistLbl.TextColor3 = C.TextPrimary
 wpDistLbl.Text = "0m"
 wpDistLbl.Parent = waypointBill
@@ -236,30 +249,33 @@ ShdUiTheme.StyleWorldText(wpDistLbl, 0.1)
 local edgeIndicator = Instance.new("Frame")
 edgeIndicator.Name = "MissionEdgeIndicator"
 edgeIndicator.AnchorPoint = Vector2.new(0.5, 0.5)
-edgeIndicator.Size = UDim2.fromOffset(76, 30)
-edgeIndicator.BackgroundColor3 = Color3.fromRGB(8, 14, 22)
-edgeIndicator.BackgroundTransparency = 0.12
+edgeIndicator.Size = UDim2.fromOffset(84, 28)
+edgeIndicator.BackgroundColor3 = C.Obsidian
+edgeIndicator.BackgroundTransparency = 0.3
 edgeIndicator.BorderSizePixel = 0
 edgeIndicator.Visible = false
 edgeIndicator.Parent = screenGui
 ShdUiTheme.AddCorner(edgeIndicator, 4)
-local edgeStroke = ShdUiTheme.AddStroke(edgeIndicator, C.SignalOrange, 1.4, 0.12)
+if isMobile then
+	-- A phone has no free ring around the centre, so the arrow lives in the mission card
+	edgeIndicator.AnchorPoint = Vector2.new(1, 1)
+	edgeIndicator.Position = UDim2.new(1, -2, 1, 0)
+	edgeIndicator.Size = UDim2.fromOffset(74, 22)
+	edgeIndicator.BackgroundTransparency = 1
+	edgeIndicator.ZIndex = 3
+	edgeIndicator.Parent = card
+end
 
-local edgeArrow = Instance.new("Frame")
-edgeArrow.AnchorPoint = Vector2.new(0, 0.5)
-edgeArrow.Position = UDim2.new(0, 8, 0.5, 0)
-edgeArrow.Size = UDim2.fromOffset(9, 9)
-edgeArrow.Rotation = 45
-edgeArrow.BackgroundColor3 = C.SignalOrange
-edgeArrow.BorderSizePixel = 0
-edgeArrow.Parent = edgeIndicator
+-- Chevron that turns toward the target, so the side of the screen is not the only hint
+local edgeArrow = ShdIcons.Create(edgeIndicator, "Up", 18, C.SignalOrange)
+edgeArrow.Position = UDim2.new(0, 16, 0.5, 0)
 
 local edgeDistLbl = Instance.new("TextLabel")
-edgeDistLbl.Position = UDim2.fromOffset(22, 0)
-edgeDistLbl.Size = UDim2.new(1, -26, 1, 0)
+edgeDistLbl.Position = UDim2.fromOffset(31, 0)
+edgeDistLbl.Size = UDim2.new(1, -35, 1, 0)
 edgeDistLbl.BackgroundTransparency = 1
-edgeDistLbl.Font = F.Mono
-edgeDistLbl.TextSize = 12
+edgeDistLbl.FontFace = F.Bold
+edgeDistLbl.TextSize = if isMobile then 14 else 15
 edgeDistLbl.TextXAlignment = Enum.TextXAlignment.Left
 edgeDistLbl.TextColor3 = C.TextPrimary
 edgeDistLbl.Text = "0m"
@@ -283,11 +299,9 @@ local function setMissionWaypoint(xz: Vector2?, label: string, color: Color3)
 	waypointAnchor.CFrame = CFrame.new(pos)
 	waypointBeam.CFrame = CFrame.new(pos + Vector3.new(0, 70, 0))
 	waypointBeam.Color = color
-	wpDiamond.BackgroundColor3 = color
-	wpTitleLbl.TextColor3 = color
+	ShdIcons.SetColor(wpIcon, color)
 	wpTitleLbl.Text = label
-	edgeStroke.Color = color
-	edgeArrow.BackgroundColor3 = color
+	ShdIcons.SetColor(edgeArrow, color)
 end
 
 -- Terrain height is only known once the target area has streamed in
@@ -357,6 +371,8 @@ RunService.RenderStepped:Connect(function()
 		edgeIndicator.Visible = false
 	else
 		waypointBill.Enabled = false
+	end
+	if isMobile or not strictlyOnScreen then
 		local cx, cy = vp.X * 0.5, vp.Y * 0.5
 		local dx = screenPt.X - cx
 		local dy = screenPt.Y - cy
@@ -369,12 +385,11 @@ RunService.RenderStepped:Connect(function()
 			dx, dy, mag = 0, -1, 1
 		end
 		local ux, uy = dx / mag, dy / mag
-		local halfW = math.max(40, cx - padX)
-		local halfH = math.max(40, math.min(cy - padTop, vp.Y - cy - padBot))
-		local scaleX = if math.abs(ux) > 1e-4 then halfW / math.abs(ux) else math.huge
-		local scaleY = if math.abs(uy) > 1e-4 then halfH / math.abs(uy) else math.huge
-		local s = math.min(scaleX, scaleY)
-		edgeIndicator.Position = UDim2.fromOffset(cx + ux * s, cy + uy * s)
+		if not isMobile then
+			-- An ellipse around the centre keeps the marker clear of every HUD corner
+			edgeIndicator.Position = UDim2.fromOffset(cx + ux * vp.X * 0.31, cy + uy * vp.Y * 0.33)
+		end
+		edgeArrow.Rotation = math.deg(math.atan2(ux, -uy))
 		edgeIndicator.Visible = true
 	end
 end)
@@ -389,11 +404,12 @@ local function showUnlockBanner(ringNum: number)
 	unlockBody.Text = label
 	unlockBanner.Visible = true
 	unlockBanner.BackgroundTransparency = 0.06
-	unlockBanner.Position = UDim2.new(0.5, 0, 0, safeTopY + 6)
-
-	TweenService:Create(unlockBanner, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-		Position = UDim2.new(0.5, 0, 0, safeTopY + 20),
-	}):Play()
+	if not isMobile then
+		unlockBanner.Position = UDim2.new(0.5, 0, 0, safeTopY + 6)
+		TweenService:Create(unlockBanner, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+			Position = UDim2.new(0.5, 0, 0, safeTopY + 20),
+		}):Play()
+	end
 
 	task.delay(4.2, function()
 		if mySeq ~= bannerSeq then
@@ -431,11 +447,17 @@ local function renderTracker()
 		local stepGoal = if stepDef then stepDef.Goal else math.max(1, currentSnap.GoalCount)
 		local stepProg = currentSnap.StepProgress or 0
 
-		tagLbl.Text = if stepDef then stepDef.Title else string.format("REVEALS RING %d ON MAP", mDef.UnlocksRing)
-		tagLbl.TextColor3 = C.SignalOrange
-		titleLbl.Text = mDef.Title
-		descLbl.Text = if stepDef then stepDef.Instruction else mDef.ObjectiveText
-		progLbl.Text = string.format("%d/%d", stepProg, stepGoal)
+		local stepTitle = if stepDef then stepDef.Title else string.format("REVEALS RING %d ON MAP", mDef.UnlocksRing)
+		if isMobile then
+			-- The bar under the text already shows which step this is
+			stepTitle = string.match(stepTitle, "^STEP %d+/%d+ %- (.+)$") or stepTitle
+		end
+		setMissionText(
+			mDef.Title,
+			string.format("%s  %d/%d", stepTitle, stepProg, stepGoal),
+			if stepDef then stepDef.Instruction else mDef.ObjectiveText,
+			C.SignalOrange
+		)
 
 		local totalFraction = ((stepIdx - 1) + (stepProg / math.max(1, stepGoal))) / math.max(1, #mDef.Steps)
 		TweenService:Create(barFill, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
@@ -448,11 +470,12 @@ local function renderTracker()
 		setMissionWaypoint(wpTarget, wpLabel, C.SignalOrange)
 	elseif currentSnap.UnlockedRings >= 3 then
 		card.Visible = true
-		tagLbl.Text = "ALL MISSIONS COMPLETE"
-		tagLbl.TextColor3 = C.SafeEmerald
-		titleLbl.Text = "APEX CINDER GOLIATH"
-		descLbl.Text = "Summon the boss at the Ground Zero beacon. You have 10 minutes to defeat it."
-		progLbl.Text = "3/3"
+		setMissionText(
+			"APEX CINDER GOLIATH",
+			"ALL MISSIONS COMPLETE",
+			"Summon the boss at the Ground Zero beacon. You have 10 minutes to defeat it.",
+			C.SafeEmerald
+		)
 		barFill.Size = UDim2.fromScale(1, 1)
 		barFill.BackgroundColor3 = C.SafeEmerald
 		setMissionWaypoint(MissionConfig.BossWaypointXZ, "BOSS BEACON", C.SafeEmerald)

@@ -1,5 +1,8 @@
 --!strict
 
+local Players = game:GetService("Players")
+
+local ShdIcons = require(script.Parent.Parent:WaitForChild("ShdIcons"))
 local ShdUiTheme = require(script.Parent.Parent:WaitForChild("ShdUiTheme"))
 
 export type TerminalTabId = "Body" | "Arsenal" | "Stats" | "Mastery" | "Squad" | "Settings"
@@ -11,6 +14,7 @@ export type TabNavEntry = {
 	TopEdge: Frame,
 	BotEdge: Frame,
 	Stroke: UIStroke,
+	Icon: Frame,
 }
 
 export type LimbLayoutSpec = {
@@ -36,9 +40,6 @@ export type LimbLayoutSpec = {
 	BackpackEquipTextSize: number,
 	SquadTitleTextSize: number,
 	StatValueTextSize: number,
-	FormatBandageBtn: (count: number) -> string,
-	FormatSplintBtn: (count: number) -> string,
-	FormatMedkitBtn: (count: number) -> string,
 	BleedPrompt: string,
 	FracturePrompt: string,
 	DamagePrompt: string,
@@ -71,6 +72,15 @@ export type ShellNavResult = {
 
 local LimbHudPcLayout = {}
 
+LimbHudPcLayout.TabIcons = table.freeze({
+	Body = "Armor",
+	Arsenal = "Bag",
+	Stats = "Stats",
+	Mastery = "Star",
+	Squad = "Squad",
+	Settings = "Settings",
+}) :: { [TerminalTabId]: string }
+
 LimbHudPcLayout.Spec = {
 	WorkspaceTransparency = 0.08,
 	ContentScale = 1.0,
@@ -94,25 +104,16 @@ LimbHudPcLayout.Spec = {
 	BackpackEquipTextSize = 16,
 	SquadTitleTextSize = 18,
 	StatValueTextSize = 18,
-	FormatBandageBtn = function(count: number): string
-		return string.format("B BANDAGE [H] (%d)", count)
-	end,
-	FormatSplintBtn = function(count: number): string
-		return string.format("S SPLINT [T] (%d)", count)
-	end,
-	FormatMedkitBtn = function(count: number): string
-		return string.format("M MEDKIT [J] (%d)", count)
-	end,
-	BleedPrompt = "ACTIVE BLEEDING - CLICK OR [H] BANDAGE",
-	FracturePrompt = "FRACTURE DETECTED - CLICK OR [T] SPLINT",
-	DamagePrompt = "TISSUE DAMAGE - CLICK OR [J] MEDKIT",
+	BleedPrompt = "You are bleeding. Use a bandage.",
+	FracturePrompt = "Broken limb. Use a splint.",
+	DamagePrompt = "You are hurt. Use a medkit.",
 	ResolveStageViewMode = function(tab: TerminalTabId): string
 		return if tab == "Arsenal" then "Backpack" else "AR"
 	end,
 	ApplyWorkspaceBounds = function(workspaceFrame: Frame, tab: TerminalTabId, _safeTopY: number): string
 		workspaceFrame.AnchorPoint = Vector2.zero
-		workspaceFrame.Position = UDim2.fromOffset(8, 60)
-		workspaceFrame.Size = UDim2.new(1, -16, 1, -68)
+		workspaceFrame.Position = UDim2.fromOffset(8, 64)
+		workspaceFrame.Size = UDim2.new(1, -16, 1, -72)
 		return if tab == "Arsenal" then "Backpack" else "AR"
 	end,
 } :: LimbLayoutSpec
@@ -123,99 +124,53 @@ function LimbHudPcLayout.CreateShellNavigation(
 	safeTopY: number,
 	callbacks: ShellNavCallbacks
 ): ShellNavResult
+	local C = ShdUiTheme.Colors
+	local F = ShdUiTheme.Fonts
 	local tabNavs: { [TerminalTabId]: TabNavEntry } = {}
-	local tabPips: { [TerminalTabId]: Frame } = {}
 
-	local closeBtn = Instance.new("TextButton")
-	closeBtn.Name = "CloseTerminalButton"
-	-- Top-left, under the Roblox buttons: the holo panel owns the right side
-	closeBtn.Position = UDim2.fromOffset(22, math.max(14, safeTopY) + 56)
-	closeBtn.Size = UDim2.fromOffset(132, 44)
-	closeBtn.BackgroundColor3 = Color3.fromRGB(12, 16, 24)
-	closeBtn.BackgroundTransparency = 0.06
-	closeBtn.BorderSizePixel = 0
-	closeBtn.Font = ShdUiTheme.Fonts.Heavy
-	closeBtn.TextSize = 14
-	closeBtn.TextColor3 = ShdUiTheme.Colors.SignalOrange
-	closeBtn.Text = "[X] CLOSE [TAB]"
-	closeBtn.ZIndex = 16
-	closeBtn.Parent = vigRoot
-	ShdUiTheme.AddStroke(closeBtn, ShdUiTheme.Colors.SignalOrange, 1.4, 0.15)
-	ShdUiTheme.AddCornerBrackets(closeBtn, ShdUiTheme.Colors.SignalOrange, 6)
-	closeBtn.Activated:Connect(callbacks.OnClose)
+	-- Keeps the page title and key hints readable over any part of the world
+	local scrim = ShdUiTheme.CreateSmokeScrim(vigRoot, "MenuLeftScrim", UDim2.new(0, 420, 1, 0), UDim2.fromScale(0, 0), 0.3, 1)
+	scrim.ZIndex = 1
+	scrim.Active = false
 
+	-- Tab row: one glass strip, so the selected tab is the only thing that stands out
 	local rail = Instance.new("Frame")
 	rail.Name = "LeftShdNavRail"
 	rail.Position = UDim2.new(0, 22, 0, math.max(14, safeTopY))
-	rail.Size = UDim2.new(1, -196, 0, 44)
-	rail.BackgroundTransparency = 1
+	rail.Size = UDim2.new(1, -196, 0, 48)
+	rail.BackgroundColor3 = C.Obsidian
+	rail.BackgroundTransparency = 0.14
+	rail.BorderSizePixel = 0
 	rail.ZIndex = 12
 	rail.Parent = vigRoot
+	local baseLine = Instance.new("Frame")
+	baseLine.Name = "TabBaseLine"
+	baseLine.AnchorPoint = Vector2.new(0, 1)
+	baseLine.Position = UDim2.fromScale(0, 1)
+	baseLine.Size = UDim2.new(1, 0, 0, 1)
+	baseLine.BackgroundColor3 = C.Hairline
+	baseLine.BackgroundTransparency = 0.45
+	baseLine.BorderSizePixel = 0
+	baseLine.Parent = rail
 
-	local pagerBar = Instance.new("Frame")
-	pagerBar.Size = UDim2.new(1, 0, 0, 44)
-	pagerBar.BackgroundTransparency = 1
-	pagerBar.Parent = rail
-
-	local qBtn = Instance.new("TextButton")
-	qBtn.Size = UDim2.fromOffset(44, 44)
-	qBtn.BackgroundColor3 = Color3.fromRGB(12, 17, 25)
-	qBtn.BackgroundTransparency = 0.10
-	qBtn.BorderSizePixel = 0
-	qBtn.Font = ShdUiTheme.Fonts.Heavy
-	qBtn.TextSize = 15
-	qBtn.TextColor3 = ShdUiTheme.Colors.TextPrimary
-	qBtn.Text = "Q"
-	qBtn.Parent = pagerBar
-	ShdUiTheme.AddStroke(qBtn, ShdUiTheme.Colors.HairlineBright, 1, 0.30)
-	qBtn.Activated:Connect(function()
-		callbacks.OnCycleTab(-1)
-	end)
-
-	local eBtn = Instance.new("TextButton")
-	eBtn.AnchorPoint = Vector2.new(1, 0)
-	eBtn.Position = UDim2.new(1, 0, 0, 0)
-	eBtn.Size = UDim2.fromOffset(44, 44)
-	eBtn.BackgroundColor3 = Color3.fromRGB(12, 17, 25)
-	eBtn.BackgroundTransparency = 0.10
-	eBtn.BorderSizePixel = 0
-	eBtn.Font = ShdUiTheme.Fonts.Heavy
-	eBtn.TextSize = 15
-	eBtn.TextColor3 = ShdUiTheme.Colors.TextPrimary
-	eBtn.Text = "E"
-	eBtn.Parent = pagerBar
-	ShdUiTheme.AddStroke(eBtn, ShdUiTheme.Colors.HairlineBright, 1, 0.30)
-	eBtn.Activated:Connect(function()
-		callbacks.OnCycleTab(1)
-	end)
-
-	local pipRow = Instance.new("Frame")
-	pipRow.AnchorPoint = Vector2.new(0.5, 0.5)
-	pipRow.Position = UDim2.fromScale(0.5, 0.5)
-	pipRow.Size = UDim2.fromOffset(148, 24)
-	pipRow.BackgroundTransparency = 1
-	pipRow.Visible = false
-	pipRow.Parent = pagerBar
-
-	local pipLayout = Instance.new("UIListLayout")
-	pipLayout.FillDirection = Enum.FillDirection.Horizontal
-	pipLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	pipLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-	pipLayout.Padding = UDim.new(0, 6)
-	pipLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	pipLayout.Parent = pipRow
-
-	for idx, tabId in tabOrder do
-		local pip = Instance.new("Frame")
-		pip.Size = UDim2.fromOffset(12, 12)
-		pip.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
-		pip.BackgroundTransparency = 0.25
-		pip.BorderSizePixel = 0
-		pip.LayoutOrder = idx
-		pip.Parent = pipRow
-		ShdUiTheme.AddStroke(pip, ShdUiTheme.Colors.TextPrimary, 1, 0.35)
-		tabPips[tabId] = pip
+	local function makePager(key: string, atRight: boolean, delta: number)
+		local btn = Instance.new("TextButton")
+		btn.Name = "Pager" .. key
+		btn.AnchorPoint = Vector2.new(if atRight then 1 else 0, 0)
+		btn.Position = UDim2.fromScale(if atRight then 1 else 0, 0)
+		btn.Size = UDim2.new(0, 44, 1, 0)
+		btn.BackgroundTransparency = 1
+		btn.Text = ""
+		btn.Parent = rail
+		local cap = ShdUiTheme.CreateKeyCap(btn, key, 22)
+		cap.AnchorPoint = Vector2.new(0.5, 0.5)
+		cap.Position = UDim2.fromScale(0.5, 0.5)
+		btn.Activated:Connect(function()
+			callbacks.OnCycleTab(delta)
+		end)
 	end
+	makePager("Q", false, -1)
+	makePager("E", true, 1)
 
 	local pcLabels: { [TerminalTabId]: string } = {
 		Body = "ARMOR",
@@ -225,181 +180,144 @@ function LimbHudPcLayout.CreateShellNavigation(
 		Squad = "SQUAD",
 		Settings = "SETTINGS",
 	}
+	local tabCount = #tabOrder
 	for idx, tabId in tabOrder do
 		local rowBtn = Instance.new("TextButton")
 		rowBtn.Name = "TabBtn_" .. tabId
-		rowBtn.Position = UDim2.new((idx - 1) / 6, math.round(50 - (idx - 1) * 100 / 6), 0, 0)
-		rowBtn.Size = UDim2.new(1 / 6, -21, 0, 44)
-		rowBtn.BackgroundColor3 = Color3.fromRGB(10, 15, 22)
-		rowBtn.BackgroundTransparency = 0.14
+		rowBtn.Position = UDim2.new((idx - 1) / tabCount, math.round(46 - (idx - 1) * 92 / tabCount), 0, 0)
+		rowBtn.Size = UDim2.new(1 / tabCount, -math.ceil(92 / tabCount) - 2, 1, 0)
+		rowBtn.BackgroundColor3 = C.SurfaceAlt
+		rowBtn.BackgroundTransparency = 1
 		rowBtn.BorderSizePixel = 0
 		rowBtn.Text = ""
 		rowBtn.AutoButtonColor = false
 		rowBtn.Parent = rail
-
-		local st = ShdUiTheme.AddStroke(rowBtn, ShdUiTheme.Colors.HairlineBright, 1, 0.42)
+		local st = ShdUiTheme.AddStroke(rowBtn, C.HairlineBright, 1, 1)
 		local topE, botE = ShdUiTheme.ApplyDivisionAmberBar(rowBtn)
 
+		local icon = ShdIcons.Create(rowBtn, LimbHudPcLayout.TabIcons[tabId], 22, C.TextMuted, 3)
+		icon.Position = UDim2.new(0, 20, 0.5, 0)
+
 		local tLbl = Instance.new("TextLabel")
-		tLbl.Position = UDim2.fromOffset(10, 0)
-		tLbl.Size = UDim2.new(1, -20, 1, 0)
+		tLbl.Position = UDim2.fromOffset(38, 6)
+		tLbl.Size = UDim2.new(1, -40, 0, 20)
 		tLbl.BackgroundTransparency = 1
-		tLbl.Font = ShdUiTheme.Fonts.Heavy
-		tLbl.TextSize = 15
+		tLbl.FontFace = F.Heavy
+		tLbl.TextSize = 16
 		tLbl.TextXAlignment = Enum.TextXAlignment.Left
-		tLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
+		tLbl.TextTruncate = Enum.TextTruncate.AtEnd
+		tLbl.TextColor3 = C.TextPrimary
 		tLbl.Text = pcLabels[tabId]
 		tLbl.Parent = rowBtn
 
 		local tagLbl = Instance.new("TextLabel")
-		tagLbl.AnchorPoint = Vector2.new(1, 0)
-		tagLbl.Position = UDim2.new(1, -8, 0, 0)
-		tagLbl.Size = UDim2.fromOffset(38, 44)
+		tagLbl.Position = UDim2.fromOffset(38, 25)
+		tagLbl.Size = UDim2.new(1, -40, 0, 16)
 		tagLbl.BackgroundTransparency = 1
-		tagLbl.Font = ShdUiTheme.Fonts.Heavy
+		tagLbl.FontFace = F.Body
 		tagLbl.TextSize = 13
-		tagLbl.TextXAlignment = Enum.TextXAlignment.Right
-		tagLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
+		tagLbl.TextXAlignment = Enum.TextXAlignment.Left
+		tagLbl.TextColor3 = C.TextMuted
 		tagLbl.Text = ""
 		tagLbl.Parent = rowBtn
 
-		tabNavs[tabId] = {
-			Btn = rowBtn,
-			TitleLbl = tLbl,
-			TagLbl = tagLbl,
-			TopEdge = topE,
-			BotEdge = botE,
-			Stroke = st,
-		}
+		tabNavs[tabId] = { Btn = rowBtn, TitleLbl = tLbl, TagLbl = tagLbl, TopEdge = topE, BotEdge = botE, Stroke = st, Icon = icon }
 		local chosen = tabId
 		rowBtn.Activated:Connect(function()
 			callbacks.OnSelectTab(chosen)
 		end)
 	end
 
-	local scoreCard = Instance.new("Frame")
-	scoreCard.Position = UDim2.new(0, 22, 1, -152)
-	scoreCard.Size = UDim2.fromOffset(252, 82)
-	scoreCard.ZIndex = 12
-	scoreCard.BackgroundColor3 = Color3.fromRGB(9, 13, 20)
-	scoreCard.BackgroundTransparency = 0.12
-	scoreCard.BorderSizePixel = 0
-	scoreCard.Parent = vigRoot
-	ShdUiTheme.AddStroke(scoreCard, ShdUiTheme.Colors.HairlineBright, 1, 0.42)
-	ShdUiTheme.AddCornerBrackets(scoreCard, ShdUiTheme.Colors.SignalOrange, 5)
-
-	local function makeMetricCol(xScale: number, titleText: string, valColor: Color3): TextLabel
-		local col = Instance.new("Frame")
-		col.Position = UDim2.fromScale(xScale, 0)
-		col.Size = UDim2.fromScale(0.333, 1)
-		col.BackgroundTransparency = 1
-		col.Parent = scoreCard
-
-		local cap = Instance.new("TextLabel")
-		cap.Position = UDim2.fromOffset(0, 6)
-		cap.Size = UDim2.new(1, 0, 0, 14)
-		cap.BackgroundTransparency = 1
-		cap.Font = ShdUiTheme.Fonts.Bold
-		cap.TextSize = 12
-		cap.TextColor3 = ShdUiTheme.Colors.TextSecondary
-		cap.Text = titleText
-		cap.Parent = col
-
-		local val = Instance.new("TextLabel")
-		val.Position = UDim2.fromOffset(0, 22)
-		val.Size = UDim2.new(1, 0, 0, 26)
-		val.BackgroundTransparency = 1
-		val.Font = ShdUiTheme.Fonts.Heavy
-		val.TextSize = 17
-		val.TextColor3 = valColor
-		val.Text = "--"
-		val.Parent = col
-		return val
-	end
-
-	local scoreLevelLbl = makeMetricCol(0.0, "AGENT LV", ShdUiTheme.Colors.TextPrimary)
-	local scoreArmorLbl = makeMetricCol(0.333, "ARMOR", ShdUiTheme.Colors.SafeEmerald)
-	local scoreGoldLbl = makeMetricCol(0.666, "CREDITS", ShdUiTheme.Colors.SignalOrange)
-
-	local scoreXpLbl = Instance.new("TextLabel")
-	scoreXpLbl.Position = UDim2.fromOffset(10, 50)
-	scoreXpLbl.Size = UDim2.new(1, -20, 0, 14)
-	scoreXpLbl.BackgroundTransparency = 1
-	scoreXpLbl.Font = ShdUiTheme.Fonts.Mono
-	scoreXpLbl.TextSize = 11
-	scoreXpLbl.TextXAlignment = Enum.TextXAlignment.Left
-	scoreXpLbl.TextColor3 = Color3.fromRGB(242, 169, 34)
-	scoreXpLbl.Text = "XP 0 / 120 (0%)"
-	scoreXpLbl.Parent = scoreCard
-
-	local scoreXpBar = ShdUiTheme.CreateSegmentedBar(
-		scoreCard,
-		"ScoreXpBoxes",
-		UDim2.fromOffset(10, 66),
-		UDim2.new(1, -20, 0, 8),
-		10,
-		Color3.fromRGB(242, 169, 34),
-		3
-	)
-
-	local dirBlock = Instance.new("Frame")
-	dirBlock.Position = UDim2.new(0, 24, 1, -226)
-	dirBlock.Size = UDim2.fromOffset(248, 68)
-	dirBlock.ZIndex = 12
-	dirBlock.BackgroundTransparency = 1
-	dirBlock.Parent = vigRoot
-
+	-- Page title sits under the profile card, where the eye goes after the avatar
+	local titleY = math.max(14, safeTopY) + 142
 	local dirTitle = Instance.new("TextLabel")
-	dirTitle.Size = UDim2.new(1, 0, 0, 18)
+	dirTitle.Name = "MenuPageTitle"
+	dirTitle.Position = UDim2.fromOffset(22, titleY)
+	dirTitle.Size = UDim2.fromOffset(300, 34)
 	dirTitle.BackgroundTransparency = 1
-	dirTitle.Font = ShdUiTheme.Fonts.Heavy
-	dirTitle.TextSize = 14
+	dirTitle.FontFace = F.Display
+	dirTitle.TextSize = 32
 	dirTitle.TextXAlignment = Enum.TextXAlignment.Left
-	dirTitle.TextColor3 = ShdUiTheme.Colors.SignalOrange
-	dirTitle.Text = "ARMOR & TRIAGE"
+	dirTitle.TextColor3 = C.TextPrimary
+	dirTitle.Text = "ARMOR"
+	dirTitle.ZIndex = 12
 	ShdUiTheme.StyleWorldText(dirTitle)
-	dirTitle.Parent = dirBlock
+	dirTitle.Parent = vigRoot
 
 	local dirBody = Instance.new("TextLabel")
-	dirBody.Position = UDim2.fromOffset(0, 20)
-	dirBody.Size = UDim2.new(1, 0, 0, 48)
+	dirBody.Name = "MenuPageHint"
+	dirBody.Position = UDim2.fromOffset(22, titleY + 38)
+	dirBody.Size = UDim2.fromOffset(230, 44)
 	dirBody.BackgroundTransparency = 1
-	dirBody.Font = ShdUiTheme.Fonts.Body
-	dirBody.TextSize = 14
+	dirBody.FontFace = F.Body
+	dirBody.TextSize = 16
 	dirBody.TextWrapped = true
 	dirBody.TextXAlignment = Enum.TextXAlignment.Left
 	dirBody.TextYAlignment = Enum.TextYAlignment.Top
-	dirBody.TextColor3 = ShdUiTheme.Colors.TextPrimary
-	dirBody.Text = "Equip regional armor plates. Injured avatar limbs pulse Yellow or Red directly on body."
+	dirBody.TextColor3 = C.TextSecondary
+	dirBody.Text = ""
+	dirBody.ZIndex = 12
 	ShdUiTheme.StyleWorldText(dirBody)
-	dirBody.Parent = dirBlock
+	dirBody.Parent = vigRoot
 
-	local devToggle = Instance.new("TextButton")
-	devToggle.Position = UDim2.new(0, 22, 1, -60)
-	devToggle.Size = UDim2.fromOffset(252, 40)
-	devToggle.ZIndex = 12
-	devToggle.BackgroundColor3 = Color3.fromRGB(10, 14, 21)
-	devToggle.BackgroundTransparency = 0.22
-	devToggle.BorderSizePixel = 0
-	devToggle.Font = ShdUiTheme.Fonts.Bold
-	devToggle.TextSize = 14
-	devToggle.TextColor3 = ShdUiTheme.Colors.TextSecondary
-	devToggle.Text = "[F8] Open Dev Console"
-	devToggle.Parent = vigRoot
-	ShdUiTheme.AddStroke(devToggle, ShdUiTheme.Colors.HairlineBright, 1, 0.45)
-	devToggle.Activated:Connect(callbacks.OnToggleDev)
+	-- Key bar: the same keys work on every page, so they stay in one fixed corner
+	local keyBar = Instance.new("Frame")
+	keyBar.Name = "MenuKeyBar"
+	keyBar.AnchorPoint = Vector2.new(0, 1)
+	keyBar.Position = UDim2.new(0, 22, 1, -22)
+	keyBar.Size = UDim2.new(0, 480, 0, 44)
+	keyBar.BackgroundTransparency = 1
+	keyBar.ZIndex = 12
+	keyBar.Parent = vigRoot
+	local keyLayout = Instance.new("UIListLayout")
+	keyLayout.FillDirection = Enum.FillDirection.Horizontal
+	keyLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+	keyLayout.Padding = UDim.new(0, 8)
+	keyLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	keyLayout.Parent = keyBar
 
+	local function makeKeyButton(name: string, key: string, label: string, order: number, onPress: () -> ()): TextButton
+		local btn = Instance.new("TextButton")
+		btn.Name = name
+		btn.LayoutOrder = order
+		btn.BackgroundColor3 = C.Obsidian
+		btn.BackgroundTransparency = 0.2
+		btn.BorderSizePixel = 0
+		btn.Text = ""
+		btn.ZIndex = 13
+		btn.Parent = keyBar
+		ShdUiTheme.AddStroke(btn, C.Hairline, 1, 0.55)
+		local hint = ShdUiTheme.CreateKeyHint(btn, key, label, 22)
+		hint.AnchorPoint = Vector2.new(0, 0.5)
+		hint.Position = UDim2.new(0, 11, 0.5, 0)
+		hint.ZIndex = 14
+		btn.Size = UDim2.fromOffset(hint.Size.X.Offset + 22, 44)
+		btn.Activated:Connect(onPress)
+		return btn
+	end
+	local closeBtn = makeKeyButton("CloseTerminalButton", "TAB", "Close", 1, callbacks.OnClose)
+	local devToggle = makeKeyButton("DevConsoleButton", "F8", "Dev tools", 3, callbacks.OnToggleDev)
+	local function syncDevButton()
+		devToggle.Visible = Players.LocalPlayer:GetAttribute("DevIsAdmin") == true
+	end
+	syncDevButton()
+	local devConn = Players.LocalPlayer:GetAttributeChangedSignal("DevIsAdmin"):Connect(syncDevButton)
+	devToggle.Destroying:Once(function()
+		devConn:Disconnect()
+	end)
+
+	-- Level, XP and credits live in the profile card only, so there is one place to read them
 	return {
 		MobileTopBar = nil,
 		LeftRail = rail,
 		CloseTopBtn = closeBtn,
 		TabNavs = tabNavs,
-		TabPips = tabPips,
-		ScoreLevelLbl = scoreLevelLbl,
-		ScoreXpLbl = scoreXpLbl,
-		ScoreXpBar = scoreXpBar,
-		ScoreArmorLbl = scoreArmorLbl,
-		ScoreGoldLbl = scoreGoldLbl,
+		TabPips = {},
+		ScoreLevelLbl = nil,
+		ScoreXpLbl = nil,
+		ScoreXpBar = nil,
+		ScoreArmorLbl = nil,
+		ScoreGoldLbl = nil,
 		DirectiveTitleLbl = dirTitle,
 		DirectiveBodyLbl = dirBody,
 		DevToggleBtn = devToggle,

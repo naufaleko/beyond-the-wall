@@ -393,64 +393,64 @@
       "FadeOutSec": 0.18
     },
     "ArmoredBehemoth_Idle": {
-      "AssetId": 76709450037073,
-      "BaseDurationSec": 4.4,
+      "AssetId": 130168018062848,
+      "BaseDurationSec": 4.5,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.24,
       "FadeOutSec": 0.24
     },
     "ArmoredBehemoth_Walk": {
-      "AssetId": 83150509321077,
-      "BaseDurationSec": 1.6,
+      "AssetId": 133357959983608,
+      "BaseDurationSec": 0.8333,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.2,
       "FadeOutSec": 0.2
     },
     "ArmoredBehemoth_Run": {
-      "AssetId": 126946568887997,
-      "BaseDurationSec": 1.0,
+      "AssetId": 115526197233344,
+      "BaseDurationSec": 0.5,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.16,
       "FadeOutSec": 0.18
     },
     "ArmoredBehemoth_TurnL": {
-      "AssetId": 111279292686839,
-      "BaseDurationSec": 1.6,
+      "AssetId": 73794191304335,
+      "BaseDurationSec": 0.4333,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.14,
       "FadeOutSec": 0.16
     },
     "ArmoredBehemoth_TurnR": {
-      "AssetId": 131855259588595,
-      "BaseDurationSec": 1.6,
+      "AssetId": 125907844402776,
+      "BaseDurationSec": 0.4333,
       "Looped": true,
       "Priority": "Movement",
       "FadeInSec": 0.14,
       "FadeOutSec": 0.16
     },
     "ArmoredBehemoth_Attack1": {
-      "AssetId": 88135541362825,
-      "BaseDurationSec": 2.4,
+      "AssetId": 102798307182602,
+      "BaseDurationSec": 1.6,
       "Looped": false,
       "Priority": "Action3",
       "FadeInSec": 0.06,
       "FadeOutSec": 0.16
     },
     "ArmoredBehemoth_Attack2": {
-      "AssetId": 123952248582037,
-      "BaseDurationSec": 3.733,
+      "AssetId": 97330769052716,
+      "BaseDurationSec": 2.5,
       "Looped": false,
       "Priority": "Action3",
       "FadeInSec": 0.08,
       "FadeOutSec": 0.18
     },
     "ArmoredBehemoth_Stagger": {
-      "AssetId": 130448984297652,
-      "BaseDurationSec": 1.833,
+      "AssetId": 134493520543589,
+      "BaseDurationSec": 0.9167,
       "Looped": false,
       "Priority": "Action4",
       "FadeInSec": 0.06,
@@ -617,8 +617,8 @@
       "FadeOutSec": 0.16
     },
     "ArmoredBehemoth_Attack3": {
-      "AssetId": 125085842779263,
-      "BaseDurationSec": 3.867,
+      "AssetId": 89269108751866,
+      "BaseDurationSec": 1.15,
       "Looped": false,
       "Priority": "Action3",
       "FadeInSec": 0.06,
@@ -743,6 +743,30 @@
       "Priority": "Action2",
       "FadeInSec": 0.08,
       "FadeOutSec": 0.18
+    },
+    "ArmoredBehemoth_Ram": {
+      "AssetId": 84867047434996,
+      "BaseDurationSec": 0.3333,
+      "Looped": true,
+      "Priority": "Action3",
+      "FadeInSec": 0.1,
+      "FadeOutSec": 0.1
+    },
+    "ArmoredBehemoth_Skid": {
+      "AssetId": 92824385653439,
+      "BaseDurationSec": 1.2,
+      "Looped": false,
+      "Priority": "Action3",
+      "FadeInSec": 0.08,
+      "FadeOutSec": 0.2
+    },
+    "ArmoredBehemoth_Crash": {
+      "AssetId": 96372082383801,
+      "BaseDurationSec": 2.65,
+      "Looped": false,
+      "Priority": "Action3",
+      "FadeInSec": 0.03,
+      "FadeOutSec": 0.22
     }
   }
 }

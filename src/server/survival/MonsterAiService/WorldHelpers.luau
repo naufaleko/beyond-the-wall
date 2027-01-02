@@ -11,10 +11,10 @@ local SurvivalShared = Shared:WaitForChild("survival")
 local JakartaTerrainData = require(SurvivalShared:WaitForChild("JakartaTerrainData"))
 local MonsterConfig = require(SurvivalShared:WaitForChild("MonsterConfig"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
-local ZoneConfig = require(SurvivalShared:WaitForChild("ZoneConfig"))
 local ServerRoot = script.Parent.Parent.Parent
 local LimbHealthService = require(ServerRoot:WaitForChild("LimbHealthService"))
 local ZoneService = require(script.Parent.Parent:WaitForChild("ZoneService"))
+local NavWorld = require(script.Parent.NavWorld)
 local Types = require(script.Parent.Types)
 
 type LimbName = Types.LimbName
@@ -96,42 +96,14 @@ local function findOriginPosition(): Vector3
 end
 
 local function sampleGroundHit(worldXZ: Vector3, fallbackY: number, maxStartOffset: number?): (number, Vector3)
-	local excludes: { Instance } = {}
-	local mFolder = Workspace:FindFirstChild(MonsterConfig.FolderName)
-	if mFolder then
-		table.insert(excludes, mFolder)
-	end
-	local dFolder = Workspace:FindFirstChild(MonsterConfig.DropFolderName)
-	if dFolder then
-		table.insert(excludes, dFolder)
-	end
-	local zFolder = Workspace:FindFirstChild(ZoneConfig.FallbackLayout.FolderName)
-	if zFolder then
-		table.insert(excludes, zFolder)
-	end
-	local debris = Workspace:FindFirstChild("SeveredLimbDebris")
-	if debris then
-		table.insert(excludes, debris)
-	end
-
-	for _, player in Players:GetPlayers() do
-		if player.Character then
-			table.insert(excludes, player.Character)
-		end
-	end
-
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = excludes
-	params.IgnoreWater = true
-
+	local params = NavWorld.GetParams()
 	local originY = if maxStartOffset
 		then (fallbackY + maxStartOffset)
 		else math.max(fallbackY + 180.0, 420.0)
 	local rayLen = if maxStartOffset then -(maxStartOffset + 24.0) else -560.0
 	local origin = Vector3.new(worldXZ.X, originY, worldXZ.Z)
 	local hit = Workspace:Raycast(origin, Vector3.new(0, rayLen, 0), params)
-	if hit and (hit.Instance == Workspace.Terrain or hit.Instance.CanCollide) then
+	if hit then
 		return hit.Position.Y, hit.Normal
 	end
 	if Workspace.Terrain:CountCells() > 1000 then
@@ -214,32 +186,17 @@ local function pickRandomizedSpawnPosition(
 	end
 
 	local hasJakartaTerrain = Workspace.Terrain:CountCells() > 1000
-	local excludes: { Instance } = {}
-	local mFolder = Workspace:FindFirstChild(MonsterConfig.FolderName)
-	if mFolder then
-		table.insert(excludes, mFolder)
-	end
-	local dFolder = Workspace:FindFirstChild(MonsterConfig.DropFolderName)
-	if dFolder then
-		table.insert(excludes, dFolder)
-	end
-	local zFolder = Workspace:FindFirstChild(ZoneConfig.FallbackLayout.FolderName)
-	if zFolder then
-		table.insert(excludes, zFolder)
-	end
-	for _, player in Players:GetPlayers() do
-		if player.Character then
-			table.insert(excludes, player.Character)
-		end
-	end
-
+	-- River species may stand on the water surface, so they need their own ray filter
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = excludes
+	params.FilterDescendantsInstances = NavWorld.GetParams().FilterDescendantsInstances
+	params.RespectCanCollide = true
 	params.IgnoreWater = species.Id ~= "CiliwungCrawler"
+	local agent = NavWorld.MakeAgent(species.Id, species.Scale, species.DangerRing, 2.6 * species.Scale, false, false)
+	local secondBest: Vector3? = nil
 
 	local minR = math.min(20.0, maxScatterRadius * 0.25)
-	for _ = 1, 18 do
+	for _ = 1, 26 do
 		local chosenAnchor = anchorPos
 		local angle = spawnRng:NextNumber(0.0, math.pi * 2.0)
 		local dist = spawnRng:NextNumber(minR, maxScatterRadius)
@@ -276,30 +233,21 @@ local function pickRandomizedSpawnPosition(
 				break
 			end
 		end
-		if not tooCloseToPlayer then
+		if tooCloseToPlayer then
+			continue
+		end
+		-- A roof or a tight gap traps the monster for its whole life, so open street floor wins
+		local onGroundLevel = not hasJakartaTerrain or math.abs(hit.Position.Y - terrainY) <= 5.0
+		if onGroundLevel and NavWorld.StandAt(agent, candX, candZ, hit.Position.Y, 2.0, 4.0) then
 			return candPos
 		end
+		secondBest = secondBest or candPos
 	end
 
-	return anchorPos
+	return secondBest or anchorPos
 end
 
-local function isInsideOrNearShelter(pos: Vector3): boolean
-	if ZoneService.GetZoneAt(pos).Id == "SafeShelter" then
-		return true
-	end
-	for _, off in {
-		Vector3.new(SHELTER_BUFFER_STUDS, 0, 0),
-		Vector3.new(-SHELTER_BUFFER_STUDS, 0, 0),
-		Vector3.new(0, 0, SHELTER_BUFFER_STUDS),
-		Vector3.new(0, 0, -SHELTER_BUFFER_STUDS),
-	} do
-		if ZoneService.GetZoneAt(pos + off).Id == "SafeShelter" then
-			return true
-		end
-	end
-	return false
-end
+local isInsideOrNearShelter = NavWorld.IsNearShelter
 
 local function isValidPlayerTarget(player: Player?, allowSafeShelter: boolean?): (boolean, BasePart?)
 	if not player or not player.Parent then

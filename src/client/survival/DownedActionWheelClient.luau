@@ -458,7 +458,7 @@ local function makeSlotButton(
 	header.Position = UDim2.fromOffset(10, 0)
 	header.Size = UDim2.new(1, if subtext then -74 else -14, 1, 0)
 	header.BackgroundTransparency = 1
-	header.Font = ShdUiTheme.Fonts.Mono
+	header.FontFace = ShdUiTheme.Fonts.Mono
 	header.TextSize = 14
 	header.TextXAlignment = Enum.TextXAlignment.Left
 	header.TextColor3 = COLOR_TEXT
@@ -469,7 +469,7 @@ local function makeSlotButton(
 	if isMobileLayout then
 		header.Position = UDim2.fromOffset(3, 0)
 		header.Size = UDim2.new(1, -3, 1, 0)
-		header.TextSize = 11
+		header.TextSize = 12
 		header.TextXAlignment = Enum.TextXAlignment.Center
 	end
 
@@ -483,8 +483,8 @@ local function makeSlotButton(
 		sub.Size = if isMobileLayout then UDim2.fromOffset(0, 0) else UDim2.fromOffset(66, size.Y.Offset)
 		sub.TextTransparency = if isMobileLayout then 1 else 0
 		sub.BackgroundTransparency = 1
-		sub.Font = ShdUiTheme.Fonts.Mono
-		sub.TextSize = 12
+		sub.FontFace = ShdUiTheme.Fonts.Mono
+		sub.TextSize = 13
 		sub.TextXAlignment = Enum.TextXAlignment.Right
 		sub.TextColor3 = COLOR_EMERALD
 		sub.Text = subtext
@@ -534,8 +534,8 @@ local function buildWheelRig(parent: Instance, isMobileLayout: boolean): WheelRi
 	hubName.Position = UDim2.fromOffset(6, 2)
 	hubName.Size = UDim2.new(0.56, -6, 0, 16)
 	hubName.BackgroundTransparency = 1
-	hubName.Font = ShdUiTheme.Fonts.Bold
-	hubName.TextSize = 12
+	hubName.FontFace = ShdUiTheme.Fonts.Bold
+	hubName.TextSize = 13
 	hubName.TextTruncate = Enum.TextTruncate.AtEnd
 	hubName.TextXAlignment = Enum.TextXAlignment.Left
 	hubName.TextColor3 = COLOR_TEXT
@@ -549,8 +549,8 @@ local function buildWheelRig(parent: Instance, isMobileLayout: boolean): WheelRi
 	hubStatus.Position = UDim2.new(1, -6, 0, 2)
 	hubStatus.Size = UDim2.new(0.44, -6, 0, 16)
 	hubStatus.BackgroundTransparency = 1
-	hubStatus.Font = ShdUiTheme.Fonts.Mono
-	hubStatus.TextSize = 12
+	hubStatus.FontFace = ShdUiTheme.Fonts.Mono
+	hubStatus.TextSize = 13
 	hubStatus.TextXAlignment = Enum.TextXAlignment.Right
 	hubStatus.TextColor3 = COLOR_CRIMSON_BORDER
 	hubStatus.Text = "DOWNED"
@@ -730,20 +730,23 @@ function DownedActionWheelClient.new(
 	healBanner.AutomaticSize = Enum.AutomaticSize.X
 	healBanner.BackgroundColor3 = ShdUiTheme.Colors.SmokeGlass
 	healBanner.BackgroundTransparency = 0.36
-	healBanner.Font = Enum.Font.BuilderSansBold
+	healBanner.FontFace = ShdUiTheme.Fonts.Bold
 	healBanner.TextSize = 14
 	healBanner.TextColor3 = COLOR_EMERALD
 	healBanner.Text = "FINISHER +35 HP"
 	healBanner.Visible = false
 	healBanner.ZIndex = 20
 	healBanner.Parent = screenGui
+	if UiPlatform.IsMobileLayout() then
+		MobileHudLayout.PlaceInBannerLane(healBanner, MobileHudLayout.BannerRow3)
+	end
 
 	local hbPad = Instance.new("UIPadding")
 	hbPad.PaddingLeft = UDim.new(0, 14)
 	hbPad.PaddingRight = UDim.new(0, 14)
 	hbPad.Parent = healBanner
 	healBanner.BorderSizePixel = 0
-	healBanner.Font = ShdUiTheme.Fonts.Mono
+	healBanner.FontFace = ShdUiTheme.Fonts.Mono
 	local hbStroke = Instance.new("UIStroke")
 	hbStroke.Thickness = 1.2
 	hbStroke.Color = COLOR_EMERALD

@@ -3,12 +3,103 @@
 ## File yang sedang di-claim
 | File | Agent | Task |
 |---|---|---|
-| `assets/blender/Monsters/behemoth_signature_anims.py`, `MonsterAiService/BehemothKit.luau`, `KitCommon.luau`, `SlotStep.luau`, `Types.luau`, `MonsterAlsAnimator.luau`, `MonsterConfig.luau`, `BehemothFxClient.luau`, `SurvivalClientBootstrap.luau`, `MonsterAnimClient.luau`, `MonsterHudClient.luau`, `MonsterEyeClient.luau`, `SwordAudioClient/`, `assets/audio/elevenlabs/`, `batch_upload_monster_anims.py` | claude | Armored Behemoth overhaul |
+| `MonsterFocusClient/*`, `MonsterAiService/` (`SmartNav`, `AStarPathfinder`, `WorldHelpers`, `SlotStep`, `Types`, `init`), `MonsterComponentService/init.luau`, `MonsterConfig.luau` | claude (paused, free to take over) | Scan markers, monster routes, pathfinding |
+| `src/client/ui/**`, `LimbHUD.luau`, `MissionTracker`, `ScreenGuide`, `TutorialHud`, `ShelterStoreClient`, `ApexBossHud` | claude (paused, free to take over) | UI/UX overhaul, The Division look |
+| `src/client/survival/`: `WorkbenchClient`, `PlayerVitalHudClient`, `PartyHudClient`, `SurvivalHudClient`, `MonsterHudClient`, `DownedActionWheelClient`, `LimbReattachClient`, `OutlawBoardClient`, `BleedOutClient`, `CraterPortalClient`, `ShoulderLightClient`, `DuelGuardWidgetClient`, `MobileControlsClient`, `DevVehicleController` (HUD only), `VictimFeedbackClient`, `ui/*`, `PistolClient/ReticleHud` | claude (paused, free to take over) | UI/UX overhaul, The Division look |
 
 ## Riwayat Perubahan
 
+### 2027-01-02 - [claude] Handoff from PC to Laptop: Two Tasks Paused Midway
+- Everything in the working folder is committed and pushed to `main`. Two sessions stopped at 12:03 at the usage limit. The open steps of both are in `plan.md`, in the two entries at the top.
+- **Focus scan and pathfinding [IN PROGRESS]**
+  - New `NavWorld.luau` (one walk rule for all monsters), `Locomotion.luau` and `RoutePublisher.luau`. `AStarPathfinder.luau` and `SmartNav.luau` are rewritten, `SlotStep`, `WorldHelpers` and `BehemothKit` use them.
+  - Simulation, old to new: 70 hard routes 62 to 70 solved, CPU 21,187 to 1,691 ms. 126 more routes, all solved.
+  - Chasing a moving player is mixed. In the city test, fast players are caught sooner (12.6 to 8.0 s), slow ones later (9.7 to 16.9 s). About equal in the maze.
+  - Play test: all seven species patrol without errors. Those near the player stay within 0.7 studs of the route the client gets.
+  - The server writes the attributes `TrackRoute` and `TrackTrail`. The old `TrackTrailCount`, `TrackGoalPos` and `TrackNextPos` are gone.
+  - Client: new `ScanMarkers.luau` and `TrackRoutes.luau`, connected in `MonsterFocusClient/init.luau`. **These never ran and were not compiled.**
+  - `MonsterConfig`: scan range 125 to 180, marker time 20 s, scan XP cooldown 9.0 to 8.5 s.
+  - The test map `NavTest.rbxl` with the walls and the test scripts was not saved in the repo.
+- **UI/UX overhaul, The Division look [IN PROGRESS]**
+  - Done and seen in Studio on PC: HUD, Tab menu, Squad, Settings, Bag, mastery tree. Normal phone HUD: 0 overlaps.
+  - New files: `ShdIcons.luau` (one icon set), `PcHudLayout.luau`, `ShdMasteryTreeFx.luau`.
+  - Fixed: the Tab menu could open without the character room, because an error in `ShdIcons` stopped the camera move.
+  - **The last edit never ran**: the phone layout now follows the height of the Roblox top bar (`MobileHudLayout.luau` and 16 files that use it).
+  - Phone sizes for the test in the device simulator: `samsung_galaxy_a06`, `iphone_7`, `iphone_16`, `iphone_16_pro_max`, `ipad_10th_generation`. Set it back to `default` afterwards.
+  - Mastery points of the test account went from 29 to 26 during the playtests. The tests never pressed unlock, so these were probably clicks in Studio.
+- **Waiting for a playtest by the user**: ground slam and tollway, Armored Behemoth, Ciliwung Crawler, Ruko Lurker. Nothing of this is published to Roblox.
+- **Next monsters**: Wendigo and Goliath still need their own attacks and clips.
+- **Checked for this commit**: `rojo sourcemap` and `rojo build` exit 0, guardrails clean, blocks and brackets balanced in 300 scripts, no keys in the changes. Studio was closed, so there was no compile check and no Play test of the last edits.
+
+### 2027-01-02 - [claude] Ground Slam on the Tollway
+- User playtest on the tollway: brown flat plates like a sticker, lane lines covered, hardly any depth.
+- Cause: the tollway is a textured mesh. Its picture cannot be read at runtime, so the plates got a guessed grey. They now show the asphalt part of the same picture. Checked at noon, dusk and night: 2 to 5 of 255 away from the road.
+- Lane lines: the white and yellow lines lie on the plates and break with them. Positions come from the mesh (`FLOOR_MESHES` in `GroundFracture.luau`). A new floor mesh with its own texture needs an entry there.
+- Each plate takes the look of the ground below it, so a slam can cross road, kerb and grass.
+- More depth: gaps that open like a wedge, some plates stand up, less regular shapes, a wider web of cracks. On hills the plates stay calmer, or they pile up. Glow of normal slams 0.45 s to 0.3 s.
+- Fixed: the collider of the tollway mesh has seams. A slam exactly on one showed no plates at all. New `GroundFracture.castFloor` looks a small step aside, used by slams, cracks, the Solaris wave and the Behemoth wave.
+- Fixed: `GetBaseMaterialOverride` returns the material name when there is no override, so the color correction for built-in Terrain materials never ran.
+- Solaris Blade: the split is a zigzag now, starts as a point and gets wider. Behemoth wave: plates look like the road, they would have been white on the tollway.
+- **Verification**: separate test place with the real tollway meshes, asphalt and grass with the map materials, hills, Lite mode, Behemoth and `SlamFx` with fake events. Slam call 5 to 8 ms, worst frame 18 to 25 ms on this PC, 0 objects left after 6 s. 16 scripts compile, guardrails clean, `rojo sourcemap` and `rojo build` exit 0.
+- Not checked: Play mode in the real map, a real monster fight, a second player, phones, strict type check. Not published, not committed.
+
+### 2027-01-02 - [claude] Ground Slam Overhaul, Wind Moveset Style
+- All ground slams share one effect now: light burst, floor broken into flush plates of its own material with thin dark gaps, a low bowl shape, cracks, light shafts, dust crown, shock ring, slow debris. Reference: `ref.mp4`.
+- User feedback during the work: the first version looked like blocks piled on the floor. The plates now close up to a shallow bowl. A second slam on the same spot removes the old plates first.
+- New `Vfx/GroundFracture.luau` (plates, cracks, debris), `GroundSlamFX.luau` rewritten. Effects follow the "Lite", "Balanced", "High" setting.
+- Used by: player weapons, duel finisher, Goliath, Wendigo, Alpha last claw, Behemoth stomps. Tail lash (small one) and exhaust cloud only send the shock wave. New server event `SlamFx`, drawn by new `MonsterSlamFxClient.luau`. The neon disc of the server is gone.
+- Solaris Blade skill: the floor splits into a widening V behind the wave, molten inside, with a crater at the end. The old strips and `lavaCracks` are removed.
+- Behemoth wave: closed rings of floor plates that roll outward. Speed, range and damage are not changed.
+- Hills: plates, cracks, debris and rings follow the Terrain.
+- `GroundFractureService.luau` is deleted: slams no longer cut a hole of 5.5 s into asphalt Terrain, so players and monsters do not fall into it.
+- **Verification**: effects checked by eye in a separate test place, on flat asphalt and grass with the map materials and on hills. Three slams on one spot: 1 crater left, 0 objects left after 6 s, 5 to 6 ms for the call, worst frame 20 ms on this PC. `BehemothFxClient` and `MonsterSlamFxClient` ran with fake events. 16 changed scripts compile, guardrails clean, `rojo sourcemap` and `rojo build` exit 0.
+- Not checked: the real map in Play mode, a real monster fight, the duel finisher, a second player, phones, strict type check. Not published, not committed.
+
+### 2027-01-02 - [claude] Ruko Lurker Tested in Studio, Glow and Loose Drops
+- New model works in the game: 21 parts with the new meshes and maps, all 13 clips play with the right length, joint gaps at most 0.04 studs.
+- Live fight, 55 s: claws, grab, scream and sonar all ran, the player went from 100 to 1 HP, no joint gaps on the client.
+- Glow (`MonsterEyeClient.luau`): tendons always glow cyan. The throat sac glows green when calm, yellow while searching and in the sonar, red when it spots a player, and blinks on attacks. It has a small light in the same color. Torn or dead: off. Checked by eye by day and night. The mask is dark there, so the strengths are 45 and 16.
+- Loose drops (`DropsAndCarve.luau`, all monsters): torn tendons spun up to 2232 rad/s and could land over 30 studs away, one was found over 200 studs away. The spin is now set directly, with limits on spin and speed. Three Lurkers and one Hound: every part landed within 9 studs.
+- Rojo was not found on the PATH (it is in `C:\Users\naufa\.rojo\bin`), so the changed files were written into the open Studio place by script. All scripts matched the disk and match again after Rojo was connected, loading screen work included. `rojo build` was not run, `Test-map.rbxl` is older than these changes.
+- `.mcp.json` still points to `C:\Users\ASUS`, so the Studio MCP server does not start from it on this PC.
+- Known: the console repeats a load error for TexturePack 126945412771743, which Roblox made on its own from the new maps. The textures show correctly.
+- Not checked: tearing with a player weapon, phones, more than one player. Not published, not committed.
+
+### 2027-01-02 - [claude] Loading Screen Waits for All Assets, Skip Button
+- New `LoadingAssetPreloader.luau`: 32 parallel downloads, 3 tries per asset. Covers all sounds and variants, all clips, all texture sets, meshes, decals, particles, UI images, map tiles and terrain materials that replicated to the client.
+- `CloudModelLoader.luau` publishes the mesh ids of its server-only templates in `ReplicatedStorage.PreloadMeshCatalog`, so monsters and weapons load before they spawn.
+- SKIP appears after 15 s, only once the character exists. The rest keeps downloading with 4 workers.
+- Assets that fail 3 times are listed in the console and do not block. Server map and foliage signals are capped at 90 s.
+- Fixed: `ProceduralFoliageClient.luau` read `BeyondTheWallLoading`, which nothing sets, so its fast loading mode never ran. Now `SurvivalLoadingActive`.
+- Checked: rojo sourcemap and build, guardrail greps, bracket and block balance. No Luau type check. User confirmed in a playtest that the new screen and SKIP appear, and that a full load without SKIP finishes by itself.
+
+### 2027-01-02 - [claude] Ruko Lurker New Model in the Game
+- Uploaded with the user's OK: model 97485777458863 and five 1024 maps, ids in `highlow/RukoLurker/RukoLurker_roblox_ids.json`. Set in `WeaponAssets.luau` and `PbrSurfaceAppearances.model.json`.
+- `JointSpecs.luau`: Lurker `UpperTorsoBlenderCenter` (0, .21, .96) to (0, .2301, .9475).
+- To undo: model 79811236468443, color 74369587676729, normal 139016028726341, metalness 112987042950711, roughness 84283743968260, glow 94695840444396, and the old center.
+- Roblox approved all six assets, `rojo build` passes.
+- Not tested in Studio: it was signed out, and the user chose to stop at the notes for now. Steps left are in `plan.md`. Not published, not committed.
+
+### 2027-01-02 - [claude] Ruko Lurker New High and Low Poly Model
+- New model from the 8 sheets, shapes in `highlow/lurker.py`, output in `highlow/RukoLurker/`: high .blend, low .glb with 10,663 triangles (old model 5,284), 21 parts with the old names, one material, 1K and 2K maps.
+- The scripts in `highlow/` now build either species: set `MONSTER=RukoLurker`, default is the Stalker Hound. A Hound bake with the changed scripts matches its shipped maps.
+- Checked: renders next to all 8 sheets, part names, overall size (within 0.03 studs), no NaN. `stage_project.py` removes most painted shading from the sheets.
+- For the upload: the `UpperTorso` center is now (0, 0.230, 0.947), so `UpperTorsoBlenderCenter` in `JointSpecs.luau` must change from (0, .21, .96) together with the mesh.
+- Known: inner sides and underside are not drawn on the sheets and repeat nearby texture. Hip axles are longer than on the sheet, they bridge the gap to the leg joints.
+- Not done: clips on the new mesh, Studio test, 360 render. Upload: see the entry above.
+
+### 2027-01-01 - [claude] Armored Behemoth Overhaul, Uploaded
+- User approved the upload. 12 clips and 40 sounds are live, old files and ids are in `assets/blender/Monsters/backups/behemoth_v1/` and `assets/audio/elevenlabs/before/behemoth_v1/`. Studio run with the uploaded ids: every clip played except TurnR, all attack states ran.
+- New `BehemothKit.luau`: horn toss (throws the player about 10 studs up), double stomp (the second one sends a ring of ground that a jump clears), and a charge at 34 studs/s that stuns the bull for 2.6 s when it hits a wall. The acid spit is gone.
+- `KitCommon.tossVictim` is shared, the Wendigo throw can use it. Species can set `TurnRadiusStuds`. The old charge in `SlotStep` no longer runs for species with a kit.
+- New `BehemothFxClient.luau`, HUD strips, eyes and tints (steel and bone burned out to white in daylight).
+- 12 clips in `rbxmx/behemoth_pilot`, 40 sounds from `bull_voice.py` with the new event `Crash` (24 takes, 408 credits).
+- Studio test with local clips: all four states ran, 7 damage from the ring without a jump and 0 with one, stun 2.64 s. First version lost its stun after 0.1 s to the normal stagger, fixed in `maintain`.
+- Mistake: a wrong command rebuilt the sounds of every monster. All were put back and match the uploaded sha1. Commit 7cc45a8 was made during that rebuild, so it holds the wrong bytes of StalkerHoundRoar v1 to v4 and StalkerHoundAttack v1. The working copy is correct.
+- Not checked: hits with player weapons during the stun, more than one player, phones.
+
 ### 2027-01-01 - [claude] Ruko Lurker Sheet Prompt Fix
-- `docs/MONSTER_NANO_BANANA_PROMPTS.md`: the full body prompt turned grey areas into armor, but on the Lurker grey is skin. The new model waits for the 8 sheets in `assets/blender/Monsters/nano_banana_results/RukoLurker/`.
+- `docs/MONSTER_NANO_BANANA_PROMPTS.md`: the full body prompt turned grey areas into armor, but on the Lurker grey is skin. All 8 Lurker prompts now ask for an upgrade from low poly to high poly, the attached images are unchanged. Added a leg correction prompt (Hound leg construction, Lurker materials), and both leg prompts now use the Hound leg sheets as image 3. The new model waits for the 8 sheets in `assets/blender/Monsters/nano_banana_results/RukoLurker/`.
 
 ### 2027-01-01 - [claude] Stalker Hound Clean-Up Pass and Live Checks
 - Model and texture: tendon cords, clips and round joints reshaped to the sheets. Colors are now read away from the drawn outlines, so the dashed lines and saw edges on tendons and joints are gone. Inner side of the knee, elbow and ankle repeats the outer face. Piston rods no longer sparkle. 8,491 triangles, 23 parts, one material.

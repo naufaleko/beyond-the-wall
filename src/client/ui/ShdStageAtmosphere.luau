@@ -24,7 +24,7 @@ local localPlayer = Players.LocalPlayer
 local STAGE_FOLDER_NAME = "ShdClientHoloStage"
 local DOF_NAME = "ShdArmoryDepthOfField"
 local STAGE_ELEVATION_Y = 320.0
-local ARMORY_ROOM_COLOR = Color3.fromRGB(10, 18, 30)
+local ARMORY_ROOM_COLOR = Color3.fromRGB(17, 18, 20)
 
 local function getStageFolder(): Folder
 	local existing = Workspace:FindFirstChild(STAGE_FOLDER_NAME)
@@ -317,7 +317,7 @@ function ShdStageAtmosphere.new(): ShdStageAtmosphere
 			"ArmoryFloor",
 			Vector3.new(29, 0.5, 32),
 			CFrame.new(0, -0.25, 0),
-			Color3.fromRGB(18, 28, 40),
+			Color3.fromRGB(26, 27, 29),
 			roomMetal
 		)
 		createRoomPart(
@@ -345,7 +345,7 @@ function ShdStageAtmosphere.new(): ShdStageAtmosphere
 					"ArmoryRackShelf_" .. tostring(side) .. "_" .. tostring(shelf),
 					Vector3.new(2.2, 0.16, 7.6),
 					CFrame.new(x - side * 1.0, 1.0 + shelf * 1.55, 1.0),
-					Color3.fromRGB(24, 35, 49),
+					Color3.fromRGB(33, 34, 36),
 					darkMetal
 				)
 			end
@@ -354,16 +354,18 @@ function ShdStageAtmosphere.new(): ShdStageAtmosphere
 				"ArmoryRackLight_" .. tostring(side),
 				Vector3.new(0.08, 0.12, 7.6),
 				CFrame.new(x - side * 1.0, 6.0, 1.0),
-				ShdUiTheme.Colors.SignalOrange,
-				Enum.Material.Neon
+				-- Steel, because a glowing strip here shows through the menu panel
+				Color3.fromRGB(58, 60, 64),
+				darkMetal
 			)
 		end
 
 		createRoomPart(
 			parentFolder,
 			"ArmoryBackAccent",
-			Vector3.new(18, 0.12, 0.12),
-			CFrame.new(0, 11.4, 15.35),
+			-- Ends behind the character, so the glow never runs through the menu text
+			Vector3.new(9, 0.12, 0.12),
+			CFrame.new(4.5, 11.4, 15.35),
 			ShdUiTheme.Colors.SignalOrange,
 			Enum.Material.Neon
 		)

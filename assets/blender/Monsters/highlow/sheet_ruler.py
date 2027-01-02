@@ -6,11 +6,14 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent)); sys.dont_write_bytecode = True
+from species import NAME, cfg  # noqa: E402
+
 work, key, view, png, width, *area = sys.argv[1:]
 MON = Path(__file__).resolve().parent.parent
 L = json.loads((Path(work) / "cameras.json").read_text())[key]
 v = L["views"][int(view)]
-pic = cv2.imread(str(next((MON / "nano_banana_results/StalkerHound").glob(f"*{key}*"))))
+pic = cv2.imread(str(next((MON / f"nano_banana_results/{NAME}").glob(f"*{key}*"))))
 R, t, A = np.array(v["R"]), np.array(v["t"]), np.array(v["pix"])
 
 

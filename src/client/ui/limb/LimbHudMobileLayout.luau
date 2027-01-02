@@ -3,6 +3,7 @@
 local GuiService = game:GetService("GuiService")
 local Workspace = game:GetService("Workspace")
 
+local ShdIcons = require(script.Parent.Parent:WaitForChild("ShdIcons"))
 local ShdUiTheme = require(script.Parent.Parent:WaitForChild("ShdUiTheme"))
 local LimbHudPcLayout = require(script.Parent:WaitForChild("LimbHudPcLayout"))
 
@@ -36,23 +37,14 @@ LimbHudMobileLayout.Spec = {
 	PouchCellStepY = 18,
 	BackpackWeaponsTabLabel = "WEAPONS",
 	BackpackItemsTabLabel = "BAG",
-	BackpackTabTextSize = 13,
+	BackpackTabTextSize = 14,
 	BackpackEquipRowHeight = 54,
 	BackpackEquipTextSize = 15,
 	SquadTitleTextSize = 16,
 	StatValueTextSize = 16,
-	FormatBandageBtn = function(count: number): string
-		return string.format("B BANDAGE (%d)", count)
-	end,
-	FormatSplintBtn = function(count: number): string
-		return string.format("S SPLINT (%d)", count)
-	end,
-	FormatMedkitBtn = function(count: number): string
-		return string.format("M MEDKIT (%d)", count)
-	end,
-	BleedPrompt = "ACTIVE BLEEDING - TAP B BANDAGE",
-	FracturePrompt = "FRACTURE DETECTED - TAP S SPLINT",
-	DamagePrompt = "TISSUE DAMAGE - TAP M MEDKIT",
+	BleedPrompt = "You are bleeding. Use a bandage.",
+	FracturePrompt = "Broken limb. Use a splint.",
+	DamagePrompt = "You are hurt. Use a medkit.",
 	ResolveStageViewMode = function(tab: TerminalTabId): string
 		if tab == "Body" or tab == "Stats" or tab == "Squad" or tab == "Settings" then
 			return "MobileLeft"
@@ -96,7 +88,7 @@ function LimbHudMobileLayout.CreateShellNavigation(
 	topBar.Name = "MobileStageTopBar"
 	topBar.Position = UDim2.fromOffset(216, 6)
 	topBar.Size = UDim2.new(1, -224, 0, 52)
-	topBar.BackgroundColor3 = Color3.fromRGB(8, 12, 18)
+	topBar.BackgroundColor3 = Color3.fromRGB(11, 12, 14)
 	topBar.BackgroundTransparency = 0.05
 	topBar.BorderSizePixel = 0
 	topBar.ZIndex = 12
@@ -108,16 +100,13 @@ function LimbHudMobileLayout.CreateShellNavigation(
 	closeBtn.AnchorPoint = Vector2.new(1, 0.5)
 	closeBtn.Position = UDim2.new(1, -4, 0.5, 0)
 	closeBtn.Size = UDim2.fromOffset(48, 44)
-	closeBtn.BackgroundColor3 = ShdUiTheme.Colors.CriticalBg
-	closeBtn.BackgroundTransparency = 0.04
+	closeBtn.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
+	closeBtn.BackgroundTransparency = 0.1
 	closeBtn.BorderSizePixel = 0
-	closeBtn.Font = ShdUiTheme.Fonts.Heavy
-	closeBtn.TextSize = 14
-	closeBtn.TextColor3 = ShdUiTheme.Colors.TextPrimary
-	closeBtn.Text = "[X]"
+	closeBtn.Text = ""
 	closeBtn.ZIndex = 14
 	closeBtn.Parent = topBar
-	ShdUiTheme.AddStroke(closeBtn, ShdUiTheme.Colors.CriticalRed, 1.4, 0.08)
+	ShdIcons.Create(closeBtn, "Close", 20, ShdUiTheme.Colors.TextPrimary, 15)
 	closeBtn.Activated:Connect(callbacks.OnClose)
 
 	local tabsHolder = Instance.new("Frame")
@@ -191,12 +180,12 @@ function LimbHudMobileLayout.CreateShellNavigation(
 	end)
 
 	local mobLabels: { [TerminalTabId]: string } = {
-		Body = "ARM",
+		Body = "ARMOR",
 		Arsenal = "BAG",
-		Stats = "STAT",
-		Mastery = "TREE",
+		Stats = "STATS",
+		Mastery = "SKILLS",
 		Squad = "SQUAD",
-		Settings = "SET",
+		Settings = "SETUP",
 	}
 	local tabFrac = 1.0 / #tabOrder
 	for idx, tabId in tabOrder do
@@ -211,15 +200,19 @@ function LimbHudMobileLayout.CreateShellNavigation(
 		btn.AutoButtonColor = false
 		btn.ZIndex = 14
 		btn.Parent = tabsHolder
-		local st = ShdUiTheme.AddStroke(btn, ShdUiTheme.Colors.HairlineBright, 1, 0.42)
+		local st = ShdUiTheme.AddStroke(btn, ShdUiTheme.Colors.HairlineBright, 1, 1)
 		local topE, botE = ShdUiTheme.ApplyDivisionAmberBar(btn)
 
+		-- Icon over caption still fits when six tabs share a narrow phone
+		local icon = ShdIcons.Create(btn, LimbHudPcLayout.TabIcons[tabId], 20, ShdUiTheme.Colors.TextMuted, 15)
+		icon.Position = UDim2.new(0.5, 0, 0, 14)
+
 		local tLbl = Instance.new("TextLabel")
-		tLbl.Position = UDim2.fromOffset(3, 0)
-		tLbl.Size = UDim2.new(1, -6, 1, 0)
+		tLbl.Position = UDim2.fromOffset(0, 25)
+		tLbl.Size = UDim2.new(1, 0, 0, 16)
 		tLbl.BackgroundTransparency = 1
-		tLbl.Font = ShdUiTheme.Fonts.Heavy
-		tLbl.TextSize = 13
+		tLbl.FontFace = ShdUiTheme.Fonts.Heavy
+		tLbl.TextSize = 12
 		tLbl.TextXAlignment = Enum.TextXAlignment.Center
 		tLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 		tLbl.Text = mobLabels[tabId]
@@ -237,6 +230,7 @@ function LimbHudMobileLayout.CreateShellNavigation(
 			TopEdge = topE,
 			BotEdge = botE,
 			Stroke = st,
+			Icon = icon,
 		}
 		local chosen = tabId
 		btn.Activated:Connect(function()

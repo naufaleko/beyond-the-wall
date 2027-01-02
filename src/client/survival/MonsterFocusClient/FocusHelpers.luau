@@ -4,10 +4,11 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local LimbConfig = require(Shared:WaitForChild("LimbConfig"))
 local SurvivalShared = Shared:WaitForChild("survival")
+local MonsterConfig = require(SurvivalShared:WaitForChild("MonsterConfig"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 local ClientRoot = script.Parent.Parent.Parent
 local ShdUiTheme = require(ClientRoot:WaitForChild("ui"):WaitForChild("ShdUiTheme"))
@@ -32,6 +33,31 @@ local function getMonsterAnchorPart(model: Model): BasePart?
 		return model.PrimaryPart
 	end
 	return model:FindFirstChildWhichIsA("BasePart", true)
+end
+
+-- Scan effects sit on the ground, never on bodies, loot or other effects
+local function setGroundFilter(params: RaycastParams, effectFolder: Instance)
+	local excludes: { Instance } = { effectFolder }
+	for _, name in { MonsterConfig.FolderName, MonsterConfig.DropFolderName, "ShdClientHoloStage" } do
+		local found = Workspace:FindFirstChild(name)
+		if found then
+			table.insert(excludes, found)
+		end
+	end
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(excludes, player.Character)
+		end
+	end
+	for _, child in Workspace:GetChildren() do
+		if child:IsA("Model") and child:FindFirstChildOfClass("Humanoid") then
+			table.insert(excludes, child)
+		end
+	end
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.RespectCanCollide = true
+	params.IgnoreWater = false
+	params.FilterDescendantsInstances = excludes
 end
 
 local function alignToSurface(pos: Vector3, normal: Vector3): CFrame
@@ -120,8 +146,8 @@ local function createArTargetBracketGui(anchor: BasePart, playerGui: Instance): 
 	tagLbl.Position = UDim2.new(0.5, 0, 1, -18)
 	tagLbl.Size = UDim2.new(1, 0, 0, 16)
 	tagLbl.BackgroundTransparency = 1
-	tagLbl.Font = ShdUiTheme.Fonts.Mono
-	tagLbl.TextSize = 12
+	tagLbl.FontFace = ShdUiTheme.Fonts.Mono
+	tagLbl.TextSize = 13
 	tagLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
 	tagLbl.Text = "SCAN 00m"
 	ShdUiTheme.StyleHoloText(tagLbl)
@@ -134,8 +160,8 @@ local function createArTargetBracketGui(anchor: BasePart, playerGui: Instance): 
 	warnLbl.Position = UDim2.new(0.5, 0, 1, 0)
 	warnLbl.Size = UDim2.new(1, 0, 0, 18)
 	warnLbl.BackgroundTransparency = 1
-	warnLbl.Font = ShdUiTheme.Fonts.Heavy
-	warnLbl.TextSize = 13
+	warnLbl.FontFace = ShdUiTheme.Fonts.Heavy
+	warnLbl.TextSize = 14
 	warnLbl.TextColor3 = ShdUiTheme.Colors.CriticalRed
 	warnLbl.Text = "▲ SPOTTED"
 	warnLbl.Visible = false
@@ -177,6 +203,7 @@ export type PooledDamageSlot = {
 
 return {
 	getMonsterAnchorPart = getMonsterAnchorPart,
+	setGroundFilter = setGroundFilter,
 	alignToSurface = alignToSurface,
 	isCharacterBlockedFromFocus = isCharacterBlockedFromFocus,
 	createArTargetBracketGui = createArTargetBracketGui,

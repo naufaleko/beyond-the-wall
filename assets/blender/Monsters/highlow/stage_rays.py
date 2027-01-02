@@ -8,7 +8,7 @@ from mathutils.bvhtree import BVHTree
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.dont_write_bytecode = True
-import hound  # noqa: E402
+from species import NAME, cfg, model as hound  # noqa: E402
 
 work, SIZE = Path(sys.argv[sys.argv.index("--") + 1]), 2048
 d = np.load(work / "stage1.npz")

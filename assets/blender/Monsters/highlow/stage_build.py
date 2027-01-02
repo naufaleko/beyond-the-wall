@@ -12,7 +12,7 @@ from mathutils.bvhtree import BVHTree
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
-import hound  # noqa: E402
+from species import NAME, cfg, model as hound  # noqa: E402
 
 WORK = Path(sys.argv[sys.argv.index("--") + 1])
 WORK.mkdir(parents=True, exist_ok=True)
@@ -41,11 +41,25 @@ def mesh_object(name, v, f, cut, soft):
 
 def detailed(ob, soft):
     """High version: rounded corners, then cut into small triangles that the sheet detail can push around."""
-    bm = bmesh.new(); bm.from_mesh(ob.data)
+    bm = bmesh.new()
+    if soft == "round":
+        # Flesh: Catmull-Clark takes the facets of the light mesh out of the normal map.
+        crease = ob.data.attributes.new("crease_edge", "FLOAT", "EDGE")
+        bm.from_mesh(ob.data)
+        lay = bm.edges.layers.float["crease_edge"]
+        for e in bm.edges:
+            e[lay] = .9 if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(72) else 0
+        bm.to_mesh(ob.data); bm.clear()
+        m = ob.modifiers.new("s", "SUBSURF"); m.levels = m.render_levels = 3
+        bm.from_mesh(bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())))
+        ob.modifiers.remove(m); ob.data.attributes.remove(ob.data.attributes["crease_edge"])
+    else:
+        bm.from_mesh(ob.data)
     size = np.ptp(np.array([v.co for v in bm.verts]), axis=0)
     w = min(.03 if soft else .008, .16 * float(np.median(size)))
-    edges = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(12)]
-    bmesh.ops.bevel(bm, geom=edges, offset=w, offset_type="OFFSET", segments=3 if soft else 2, profile=.5, affect="EDGES", clamp_overlap=True)
+    edges = [] if soft == "round" else [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(cfg("BEVEL_FROM", 12))]
+    if edges:
+        bmesh.ops.bevel(bm, geom=edges, offset=w, offset_type="OFFSET", segments=3 if soft else 2, profile=.5, affect="EDGES", clamp_overlap=True)
     for _ in range(9):
         bmesh.ops.triangulate(bm, faces=bm.faces)
         long = [e for e in bm.edges if e.calc_length() > FINE]
@@ -55,7 +69,12 @@ def detailed(ob, soft):
     bmesh.ops.triangulate(bm, faces=bm.faces)
     bm.normal_update()
     bm.verts.index_update()
-    out = (np.array([v.co for v in bm.verts], "f4"), np.array([v.normal for v in bm.verts], "f4"), np.array([[v.index for v in f.verts] for f in bm.faces]))
+    nor = np.array([v.normal for v in bm.verts], "f4")
+    if cfg("ROUND", False):
+        # Halves meet at x = 0: a normal that leans sideways there would show as a seam.
+        mid = np.array([v.is_boundary and abs(v.co.x) < 2e-3 for v in bm.verts])
+        nor[mid, 0] = 0; nor[mid] /= np.maximum(np.linalg.norm(nor[mid], axis=1, keepdims=True), 1e-6)
+    out = (np.array([v.co for v in bm.verts], "f4"), nor, np.array([[v.index for v in f.verts] for f in bm.faces]))
     bm.free()
     return out
 
@@ -66,7 +85,12 @@ out, lows = {}, []
 for i, p in enumerate(hound.PIECES):
     ob = mesh_object(f"{i:03d}", *p["lo"], p["soft"])
     lows.append(ob)
-    out[f"{i}_co"], out[f"{i}_no"], out[f"{i}_tri"] = detailed(ob, p["soft"])
+    src, kind = ob, "round" if p["soft"] and cfg("ROUND", False) else p["soft"]
+    if p.get("hi") is not None:
+        src, kind = mesh_object("hi", *p["hi"], False), False
+    out[f"{i}_co"], out[f"{i}_no"], out[f"{i}_tri"] = detailed(src, kind)
+    if src is not ob:
+        bpy.data.objects.remove(src)
 
 
 def drop_hidden(objs, mirrored):
@@ -150,8 +174,8 @@ def island_budget():
                 # Views from below count a third: players rarely see them.
                 w = [1 if d.z > -.35 else .33 for d in front]
                 seen += f.calc_area() * sum(q for d, q in zip(front, w) if tree.ray_cast(c, d)[0] is None) / max(len(front), 1); area += f.calc_area()
-            k2 = np.clip(.26 + 1.7 * seen / max(area, 1e-9), .55 if p["part"] == "Tail" else .28, 1.0) * (1.25 if p["part"] in ("Head", "OpticVisor") else 1)
-            k2 *= (2.7 if p["name"] in ("knee", "elbow", "ankle", "jaw_servo") else 1.9) if p["mat"].startswith("servo") else 1.25 if p["mat"] in ("cyan", "lampY", "cable") or p["name"] in ("metatarsal", "dew_arm", "dew_joint", "side_lamp_frame") else 1
+            k2 = np.clip(.26 + 1.7 * seen / max(area, 1e-9), .55 if p["part"] == "Tail" else .28, 1.0) * (1.25 if p["part"] in ("Head", "OpticVisor") and not cfg("density", None) else 1)
+            k2 *= cfg("density", None)(p) if cfg("density", None) else (2.7 if p["name"] in ("knee", "elbow", "ankle", "jaw_servo") else 1.9) if p["mat"].startswith("servo") else 1.25 if p["mat"] in ("cyan", "lampY", "cable") or p["name"] in ("metatarsal", "dew_arm", "dew_joint", "side_lamp_frame") else 1
             for f in isle:
                 for l in f.loops:
                     l[lay].uv *= k2

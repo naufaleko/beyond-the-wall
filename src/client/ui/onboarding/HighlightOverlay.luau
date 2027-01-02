@@ -35,7 +35,7 @@ local F = ShdUiTheme.Fonts
 local ACCENT = C.SignalOrange
 local SURFACE = C.Obsidian
 local SURFACE_ALT = C.SurfaceAlt
-local DIM_COLOR = Color3.fromRGB(4, 7, 12)
+local DIM_COLOR = Color3.fromRGB(7, 8, 10)
 local DIM_ALPHA = 0.56
 local PAD = 6
 local CARD_GAP = 14
@@ -323,7 +323,7 @@ function HighlightOverlay.new(host: LayerCollector, callbacks: HighlightCallback
 	local stepLbl = Instance.new("TextLabel")
 	stepLbl.Size = UDim2.new(1, -96, 1, 0)
 	stepLbl.BackgroundTransparency = 1
-	stepLbl.Font = F.Mono
+	stepLbl.FontFace = F.Mono
 	stepLbl.TextSize = 14
 	stepLbl.TextXAlignment = Enum.TextXAlignment.Left
 	stepLbl.TextColor3 = ACCENT
@@ -338,7 +338,7 @@ function HighlightOverlay.new(host: LayerCollector, callbacks: HighlightCallback
 	closeBtn.Size = UDim2.fromOffset(88, 44)
 	closeBtn.BackgroundColor3 = SURFACE_ALT
 	closeBtn.BorderSizePixel = 0
-	closeBtn.Font = F.Bold
+	closeBtn.FontFace = F.Bold
 	closeBtn.TextSize = 14
 	closeBtn.TextColor3 = C.TextPrimary
 	closeBtn.Text = "Close"
@@ -353,7 +353,7 @@ function HighlightOverlay.new(host: LayerCollector, callbacks: HighlightCallback
 	titleLbl.Size = UDim2.new(1, 0, 0, 0)
 	titleLbl.AutomaticSize = Enum.AutomaticSize.Y
 	titleLbl.BackgroundTransparency = 1
-	titleLbl.Font = F.Heavy
+	titleLbl.FontFace = F.Heavy
 	titleLbl.TextSize = 19
 	titleLbl.TextWrapped = true
 	titleLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -366,7 +366,7 @@ function HighlightOverlay.new(host: LayerCollector, callbacks: HighlightCallback
 	purposeHeader.LayoutOrder = 3
 	purposeHeader.Size = UDim2.new(1, 0, 0, 18)
 	purposeHeader.BackgroundTransparency = 1
-	purposeHeader.Font = F.Bold
+	purposeHeader.FontFace = F.Bold
 	purposeHeader.TextSize = 14
 	purposeHeader.TextXAlignment = Enum.TextXAlignment.Left
 	purposeHeader.TextColor3 = C.TextSecondary
@@ -379,7 +379,7 @@ function HighlightOverlay.new(host: LayerCollector, callbacks: HighlightCallback
 	purposeLbl.Size = UDim2.new(1, 0, 0, 0)
 	purposeLbl.AutomaticSize = Enum.AutomaticSize.Y
 	purposeLbl.BackgroundTransparency = 1
-	purposeLbl.Font = F.Body
+	purposeLbl.FontFace = F.Body
 	purposeLbl.TextSize = 15
 	purposeLbl.LineHeight = 1.25
 	purposeLbl.TextWrapped = true
@@ -393,7 +393,7 @@ function HighlightOverlay.new(host: LayerCollector, callbacks: HighlightCallback
 	actionHeader.LayoutOrder = 5
 	actionHeader.Size = UDim2.new(1, 0, 0, 18)
 	actionHeader.BackgroundTransparency = 1
-	actionHeader.Font = F.Bold
+	actionHeader.FontFace = F.Bold
 	actionHeader.TextSize = 14
 	actionHeader.TextXAlignment = Enum.TextXAlignment.Left
 	actionHeader.TextColor3 = ACCENT
@@ -406,7 +406,7 @@ function HighlightOverlay.new(host: LayerCollector, callbacks: HighlightCallback
 	actionLbl.Size = UDim2.new(1, 0, 0, 0)
 	actionLbl.AutomaticSize = Enum.AutomaticSize.Y
 	actionLbl.BackgroundTransparency = 1
-	actionLbl.Font = F.Body
+	actionLbl.FontFace = F.Body
 	actionLbl.TextSize = 15
 	actionLbl.LineHeight = 1.25
 	actionLbl.TextWrapped = true
@@ -429,7 +429,7 @@ function HighlightOverlay.new(host: LayerCollector, callbacks: HighlightCallback
 	backBtn.Size = UDim2.fromOffset(104, 44)
 	backBtn.BackgroundColor3 = SURFACE_ALT
 	backBtn.BorderSizePixel = 0
-	backBtn.Font = F.Bold
+	backBtn.FontFace = F.Bold
 	backBtn.TextSize = 15
 	backBtn.TextColor3 = C.TextPrimary
 	backBtn.Text = "Back"
@@ -446,7 +446,7 @@ function HighlightOverlay.new(host: LayerCollector, callbacks: HighlightCallback
 	nextBtn.Size = UDim2.fromOffset(140, 44)
 	nextBtn.BackgroundColor3 = ACCENT
 	nextBtn.BorderSizePixel = 0
-	nextBtn.Font = F.Heavy
+	nextBtn.FontFace = F.Heavy
 	nextBtn.TextSize = 15
 	nextBtn.TextColor3 = C.OrangeInk
 	nextBtn.Text = "Next"

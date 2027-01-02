@@ -21,28 +21,30 @@ export type WorkbenchStripSpec = {
 	Compact: boolean,
 }
 
+local PcHudLayout = require(script.Parent.Parent.Parent:WaitForChild("ui"):WaitForChild("PcHudLayout"))
+
 local WorkbenchPcLayout = {}
 
 WorkbenchPcLayout.StripSpec = {
 	AnchorPoint = Vector2.new(1, 1),
 	GetPosition = function(_safeTopY: number): UDim2
-		return UDim2.new(1, -96, 1, -16)
+		return UDim2.new(1, -PcHudLayout.Margin, 1, -PcHudLayout.GadgetBottom)
 	end,
-	Size = UDim2.fromOffset(310, 118),
+	Size = UDim2.fromOffset(PcHudLayout.ColumnWidth, 118),
 	HorizontalAlignment = Enum.HorizontalAlignment.Right,
 	VerticalAlignment = Enum.VerticalAlignment.Bottom,
-	SalvageSize = UDim2.fromOffset(248, 30),
-	SalvageTextSize = 13,
+	SalvageSize = UDim2.fromOffset(PcHudLayout.ColumnWidth, 26),
+	SalvageTextSize = 14,
 	TextAlign = Enum.TextXAlignment.Right,
 	SuppressorSize = UDim2.fromOffset(224, 32),
-	ThrowRowSize = UDim2.fromOffset(264, 46),
-	SwapSize = UDim2.fromOffset(74, 46),
+	ThrowRowSize = UDim2.fromOffset(PcHudLayout.ColumnWidth, 40),
+	SwapSize = UDim2.fromOffset(62, 40),
 	SwapTextSize = 13,
-	SwapText = "[Y] Swap",
-	ThrowBtnSize = UDim2.fromOffset(184, 46),
-	ThrowBtnPos = UDim2.fromOffset(80, 0),
-	ThrowAcidLabel = "[G] Acid Vial",
-	ThrowDecoyLabel = "[G] Decoy Can",
+	SwapText = "Y",
+	ThrowBtnSize = UDim2.fromOffset(PcHudLayout.ColumnWidth - 66, 40),
+	ThrowBtnPos = UDim2.fromOffset(66, 0),
+	ThrowAcidLabel = "Acid Vial",
+	ThrowDecoyLabel = "Decoy Can",
 	Compact = false,
 } :: WorkbenchStripSpec
 

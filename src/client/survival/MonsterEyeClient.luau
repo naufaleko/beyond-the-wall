@@ -14,12 +14,23 @@ export type MonsterEyeClient = {
 	Destroy: (self: MonsterEyeClient) -> (),
 }
 
--- Organs are bright body parts that stay dim until their telegraph comes up
-type OrganSpec = { Part: string, Telegraph: string? }
+-- Organs are bright body parts that stay dim until one of their telegraphs comes up.
+-- Lit organs glow all the time in their own color. With Signal they take the eye color once the monster is alert.
+type LitSpec = { Glow: number, Tint: Color3, Shade: Color3, LightRange: number?, Signal: boolean? }
+
+type OrganSpec = { Part: string, Telegraph: string?, Lit: LitSpec? }
 
 type EyeSpec = { Parts: { string }, Boost: number, AttackGreen: number?, Organs: { OrganSpec }? }
 
-type Organ = { Surface: SurfaceAppearance, Telegraph: string?, LastGlow: number }
+type Organ = {
+	Part: Instance,
+	Surface: SurfaceAppearance,
+	Telegraph: string?,
+	Lit: LitSpec?,
+	Light: PointLight?,
+	LastGlow: number,
+	LastTint: Color3?,
+}
 
 type EyeRig = {
 	Model: Model,
@@ -35,12 +46,34 @@ type EyeRig = {
 }
 
 -- The eyes are painted in the emissive mask of the visor mesh.
--- The Lurker has no eyes and the Goliath hides them, so their throat sac and lava cracks carry the signal.
+-- The Lurker has no eyes and the Goliath hides them, so the throat sac and lava cracks carry the signal.
 -- Boost makes up for green texture under a red tint, which comes out dark.
+-- The glow mask is dark on the Lurker sac and tendons, so these strengths are high
+local LURKER_SAC: LitSpec = {
+	Glow = 45.0,
+	Tint = Color3.fromRGB(70, 255, 60),
+	Shade = Color3.fromRGB(150, 150, 150),
+	LightRange = 6.0,
+	Signal = true,
+}
+local LURKER_TENDON: LitSpec = {
+	Glow = 16.0,
+	Tint = Color3.fromRGB(60, 235, 255),
+	Shade = Color3.new(1, 1, 1),
+}
+
 local EYE_SPECS: { [string]: EyeSpec } = {
 	StalkerHound = { Parts = { "OpticVisor" }, Boost = 1.0 },
 	NocturnalAlphaHound = { Parts = { "OpticVisor" }, Boost = 1.15 },
-	RukoLurker = { Parts = { "OpticVisor", "Comp_VocalSac" }, Boost = 0.6 },
+	RukoLurker = {
+		Parts = { "OpticVisor" },
+		Boost = 1.0,
+		Organs = {
+			{ Part = "Comp_VocalSac", Lit = LURKER_SAC },
+			{ Part = "Comp_LeftLegTendon", Lit = LURKER_TENDON },
+			{ Part = "Comp_RightLegTendon", Lit = LURKER_TENDON },
+		},
+	},
 	CiliwungCrawler = {
 		Parts = { "OpticVisor" },
 		Boost = 0.7,
@@ -68,6 +101,9 @@ local COLOR_OFF = Color3.fromRGB(22, 20, 20)
 -- The light yellow textures burn out in the sun and read as a lamp
 local ORGAN_SHADE = Color3.fromRGB(112, 112, 112)
 local ORGAN_DIM_GLOW = 0.3
+local ORGAN_LIGHT_BRIGHTNESS = 0.3
+-- Eye glow runs from 1.4 to 4.6 when alert, which is too wide a range for a big sac
+local SIGNAL_GLOW_SCALE = 0.6
 
 local SPOT_BLINK_SEC = 0.9
 local SPOT_BLINK_COUNT = 3
@@ -101,8 +137,30 @@ local function buildEyeRig(model: Model): EyeRig?
 		local part = model:FindFirstChild(organ.Part, true)
 		local surface = if part then part:FindFirstChildOfClass("SurfaceAppearance") else nil
 		if surface then
-			surface.Color = ORGAN_SHADE
-			table.insert(organs, { Surface = surface, Telegraph = organ.Telegraph, LastGlow = -1.0 })
+			local lit = organ.Lit
+			local light: PointLight? = nil
+			surface.Color = if lit then lit.Shade else ORGAN_SHADE
+			if lit then
+				surface.EmissiveTint = lit.Tint
+				if lit.LightRange then
+					local created = Instance.new("PointLight")
+					created.Name = "OrganGlow"
+					created.Color = lit.Tint
+					created.Range = lit.LightRange
+					created.Shadows = false
+					created.Parent = part
+					light = created
+				end
+			end
+			table.insert(organs, {
+				Part = part :: Instance,
+				Surface = surface,
+				Telegraph = organ.Telegraph,
+				Lit = lit,
+				Light = light,
+				LastGlow = -1.0,
+				LastTint = nil,
+			})
 		end
 	end
 	return {
@@ -162,6 +220,30 @@ function MonsterEyeClient.ResolveLook(
 	return COLOR_CALM, 1.0
 end
 
+-- Returns the glow strength and, for lit organs, the tint
+local function resolveOrganLook(
+	organ: Organ,
+	alive: boolean,
+	telegraph: string,
+	now: number,
+	eyeColor: Color3,
+	eyeGlow: number
+): (number, Color3?)
+	local lit = organ.Lit
+	if not lit then
+		local active = organ.Telegraph ~= nil and organ.Telegraph == telegraph
+		return if active then 1.2 + 0.6 * math.cos(now * math.pi * 2.0 * ATTACK_BLINK_HZ) else ORGAN_DIM_GLOW, nil
+	end
+	-- A torn sac is hidden but not removed, so its light has to go out here
+	if not alive or (lit.LightRange ~= nil and organ.Part:GetAttribute(ATTR.MonsterComponentBroken) == true) then
+		return 0.0, lit.Tint
+	end
+	if lit.Signal and eyeColor ~= COLOR_CALM then
+		return lit.Glow * eyeGlow * SIGNAL_GLOW_SCALE, eyeColor
+	end
+	return lit.Glow, lit.Tint
+end
+
 local function readString(model: Model, attr: string): string
 	local value = model:GetAttribute(attr)
 	return if typeof(value) == "string" then value else "None"
@@ -211,16 +293,9 @@ function MonsterEyeClient.new(): MonsterEyeClient
 				continue
 			end
 			local telegraph = readString(model, ATTR.MonsterTelegraphState)
-			for _, organ in rig.Organs do
-				local active = organ.Telegraph ~= nil and organ.Telegraph == telegraph
-				local organGlow = if active then 1.2 + 0.6 * math.cos(now * math.pi * 2.0 * ATTACK_BLINK_HZ) else ORGAN_DIM_GLOW
-				if organGlow ~= organ.LastGlow then
-					organ.LastGlow = organGlow
-					organ.Surface.EmissiveStrength = organGlow
-				end
-			end
+			local alive = model:GetAttribute(ATTR.MonsterAlive) ~= false
 			local color, glow = MonsterEyeClient.ResolveLook(
-				model:GetAttribute(ATTR.MonsterAlive) ~= false,
+				alive,
 				alert,
 				telegraph,
 				now - rig.SpottedAt,
@@ -229,6 +304,25 @@ function MonsterEyeClient.new(): MonsterEyeClient
 			)
 			if telegraph ~= "None" and telegraph ~= "" and telegraph ~= "Sonar" then
 				color = Color3.new(color.R, color.G * rig.AttackGreen, color.B)
+			end
+			for _, organ in rig.Organs do
+				local organGlow, tint = resolveOrganLook(organ, alive, telegraph, now, color, glow)
+				local lit = organ.Lit
+				if lit and tint and tint ~= organ.LastTint then
+					organ.LastTint = tint
+					organ.Surface.EmissiveTint = tint
+					organ.Surface.Color = if tint == lit.Tint then lit.Shade else tint
+					if organ.Light then
+						organ.Light.Color = tint
+					end
+				end
+				if organGlow ~= organ.LastGlow then
+					organ.LastGlow = organGlow
+					organ.Surface.EmissiveStrength = organGlow
+					if organ.Light and lit then
+						organ.Light.Brightness = ORGAN_LIGHT_BRIGHTNESS * organGlow / lit.Glow
+					end
+				end
 			end
 			if color ~= rig.LastColor or glow ~= rig.LastGlow then
 				rig.LastColor = color

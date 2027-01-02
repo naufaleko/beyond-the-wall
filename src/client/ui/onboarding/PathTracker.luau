@@ -297,7 +297,7 @@ function PathTracker.new(_hostGui: ScreenGui): PathTracker
 			tLbl.Position = UDim2.fromOffset(10, 6)
 			tLbl.Size = UDim2.new(1, -20, 0, 22)
 			tLbl.BackgroundTransparency = 1
-			tLbl.Font = F.Heavy
+			tLbl.FontFace = F.Heavy
 			tLbl.TextSize = 15
 			tLbl.TextXAlignment = Enum.TextXAlignment.Left
 			tLbl.TextColor3 = C.TextPrimary
@@ -309,7 +309,7 @@ function PathTracker.new(_hostGui: ScreenGui): PathTracker
 			dLbl.Position = UDim2.fromOffset(10, 30)
 			dLbl.Size = UDim2.new(1, -20, 0, 20)
 			dLbl.BackgroundTransparency = 1
-			dLbl.Font = F.Mono
+			dLbl.FontFace = F.Mono
 			dLbl.TextSize = 14
 			dLbl.TextXAlignment = Enum.TextXAlignment.Left
 			dLbl.TextColor3 = ACCENT

@@ -30,12 +30,12 @@ local F = ShdUiTheme.Fonts
 
 local OutlawBoardClient = {}
 
-local function makeLabel(parent: Instance, text: string, font: Enum.Font, size: number, color: Color3, position: UDim2, extent: UDim2): TextLabel
+local function makeLabel(parent: Instance, text: string, font: Font, size: number, color: Color3, position: UDim2, extent: UDim2): TextLabel
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Position = position
 	label.Size = extent
-	label.Font = font
+	label.FontFace = font
 	label.TextSize = size
 	label.TextColor3 = color
 	label.TextXAlignment = Enum.TextXAlignment.Left
@@ -48,7 +48,7 @@ local function makeButton(parent: Instance, text: string, bg: Color3, fg: Color3
 	local button = Instance.new("TextButton")
 	button.BackgroundColor3 = bg
 	button.BorderSizePixel = 0
-	button.Font = F.Bold
+	button.FontFace = F.Bold
 	button.TextSize = 15
 	button.TextColor3 = fg
 	button.Text = text
@@ -166,7 +166,7 @@ function OutlawBoardClient.new(remotesFolder: Instance): OutlawBoardClient
 			name.TextScaled = true
 			local nameLimit = Instance.new("UITextSizeConstraint")
 			nameLimit.MaxTextSize = 16
-			nameLimit.MinTextSize = 10
+			nameLimit.MinTextSize = 12
 			nameLimit.Parent = name
 			makeLabel(
 				row,

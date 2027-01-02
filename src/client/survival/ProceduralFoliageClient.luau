@@ -405,7 +405,7 @@ function ProceduralFoliageClient.new(): ProceduralFoliageClient
 		end
 
 		while not destroyed do
-			local isInitialLoading = lp ~= nil and lp:GetAttribute("BeyondTheWallLoading") == true
+			local isInitialLoading = lp ~= nil and lp:GetAttribute("SurvivalLoadingActive") == true
 			local focusPos = getFocusPosition()
 			if focusPos and Workspace.Terrain:CountCells() > 1000 then
 				local budget = getBudget()

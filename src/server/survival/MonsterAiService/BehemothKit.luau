@@ -8,6 +8,7 @@ local MonsterConfig = require(Shared:WaitForChild("survival"):WaitForChild("Mons
 
 local MonsterComponentService = require(script.Parent.Parent:WaitForChild("MonsterComponentService"))
 local KitCommon = require(script.Parent.KitCommon)
+local NavWorld = require(script.Parent.NavWorld)
 local Types = require(script.Parent.Types)
 
 type LimbName = Types.LimbName
@@ -122,8 +123,13 @@ return function(wh: any, vfx: any, common: KitCommon.KitCommon, smartNav: any, m
 		end
 	end
 
-	local function maintain(_slot: MonsterSlot, now: number)
+	local function maintain(slot: MonsterSlot, now: number)
 		stepWaves(now)
+		local rt = slot.Runtime
+		if rt and slot.Phase == "BehemothCrash" then
+			-- A normal stagger is shorter and would wake it up, so hitting it hard would cost players their opening
+			rt.StaggeredUntil = 0.0
+		end
 	end
 
 	-- Hits with the horns and throws whoever they catch over the back
@@ -271,12 +277,11 @@ return function(wh: any, vfx: any, common: KitCommon.KitCommon, smartNav: any, m
 			aimAtTarget(slot, charge.SteerRate, dt)
 		end
 		local step = charge.Speed * dt
-		local wall: RaycastResult? = smartNav.probeHorizontalObstacle(
-			slot,
-			slot.Position,
+		local wall = NavWorld.Probe(
+			smartNav.getAgent(slot),
+			smartNav.feetOf(slot),
 			slot.LungeDir,
 			charge.NoseStuds + step,
-			smartNav.buildObstacleRaycastParams(),
 			true
 		)
 		if wall then

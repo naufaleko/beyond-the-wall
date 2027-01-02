@@ -104,11 +104,11 @@
       "Name": "RukoLurker",
       "ClassName": "SurfaceAppearance",
       "Properties": {
-        "ColorMap": "rbxassetid://74369587676729",
-        "NormalMap": "rbxassetid://139016028726341",
-        "MetalnessMap": "rbxassetid://112987042950711",
-        "RoughnessMap": "rbxassetid://84283743968260",
-        "EmissiveMaskContent": "rbxassetid://94695840444396",
+        "ColorMap": "rbxassetid://85298689612018",
+        "NormalMap": "rbxassetid://77000394959629",
+        "MetalnessMap": "rbxassetid://114495355729639",
+        "RoughnessMap": "rbxassetid://91693926976912",
+        "EmissiveMaskContent": "rbxassetid://97609026841813",
         "EmissiveStrength": 1.55,
         "EmissiveTint": [1.0, 1.0, 1.0]
       }

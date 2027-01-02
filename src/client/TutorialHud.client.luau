@@ -4,7 +4,6 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local TextService = game:GetService("TextService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
@@ -25,6 +24,7 @@ local ZoneConfig = require(SurvivalShared:WaitForChild("ZoneConfig"))
 local UiFolder = script.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
 local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
+local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
 local OnboardingUi = UiFolder:WaitForChild("onboarding")
 local InputLabels = require(OnboardingUi:WaitForChild("InputLabels"))
 local PathTracker = require(OnboardingUi:WaitForChild("PathTracker"))
@@ -77,14 +77,12 @@ modalCursorGate.Parent = screenGui
 local shelterBtn = Instance.new("TextButton")
 shelterBtn.Name = "SafeShelterTutorialBtn"
 shelterBtn.AnchorPoint = Vector2.new(0, 0)
-shelterBtn.Position = if isMobile
-	then UDim2.new(0, 12, 0, safeTopY + 146)
-	else UDim2.new(0, 16, 0, safeTopY + 14)
-shelterBtn.Size = UDim2.fromOffset(if isMobile then 112 else 128, 44)
+shelterBtn.Position = UDim2.new(0, 16, 0, safeTopY + 14)
+shelterBtn.Size = UDim2.fromOffset(128, 44)
 shelterBtn.BackgroundColor3 = SURFACE
 shelterBtn.BackgroundTransparency = 0.06
 shelterBtn.BorderSizePixel = 0
-shelterBtn.Font = F.Heavy
+shelterBtn.FontFace = F.Heavy
 shelterBtn.TextSize = 15
 shelterBtn.TextColor3 = ACCENT
 shelterBtn.Text = "Tutorial"
@@ -92,6 +90,10 @@ shelterBtn.AutoButtonColor = true
 shelterBtn.Visible = false
 shelterBtn.ZIndex = 12
 shelterBtn.Parent = screenGui
+if isMobile then
+	-- No boss bar inside the shelter, so the banner lane is free
+	MobileHudLayout.PlaceBanner(shelterBtn, 0, 112)
+end
 ShdUiTheme.AddCorner(shelterBtn, 6)
 ShdUiTheme.AddStroke(shelterBtn, ACCENT, 1.5, 0.2)
 
@@ -99,7 +101,7 @@ ShdUiTheme.AddStroke(shelterBtn, ACCENT, 1.5, 0.2)
 local welcomeBackdrop = Instance.new("Frame")
 welcomeBackdrop.Name = "OnboardingWelcomeBackdrop"
 welcomeBackdrop.Size = UDim2.fromScale(1, 1)
-welcomeBackdrop.BackgroundColor3 = Color3.fromRGB(4, 7, 12)
+welcomeBackdrop.BackgroundColor3 = Color3.fromRGB(7, 8, 10)
 welcomeBackdrop.BackgroundTransparency = 0.42
 welcomeBackdrop.BorderSizePixel = 0
 welcomeBackdrop.Visible = false
@@ -138,7 +140,7 @@ welcomeTitle.LayoutOrder = 1
 welcomeTitle.Size = UDim2.new(1, 0, 0, 0)
 welcomeTitle.AutomaticSize = Enum.AutomaticSize.Y
 welcomeTitle.BackgroundTransparency = 1
-welcomeTitle.Font = F.Heavy
+welcomeTitle.FontFace = F.Heavy
 welcomeTitle.TextSize = if isMobile then 22 else 26
 welcomeTitle.TextWrapped = true
 welcomeTitle.TextXAlignment = Enum.TextXAlignment.Left
@@ -152,7 +154,7 @@ welcomeBody.LayoutOrder = 2
 welcomeBody.Size = UDim2.new(1, 0, 0, 0)
 welcomeBody.AutomaticSize = Enum.AutomaticSize.Y
 welcomeBody.BackgroundTransparency = 1
-welcomeBody.Font = F.Body
+welcomeBody.FontFace = F.Body
 welcomeBody.TextSize = 16
 welcomeBody.LineHeight = 1.35
 welcomeBody.TextWrapped = true
@@ -175,7 +177,7 @@ welcomeSkipBtn.Position = UDim2.fromOffset(0, 2)
 welcomeSkipBtn.Size = UDim2.fromOffset(if isMobile then 132 else 150, 44)
 welcomeSkipBtn.BackgroundColor3 = SURFACE_ALT
 welcomeSkipBtn.BorderSizePixel = 0
-welcomeSkipBtn.Font = F.Bold
+welcomeSkipBtn.FontFace = F.Bold
 welcomeSkipBtn.TextSize = 15
 welcomeSkipBtn.TextColor3 = C.TextPrimary
 welcomeSkipBtn.Text = "Skip tutorial"
@@ -192,7 +194,7 @@ welcomeStartBtn.Position = UDim2.new(1, 0, 0, 2)
 welcomeStartBtn.Size = UDim2.fromOffset(if isMobile then 148 else 186, 44)
 welcomeStartBtn.BackgroundColor3 = ACCENT
 welcomeStartBtn.BorderSizePixel = 0
-welcomeStartBtn.Font = F.Heavy
+welcomeStartBtn.FontFace = F.Heavy
 welcomeStartBtn.TextSize = 15
 welcomeStartBtn.TextColor3 = C.OrangeInk
 welcomeStartBtn.Text = "Start training"
@@ -205,7 +207,7 @@ ShdUiTheme.AddCorner(welcomeStartBtn, 6)
 local completeBackdrop = Instance.new("Frame")
 completeBackdrop.Name = "OnboardingCompleteBackdrop"
 completeBackdrop.Size = UDim2.fromScale(1, 1)
-completeBackdrop.BackgroundColor3 = Color3.fromRGB(4, 7, 12)
+completeBackdrop.BackgroundColor3 = Color3.fromRGB(7, 8, 10)
 completeBackdrop.BackgroundTransparency = 0.42
 completeBackdrop.BorderSizePixel = 0
 completeBackdrop.Visible = false
@@ -244,7 +246,7 @@ completeTitle.LayoutOrder = 1
 completeTitle.Size = UDim2.new(1, 0, 0, 0)
 completeTitle.AutomaticSize = Enum.AutomaticSize.Y
 completeTitle.BackgroundTransparency = 1
-completeTitle.Font = F.Heavy
+completeTitle.FontFace = F.Heavy
 completeTitle.TextSize = if isMobile then 22 else 26
 completeTitle.TextWrapped = true
 completeTitle.TextXAlignment = Enum.TextXAlignment.Left
@@ -258,7 +260,7 @@ completeBody.LayoutOrder = 2
 completeBody.Size = UDim2.new(1, 0, 0, 0)
 completeBody.AutomaticSize = Enum.AutomaticSize.Y
 completeBody.BackgroundTransparency = 1
-completeBody.Font = F.Body
+completeBody.FontFace = F.Body
 completeBody.TextSize = 16
 completeBody.LineHeight = 1.35
 completeBody.TextWrapped = true
@@ -281,7 +283,7 @@ completeAgainBtn.Position = UDim2.fromOffset(0, 2)
 completeAgainBtn.Size = UDim2.fromOffset(146, 44)
 completeAgainBtn.BackgroundColor3 = SURFACE_ALT
 completeAgainBtn.BorderSizePixel = 0
-completeAgainBtn.Font = F.Bold
+completeAgainBtn.FontFace = F.Bold
 completeAgainBtn.TextSize = 15
 completeAgainBtn.TextColor3 = C.TextPrimary
 completeAgainBtn.Text = "Train again"
@@ -298,7 +300,7 @@ completeCloseBtn.Position = UDim2.new(1, 0, 0, 2)
 completeCloseBtn.Size = UDim2.fromOffset(146, 44)
 completeCloseBtn.BackgroundColor3 = ACCENT
 completeCloseBtn.BorderSizePixel = 0
-completeCloseBtn.Font = F.Heavy
+completeCloseBtn.FontFace = F.Heavy
 completeCloseBtn.TextSize = 15
 completeCloseBtn.TextColor3 = C.OrangeInk
 completeCloseBtn.Text = "Close"
@@ -377,7 +379,7 @@ for idx, lesson in LESSONS do
 	tLbl.Size = UDim2.fromOffset(0, 20)
 	tLbl.AutomaticSize = Enum.AutomaticSize.X
 	tLbl.BackgroundTransparency = 1
-	tLbl.Font = F.Bold
+	tLbl.FontFace = F.Bold
 	tLbl.TextSize = 14
 	tLbl.TextColor3 = C.TextSecondary
 	tLbl.Text = lesson.Title
@@ -389,7 +391,7 @@ for idx, lesson in LESSONS do
 	sLbl.Size = UDim2.fromOffset(0, 16)
 	sLbl.AutomaticSize = Enum.AutomaticSize.X
 	sLbl.BackgroundTransparency = 1
-	sLbl.Font = F.Mono
+	sLbl.FontFace = F.Mono
 	sLbl.TextSize = 14
 	sLbl.TextColor3 = C.TextSecondary
 	sLbl.Text = ""
@@ -430,21 +432,19 @@ local compactStationLbl = Instance.new("TextLabel")
 compactStationLbl.Size = UDim2.fromOffset(0, 28)
 compactStationLbl.AutomaticSize = Enum.AutomaticSize.X
 compactStationLbl.BackgroundTransparency = 1
-compactStationLbl.Font = F.Heavy
+compactStationLbl.FontFace = F.Heavy
 compactStationLbl.TextSize = 14
 compactStationLbl.TextColor3 = C.TextPrimary
 compactStationLbl.Text = "1 of 8  Move"
 compactStationLbl.ZIndex = 21
 compactStationLbl.Parent = compactStationPill
 
--- Compact instruction card: mobile sits below the top HUD row (BAG/Flashlight/Scan) and clear of character/thumbs; PC sits above weapon strip.
+-- Instruction card: beside the minimap on a phone, above the weapon strip on PC
 local stepCard = Instance.new("Frame")
 stepCard.Name = "OnboardingStepCard"
 stepCard.AnchorPoint = Vector2.new(0.5, if isMobile then 0 else 1)
-stepCard.Position = if isMobile
-	then UDim2.new(0.5, -18, 0, safeTopY + 50)
-	else UDim2.new(0.5, 0, 1, -82)
-stepCard.Size = UDim2.new(0, if isMobile then 376 else 720, 0, 0)
+stepCard.Position = UDim2.new(0.5, 0, 1, -82)
+stepCard.Size = UDim2.new(0, 720, 0, 0)
 stepCard.AutomaticSize = Enum.AutomaticSize.Y
 stepCard.BackgroundColor3 = SURFACE
 stepCard.BackgroundTransparency = 0.06
@@ -452,6 +452,9 @@ stepCard.BorderSizePixel = 0
 stepCard.Visible = false
 stepCard.ZIndex = 20
 stepCard.Parent = screenGui
+if isMobile then
+	MobileHudLayout.PlaceWideBanner(stepCard, 440)
+end
 ShdUiTheme.AddCorner(stepCard, 8)
 ShdUiTheme.AddStroke(stepCard, ACCENT, 1.6, 0.16)
 
@@ -502,7 +505,7 @@ mobileStationLbl.LayoutOrder = 1
 mobileStationLbl.Size = UDim2.new(1, 0, 0, 0)
 mobileStationLbl.AutomaticSize = Enum.AutomaticSize.Y
 mobileStationLbl.BackgroundTransparency = 1
-mobileStationLbl.Font = F.Bold
+mobileStationLbl.FontFace = F.Bold
 mobileStationLbl.TextSize = 14
 mobileStationLbl.TextWrapped = true
 mobileStationLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -535,7 +538,7 @@ local keyBoxLbl = Instance.new("TextLabel")
 keyBoxLbl.Size = UDim2.new(0, 0, 1, 0)
 keyBoxLbl.AutomaticSize = Enum.AutomaticSize.X
 keyBoxLbl.BackgroundTransparency = 1
-keyBoxLbl.Font = F.Heavy
+keyBoxLbl.FontFace = F.Heavy
 keyBoxLbl.TextSize = 14
 keyBoxLbl.TextWrapped = false
 keyBoxLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -551,7 +554,7 @@ stepTitleLbl.LayoutOrder = if isMobile then 2 else 3
 stepTitleLbl.Size = if isMobile then UDim2.new(1, 0, 0, 0) else UDim2.fromOffset(0, 34)
 stepTitleLbl.AutomaticSize = if isMobile then Enum.AutomaticSize.Y else Enum.AutomaticSize.X
 stepTitleLbl.BackgroundTransparency = 1
-stepTitleLbl.Font = F.Heavy
+stepTitleLbl.FontFace = F.Heavy
 stepTitleLbl.TextSize = if isMobile then 16 else 20
 stepTitleLbl.TextWrapped = isMobile
 stepTitleLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -568,7 +571,7 @@ mobileMoreBtn.Position = UDim2.new(1, 0, 0, 0)
 mobileMoreBtn.Size = UDim2.fromOffset(66, 44)
 mobileMoreBtn.BackgroundColor3 = SURFACE_ALT
 mobileMoreBtn.BorderSizePixel = 0
-mobileMoreBtn.Font = F.Bold
+mobileMoreBtn.FontFace = F.Bold
 mobileMoreBtn.TextSize = 14
 mobileMoreBtn.TextColor3 = C.TextPrimary
 mobileMoreBtn.Text = "More"
@@ -618,7 +621,7 @@ skipStationBtn.Size = UDim2.fromOffset(0, 44)
 skipStationBtn.AutomaticSize = Enum.AutomaticSize.X
 skipStationBtn.BackgroundColor3 = SURFACE_ALT
 skipStationBtn.BorderSizePixel = 0
-skipStationBtn.Font = F.Bold
+skipStationBtn.FontFace = F.Bold
 skipStationBtn.TextSize = 14
 skipStationBtn.TextColor3 = C.TextPrimary
 skipStationBtn.Text = "Skip this station"
@@ -639,7 +642,7 @@ exitTutorialBtn.Size = UDim2.fromOffset(0, 44)
 exitTutorialBtn.AutomaticSize = Enum.AutomaticSize.X
 exitTutorialBtn.BackgroundColor3 = SURFACE_ALT
 exitTutorialBtn.BorderSizePixel = 0
-exitTutorialBtn.Font = F.Bold
+exitTutorialBtn.FontFace = F.Bold
 exitTutorialBtn.TextSize = 14
 exitTutorialBtn.TextColor3 = C.TextSecondary
 exitTutorialBtn.Text = "Exit tutorial"
@@ -658,7 +661,7 @@ whyLbl.LayoutOrder = 3
 whyLbl.Size = UDim2.new(1, 0, 0, 0)
 whyLbl.AutomaticSize = Enum.AutomaticSize.Y
 whyLbl.BackgroundTransparency = 1
-whyLbl.Font = F.Body
+whyLbl.FontFace = F.Body
 whyLbl.TextSize = if isMobile then 14 else 15
 whyLbl.LineHeight = 1.2
 whyLbl.TextWrapped = true
@@ -673,7 +676,7 @@ feedbackLbl.LayoutOrder = 4
 feedbackLbl.Size = UDim2.new(1, 0, 0, 0)
 feedbackLbl.AutomaticSize = Enum.AutomaticSize.Y
 feedbackLbl.BackgroundTransparency = 1
-feedbackLbl.Font = F.Bold
+feedbackLbl.FontFace = F.Bold
 feedbackLbl.TextSize = 14
 feedbackLbl.TextWrapped = true
 feedbackLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -688,7 +691,7 @@ local tipCard = Instance.new("Frame")
 tipCard.Name = "OnboardingTipCard"
 tipCard.AnchorPoint = Vector2.new(0.5, 0)
 tipCard.Position = UDim2.new(0.5, 0, 0, safeTopY + 72)
-tipCard.Size = UDim2.new(0, if isMobile then 332 else 410, 0, 0)
+tipCard.Size = UDim2.new(0, 410, 0, 0)
 tipCard.AutomaticSize = Enum.AutomaticSize.Y
 tipCard.BackgroundColor3 = SURFACE
 tipCard.BackgroundTransparency = 0.04
@@ -696,6 +699,9 @@ tipCard.BorderSizePixel = 0
 tipCard.Visible = false
 tipCard.ZIndex = 25
 tipCard.Parent = screenGui
+if isMobile then
+	MobileHudLayout.PlaceBanner(tipCard, 0, 332)
+end
 ShdUiTheme.AddCorner(tipCard, 8)
 ShdUiTheme.AddStroke(tipCard, ACCENT, 1.5, 0.18)
 
@@ -717,7 +723,7 @@ tipTitleLbl.LayoutOrder = 1
 tipTitleLbl.Size = UDim2.new(1, 0, 0, 0)
 tipTitleLbl.AutomaticSize = Enum.AutomaticSize.Y
 tipTitleLbl.BackgroundTransparency = 1
-tipTitleLbl.Font = F.Heavy
+tipTitleLbl.FontFace = F.Heavy
 tipTitleLbl.TextSize = 16
 tipTitleLbl.TextWrapped = true
 tipTitleLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -731,7 +737,7 @@ tipBodyLbl.LayoutOrder = 2
 tipBodyLbl.Size = UDim2.new(1, 0, 0, 0)
 tipBodyLbl.AutomaticSize = Enum.AutomaticSize.Y
 tipBodyLbl.BackgroundTransparency = 1
-tipBodyLbl.Font = F.Body
+tipBodyLbl.FontFace = F.Body
 tipBodyLbl.TextSize = 14
 tipBodyLbl.LineHeight = 1.3
 tipBodyLbl.TextWrapped = true
@@ -751,7 +757,7 @@ tipFooter.Parent = tipCard
 local tipKeyLbl = Instance.new("TextLabel")
 tipKeyLbl.Size = UDim2.new(1, -104, 1, 0)
 tipKeyLbl.BackgroundTransparency = 1
-tipKeyLbl.Font = F.Mono
+tipKeyLbl.FontFace = F.Mono
 tipKeyLbl.TextSize = 14
 tipKeyLbl.TextWrapped = true
 tipKeyLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -767,7 +773,7 @@ tipGotItBtn.Position = UDim2.new(1, 0, 0.5, 0)
 tipGotItBtn.Size = UDim2.fromOffset(92, 44)
 tipGotItBtn.BackgroundColor3 = ACCENT
 tipGotItBtn.BorderSizePixel = 0
-tipGotItBtn.Font = F.Heavy
+tipGotItBtn.FontFace = F.Heavy
 tipGotItBtn.TextSize = 14
 tipGotItBtn.TextColor3 = C.OrangeInk
 tipGotItBtn.Text = "Got it"
@@ -1050,6 +1056,16 @@ local function pollActiveStepSignal(char: Model?)
 end
 
 -- First-time Tips management
+-- On a phone the tip shares its spot with the tutorial step and the boss bar, and waits for both
+local function isTipSpotTaken(): boolean
+	if isAnyMenuOpen() then
+		return true
+	end
+	return isMobile
+		and ((syncState ~= nil and syncState.Active) or localPlayer:GetAttribute("ShdBossBarVisible") == true
+			or localPlayer:GetAttribute("ShdSquadBannerVisible") == true)
+end
+
 local function dismissActiveTip()
 	local key = activeTipKey
 	activeTipKey = nil
@@ -1083,7 +1099,7 @@ local function tryShowTip(tipKey: string): boolean
 	if activeTipKey ~= nil then
 		return false
 	end
-	if isAnyMenuOpen() then
+	if isTipSpotTaken() then
 		return false
 	end
 	local seenId = "Tip:" .. tipKey
@@ -1117,8 +1133,10 @@ local function checkTipTriggers(nowClock: number)
 		return
 	end
 	if activeTipKey ~= nil then
-		if isAnyMenuOpen() then
+		if isTipSpotTaken() then
 			tipCard.Visible = false
+			-- A hidden tip must not run out unread
+			activeTipExpiresAt = math.max(activeTipExpiresAt, nowClock + 4)
 		else
 			tipCard.Visible = true
 			if nowClock >= activeTipExpiresAt then
@@ -1193,15 +1211,12 @@ end
 -- Visual rendering
 local function applySafeTopLayout()
 	safeTopY = ShdUiTheme.GetSafeTopInsetY()
-	shelterBtn.Position = if isMobile
-		then UDim2.new(0, 12, 0, safeTopY + 146)
-		else UDim2.new(0, 16, 0, safeTopY + 14)
+	if not isMobile then
+		shelterBtn.Position = UDim2.new(0, 16, 0, safeTopY + 14)
+	end
 	compactStationPill.Position = UDim2.new(0.5, 0, 0, safeTopY + 4)
 	stationBar.Position = UDim2.new(0.44, 0, 0, safeTopY + 10)
-	if isMobile then
-		-- Start below the 44px top HUD buttons (BAG/Flashlight/Scan) and shift slightly left of right telemetry.
-		stepCard.Position = UDim2.new(0.5, -18, 0, safeTopY + 50)
-	else
+	if not isMobile then
 		stepCard.Position = UDim2.new(0.5, 0, 1, -82)
 	end
 end
@@ -1252,7 +1267,7 @@ local function updateStationBarLayout(lessonIdx: number, showBar: boolean)
 			widget.Btn.BackgroundColor3 = ACCENT
 			widget.Stroke.Color = C.OrangeGlow
 			widget.Stroke.Transparency = 0.0
-			widget.TitleLbl.Text = if isDone then ("✓ " .. lesson.Title) else lesson.Title
+			widget.TitleLbl.Text = lesson.Title
 			widget.TitleLbl.TextColor3 = C.OrangeInk
 			widget.StatusLbl.Text = if isDone then "Done" else ""
 			widget.StatusLbl.TextColor3 = C.OrangeInk
@@ -1261,7 +1276,7 @@ local function updateStationBarLayout(lessonIdx: number, showBar: boolean)
 			widget.Btn.BackgroundColor3 = Color3.fromRGB(16, 32, 26)
 			widget.Stroke.Color = C.SafeEmerald
 			widget.Stroke.Transparency = 0.25
-			widget.TitleLbl.Text = "✓ " .. lesson.Title
+			widget.TitleLbl.Text = lesson.Title
 			widget.TitleLbl.TextColor3 = C.TextPrimary
 			widget.StatusLbl.Text = "Done"
 			widget.StatusLbl.TextColor3 = C.SafeEmerald
@@ -1456,7 +1471,7 @@ local function updateStepCardText(nowClock: number)
 	local singleLineH = if isMobile then 28 else 32
 	local singleW = math.ceil(#keyText * 8.2)
 	local okSingle, singleBounds = pcall(function()
-		return TextService:GetTextSize(keyText, 14, F.Heavy, Vector2.new(10000, 40))
+		return ShdUiTheme.MeasureText(keyText, 14, F.Heavy, Vector2.new(10000, 40))
 	end)
 	if okSingle and typeof(singleBounds) == "Vector2" then
 		singleW = math.ceil(singleBounds.X)
@@ -1483,7 +1498,7 @@ local function updateStepCardText(nowClock: number)
 		local innerW = math.max(80, maxKeyBoxW - 20)
 		local estH = singleLineH
 		local okWrap, wrapBounds = pcall(function()
-			return TextService:GetTextSize(keyText, 14, F.Heavy, Vector2.new(innerW, 120))
+			return ShdUiTheme.MeasureText(keyText, 14, F.Heavy, Vector2.new(innerW, 120))
 		end)
 		if okWrap and typeof(wrapBounds) == "Vector2" then
 			estH = math.max(singleLineH, math.ceil(wrapBounds.Y) + 10)
@@ -1532,7 +1547,7 @@ local function updateStepCardText(nowClock: number)
 		whyLbl.Visible = false
 		feedbackLbl.Visible = true
 		feedbackLbl.TextColor3 = C.SafeEmerald
-		feedbackLbl.Text = "✓ Done: " .. doneTitleText
+		feedbackLbl.Text = "Done: " .. doneTitleText
 	elseif nowClock < wrongKeyUntil and wrongKeyText ~= "" then
 		whyLbl.Visible = not isMobile
 		whyLbl.Text = string.format("Step %d/%d: %s", sIdx, #lesson.Steps, whyText)
@@ -1575,9 +1590,6 @@ local function refreshUiVisibility(nowClock: number)
 		mobileMoreOpen = false
 	end
 	if isMobile then
-		local cam = Workspace.CurrentCamera
-		local vpX = if cam then cam.ViewportSize.X else 733
-		stepCard.Size = UDim2.new(0, math.clamp(vpX - 356, 300, 384), 0, 0)
 		cornerBtns.Visible = showActive and mobileMoreOpen
 		mobileMoreBtn.Text = if mobileMoreOpen then "Less" else "More"
 	else
@@ -1593,10 +1605,12 @@ local function refreshUiVisibility(nowClock: number)
 		and (not st.WelcomePending)
 		and (not completionVisible)
 		and (not menuOpen)
+		and not (isMobile and (tipCard.Visible or localPlayer:GetAttribute("ShdSquadBannerVisible") == true))
 		and isInSafeShelter()
 
-	-- Position tip card clear of the top HUD and mobile/PC step card.
-	tipCard.Position = UDim2.new(0.5, 0, 0, safeTopY + (if showActive then (if isMobile then 172 else 72) else 14))
+	if not isMobile then
+		tipCard.Position = UDim2.new(0.5, 0, 0, safeTopY + (if showActive then 72 else 14))
+	end
 end
 
 local function updatePathTarget(char: Model?, nowClock: number)

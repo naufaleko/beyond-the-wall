@@ -212,6 +212,7 @@ return function(
 			if strike.Stumble then
 				local ground = slot.Position + fwd * strike.ForwardStuds - Vector3.new(0, rig.HipHeight, 0)
 				common.fireEvent(slot, "AttackImpact", ground, "GroundSlam")
+				vfx.spawnGroundSlamVfx(ground, strike.RadiusStuds * 1.5, Color3.fromRGB(150, 190, 255))
 			else
 				common.fireEvent(slot, "AttackImpact", rig.HeadPivot.Position, "BiteSnap")
 			end

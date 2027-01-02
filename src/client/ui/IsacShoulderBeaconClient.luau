@@ -88,7 +88,7 @@ function IsacShoulderBeaconClient.new(options: IsacBeaconOptions?): IsacShoulder
 		baseMount.Shape = Enum.PartType.Cylinder
 		baseMount.Size = Vector3.new(0.08, 0.36, 0.36)
 		baseMount.Material = Enum.Material.Metal
-		baseMount.Color = Color3.fromRGB(22, 26, 32)
+		baseMount.Color = Color3.fromRGB(25, 26, 28)
 		baseMount.Massless = true
 		baseMount.CanCollide = false
 		baseMount.CanQuery = false
@@ -120,7 +120,7 @@ function IsacShoulderBeaconClient.new(options: IsacBeaconOptions?): IsacShoulder
 		innerCap.Size = Vector3.new(0.095, 0.17, 0.17)
 		innerCap.Material = Enum.Material.Metal
 		innerCap.Reflectance = 0
-		innerCap.Color = Color3.fromRGB(12, 15, 20)
+		innerCap.Color = Color3.fromRGB(15, 16, 18)
 		innerCap.Massless = true
 		innerCap.CanCollide = false
 		innerCap.CanQuery = false

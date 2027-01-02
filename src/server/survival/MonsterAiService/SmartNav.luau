@@ -1,251 +1,421 @@
 --!strict
 
-local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
+-- Keeps one route per monster: picks the goal, plans around obstacles in the background,
+-- follows the corners and notices when the way closed.
 
-local Shared = ReplicatedStorage:WaitForChild("Shared")
-local SurvivalShared = Shared:WaitForChild("survival")
-local MonsterConfig = require(SurvivalShared:WaitForChild("MonsterConfig"))
-local ZoneConfig = require(SurvivalShared:WaitForChild("ZoneConfig"))
+local Players = game:GetService("Players")
 
 local AStarPathfinder = require(script.Parent.AStarPathfinder)
+local NavWorld = require(script.Parent.NavWorld)
 local Types = require(script.Parent.Types)
 
 type MonsterSlot = Types.MonsterSlot
 type ServiceState = Types.ServiceState
+type Agent = NavWorld.Agent
 
-local MIN_WALKABLE_NORMAL_Y = math.cos(math.rad(42))
-local MAX_DROP_OFF_STUDS = 7.5
-local MAX_CONCURRENT_PATH_COMPUTES = 4
-local STEER_PROBE_INTERVAL_SEC = 0.12
-local STUCK_CHECK_INTERVAL_SEC = 1.10
-local STUCK_MIN_DISP_STUDS = 1.0
+export type RouteKind = "None" | "Direct" | AStarPathfinder.PathStatus
+export type LegState = "Idle" | "Planning" | "Ready" | "Bad"
 
--- Relative steering angles ordered from straight ahead outward (never spin 180 unless boxed in)
-local DETOUR_ANGLES: { number } = table.freeze({
-	math.rad(28),
-	math.rad(56),
-	math.rad(85),
-	math.rad(115),
-})
+local MAX_CONCURRENT_PLANS = 4
+local CHASE_MAX_NODES = 3200
+local PATROL_MAX_NODES = 1400
+local TAIL_MAX_NODES = 260
+local TAIL_MAX_STUDS = 36.0
+-- Tails only add length, so a fresh look at the whole way is due now and then
+local FULL_PLAN_EVERY_SEC = 0.9
+-- Going the other way around has to save this much, or a monster turns back and forth forever
+local SWITCH_RATIO = 0.85
+local DIRECT_MAX_STUDS = 84.0
+local REACH_STUDS = 1.25
+local CORNER_CUT_STUDS = 2.0
+local STUCK_CHECK_SEC = 0.9
+local STUCK_MIN_STUDS = 1.0
+local BLOCKED_SPOT_SEC = 8.0
+local PACK_ROUTE_COST = 3.0
+local BODY_COST = 9.0
+local BLOCKED_COST = 34.0
 
-local FALLBACK_GOAL_OFFSETS: { Vector3 } = table.freeze({
-	Vector3.new(7.5, 0, 0),
-	Vector3.new(-7.5, 0, 0),
-	Vector3.new(0, 0, 7.5),
-	Vector3.new(0, 0, -7.5),
-})
+-- Turn offsets tried when the way ahead is shut, nearest to straight ahead first
+local DETOUR_ANGLES: { number } = table.freeze({ math.rad(26), math.rad(52), math.rad(80), math.rad(110) })
 
-type NavMemory = {
-	PathComputing: boolean,
+type BlockedSpot = { Pos: Vector3, Until: number }
+
+type Nav = {
+	Agent: Agent,
+	AgentHip: number,
+	Kind: RouteKind,
+	RouteGoal: Vector3?,
+	DropLimit: number,
+	LegFrom: Vector3,
+	Version: number,
+	Planning: boolean,
+	PlanToken: number,
+	ForcePlan: boolean,
+	NextPlanAt: number,
+	LastFullPlanAt: number,
+	-- The end of the route was moved since the last full plan, so another way may be shorter by now
+	Stretched: boolean,
+	NextDirectAt: number,
+	NextVerifyAt: number,
+	NextSkipAt: number,
+	FailCount: number,
+	PartialCount: number,
+	BlockedSpots: { BlockedSpot },
+	RawGoal: Vector3?,
+	SnappedGoal: Vector3?,
+	NextGoalAt: number,
+	LegDist: number,
+	CornerDist: number,
+	CornerTurn: number,
 	SmoothedDir: Vector3,
-	CachedSteerDir: Vector3,
-	NextSteerProbeAt: number,
-	DetourBias: number,
+	SteerDir: Vector3,
+	NextSteerAt: number,
+	DetourSide: number,
+	BlockedSince: number?,
 	ProgressPos: Vector3,
-	NextStuckCheckAt: number,
+	NextStuckAt: number,
 	StuckCount: number,
-	AvoidPoint: Vector3?,
-	AvoidUntil: number,
-	FlankSlotIdx: number,
+	LodAt: number,
+	Lod: number,
+	PrepFrom: Vector3?,
+	PrepGoal: Vector3?,
+	PrepPoints: { Vector3 },
+	PrepKind: RouteKind,
+	PrepLeap: boolean,
+	PrepState: LegState,
 }
 
-return function(state: ServiceState, wh: any)
-	local activePathComputes = 0
-	local memBySlot: { [MonsterSlot]: NavMemory } = {}
+local function flatTo(from: Vector3, to: Vector3): Vector3
+	return Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+end
+
+return function(state: ServiceState, _wh: any)
+	local activePlans = 0
+	local navBySlot: { [MonsterSlot]: Nav } = setmetatable({}, { __mode = "k" }) :: any
 	local slotCounter = 0
 
 	local function isDevSlot(slot: MonsterSlot): boolean
 		return string.sub(slot.SlotId, 1, 4) == "Dev_"
 	end
 
-	local function getMem(slot: MonsterSlot): NavMemory
-		local m = memBySlot[slot]
-		if m then
-			return m
+	local function makeAgent(slot: MonsterSlot): Agent
+		local rig = slot.Rig
+		local support = rig ~= nil and rig.Model:GetAttribute("CinderGoliathSupport") == true
+		return NavWorld.MakeAgent(
+			slot.Species.Id,
+			slot.Species.Scale,
+			slot.Species.DangerRing,
+			if rig then rig.HipHeight else 2.6,
+			isDevSlot(slot),
+			support
+		)
+	end
+
+	local function getNav(slot: MonsterSlot): Nav
+		local found = navBySlot[slot]
+		if found then
+			return found
 		end
 		slotCounter += 1
-		local initFwd = Vector3.new(-math.sin(slot.Yaw), 0, -math.cos(slot.Yaw))
-		local created: NavMemory = {
-			PathComputing = false,
-			SmoothedDir = initFwd,
-			CachedSteerDir = initFwd,
-			NextSteerProbeAt = os.clock() + (slotCounter % 6) * 0.016,
-			DetourBias = if (slotCounter % 2) == 0 then 1 else -1,
+		local now = os.clock()
+		local forward = Vector3.new(-math.sin(slot.Yaw), 0, -math.cos(slot.Yaw))
+		local created: Nav = {
+			Agent = makeAgent(slot),
+			AgentHip = if slot.Rig then slot.Rig.HipHeight else 0.0,
+			Kind = "None",
+			RouteGoal = nil,
+			DropLimit = NavWorld.MAX_DROP_STUDS,
+			LegFrom = slot.Position,
+			Version = 0,
+			Planning = false,
+			PlanToken = 0,
+			ForcePlan = false,
+			NextPlanAt = 0.0,
+			LastFullPlanAt = 0.0,
+			Stretched = false,
+			NextDirectAt = 0.0,
+			NextVerifyAt = now + (slotCounter % 7) * 0.05,
+			NextSkipAt = 0.0,
+			FailCount = 0,
+			PartialCount = 0,
+			BlockedSpots = {},
+			RawGoal = nil,
+			SnappedGoal = nil,
+			NextGoalAt = 0.0,
+			LegDist = math.huge,
+			CornerDist = math.huge,
+			CornerTurn = 0.0,
+			SmoothedDir = forward,
+			SteerDir = forward,
+			NextSteerAt = now + (slotCounter % 6) * 0.016,
+			DetourSide = if slotCounter % 2 == 0 then 1 else -1,
+			BlockedSince = nil,
 			ProgressPos = slot.Position,
-			NextStuckCheckAt = os.clock() + STUCK_CHECK_INTERVAL_SEC,
+			NextStuckAt = now + STUCK_CHECK_SEC,
 			StuckCount = 0,
-			AvoidPoint = nil,
-			AvoidUntil = 0.0,
-			FlankSlotIdx = slotCounter,
+			LodAt = 0.0,
+			Lod = 1.0,
+			PrepFrom = nil,
+			PrepGoal = nil,
+			PrepPoints = {},
+			PrepKind = "None",
+			PrepLeap = false,
+			PrepState = "Idle",
 		}
-		memBySlot[slot] = created
+		navBySlot[slot] = created
 		return created
 	end
 
-	local function buildObstacleRaycastParams(): RaycastParams
-		local excludes: { Instance } = {}
-		local mFolder = Workspace:FindFirstChild(MonsterConfig.FolderName)
-		if mFolder then
-			table.insert(excludes, mFolder)
+	-- The crater-support flag is set after the spawn, so the agent is rebuilt now and then
+	local function refreshAgent(slot: MonsterSlot, nav: Nav, now: number)
+		if now < nav.LodAt then
+			return
 		end
-		local dFolder = Workspace:FindFirstChild(MonsterConfig.DropFolderName)
-		if dFolder then
-			table.insert(excludes, dFolder)
-		end
-		local zFolder = Workspace:FindFirstChild(ZoneConfig.FallbackLayout.FolderName)
-		if zFolder then
-			table.insert(excludes, zFolder)
-		end
-		local debris = Workspace:FindFirstChild("SeveredLimbDebris")
-		if debris then
-			table.insert(excludes, debris)
-		end
-		for _, p in Players:GetPlayers() do
-			if p.Character then
-				table.insert(excludes, p.Character)
-			end
-		end
-
-		local params = RaycastParams.new()
-		params.FilterType = Enum.RaycastFilterType.Exclude
-		params.FilterDescendantsInstances = excludes
-		params.IgnoreWater = true
-		return params
-	end
-
-	local function isAnyPlayerNear(pos: Vector3, maxDist: number): boolean
+		nav.LodAt = now + 1.0
+		nav.Agent = makeAgent(slot)
+		local nearest = math.huge
 		for _, player in Players:GetPlayers() do
 			local char = player.Character
-			local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
-			if hrp and hrp:IsA("BasePart") then
-				if (hrp.Position - pos).Magnitude <= maxDist then
-					return true
+			local root = if char then char:FindFirstChild("HumanoidRootPart") else nil
+			if root and root:IsA("BasePart") then
+				nearest = math.min(nearest, (root.Position - slot.Position).Magnitude)
+			end
+		end
+		nav.Lod = if slot.Phase == "Chase" or nearest < 200.0 then 1.0 elseif nearest < 420.0 then 2.0 else 4.0
+	end
+
+	local function feetOf(slot: MonsterSlot): Vector3
+		local rig = slot.Rig
+		return slot.Position - Vector3.new(0, if rig then rig.HipHeight else 2.6, 0)
+	end
+
+	local function getAgent(slot: MonsterSlot): Agent
+		local nav = getNav(slot)
+		local rig = slot.Rig
+		if rig and nav.AgentHip ~= rig.HipHeight then
+			nav.AgentHip = rig.HipHeight
+			nav.Agent = makeAgent(slot)
+		end
+		-- A body pushed into the shelter buffer or the crater still has to be able to walk out
+		local agent = nav.Agent
+		local feet = feetOf(slot)
+		if NavWorld.IsForbidden(agent, feet) then
+			local free = table.clone(agent)
+			free.AllowShelter = true
+			free.AvoidCrater = false
+			return free
+		end
+		return agent
+	end
+
+	local function setRoute(slot: MonsterSlot, nav: Nav, points: { Vector3 }, kind: RouteKind, goal: Vector3, hasLeap: boolean)
+		table.clear(slot.PathWaypoints)
+		for _, point in points do
+			table.insert(slot.PathWaypoints, point)
+		end
+		slot.PathIndex = 1
+		slot.LastPathGoal = goal
+		nav.Kind = kind
+		nav.RouteGoal = goal
+		nav.DropLimit = if hasLeap then NavWorld.LEAP_DROP_STUDS else NavWorld.MAX_DROP_STUDS
+		nav.LegFrom = feetOf(slot)
+		nav.ForcePlan = false
+		nav.Stretched = false
+		nav.NextSkipAt = 0.0
+		nav.Version += 1
+	end
+
+	local function addCost(costs: { [number]: number }, center: Vector3, reach: number, amount: number)
+		local size = AStarPathfinder.CELL_SIZE
+		local cells = math.ceil(reach / size)
+		for dx = -cells, cells do
+			for dz = -cells, cells do
+				if dx * dx + dz * dz <= (cells + 0.3) * (cells + 0.3) then
+					local key = AStarPathfinder.CellKey(center.X + dx * size, center.Z + dz * size)
+					costs[key] = math.max(costs[key] or 0.0, amount)
 				end
 			end
 		end
-		return false
 	end
 
-	local function probeHorizontalObstacle(
-		slot: MonsterSlot,
-		fromPos: Vector3,
-		dirXZ: Vector3,
-		dist: number,
-		params: RaycastParams,
-		checkSides: boolean
-	): RaycastResult?
-		local rig = slot.Rig
-		if not rig or dist <= 0.05 then
-			return nil
-		end
-		local dir = if dirXZ.Magnitude > 1e-4 then dirXZ.Unit else Vector3.new(0, 0, -1)
-		local right = Vector3.new(-dir.Z, 0, dir.X)
-		local groundY = fromPos.Y - rig.HipHeight
-		-- Check knee/bench height (1.35) and torso height so tall rigs see waist-high props.
-		local lowY = groundY + 1.35
-		local chestY = groundY + math.max(2.2, rig.HipHeight * 0.72)
-		local lateral = if checkSides then math.clamp(slot.Species.Scale * 1.15, 0.9, 2.2) else 0.0
-
-		local closestHit: RaycastResult? = nil
-		local closestDist = dist + 0.01
-
-		local function cast(origin: Vector3)
-			local hit = Workspace:Raycast(origin, dir * dist, params)
-			if
-				hit
-				and (hit.Instance == Workspace.Terrain or hit.Instance.CanCollide)
-				and hit.Normal.Y < MIN_WALKABLE_NORMAL_Y
-				and hit.Normal:Dot(dir) < -0.15
-				and hit.Distance < closestDist
-			then
-				closestDist = hit.Distance
-				closestHit = hit
+	-- Packmates on the same prey take the other way around a building when it costs about the same
+	local function buildCellCosts(slot: MonsterSlot, nav: Nav, goal: Vector3, now: number): { [number]: number }?
+		local costs: { [number]: number } = {}
+		local feet = feetOf(slot)
+		local hunting = slot.Phase == "Chase" and slot.TargetPlayer ~= nil
+		local isAhead = true
+		for _, other in state.Slots do
+			if other == slot then
+				isAhead = false
+				continue
 			end
-		end
-
-		cast(Vector3.new(fromPos.X, lowY, fromPos.Z))
-		cast(Vector3.new(fromPos.X, chestY, fromPos.Z))
-		if checkSides and lateral > 0.05 then
-			local lOff = right * lateral
-			cast(Vector3.new(fromPos.X + lOff.X, lowY, fromPos.Z + lOff.Z))
-			cast(Vector3.new(fromPos.X - lOff.X, lowY, fromPos.Z - lOff.Z))
-		end
-
-		return closestHit
-	end
-
-	local function isSegmentWalkable(slot: MonsterSlot, fromPos: Vector3, toPos: Vector3, params: RaycastParams): boolean
-		local rig = slot.Rig
-		if not rig then
-			return false
-		end
-		local flat = Vector3.new(toPos.X - fromPos.X, 0, toPos.Z - fromPos.Z)
-		local dist = flat.Magnitude
-		if dist < 1.0 then
-			return true
-		end
-		if dist > 26.0 then
-			return false
-		end
-
-		-- Dual-height horizontal obstacle check (ignore walkable slopes and props being exited)
-		if probeHorizontalObstacle(slot, fromPos, flat, dist, params, true) then
-			return false
-		end
-
-		-- Midpoint slope & drop-off check
-		local midXZ = fromPos + flat * 0.5
-		if not isDevSlot(slot) and wh.isInsideOrNearShelter(midXZ) then
-			return false
-		end
-		local curY = fromPos.Y - rig.HipHeight
-		local maxStep = math.max(2.6, rig.HipHeight * 0.72)
-		local midY, midNorm = wh.sampleGroundHit(midXZ, curY, maxStep + 2.5)
-		if (midY - curY) > maxStep or (curY - midY) > MAX_DROP_OFF_STUDS then
-			return false
-		end
-		if midY > (curY + 0.30) and midNorm.Y < MIN_WALKABLE_NORMAL_Y then
-			return false
-		end
-		return true
-	end
-
-	-- String-pull raw navmesh waypoints to remove jagged zig-zags
-	local function simplifyWaypoints(slot: MonsterSlot, rawPoints: { Vector3 }): { Vector3 }
-		if #rawPoints <= 2 then
-			return rawPoints
-		end
-		local params = buildObstacleRaycastParams()
-		local out: { Vector3 } = {}
-		local anchorPos = slot.Position
-		local idx = 1
-		while idx <= #rawPoints do
-			local bestNext = idx
-			local maxJump = math.min(#rawPoints, idx + 3)
-			for probe = maxJump, idx + 1, -1 do
-				if isSegmentWalkable(slot, anchorPos, rawPoints[probe], params) then
-					bestNext = probe
-					break
+			local otherRt = other.Runtime
+			if not other.Rig or not otherRt or not otherRt.Alive then
+				continue
+			end
+			if (other.Position - slot.Position).Magnitude > 160.0 then
+				continue
+			end
+			if other.CurrentMoveSpeed < 1.0 and flatTo(other.Position, goal).Magnitude > 9.0 then
+				addCost(costs, other.Position, 2.2 * other.Species.Scale, BODY_COST)
+			end
+			if hunting and isAhead and other.Phase == "Chase" and other.TargetPlayer == slot.TargetPlayer then
+				local from = other.Position
+				for i = other.PathIndex, #other.PathWaypoints do
+					local to = other.PathWaypoints[i]
+					local leg = flatTo(from, to)
+					for s = 1, math.ceil(leg.Magnitude / 5.0) do
+						local point = from + leg * math.min(1.0, s * 5.0 / math.max(leg.Magnitude, 0.1))
+						if flatTo(point, goal).Magnitude > 16.0 and flatTo(point, feet).Magnitude > 10.0 then
+							addCost(costs, point, 4.0, PACK_ROUTE_COST)
+						end
+					end
+					from = to
 				end
 			end
-			table.insert(out, rawPoints[bestNext])
-			anchorPos = rawPoints[bestNext] + Vector3.new(0, if slot.Rig then slot.Rig.HipHeight else 2.5, 0)
-			idx = bestNext + 1
 		end
-		return out
+		for i = #nav.BlockedSpots, 1, -1 do
+			local spot = nav.BlockedSpots[i]
+			if now >= spot.Until then
+				table.remove(nav.BlockedSpots, i)
+			else
+				addCost(costs, spot.Pos, 3.5, BLOCKED_COST)
+			end
+		end
+		return if next(costs) then costs else nil
 	end
 
-	-- Spread packmates chasing the same player onto left/right flank angles until close range
-	local function computePackFlankGoal(slot: MonsterSlot, targetPos: Vector3): Vector3
-		local targetPlayer = slot.TargetPlayer
-		if not targetPlayer then
-			return targetPos
+	local function remainingLength(from: Vector3, points: { Vector3 }, first: number): number
+		local total = 0.0
+		local prev = from
+		for i = first, #points do
+			total += flatTo(prev, points[i]).Magnitude
+			prev = points[i]
 		end
-		local distXZ = Vector3.new(targetPos.X - slot.Position.X, 0, targetPos.Z - slot.Position.Z).Magnitude
-		if distXZ <= 11.5 then
-			return targetPos
+		return total
+	end
+
+	local function startPlan(slot: MonsterSlot, nav: Nav, goal: Vector3, now: number)
+		local rig = slot.Rig
+		-- Only a route that still works may win over the new one
+		local comparing = nav.Stretched and not nav.ForcePlan and slot.PathIndex <= #slot.PathWaypoints
+		local chase = slot.Phase == "Chase"
+		local agent = getAgent(slot)
+		local from = feetOf(slot)
+		local costs = buildCellCosts(slot, nav, goal, now)
+		nav.Planning = true
+		nav.PlanToken += 1
+		nav.ForcePlan = false
+		nav.NextPlanAt = now + (if chase then 0.35 else 0.9)
+		nav.LastFullPlanAt = now
+		local token = nav.PlanToken
+		activePlans += 1
+
+		task.spawn(function()
+			local ok, result = pcall(AStarPathfinder.FindPath, {
+				Agent = agent,
+				From = from,
+				To = goal,
+				MaxNodes = if chase then CHASE_MAX_NODES else PATROL_MAX_NODES,
+				CellCosts = costs,
+				-- A target far above is on a roof, and no detour on the ground gets closer to it
+				StayClose = nav.PartialCount >= 1 or math.abs(goal.Y - from.Y) > 14.0,
+			})
+			activePlans = math.max(0, activePlans - 1)
+			nav.Planning = false
+			if not ok then
+				warn("[SmartNav] plan failed: " .. tostring(result))
+				nav.NextPlanAt = os.clock() + 2.0
+				return
+			end
+			-- A kill, a respawn or a reset during the search makes this answer worthless
+			if nav.PlanToken ~= token or slot.Rig ~= rig or not slot.Runtime or not slot.Runtime.Alive then
+				return
+			end
+			if comparing and not nav.ForcePlan and result.Status == "Reached" and slot.PathIndex <= #slot.PathWaypoints then
+				local feet = feetOf(slot)
+				local kept = remainingLength(feet, slot.PathWaypoints, slot.PathIndex)
+				if remainingLength(feet, result.Points, 1) > kept * SWITCH_RATIO then
+					nav.Stretched = false
+					return
+				end
+			end
+			setRoute(slot, nav, result.Points, result.Status, goal, result.HasLeap)
+			nav.PartialCount = if result.Status == "Partial" then nav.PartialCount + 1 else 0
+			if result.Status == "Reached" or (result.Status == "Partial" and #result.Points > 0) then
+				nav.FailCount = 0
+			else
+				nav.FailCount += 1
+				nav.NextPlanAt = os.clock() + math.min(1.5 + nav.FailCount * 0.5, 4.0)
+			end
+		end)
+	end
+
+	-- The prey turned a corner: search on from the end of the route instead of from the monster again
+	local function startTailPlan(slot: MonsterSlot, nav: Nav, goal: Vector3, now: number)
+		local agent = getAgent(slot)
+		local wps = slot.PathWaypoints
+		local version = nav.Version
+		nav.Planning = true
+		nav.PlanToken += 1
+		nav.NextPlanAt = now + 0.2
+		local token = nav.PlanToken
+		activePlans += 1
+		task.spawn(function()
+			local ok, result = pcall(AStarPathfinder.FindPath, {
+				Agent = agent,
+				From = wps[#wps],
+				To = goal,
+				MaxNodes = TAIL_MAX_NODES,
+				StayClose = true,
+			})
+			activePlans = math.max(0, activePlans - 1)
+			nav.Planning = false
+			if nav.PlanToken ~= token or nav.Version ~= version then
+				return
+			end
+			if ok and result.Status == "Reached" then
+				for _, point in result.Points do
+					table.insert(wps, point)
+				end
+				nav.RouteGoal, slot.LastPathGoal = goal, goal
+				nav.Version += 1
+				nav.Stretched = true
+			else
+				nav.ForcePlan = true
+			end
+		end)
+	end
+
+	-- Where to run so the monster meets a moving target, and packmates arrive from the sides
+	local function huntGoal(slot: MonsterSlot, agent: Agent, rawGoal: Vector3, target: Vector3): Vector3
+		local player = slot.TargetPlayer
+		if not player then
+			return target
+		end
+		local feet = feetOf(slot)
+		local toTarget = flatTo(feet, target)
+		local dist = toTarget.Magnitude
+		if dist <= 11.5 then
+			return target
+		end
+		local goal = target
+		local char = player.Character
+		local root = if char then char:FindFirstChild("HumanoidRootPart") else nil
+		-- Only a target seen right now can be led. The last known position does not run.
+		if root and root:IsA("BasePart") and flatTo(root.Position, rawGoal).Magnitude < 1.5 then
+			local velocity = root.AssemblyLinearVelocity
+			local flatVel = Vector3.new(velocity.X, 0, velocity.Z)
+			if flatVel.Magnitude > 4.0 then
+				local lead = flatVel * math.clamp(dist / math.max(slot.Species.MoveSpeed, 1.0) * 0.55, 0.0, 0.8)
+				if lead.Magnitude > 10.0 then
+					lead = lead.Unit * 10.0
+				end
+				local ahead, last = NavWorld.SegmentWalkable(agent, target, target + lead, agent.Radius)
+				if ahead then
+					goal = last
+				end
+			end
 		end
 
 		local rank = 0
@@ -253,332 +423,456 @@ return function(state: ServiceState, wh: any)
 			if other == slot then
 				break
 			end
-			if other.TargetPlayer == targetPlayer and other.Phase == "Chase" and other.Runtime and other.Runtime.Alive then
+			if other.TargetPlayer == player and other.Phase == "Chase" and other.Runtime and other.Runtime.Alive then
 				rank += 1
 			end
 		end
 		if rank == 0 then
-			return targetPos
+			return goal
 		end
-
-		local toTarget = Vector3.new(targetPos.X - slot.Position.X, 0, targetPos.Z - slot.Position.Z)
-		local dir = if toTarget.Magnitude > 0.1 then toTarget.Unit else Vector3.new(0, 0, -1)
-		local right = Vector3.new(-dir.Z, 0, dir.X)
-		local sideSign = if (rank % 2) == 1 then 1 else -1
-		local flankSpread = math.clamp(5.5 + math.floor((rank - 1) / 2) * 3.5, 5.5, 11.0)
-		local flankPos = targetPos + right * (sideSign * flankSpread)
-		if not isDevSlot(slot) and wh.isInsideOrNearShelter(flankPos) then
-			return targetPos
-		end
-		return flankPos
-	end
-
-	local function resolvePathDir(slot: MonsterSlot, goalPos: Vector3, nowClock: number): Vector3
-		local mem = getMem(slot)
-		local effectiveGoal = if slot.Phase == "Chase" then computePackFlankGoal(slot, goalPos) else goalPos
-		local toGoalXZ = Vector3.new(effectiveGoal.X - slot.Position.X, 0, effectiveGoal.Z - slot.Position.Z)
-		local distXZ = toGoalXZ.Magnitude
-		if distXZ < 0.05 then
-			return Vector3.new(0, 0, -1)
-		end
-
-		-- Fast direct shortcut only when very close AND line of walkability is actually clear
-		local rig = slot.Rig
-		if distXZ < 9.5 then
-			local shortcutClear = rig ~= nil
-				and isSegmentWalkable(slot, slot.Position, effectiveGoal, buildObstacleRaycastParams())
-			if shortcutClear then
-				table.clear(slot.PathWaypoints)
-				slot.PathIndex = 1
-				return toGoalXZ.Unit
+		local dir = toTarget.Unit
+		local side = Vector3.new(-dir.Z, 0, dir.X) * (if rank % 2 == 1 then 1 else -1)
+		local spread = math.clamp(5.5 + math.floor((rank - 1) / 2) * 3.5, 5.5, 11.0)
+		for _, scale in { 1.0, 0.55 } do
+			local open, last = NavWorld.SegmentWalkable(agent, goal, goal + side * (spread * scale), agent.Radius)
+			if open then
+				return last
 			end
 		end
-		local goalShifted = slot.LastPathGoal == nil or (effectiveGoal - slot.LastPathGoal).Magnitude >= 7.0
-		local hasWaypoints = #slot.PathWaypoints > 0 and slot.PathIndex <= #slot.PathWaypoints
-		local cooldownReady = nowClock >= slot.NextPathComputeAt
-		local needsRecompute = cooldownReady and (goalShifted or not hasWaypoints or slot.Phase == "Chase")
+		return goal
+	end
 
+	local function chooseGoal(slot: MonsterSlot, nav: Nav, agent: Agent, rawGoal: Vector3, now: number): Vector3
+		local snapped = nav.SnappedGoal
+		local same = nav.RawGoal ~= nil and (rawGoal - nav.RawGoal).Magnitude < 0.05
+		if snapped and (same or (slot.Phase == "Chase" and now < nav.NextGoalAt)) then
+			if slot.Phase ~= "Chase" or now < nav.NextGoalAt then
+				return snapped
+			end
+		end
+		nav.RawGoal = rawGoal
+		nav.NextGoalAt = now + 0.12
+		local feet = NavWorld.PushFromWalls(agent, NavWorld.FeetOf(rawGoal), agent.Radius + 0.9)
+		if slot.Phase == "Chase" then
+			feet = huntGoal(slot, agent, rawGoal, feet)
+		end
+		nav.SnappedGoal = feet
+		return feet
+	end
+
+	local function requestPlan(slot: MonsterSlot, nav: Nav, goal: Vector3, now: number)
+		if nav.Planning or now < nav.NextPlanAt or activePlans >= MAX_CONCURRENT_PLANS then
+			return
+		end
+		local wps = slot.PathWaypoints
+		local last = wps[#wps]
 		if
-			needsRecompute
-			and rig
-			and not mem.PathComputing
-			and activePathComputes < MAX_CONCURRENT_PATH_COMPUTES
-			and (slot.Phase == "Chase" or isAnyPlayerNear(slot.Position, 220.0))
+			slot.Phase == "Chase"
+			and not nav.ForcePlan
+			and last
+			and slot.PathIndex <= #wps
+			and (nav.Kind == "Reached" or nav.Kind == "Direct")
+			and now - nav.LastFullPlanAt < FULL_PLAN_EVERY_SEC
+			and flatTo(last, goal).Magnitude <= TAIL_MAX_STUDS
 		then
-			mem.PathComputing = true
-			activePathComputes += 1
-			slot.NextPathComputeAt = nowClock + (if slot.Phase == "Chase" then 0.55 else 1.35) + math.random() * 0.30
-			slot.LastPathGoal = effectiveGoal
-
-			local agentRadius = math.clamp(slot.Species.Scale * 2.0, 1.8, 5.0)
-			local curGroundY = slot.Position.Y - rig.HipHeight
-			local startPos = Vector3.new(slot.Position.X, curGroundY + rig.HipHeight, slot.Position.Z)
-			if mem.StuckCount >= 1 then
-				-- Nudge start slightly backward onto open grid when recovering from a corner wedge
-				local backDir = Vector3.new(math.sin(slot.Yaw), 0, math.cos(slot.Yaw))
-				startPos += backDir * 2.2
-			end
-			local targetGoal = effectiveGoal
-			local expectedRig = rig
-
-			task.spawn(function()
-				local maxStepUp = math.max(2.6, expectedRig.HipHeight * 0.72)
-				local allowShelter = isDevSlot(slot)
-				local params = buildObstacleRaycastParams()
-
-				local function isBlockedHorizontal(fromPos: Vector3, dirXZ: Vector3, dist: number, _groundY: number): boolean
-					return probeHorizontalObstacle(slot, fromPos, dirXZ, dist, params, true) ~= nil
-				end
-
-				local result = AStarPathfinder.FindPath({
-					StartPos = startPos,
-					GoalPos = targetGoal,
-					HipHeight = expectedRig.HipHeight,
-					AgentRadius = agentRadius,
-					MaxStepUp = maxStepUp,
-					MaxDropOff = MAX_DROP_OFF_STUDS,
-					MinWalkableNormalY = MIN_WALKABLE_NORMAL_Y,
-					AllowShelter = allowShelter,
-					SampleGroundHit = wh.sampleGroundHit,
-					IsInsideOrNearShelter = wh.isInsideOrNearShelter,
-					IsBlockedHorizontal = isBlockedHorizontal,
-				})
-
-				-- Fallback: if player is perched on a roof/cliff/car off-grid, route to nearest walkable ground around target.
-				if not result.ReachedGoal and slot.Rig == expectedRig then
-					local bestResult = result
-					for _, off in FALLBACK_GOAL_OFFSETS do
-						local altXZ = targetGoal + off
-						local altY = wh.sampleGroundY(altXZ, curGroundY)
-						local altGoal = Vector3.new(altXZ.X, altY + 0.5, altXZ.Z)
-						local altResult = AStarPathfinder.FindPath({
-							StartPos = startPos,
-							GoalPos = altGoal,
-							HipHeight = expectedRig.HipHeight,
-							AgentRadius = agentRadius,
-							MaxStepUp = maxStepUp,
-							MaxDropOff = MAX_DROP_OFF_STUDS,
-							MinWalkableNormalY = MIN_WALKABLE_NORMAL_Y,
-							AllowShelter = allowShelter,
-							SampleGroundHit = wh.sampleGroundHit,
-							IsInsideOrNearShelter = wh.isInsideOrNearShelter,
-							IsBlockedHorizontal = isBlockedHorizontal,
-						})
-						if altResult.ReachedGoal then
-							bestResult = altResult
-							break
-						elseif not bestResult.IsPartial and altResult.IsPartial then
-							bestResult = altResult
-						end
-					end
-					result = bestResult
-				end
-
-				activePathComputes = math.max(0, activePathComputes - 1)
-				mem.PathComputing = false
-
-				if slot.Rig ~= expectedRig or not slot.Runtime or not slot.Runtime.Alive then
-					return
-				end
-
-				table.clear(slot.PathWaypoints)
-				slot.PathIndex = 1
-				if #result.Waypoints > 0 then
-					local rawWps: { Vector3 } = {}
-					for i, wpPos in result.Waypoints do
-						if i == 1 and Vector3.new(wpPos.X - slot.Position.X, 0, wpPos.Z - slot.Position.Z).Magnitude < 3.5 then
-							continue
-						end
-						table.insert(rawWps, wpPos)
-					end
-					local smoothWps = simplifyWaypoints(slot, rawWps)
-					for _, pt in smoothWps do
-						table.insert(slot.PathWaypoints, pt)
-					end
-				end
-				if not result.ReachedGoal then
-					slot.NextPathComputeAt = os.clock() + (if result.IsPartial then 0.95 else 2.0) + math.random() * 0.45
-				end
-			end)
-		end
-
-		-- Advance & string-pull lookahead along active waypoints
-		while slot.PathIndex <= #slot.PathWaypoints do
-			local wp = slot.PathWaypoints[slot.PathIndex]
-			local toWp = Vector3.new(wp.X - slot.Position.X, 0, wp.Z - slot.Position.Z)
-			if toWp.Magnitude < 5.0 then
-				slot.PathIndex += 1
-			else
-				local nxt = slot.PathWaypoints[slot.PathIndex + 1]
-				if nxt and toWp.Magnitude < 11.0 then
-					local toNext = Vector3.new(nxt.X - slot.Position.X, 0, nxt.Z - slot.Position.Z)
-					if toNext.Magnitude > 0.5 then
-						local blend = math.clamp(1.0 - (toWp.Magnitude - 5.0) / 6.0, 0.0, 0.55)
-						local mixed = toWp.Unit:Lerp(toNext.Unit, blend)
-						if mixed.Magnitude > 0.05 then
-							return mixed.Unit
-						end
-					end
-				end
-				return toWp.Unit
-			end
-		end
-
-		return toGoalXZ.Unit
-	end
-
-	local function evaluateDirDanger(
-		slot: MonsterSlot,
-		dir: Vector3,
-		currentGroundY: number,
-		probeDist: number,
-		maxStepUp: number,
-		allowShelter: boolean,
-		params: RaycastParams
-	): number
-		local danger = 0.0
-		-- 1. Dual-height + side-shoulder obstacle feeler (strictly ignore walkable slopes!)
-		local hit = probeHorizontalObstacle(slot, slot.Position, dir, probeDist, params, true)
-		if hit then
-			local closeness = 1.0 - (hit.Distance / probeDist)
-			danger += 1.5 + closeness * 1.6
-		end
-
-		-- 2. Ground slope, cliff drop-off, and SafeShelter boundary check
-		local candPos = slot.Position + dir * (probeDist * 0.85)
-		if not allowShelter and wh.isInsideOrNearShelter(candPos) then
-			danger += 3.0
+			startTailPlan(slot, nav, goal, now)
 		else
-			local gy, hitNormal = wh.sampleGroundHit(candPos, currentGroundY, maxStepUp + 2.5)
-			local rise = gy - currentGroundY
-			local drop = currentGroundY - gy
-			if rise > maxStepUp then
-				danger += 2.5
-			elseif rise > 0.35 and hitNormal.Y < MIN_WALKABLE_NORMAL_Y then
-				danger += 2.0
-			elseif drop > MAX_DROP_OFF_STUDS then
-				danger += 2.2
-			end
+			startPlan(slot, nav, goal, now)
 		end
-		return danger
 	end
 
-	-- Clear-path fastpath + committed forward-hemisphere detour when blocked (zero spinning!)
-	local function computeContextSteerDir(slot: MonsterSlot, desiredDir: Vector3, dt: number, nowClock: number): Vector3
-		local mem = getMem(slot)
-		local rig = slot.Rig
-		if not rig or desiredDir.Magnitude < 1e-4 then
-			return Vector3.new(0, 0, -1)
+	-- The next patrol leg was planned while this one was walked, so the monster never waits at a corner
+	local function adoptPreparedLeg(slot: MonsterSlot, nav: Nav, rawGoal: Vector3, feet: Vector3): boolean
+		local prepGoal, prepFrom = nav.PrepGoal, nav.PrepFrom
+		if nav.PrepState ~= "Ready" or not prepGoal or not prepFrom then
+			return false
+		end
+		if (prepGoal - rawGoal).Magnitude > 0.05 or flatTo(feet, prepFrom).Magnitude > 6.0 then
+			return false
+		end
+		setRoute(slot, nav, nav.PrepPoints, nav.PrepKind, NavWorld.FeetOf(rawGoal), nav.PrepLeap)
+		nav.FailCount = 0
+		nav.PrepState = "Idle"
+		nav.PrepGoal = nil
+		return true
+	end
+
+	local function updateRoute(slot: MonsterSlot, nav: Nav, agent: Agent, feet: Vector3, rawGoal: Vector3, now: number): Vector3
+		local chase = slot.Phase == "Chase"
+		local goal = chooseGoal(slot, nav, agent, rawGoal, now)
+		local dist = flatTo(feet, goal).Magnitude
+		local routeGoal = nav.RouteGoal
+		local moved = if routeGoal then (goal - routeGoal).Magnitude else math.huge
+		if moved > 0.75 and not chase and adoptPreparedLeg(slot, nav, rawGoal, feet) then
+			return goal
+		end
+		local hasRoute = slot.PathIndex <= #slot.PathWaypoints
+		local radius = agent.Radius + AStarPathfinder.PLAN_MARGIN
+
+		if now >= nav.NextDirectAt and (moved > 0.75 or not hasRoute or nav.Kind ~= "Direct") then
+			nav.NextDirectAt = now + (if chase then 0.2 else 0.6) * nav.Lod
+			local wps = slot.PathWaypoints
+			local last = #wps
+			if dist <= DIRECT_MAX_STUDS and NavWorld.LineReaches(agent, feet, goal, radius) then
+				setRoute(slot, nav, { goal }, "Direct", goal, false)
+				nav.FailCount = 0
+				nav.LastFullPlanAt = now
+				return goal
+			elseif hasRoute and moved > 0.75 and nav.Kind ~= "Closed" and nav.Kind ~= "Partial" then
+				-- The target moved a little: bend the end of the route instead of planning it all again
+				local before = if last > slot.PathIndex then wps[last - 1] else feet
+				if flatTo(before, goal).Magnitude <= 44.0 and NavWorld.LineReaches(agent, before, goal, radius) then
+					wps[last] = goal
+					nav.RouteGoal, slot.LastPathGoal = goal, goal
+					nav.Version += 1
+					nav.Stretched = true
+					moved = 0.0
+				elseif
+					flatTo(wps[last], goal).Magnitude <= 26.0
+					and NavWorld.LineReaches(agent, wps[last], goal, radius)
+				then
+					table.insert(wps, goal)
+					nav.RouteGoal, slot.LastPathGoal = goal, goal
+					nav.Version += 1
+					nav.Stretched = true
+					moved = 0.0
+				end
+			end
 		end
 
+		local finishedShort = not hasRoute and moved <= 3.0 and (nav.Kind == "Near" or nav.Kind == "Closed")
+		if nav.ForcePlan or moved > math.max(4.0, dist * 0.15) then
+			if finishedShort == false and moved > 3.0 then
+				nav.NextPlanAt = math.min(nav.NextPlanAt, now + 0.35)
+			end
+			requestPlan(slot, nav, goal, now)
+		elseif not hasRoute and dist > 1.0 then
+			requestPlan(slot, nav, goal, now)
+		elseif
+			chase
+			and nav.Stretched
+			and nav.Kind ~= "Direct"
+			and now - nav.LastFullPlanAt >= FULL_PLAN_EVERY_SEC
+		then
+			requestPlan(slot, nav, goal, now)
+		end
+		return goal
+	end
+
+	-- Direction along the route, or nil when there is nothing left to follow
+	local function followRoute(slot: MonsterSlot, nav: Nav, agent: Agent, feet: Vector3, now: number): Vector3?
+		local wps = slot.PathWaypoints
+		nav.CornerDist, nav.CornerTurn = math.huge, 0.0
+		while slot.PathIndex <= #wps do
+			local index = slot.PathIndex
+			local wp = wps[index]
+			local toWp = flatTo(feet, wp)
+			local d = toWp.Magnitude
+			local isLast = index == #wps
+			local leg = flatTo(nav.LegFrom, wp)
+			local passed = not isLast and d < 3.5 and leg.Magnitude > 0.5 and toWp:Dot(leg) < 0.0
+			if d <= (if isLast then 0.5 else REACH_STUDS) or passed then
+				nav.LegFrom = wp
+				slot.PathIndex = index + 1
+				continue
+			end
+			if not isLast then
+				local nextWp = wps[index + 1]
+				if d < 15.0 and now >= nav.NextSkipAt and flatTo(feet, nextWp).Magnitude <= 48.0 then
+					nav.NextSkipAt = now + 0.1 * nav.Lod
+					-- Cut the corner as soon as the next leg is open from here
+					if NavWorld.LineReaches(agent, feet, nextWp, agent.Radius + 0.25, NavWorld.MAX_DROP_STUDS) then
+						nav.LegFrom = feet
+						slot.PathIndex = index + 1
+						continue
+					end
+				end
+				local nextLeg = flatTo(wp, nextWp)
+				if nextLeg.Magnitude > 0.1 then
+					nav.CornerDist = d
+					nav.CornerTurn = math.acos(math.clamp(toWp.Unit:Dot(nextLeg.Unit), -1.0, 1.0))
+				end
+			end
+			if now >= nav.NextVerifyAt then
+				nav.NextVerifyAt = now + (if slot.Phase == "Chase" then 0.3 else 0.7) * nav.Lod
+				local look = math.min(d, 20.0)
+				local open = NavWorld.SegmentWalkable(agent, feet, feet + toWp.Unit * look, agent.Radius, nav.DropLimit)
+				if not open then
+					-- Pushed off the line, or a door closed since the plan was made
+					nav.ForcePlan = true
+					nav.NextPlanAt = math.min(nav.NextPlanAt, now)
+				end
+			end
+			nav.LegDist = d
+			return toWp.Unit
+		end
+		return nil
+	end
+
+	local function resolvePathDir(slot: MonsterSlot, goalPos: Vector3, now: number): Vector3
+		local nav = getNav(slot)
+		if not slot.Rig then
+			return Vector3.zero
+		end
+		refreshAgent(slot, nav, now)
+		local agent = getAgent(slot)
+		local feet = feetOf(slot)
+		local goal = updateRoute(slot, nav, agent, feet, goalPos, now)
+		local dir = followRoute(slot, nav, agent, feet, now)
+		if dir then
+			return dir
+		end
+		nav.LegDist = math.huge
+		local toGoal = flatTo(feet, goal)
+		if toGoal.Magnitude < 0.6 then
+			return Vector3.zero
+		end
+		-- No way in: stop here and let the caller face the target instead of pushing against the wall
+		if nav.Kind == "Near" or nav.Kind == "Closed" then
+			return Vector3.zero
+		end
+		-- The first plan takes a few frames. A hunter already runs, a patrol can wait for it.
+		if slot.Phase == "Chase" or toGoal.Magnitude < 4.0 then
+			nav.LegDist = toGoal.Magnitude
+			return toGoal.Unit
+		end
+		return Vector3.zero
+	end
+
+	-- True once a plan proved that the goal has no way in and the monster already stands at the closest spot
+	local function isUnreachable(slot: MonsterSlot): boolean
+		local nav = navBySlot[slot]
+		return nav ~= nil
+			and not nav.Planning
+			and nav.FailCount > 0
+			and (nav.Kind == "Closed" or nav.Kind == "Near")
+			and slot.PathIndex > #slot.PathWaypoints
+	end
+
+	local function isGoalRejected(slot: MonsterSlot): boolean
+		local nav = navBySlot[slot]
+		return nav ~= nil and not nav.Planning and nav.FailCount > 0 and nav.Kind == "Closed"
+	end
+
+	local function steerOpenness(agent: Agent, feet: Vector3, dir: Vector3, look: number, drop: number): number
+		local open, _, reached = NavWorld.SegmentWalkable(agent, feet, feet + dir * look, agent.Radius, drop)
+		return if open then 1.0 else reached / look
+	end
+
+	-- Small corrections around things the plan did not know about, like a parked car or a packmate
+	local function computeContextSteerDir(slot: MonsterSlot, desiredDir: Vector3, dt: number, now: number): Vector3
+		local nav = getNav(slot)
+		if not slot.Rig or desiredDir.Magnitude < 1e-4 then
+			return nav.SmoothedDir
+		end
 		local goalDir = desiredDir.Unit
-		local shouldProbe = (slot.Phase == "Chase") or isAnyPlayerNear(slot.Position, 220.0)
-		if shouldProbe and nowClock >= mem.NextSteerProbeAt then
-			mem.NextSteerProbeAt = nowClock + STEER_PROBE_INTERVAL_SEC
-			local params = buildObstacleRaycastParams()
-			local currentGroundY = slot.Position.Y - rig.HipHeight
-			local probeDist = math.clamp(3.8 + slot.Species.Scale * 1.1, 3.8, 6.0)
-			local maxStepUp = math.max(2.6, rig.HipHeight * 0.72)
-			local allowShelter = isDevSlot(slot)
-
-			local directDanger = evaluateDirDanger(slot, goalDir, currentGroundY, probeDist, maxStepUp, allowShelter, params)
-			if directDanger < 0.35 then
-				-- Straight ahead is completely clear: follow path cleanly with zero detour!
-				mem.CachedSteerDir = goalDir
+		if now >= nav.NextSteerAt then
+			nav.NextSteerAt = now + 0.1 * nav.Lod
+			local agent = getAgent(slot)
+			local feet = feetOf(slot)
+			-- Past the next corner the route turns away, so a wall behind it does not matter
+			local look = math.clamp(math.min(3.6 + slot.Species.Scale + slot.CurrentMoveSpeed * 0.12, nav.LegDist), 1.2, 7.5)
+			if steerOpenness(agent, feet, goalDir, look, nav.DropLimit) >= 0.999 then
+				nav.SteerDir = goalDir
+				nav.BlockedSince = nil
 			else
-				local chosen: Vector3? = nil
-				local bestDanger = directDanger
-				local bestDir = goalDir
-				local bias = mem.DetourBias
-
-				for _, baseAng in DETOUR_ANGLES do
-					for _, side in { bias, -bias } do
-						local ang = baseAng * side
-						local ca, sa = math.cos(ang), math.sin(ang)
-						local cand = Vector3.new(goalDir.X * ca - goalDir.Z * sa, 0, goalDir.X * sa + goalDir.Z * ca).Unit
-						local d = evaluateDirDanger(slot, cand, currentGroundY, probeDist, maxStepUp, allowShelter, params)
-						if d < 0.35 then
-							chosen = cand
-							break
-						elseif d < bestDanger then
-							bestDanger = d
-							bestDir = cand
+				local bestDir, bestScore = goalDir, -math.huge
+				for _, angle in DETOUR_ANGLES do
+					for _, side in { nav.DetourSide, -nav.DetourSide } do
+						local a = angle * side
+						local ca, sa = math.cos(a), math.sin(a)
+						local dir = Vector3.new(goalDir.X * ca - goalDir.Z * sa, 0, goalDir.X * sa + goalDir.Z * ca)
+						local open = steerOpenness(agent, feet, dir, look, NavWorld.MAX_DROP_STUDS)
+						local score = open * 1.6 - angle * 0.45 - (if side == nav.DetourSide then 0.0 else 0.12)
+						if score > bestScore then
+							bestScore, bestDir = score, dir
 						end
 					end
-					if chosen then
-						break
-					end
 				end
-
-				mem.CachedSteerDir = chosen or bestDir
+				nav.SteerDir = bestDir
+				local since = nav.BlockedSince or now
+				nav.BlockedSince = since
+				if now - since > 0.25 then
+					nav.ForcePlan = true
+				end
 			end
-		elseif not shouldProbe then
-			mem.CachedSteerDir = goalDir
 		end
 
-		local alpha = math.clamp(dt * 9.0, 0.0, 1.0)
-		local mixed = mem.SmoothedDir:Lerp(mem.CachedSteerDir, alpha)
-		if mixed.Magnitude > 0.05 then
-			mem.SmoothedDir = mixed.Unit
-		else
-			mem.SmoothedDir = mem.CachedSteerDir
-		end
-		return mem.SmoothedDir
+		local mixed = nav.SmoothedDir:Lerp(nav.SteerDir, math.clamp(dt * 12.0, 0.0, 1.0))
+		nav.SmoothedDir = if mixed.Magnitude > 0.05 then mixed.Unit else nav.SteerDir
+		return nav.SmoothedDir
 	end
 
-	-- Detect when a forward-moving monster is truly wedged (never fires while pivoting in place)
-	local function updateStuckMonitor(slot: MonsterSlot, wantsToMove: boolean, nowClock: number)
-		local mem = getMem(slot)
-		if not wantsToMove then
-			mem.ProgressPos = slot.Position
-			mem.NextStuckCheckAt = nowClock + STUCK_CHECK_INTERVAL_SEC
-			mem.StuckCount = 0
-			return
+	-- Highest speed that still lets this body make the next corner
+	local function cornerSpeed(slot: MonsterSlot, turnRate: number, decel: number): number
+		local nav = navBySlot[slot]
+		if not nav or nav.CornerDist == math.huge or nav.CornerTurn < 0.45 then
+			return math.huge
 		end
-		if nowClock < mem.NextStuckCheckAt then
-			return
-		end
-		mem.NextStuckCheckAt = nowClock + STUCK_CHECK_INTERVAL_SEC
-		local disp = Vector3.new(slot.Position.X - mem.ProgressPos.X, 0, slot.Position.Z - mem.ProgressPos.Z).Magnitude
-		mem.ProgressPos = slot.Position
+		local atCorner = math.max(3.0, turnRate * CORNER_CUT_STUDS / math.tan(nav.CornerTurn * 0.5))
+		return math.sqrt(atCorner * atCorner + 1.8 * decel * math.max(0.0, nav.CornerDist - 1.0))
+	end
 
-		if disp < STUCK_MIN_DISP_STUDS then
-			mem.StuckCount += 1
-			if nowClock >= mem.AvoidUntil then
-				mem.DetourBias = -mem.DetourBias
-				mem.AvoidUntil = nowClock + 2.5
+	local function getDropLimit(slot: MonsterSlot): number
+		local nav = navBySlot[slot]
+		return if nav then nav.DropLimit else NavWorld.MAX_DROP_STUDS
+	end
+
+	-- A throw or a pin can leave the body inside a prop. Shift it to the nearest open spot.
+	local function freeBody(slot: MonsterSlot): boolean
+		local rig = slot.Rig
+		if not rig then
+			return false
+		end
+		local agent = getAgent(slot)
+		local feet = feetOf(slot)
+		for _, reach in { 3.0, 5.5, 8.5 } do
+			for i = 0, 7 do
+				local angle = i / 8 * math.pi * 2.0
+				local stand = NavWorld.StandAt(
+					agent,
+					feet.X + math.cos(angle) * reach,
+					feet.Z + math.sin(angle) * reach,
+					feet.Y,
+					agent.StepUp + 1.0,
+					NavWorld.MAX_DROP_STUDS
+				)
+				if stand then
+					slot.Position = stand + Vector3.new(0, rig.HipHeight, 0)
+					return true
+				end
 			end
-			mem.NextSteerProbeAt = 0.0
-			slot.NextPathComputeAt = 0.0
-			if slot.Phase == "Patrol" and mem.StuckCount >= 2 then
-				table.clear(slot.PathWaypoints)
-				slot.PathIndex = 1
-			end
-		else
-			mem.StuckCount = 0
+		end
+		return false
+	end
+
+	-- Never fires while the monster turns in place
+	local function updateStuckMonitor(slot: MonsterSlot, wantsToMove: boolean, now: number)
+		local nav = getNav(slot)
+		if not wantsToMove then
+			nav.ProgressPos = slot.Position
+			nav.NextStuckAt = now + STUCK_CHECK_SEC
+			return
+		end
+		if now < nav.NextStuckAt then
+			return
+		end
+		nav.NextStuckAt = now + STUCK_CHECK_SEC
+		local progress = flatTo(nav.ProgressPos, slot.Position).Magnitude
+		nav.ProgressPos = slot.Position
+		if progress >= STUCK_MIN_STUDS then
+			nav.StuckCount = 0
+			return
+		end
+		nav.StuckCount += 1
+		if nav.StuckCount >= 3 and freeBody(slot) then
+			nav.StuckCount = 0
+			nav.NextPlanAt = now
+			nav.ForcePlan = true
+			return
+		end
+		nav.DetourSide = -nav.DetourSide
+		nav.NextSteerAt = 0.0
+		nav.ForcePlan = true
+		nav.NextPlanAt = math.min(nav.NextPlanAt, now)
+		table.insert(nav.BlockedSpots, {
+			Pos = feetOf(slot) + nav.SteerDir * (getAgent(slot).Radius + 2.0),
+			Until = now + BLOCKED_SPOT_SEC,
+		})
+		if nav.StuckCount >= 2 and slot.Phase ~= "Chase" then
+			table.clear(slot.PathWaypoints)
+			slot.PathIndex = 1
+			nav.Kind = "None"
 		end
 	end
 
 	local function resetSlotNav(slot: MonsterSlot)
-		local mem = memBySlot[slot]
-		if mem then
-			mem.StuckCount = 0
-			mem.AvoidPoint = nil
-			mem.AvoidUntil = 0.0
-			mem.ProgressPos = slot.Position
-			local fwd = Vector3.new(-math.sin(slot.Yaw), 0, -math.cos(slot.Yaw))
-			mem.SmoothedDir = fwd
-			mem.CachedSteerDir = fwd
+		local nav = navBySlot[slot]
+		if nav then
+			-- Counting up drops a search that is still running for the old life
+			nav.PlanToken += 1
+			navBySlot[slot] = nil
 		end
+		table.clear(slot.PathWaypoints)
+		slot.PathIndex = 1
+		slot.LastPathGoal = nil
+	end
+
+	-- Plans the leg after this one. Ready legs start without a pause, Bad ones need another goal.
+	local function prepareLeg(slot: MonsterSlot, from: Vector3, goal: Vector3): LegState
+		local nav = getNav(slot)
+		local prepGoal, prepFrom = nav.PrepGoal, nav.PrepFrom
+		if prepGoal and prepFrom and (prepGoal - goal).Magnitude < 0.05 and (prepFrom - from).Magnitude < 0.05 then
+			return nav.PrepState
+		end
+		if not slot.Rig or activePlans >= MAX_CONCURRENT_PLANS - 1 then
+			return "Planning"
+		end
+		nav.PrepFrom, nav.PrepGoal = from, goal
+		nav.PrepState = "Planning"
+		local agent = nav.Agent
+		local startFeet, goalFeet = NavWorld.FeetOf(from), NavWorld.FeetOf(goal)
+		if
+			flatTo(startFeet, goalFeet).Magnitude <= DIRECT_MAX_STUDS
+			and NavWorld.LineReaches(agent, startFeet, goalFeet, agent.Radius + AStarPathfinder.PLAN_MARGIN)
+		then
+			nav.PrepPoints, nav.PrepKind, nav.PrepLeap, nav.PrepState = { goalFeet }, "Direct", false, "Ready"
+			return "Ready"
+		end
+		activePlans += 1
+		task.spawn(function()
+			local ok, result = pcall(AStarPathfinder.FindPath, {
+				Agent = agent,
+				From = startFeet,
+				To = goalFeet,
+				MaxNodes = PATROL_MAX_NODES,
+			})
+			activePlans = math.max(0, activePlans - 1)
+			if nav.PrepGoal ~= goal or nav.PrepFrom ~= from then
+				return
+			end
+			if ok and result.Status == "Reached" then
+				nav.PrepPoints, nav.PrepKind, nav.PrepLeap = result.Points, result.Status, result.HasLeap
+				nav.PrepState = "Ready"
+			else
+				nav.PrepPoints = {}
+				nav.PrepState = "Bad"
+			end
+		end)
+		return nav.PrepState
+	end
+
+	local function getPreparedLeg(slot: MonsterSlot): { Vector3 }?
+		local nav = navBySlot[slot]
+		return if nav and nav.PrepState == "Ready" then nav.PrepPoints else nil
+	end
+
+	local function getRouteVersion(slot: MonsterSlot): number
+		local nav = navBySlot[slot]
+		return if nav then nav.Version else 0
+	end
+
+	-- Open floor for a patrol stop, with a second look from higher up for spots on a hill
+	local function findStand(slot: MonsterSlot, x: number, z: number, refY: number): Vector3?
+		local agent = getNav(slot).Agent
+		return NavWorld.StandAt(agent, x, z, refY, 7.0, 30.0) or NavWorld.StandAt(agent, x, z, refY, 60.0, 90.0, true)
 	end
 
 	return {
-		MIN_WALKABLE_NORMAL_Y = MIN_WALKABLE_NORMAL_Y,
-		buildObstacleRaycastParams = buildObstacleRaycastParams,
-		probeHorizontalObstacle = probeHorizontalObstacle,
+		MIN_WALKABLE_NORMAL_Y = NavWorld.MIN_WALKABLE_NORMAL_Y,
+		getAgent = getAgent,
+		feetOf = feetOf,
 		resolvePathDir = resolvePathDir,
+		isUnreachable = isUnreachable,
+		isGoalRejected = isGoalRejected,
 		computeContextSteerDir = computeContextSteerDir,
+		cornerSpeed = cornerSpeed,
+		getDropLimit = getDropLimit,
 		updateStuckMonitor = updateStuckMonitor,
 		resetSlotNav = resetSlotNav,
+		prepareLeg = prepareLeg,
+		getPreparedLeg = getPreparedLeg,
+		getRouteVersion = getRouteVersion,
+		findStand = findStand,
 	}
 end

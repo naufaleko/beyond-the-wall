@@ -17,6 +17,8 @@ local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 local SwordAudioClient = require(script.Parent:WaitForChild("SwordAudioClient"))
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
+local ShdIcons = require(UiFolder:WaitForChild("ShdIcons"))
+local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
 local SpatialProjector = require(UiFolder:WaitForChild("SpatialProjector"))
 local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
 
@@ -33,6 +35,7 @@ type PieceVisual = {
 	Card: Frame,
 	Stroke: UIStroke,
 	KeyBadge: TextLabel,
+	KeyIcon: Frame,
 	TitleLabel: TextLabel,
 	SubLabel: TextLabel,
 	TimerFill: Frame,
@@ -204,11 +207,12 @@ local function createPieceVisual(piece: Model, billboardContainer: Instance, hig
 	keyBadge.BackgroundColor3 = COLOR_EMERALD_BG
 	keyBadge.BorderSizePixel = 0
 	keyBadge.TextColor3 = COLOR_EMERALD
-	keyBadge.Font = ShdUiTheme.Fonts.Mono
-	keyBadge.TextSize = 12
-	keyBadge.Text = "+"
+	keyBadge.FontFace = ShdUiTheme.Fonts.Mono
+	keyBadge.TextSize = 13
+	keyBadge.Text = ""
 	keyBadge.ZIndex = 7
 	keyBadge.Parent = card
+	local keyIcon = ShdIcons.Create(keyBadge, "Medkit", 15, COLOR_EMERALD, 8)
 	local kbStroke = Instance.new("UIStroke")
 	kbStroke.Thickness = 1.0
 	kbStroke.Color = COLOR_EMERALD
@@ -219,8 +223,8 @@ local function createPieceVisual(piece: Model, billboardContainer: Instance, hig
 	title.Position = UDim2.fromOffset(36, 5)
 	title.Size = UDim2.new(1, -42, 0, 16)
 	title.BackgroundTransparency = 1
-	title.Font = ShdUiTheme.Fonts.Bold
-	title.TextSize = 12
+	title.FontFace = ShdUiTheme.Fonts.Bold
+	title.TextSize = 13
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	title.TextColor3 = COLOR_TEXT
 	title.Text = "SEVERED LIMB"
@@ -232,8 +236,8 @@ local function createPieceVisual(piece: Model, billboardContainer: Instance, hig
 	sub.Position = UDim2.fromOffset(36, 22)
 	sub.Size = UDim2.new(1, -42, 0, 15)
 	sub.BackgroundTransparency = 1
-	sub.Font = ShdUiTheme.Fonts.Mono
-	sub.TextSize = 12
+	sub.FontFace = ShdUiTheme.Fonts.Mono
+	sub.TextSize = 13
 	sub.TextXAlignment = Enum.TextXAlignment.Left
 	sub.TextColor3 = COLOR_MUTED
 	sub.Text = "0m"
@@ -258,6 +262,7 @@ local function createPieceVisual(piece: Model, billboardContainer: Instance, hig
 		Card = card,
 		Stroke = stroke,
 		KeyBadge = keyBadge,
+		KeyIcon = keyIcon,
 		TitleLabel = title,
 		SubLabel = sub,
 		TimerFill = timerFill,
@@ -329,8 +334,8 @@ function LimbReattachClient.new(remotes: SurvivalRemoteBundle): LimbReattachClie
 	matchTitle.Position = UDim2.fromOffset(10, 5)
 	matchTitle.Size = UDim2.new(1, -18, 0, 18)
 	matchTitle.BackgroundTransparency = 1
-	matchTitle.Font = ShdUiTheme.Fonts.Bold
-	matchTitle.TextSize = 13
+	matchTitle.FontFace = ShdUiTheme.Fonts.Bold
+	matchTitle.TextSize = 14
 	matchTitle.TextXAlignment = Enum.TextXAlignment.Left
 	matchTitle.TextColor3 = COLOR_TEXT
 	matchTitle.Text = "MATCH: MISSING RIGHT LEG"
@@ -342,8 +347,8 @@ function LimbReattachClient.new(remotes: SurvivalRemoteBundle): LimbReattachClie
 	matchSub.Position = UDim2.fromOffset(10, 26)
 	matchSub.Size = UDim2.new(1, -18, 0, 16)
 	matchSub.BackgroundTransparency = 1
-	matchSub.Font = ShdUiTheme.Fonts.Mono
-	matchSub.TextSize = 12
+	matchSub.FontFace = ShdUiTheme.Fonts.Mono
+	matchSub.TextSize = 13
 	matchSub.TextXAlignment = Enum.TextXAlignment.Left
 	matchSub.TextColor3 = COLOR_EMERALD
 	matchSub.Text = "[E] HOLD TO REATTACH (+35% HP)"
@@ -362,6 +367,11 @@ function LimbReattachClient.new(remotes: SurvivalRemoteBundle): LimbReattachClie
 	carryBanner.Visible = false
 	carryBanner.ZIndex = 12
 	carryBanner.Parent = screenGui
+	local isPhone = UiPlatform.IsMobileLayout()
+	if isPhone then
+		carryBanner.Size = UDim2.fromOffset(348, 44)
+		MobileHudLayout.PlaceBanner(carryBanner, MobileHudLayout.BannerRow2, 348)
+	end
 	local cbStroke = Instance.new("UIStroke")
 	cbStroke.Thickness = 1.0
 	cbStroke.Transparency = 0.35
@@ -371,10 +381,11 @@ function LimbReattachClient.new(remotes: SurvivalRemoteBundle): LimbReattachClie
 
 	local carryTitle = Instance.new("TextLabel")
 	carryTitle.Name = "Title"
-	carryTitle.Position = UDim2.fromOffset(14, 7)
+	carryTitle.Position = UDim2.fromOffset(14, if isPhone then 3 else 7)
+	carryTitle.TextTruncate = Enum.TextTruncate.AtEnd
 	carryTitle.Size = UDim2.new(1, -118, 0, 18)
 	carryTitle.BackgroundTransparency = 1
-	carryTitle.Font = ShdUiTheme.Fonts.Bold
+	carryTitle.FontFace = ShdUiTheme.Fonts.Bold
 	carryTitle.TextSize = 14
 	carryTitle.TextXAlignment = Enum.TextXAlignment.Left
 	carryTitle.TextColor3 = COLOR_TEXT
@@ -384,11 +395,12 @@ function LimbReattachClient.new(remotes: SurvivalRemoteBundle): LimbReattachClie
 
 	local carrySub = Instance.new("TextLabel")
 	carrySub.Name = "Sub"
-	carrySub.Position = UDim2.fromOffset(14, 28)
+	carrySub.Position = UDim2.fromOffset(14, if isPhone then 23 else 28)
+	carrySub.TextTruncate = Enum.TextTruncate.AtEnd
 	carrySub.Size = UDim2.new(1, -118, 0, 16)
 	carrySub.BackgroundTransparency = 1
-	carrySub.Font = ShdUiTheme.Fonts.Mono
-	carrySub.TextSize = 12
+	carrySub.FontFace = ShdUiTheme.Fonts.Mono
+	carrySub.TextSize = 13
 	carrySub.TextXAlignment = Enum.TextXAlignment.Left
 	carrySub.TextColor3 = COLOR_MUTED
 	carrySub.Text = "Owner: Target | 45s left"
@@ -403,7 +415,7 @@ function LimbReattachClient.new(remotes: SurvivalRemoteBundle): LimbReattachClie
 	dropBtn.BackgroundColor3 = COLOR_CRIMSON_BG
 	dropBtn.BorderSizePixel = 0
 	dropBtn.AutoButtonColor = false
-	dropBtn.Font = ShdUiTheme.Fonts.Mono
+	dropBtn.FontFace = ShdUiTheme.Fonts.Mono
 	dropBtn.TextSize = 14
 	dropBtn.TextColor3 = Color3.fromRGB(255, 214, 212)
 	dropBtn.Text = "[B] DROP"
@@ -419,7 +431,7 @@ function LimbReattachClient.new(remotes: SurvivalRemoteBundle): LimbReattachClie
 	actionBtn.Name = "LimbContextActionButton"
 	actionBtn.AnchorPoint = Vector2.new(1, 1)
 	actionBtn.Position = UDim2.new(1, -18, 1, -172)
-	actionBtn.Size = UDim2.fromOffset(208, 54)
+	actionBtn.Size = UDim2.fromOffset(208, if isPhone then 44 else 54)
 	actionBtn.BackgroundColor3 = ShdUiTheme.Colors.SmokeGlass
 	actionBtn.BackgroundTransparency = 0.36
 	actionBtn.BorderSizePixel = 0
@@ -429,6 +441,9 @@ function LimbReattachClient.new(remotes: SurvivalRemoteBundle): LimbReattachClie
 	actionBtn.Visible = false
 	actionBtn.ZIndex = 15
 	actionBtn.Parent = screenGui
+	if isPhone then
+		MobileHudLayout.PlaceBanner(actionBtn, MobileHudLayout.BannerRow3, 264)
+	end
 	local abStroke = Instance.new("UIStroke")
 	abStroke.Thickness = 1.2
 	abStroke.Color = COLOR_EMERALD
@@ -446,10 +461,11 @@ function LimbReattachClient.new(remotes: SurvivalRemoteBundle): LimbReattachClie
 
 	local abTitle = Instance.new("TextLabel")
 	abTitle.Name = "Title"
-	abTitle.Position = UDim2.fromOffset(12, 7)
+	abTitle.Position = UDim2.fromOffset(12, if isPhone then 3 else 7)
+	abTitle.TextTruncate = Enum.TextTruncate.AtEnd
 	abTitle.Size = UDim2.new(1, -20, 0, 20)
 	abTitle.BackgroundTransparency = 1
-	abTitle.Font = ShdUiTheme.Fonts.Bold
+	abTitle.FontFace = ShdUiTheme.Fonts.Bold
 	abTitle.TextSize = 14
 	abTitle.TextXAlignment = Enum.TextXAlignment.Left
 	abTitle.TextColor3 = COLOR_TEXT
@@ -459,11 +475,11 @@ function LimbReattachClient.new(remotes: SurvivalRemoteBundle): LimbReattachClie
 
 	local abSub = Instance.new("TextLabel")
 	abSub.Name = "Sub"
-	abSub.Position = UDim2.fromOffset(12, 29)
+	abSub.Position = UDim2.fromOffset(12, if isPhone then 23 else 29)
 	abSub.Size = UDim2.new(1, -20, 0, 16)
 	abSub.BackgroundTransparency = 1
-	abSub.Font = ShdUiTheme.Fonts.Mono
-	abSub.TextSize = 12
+	abSub.FontFace = ShdUiTheme.Fonts.Mono
+	abSub.TextSize = 13
 	abSub.TextXAlignment = Enum.TextXAlignment.Left
 	abSub.TextColor3 = COLOR_EMERALD
 	abSub.Text = "[E] HOLD / TAP"
@@ -792,6 +808,7 @@ function LimbReattachClient.new(remotes: SurvivalRemoteBundle): LimbReattachClie
 
 					if closeEligible and not useMobileLayout then
 						vis.KeyBadge.Text = "E"
+						vis.KeyIcon.Visible = false
 						vis.KeyBadge.BackgroundColor3 = COLOR_EMERALD
 						vis.KeyBadge.TextColor3 = COLOR_BG
 						vis.TitleLabel.Text = if isMine
@@ -801,7 +818,8 @@ function LimbReattachClient.new(remotes: SurvivalRemoteBundle): LimbReattachClie
 							then string.format("Hold E (%ds left)", math.ceil(remainSec))
 							else string.format("%s | %ds left", ownerLabel, math.ceil(remainSec))
 					else
-						vis.KeyBadge.Text = "+"
+						vis.KeyBadge.Text = ""
+						vis.KeyIcon.Visible = true
 						vis.KeyBadge.BackgroundColor3 = COLOR_EMERALD_BG
 						vis.KeyBadge.TextColor3 = COLOR_EMERALD
 						vis.TitleLabel.Text = REGION_LABELS[regionAttr]

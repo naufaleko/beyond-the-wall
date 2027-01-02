@@ -133,7 +133,7 @@ function SurvivalHudClient.new(_remotes: SurvivalRemoteBundle, options: Survival
 	convoyPanel.AnchorPoint = Vector2.new(0.5, 0.5)
 	convoyPanel.Position = UDim2.fromScale(0.5, 0.5)
 	convoyPanel.Size = UDim2.new(0.92, 0, 0.84, 0)
-	convoyPanel.BackgroundColor3 = Color3.fromRGB(7, 11, 17)
+	convoyPanel.BackgroundColor3 = Color3.fromRGB(10, 11, 13)
 	convoyPanel.BackgroundTransparency = 0.03
 	convoyPanel.BorderSizePixel = 0
 	convoyPanel.Visible = false
@@ -158,7 +158,7 @@ function SurvivalHudClient.new(_remotes: SurvivalRemoteBundle, options: Survival
 	convoyTitle.Position = UDim2.fromOffset(16, 12)
 	convoyTitle.Size = UDim2.new(1, -124, 0, 24)
 	convoyTitle.BackgroundTransparency = 1
-	convoyTitle.Font = ShdUiTheme.Fonts.Heavy
+	convoyTitle.FontFace = ShdUiTheme.Fonts.Heavy
 	convoyTitle.TextSize = 17
 	convoyTitle.TextXAlignment = Enum.TextXAlignment.Left
 	convoyTitle.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -170,8 +170,8 @@ function SurvivalHudClient.new(_remotes: SurvivalRemoteBundle, options: Survival
 	convoySub.Position = UDim2.fromOffset(16, 36)
 	convoySub.Size = UDim2.new(1, -124, 0, 18)
 	convoySub.BackgroundTransparency = 1
-	convoySub.Font = ShdUiTheme.Fonts.Body
-	convoySub.TextSize = 13
+	convoySub.FontFace = ShdUiTheme.Fonts.Body
+	convoySub.TextSize = 14
 	convoySub.TextXAlignment = Enum.TextXAlignment.Left
 	convoySub.TextColor3 = ShdUiTheme.Colors.TextSecondary
 	convoySub.Text = "Select tactical drop-off sector across South Jakarta"
@@ -186,7 +186,7 @@ function SurvivalHudClient.new(_remotes: SurvivalRemoteBundle, options: Survival
 	convoyCloseBtn.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 	convoyCloseBtn.BorderSizePixel = 0
 	convoyCloseBtn.TextColor3 = ShdUiTheme.Colors.SignalOrange
-	convoyCloseBtn.Font = ShdUiTheme.Fonts.Heavy
+	convoyCloseBtn.FontFace = ShdUiTheme.Fonts.Heavy
 	convoyCloseBtn.TextSize = 14
 	convoyCloseBtn.Text = "[X] CLOSE"
 	convoyCloseBtn.AutoButtonColor = true
@@ -252,7 +252,7 @@ function SurvivalHudClient.new(_remotes: SurvivalRemoteBundle, options: Survival
 		nameLbl.Position = UDim2.fromOffset(12, 6)
 		nameLbl.Size = UDim2.new(1, -148, 0, 22)
 		nameLbl.BackgroundTransparency = 1
-		nameLbl.Font = ShdUiTheme.Fonts.Heavy
+		nameLbl.FontFace = ShdUiTheme.Fonts.Heavy
 		nameLbl.TextSize = 15
 		nameLbl.TextXAlignment = Enum.TextXAlignment.Left
 		nameLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -264,8 +264,8 @@ function SurvivalHudClient.new(_remotes: SurvivalRemoteBundle, options: Survival
 		descLbl.Position = UDim2.fromOffset(12, 29)
 		descLbl.Size = UDim2.new(1, -148, 0, 20)
 		descLbl.BackgroundTransparency = 1
-		descLbl.Font = ShdUiTheme.Fonts.Bold
-		descLbl.TextSize = 13
+		descLbl.FontFace = ShdUiTheme.Fonts.Bold
+		descLbl.TextSize = 14
 		descLbl.TextXAlignment = Enum.TextXAlignment.Left
 		descLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 		descLbl.Text = stop.ZoneLabel
@@ -278,7 +278,7 @@ function SurvivalHudClient.new(_remotes: SurvivalRemoteBundle, options: Survival
 		distLbl.Position = UDim2.new(1, -12, 0.5, 0)
 		distLbl.Size = UDim2.fromOffset(124, 40)
 		distLbl.BackgroundTransparency = 1
-		distLbl.Font = ShdUiTheme.Fonts.Heavy
+		distLbl.FontFace = ShdUiTheme.Fonts.Heavy
 		distLbl.TextSize = 14
 		distLbl.TextXAlignment = Enum.TextXAlignment.Right
 		distLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange

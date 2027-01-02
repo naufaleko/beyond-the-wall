@@ -8,7 +8,10 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CraterTravelConfig = require(Shared:WaitForChild("survival"):WaitForChild("CraterTravelConfig"))
 local CharacterScanFx = require(script.Parent:WaitForChild("CharacterScanFx"))
-local ShdUiTheme = require(script.Parent.Parent:WaitForChild("ui"):WaitForChild("ShdUiTheme"))
+local UiFolder = script.Parent.Parent:WaitForChild("ui")
+local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
+local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
+local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
 
 export type CraterPortalClient = {
 	Destroy: (self: CraterPortalClient) -> (),
@@ -62,15 +65,18 @@ function CraterPortalClient.new(): CraterPortalClient
 	panel.BackgroundTransparency = 0.16
 	panel.BorderSizePixel = 0
 	panel.Parent = gui
+	if UiPlatform.IsMobileLayout() then
+		MobileHudLayout.PlaceBanner(panel, MobileHudLayout.BannerRow2, 280)
+	end
 	ShdUiTheme.AddCorner(panel, 4)
 	ShdUiTheme.AddStroke(panel, C.PostureCyan, 1.2, 0.3)
 
-	local function label(y: number, size: number, font: Enum.Font, color: Color3, text: string): TextLabel
+	local function label(y: number, size: number, font: Font, color: Color3, text: string): TextLabel
 		local lbl = Instance.new("TextLabel")
 		lbl.BackgroundTransparency = 1
 		lbl.Position = UDim2.fromOffset(10, y)
 		lbl.Size = UDim2.new(1, -20, 0, 24)
-		lbl.Font = font
+		lbl.FontFace = font
 		lbl.TextSize = size
 		lbl.TextColor3 = color
 		lbl.Text = text

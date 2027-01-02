@@ -12,6 +12,7 @@ local MasteryConfig = require(SurvivalShared:WaitForChild("MasteryConfig"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
+local ShdIcons = require(UiFolder:WaitForChild("ShdIcons"))
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
 local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
 
@@ -46,8 +47,8 @@ local ORANGE = ShdUiTheme.Colors.SignalOrange
 local ORANGE_BRIGHT = ShdUiTheme.Colors.OrangeHover
 local AMBER = Color3.fromRGB(242, 169, 34)
 local GOLD = Color3.fromRGB(247, 201, 72)
-local BG_DARK = Color3.fromRGB(8, 14, 22)
-local TRACK_BG = Color3.fromRGB(31, 43, 58)
+local BG_DARK = Color3.fromRGB(13, 14, 16)
+local TRACK_BG = Color3.fromRGB(41, 42, 44)
 local DOWNED_BG = Color3.fromRGB(74, 30, 12)
 
 local PlayerVitalHudClient = {}
@@ -98,13 +99,13 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 	card.Name = "PlayerVitalCard"
 	card.AnchorPoint = Vector2.new(0, 0)
 	-- Shown only while [Tab] Character Terminal is open, positioned cleanly beneath the tab bar
-	card.Position = UDim2.fromOffset(if isMobile then 10 else 22, if isMobile then 66 else (math.max(14, safeTopY) + 54))
+	card.Position = UDim2.fromOffset(if isMobile then 10 else 22, if isMobile then 66 else math.max(14, safeTopY))
 	card.Size = UDim2.fromOffset(cardW, cardH)
 	card.BackgroundColor3 = BG_DARK
 	card.BackgroundTransparency = 0.08
 	card.BorderSizePixel = 0
 	card.Parent = screenGui
-	local cardStroke = ShdUiTheme.AddStroke(card, ORANGE, 1.3, 0.24)
+	local cardStroke = ShdUiTheme.AddStroke(card, ShdUiTheme.Colors.HairlineBright, 1, 0.75)
 	ShdUiTheme.AddLeftAccent(card, ORANGE, 4)
 
 	local topRow = Instance.new("Frame")
@@ -115,10 +116,10 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 
 	local avatarWrap = Instance.new("Frame")
 	avatarWrap.Size = UDim2.fromOffset(avatarSize, avatarSize)
-	avatarWrap.BackgroundColor3 = Color3.fromRGB(19, 32, 46)
+	avatarWrap.BackgroundColor3 = Color3.fromRGB(30, 31, 33)
 	avatarWrap.BorderSizePixel = 0
 	avatarWrap.Parent = topRow
-	ShdUiTheme.AddStroke(avatarWrap, ORANGE, 1.5, 0.12)
+	ShdUiTheme.AddStroke(avatarWrap, ShdUiTheme.Colors.HairlineBright, 1, 0.55)
 
 	local avatarImg = Instance.new("ImageLabel")
 	avatarImg.Size = UDim2.fromScale(1, 1)
@@ -147,8 +148,8 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 	lvlBadge.Size = UDim2.fromOffset(if isMobile then 40 else 44, 18)
 	lvlBadge.BackgroundColor3 = ORANGE
 	lvlBadge.BorderSizePixel = 0
-	lvlBadge.Font = ShdUiTheme.Fonts.Mono
-	lvlBadge.TextSize = if isMobile then 10 else 11
+	lvlBadge.FontFace = ShdUiTheme.Fonts.Mono
+	lvlBadge.TextSize = 13
 	lvlBadge.TextColor3 = BG_DARK
 	lvlBadge.Text = "LV 1"
 	lvlBadge.ZIndex = 3
@@ -164,7 +165,7 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 	local callsignLbl = Instance.new("TextLabel")
 	callsignLbl.Size = UDim2.new(1, -68, 0, 20)
 	callsignLbl.BackgroundTransparency = 1
-	callsignLbl.Font = ShdUiTheme.Fonts.Display
+	callsignLbl.FontFace = ShdUiTheme.Fonts.Display
 	callsignLbl.TextSize = if isMobile then 16 else 18
 	callsignLbl.TextXAlignment = Enum.TextXAlignment.Left
 	callsignLbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -177,8 +178,8 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 	statusLbl.Position = UDim2.fromScale(1, 0)
 	statusLbl.Size = UDim2.fromOffset(66, 20)
 	statusLbl.BackgroundTransparency = 1
-	statusLbl.Font = ShdUiTheme.Fonts.Mono
-	statusLbl.TextSize = 11
+	statusLbl.FontFace = ShdUiTheme.Fonts.Mono
+	statusLbl.TextSize = 12
 	statusLbl.TextXAlignment = Enum.TextXAlignment.Right
 	statusLbl.TextColor3 = ORANGE_BRIGHT
 	statusLbl.Text = "ACTIVE"
@@ -193,8 +194,8 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 	local hpTitle = Instance.new("TextLabel")
 	hpTitle.Size = UDim2.fromOffset(30, 14)
 	hpTitle.BackgroundTransparency = 1
-	hpTitle.Font = ShdUiTheme.Fonts.Mono
-	hpTitle.TextSize = 11
+	hpTitle.FontFace = ShdUiTheme.Fonts.Mono
+	hpTitle.TextSize = 12
 	hpTitle.TextXAlignment = Enum.TextXAlignment.Left
 	hpTitle.TextColor3 = ShdUiTheme.Colors.TextMuted
 	hpTitle.Text = "HP"
@@ -205,8 +206,8 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 	hpValueLbl.Position = UDim2.fromScale(1, 0)
 	hpValueLbl.Size = UDim2.fromOffset(100, 14)
 	hpValueLbl.BackgroundTransparency = 1
-	hpValueLbl.Font = ShdUiTheme.Fonts.Mono
-	hpValueLbl.TextSize = if isMobile then 12 else 13
+	hpValueLbl.FontFace = ShdUiTheme.Fonts.Mono
+	hpValueLbl.TextSize = if isMobile then 13 else 14
 	hpValueLbl.TextXAlignment = Enum.TextXAlignment.Right
 	hpValueLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	hpValueLbl.Text = "100 / 100"
@@ -239,8 +240,8 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 	local xpValueLbl = Instance.new("TextLabel")
 	xpValueLbl.Size = UDim2.new(1, -98, 1, 0)
 	xpValueLbl.BackgroundTransparency = 1
-	xpValueLbl.Font = ShdUiTheme.Fonts.Mono
-	xpValueLbl.TextSize = if isMobile then 11 else 12
+	xpValueLbl.FontFace = ShdUiTheme.Fonts.Mono
+	xpValueLbl.TextSize = if isMobile then 12 else 13
 	xpValueLbl.TextXAlignment = Enum.TextXAlignment.Left
 	xpValueLbl.TextColor3 = AMBER
 	xpValueLbl.Text = "XP 0 / 120 (0%)"
@@ -256,21 +257,15 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 	goldChip.Parent = xpMetaRow
 	ShdUiTheme.AddStroke(goldChip, GOLD, 1.0, 0.45)
 
-	local coinDot = Instance.new("Frame")
-	coinDot.AnchorPoint = Vector2.new(0, 0.5)
-	coinDot.Position = UDim2.new(0, 7, 0.5, 0)
-	coinDot.Size = UDim2.fromOffset(7, 7)
-	coinDot.BackgroundColor3 = GOLD
-	coinDot.BorderSizePixel = 0
-	coinDot.Parent = goldChip
-	ShdUiTheme.AddCorner(coinDot, 4)
+	local coinIcon = ShdIcons.Create(goldChip, "Coin", 14, GOLD, 3)
+	coinIcon.Position = UDim2.new(0, 11, 0.5, 0)
 
 	local goldLbl = Instance.new("TextLabel")
 	goldLbl.Position = UDim2.fromOffset(18, 0)
 	goldLbl.Size = UDim2.new(1, -23, 1, 0)
 	goldLbl.BackgroundTransparency = 1
-	goldLbl.Font = ShdUiTheme.Fonts.Mono
-	goldLbl.TextSize = if isMobile then 11 else 12
+	goldLbl.FontFace = ShdUiTheme.Fonts.Mono
+	goldLbl.TextSize = if isMobile then 12 else 13
 	goldLbl.TextXAlignment = Enum.TextXAlignment.Right
 	goldLbl.TextColor3 = GOLD
 	goldLbl.Text = "150 G"
@@ -317,8 +312,8 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 		pop.Position = UDim2.new(0.5, 0, 0, 12)
 		pop.Size = UDim2.fromOffset(160, 20)
 		pop.BackgroundTransparency = 1
-		pop.Font = ShdUiTheme.Fonts.Mono
-		pop.TextSize = if isLevelUp then 14 else 12
+		pop.FontFace = ShdUiTheme.Fonts.Mono
+		pop.TextSize = if isLevelUp then 14 else 13
 		pop.TextColor3 = color
 		pop.TextStrokeColor3 = Color3.new(0, 0, 0)
 		pop.TextStrokeTransparency = 0.2
@@ -451,8 +446,8 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 		local lv = Instance.new("TextLabel")
 		lv.Size = UDim2.fromOffset(44, 15)
 		lv.BackgroundTransparency = 1
-		lv.Font = ShdUiTheme.Fonts.Mono
-		lv.TextSize = 11
+		lv.FontFace = ShdUiTheme.Fonts.Mono
+		lv.TextSize = 12
 		lv.TextXAlignment = Enum.TextXAlignment.Left
 		lv.TextColor3 = ORANGE_BRIGHT
 		lv.Text = "LV 1"
@@ -463,8 +458,8 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 		xpTxt.Position = UDim2.fromScale(1, 0)
 		xpTxt.Size = UDim2.new(1, -46, 1, 0)
 		xpTxt.BackgroundTransparency = 1
-		xpTxt.Font = ShdUiTheme.Fonts.Mono
-		xpTxt.TextSize = 10
+		xpTxt.FontFace = ShdUiTheme.Fonts.Mono
+		xpTxt.TextSize = 12
 		xpTxt.TextXAlignment = Enum.TextXAlignment.Right
 		xpTxt.TextColor3 = AMBER
 		xpTxt.Text = "0/120 XP"
@@ -575,8 +570,8 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 		hudPop.Position = UDim2.new(1, 0, 1, 4)
 		hudPop.Size = UDim2.fromOffset(180, 22)
 		hudPop.BackgroundTransparency = 1
-		hudPop.Font = ShdUiTheme.Fonts.Mono
-		hudPop.TextSize = if isLevelUp then 15 else 13
+		hudPop.FontFace = ShdUiTheme.Fonts.Mono
+		hudPop.TextSize = if isLevelUp then 15 else 14
 		hudPop.TextXAlignment = Enum.TextXAlignment.Right
 		hudPop.TextColor3 = color
 		hudPop.TextStrokeColor3 = Color3.new(0, 0, 0)
@@ -600,7 +595,7 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 			cardStroke.Color = GOLD
 			task.delay(1.1, function()
 				if not destroyed then
-					cardStroke.Color = ORANGE
+					cardStroke.Color = ShdUiTheme.Colors.HairlineBright
 				end
 			end)
 		end
@@ -685,7 +680,7 @@ function PlayerVitalHudClient.new(remotes: SurvivalRemoteBundle, options: Player
 		local downedState = if char then char:GetAttribute(ATTR.DownedState) else nil
 		local isDowned = (downedState ~= nil and downedState ~= "" and downedState ~= "None") or curHp <= 0
 		hpValueLbl.Text = string.format("%d / %d", math.floor(curHp + 0.5), math.floor(maxHp + 0.5))
-		hpBar.SetRatio(ratio, if isDowned or ratio < 0.33 then ShdUiTheme.Colors.CriticalRed else ORANGE)
+		hpBar.SetRatio(ratio, if isDowned or ratio < 0.33 then ShdUiTheme.Colors.CriticalRed else ShdUiTheme.Colors.TextPrimary)
 		if isDowned then
 			statusLbl.Text = "DOWNED"
 			statusLbl.TextColor3 = ORANGE_BRIGHT

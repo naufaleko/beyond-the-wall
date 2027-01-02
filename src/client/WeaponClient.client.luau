@@ -10,8 +10,14 @@ local WeaponAudio = require(WeaponsFolder:WaitForChild('Audio'))
 local Feel = require(WeaponsFolder:WaitForChild('Feel'))
 local RemoteObserver = require(WeaponsFolder:WaitForChild('RemoteObserver'))
 local WeaponHUD = require(script.Parent:WaitForChild('ui'):WaitForChild('WeaponHud'))
+local PerformanceTierClient = require(script.Parent:WaitForChild('ui'):WaitForChild('PerformanceTierClient'))
 
 RemoteObserver.start()
+
+WeaponVFX.setSlamQuality(PerformanceTierClient.GetPresetId())
+PerformanceTierClient.OnChanged(function(presetId)
+	WeaponVFX.setSlamQuality(presetId)
+end)
 
 local player = Players.LocalPlayer
 local curCtrl = nil
@@ -101,9 +107,6 @@ task.spawn(function()
 			local gCol = if gInst and gInst:IsA('BasePart') then gInst.Color else Color3.fromRGB(130, 130, 128)
 			WeaponVFX.spawnGroundSlam(pos, vec, mat, gCol, cfg, arg2 or 1.0, gInst)
 			WeaponAudio.playSlam(pos, arg2 or 1.0)
-			if weaponId == 'Warhammer' then
-				WeaponVFX.lavaCracks(pos, vec, cfg.slamRadius * (arg2 or 1.0) * 0.8, cfg)
-			end
 		elseif kind == 'hit' then
 			WeaponVFX.spawnHitFX(pos, vec, cfg, arg1 == true)
 			WeaponAudio.playHit(pos, cfg.element, arg1 == true)

@@ -2,15 +2,16 @@
 
 local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
-local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
+local LoadingAssetPreloader = require(script.Parent:WaitForChild("LoadingAssetPreloader"))
 local LoadingScreenSlides = require(script.Parent:WaitForChild("LoadingScreenSlides"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local SoundAssets = require(Shared:WaitForChild("SoundAssets"))
@@ -28,6 +29,10 @@ local ATTR_LOADING_ACTIVE = "SurvivalLoadingActive"
 local ATTR_PROFILE_LOADED = "SurvivalProfileLoaded"
 local ATTR_RESUME_POS = "SurvivalResumePos"
 local RESUME_WAIT_MAX_SEC = 15.0
+local SKIP_AFTER_SEC = 15.0
+-- World signals come from the server; without a cap a failed map build would hold an idle player here forever
+local WORLD_SIGNAL_MAX_SEC = 90.0
+local loadingStartedAt = os.clock()
 
 local COLOR_OBSIDIAN = Color3.fromRGB(6, 9, 14)
 local COLOR_TRACK = Color3.fromRGB(26, 35, 48)
@@ -44,64 +49,6 @@ local MANAGED_AUDIO_BUSES: { [string]: boolean } = {
 	SG_UI = true,
 	SG_Ambience = true,
 }
-
-local function collectLoadingAssetIds(): ({ string }, { string }, number, number)
-	local audioIds: { string } = {}
-	local skyboxIds: { string } = {}
-	local seenAudioIds: { [string]: boolean } = {}
-	local seenSkyboxIds: { [string]: boolean } = {}
-	local audioCount = 0
-	local skyboxCount = 0
-
-	local function appendUnique(id: string, ids: { string }, seenIds: { [string]: boolean }): boolean
-		if id ~= "" and not seenIds[id] then
-			seenIds[id] = true
-			table.insert(ids, id)
-			return true
-		end
-		return false
-	end
-
-	for _, id in SoundAssets.Ids do
-		audioCount += 1
-		appendUnique(id, audioIds, seenAudioIds)
-	end
-
-	for _, child in Lighting:GetDescendants() do
-		if child:IsA("Sky") then
-			local skyIds = {
-				child.SkyboxBk,
-				child.SkyboxDn,
-				child.SkyboxFt,
-				child.SkyboxLf,
-				child.SkyboxRt,
-				child.SkyboxUp,
-				child.SunTextureId,
-				child.MoonTextureId,
-			}
-			for _, id in skyIds do
-				if appendUnique(id, skyboxIds, seenSkyboxIds) then
-					skyboxCount += 1
-				end
-			end
-		end
-	end
-
-	return audioIds, skyboxIds, audioCount, skyboxCount
-end
-
-local function preloadInstances(instances: { Instance }): (number, number)
-	local loadedCount = 0
-	local failedCount = 0
-	ContentProvider:PreloadAsync(instances, function(_contentId: string, status: Enum.AssetFetchStatus)
-		if status == Enum.AssetFetchStatus.Success then
-			loadedCount += 1
-		else
-			failedCount += 1
-		end
-	end)
-	return loadedCount, failedCount
-end
 
 -- Total audio mute guard active from frame 0 until final render completes
 local isLoadingActive = true
@@ -624,6 +571,30 @@ pctLabel.TextYAlignment = Enum.TextYAlignment.Bottom
 pctLabel.Text = "0%"
 pctLabel.Parent = lowerTopRow
 
+-- Modal frees a locked mouse while the button is visible
+local skipButton = Instance.new("TextButton")
+skipButton.Name = "SkipButton"
+skipButton.AnchorPoint = Vector2.new(1, 1)
+skipButton.Position = UDim2.new(1, -144, 1, -6)
+skipButton.Size = UDim2.fromOffset(124, 44)
+skipButton.BackgroundColor3 = COLOR_OBSIDIAN
+skipButton.BackgroundTransparency = 0.18
+skipButton.BorderSizePixel = 0
+skipButton.Font = Enum.Font.BuilderSansBold
+skipButton.TextSize = 18
+skipButton.TextColor3 = COLOR_TEXT_PRIMARY
+skipButton.Text = "SKIP"
+skipButton.Modal = true
+skipButton.Visible = false
+skipButton.ZIndex = 30
+skipButton.Parent = lowerTopRow
+
+local skipStroke = Instance.new("UIStroke")
+skipStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+skipStroke.Color = COLOR_ORANGE
+skipStroke.Thickness = 1.5
+skipStroke.Parent = skipButton
+
 local SEGMENT_COUNT = 32
 local barTrack = Instance.new("Frame")
 barTrack.Name = "ProgressTrack"
@@ -836,16 +807,20 @@ end
 appendLoadingLog("loader initialized")
 
 local currentProgress = 0.0
-local function setProgress(pct: number, labelText: string)
+local function renderProgress(pct: number, labelText: string)
 	local clamped = math.clamp(pct, currentProgress, 100)
 	currentProgress = clamped
-	pctLabel.Text = string.format("%d%%", math.floor(clamped + 0.5))
+	pctLabel.Text = string.format("%d%%", math.floor(clamped))
 	stageLabel.Text = labelText
 	local activeSegments = math.ceil(clamped / 100.0 * SEGMENT_COUNT)
 	for segmentIndex, block in progressBlocks do
 		block.BackgroundColor3 = if segmentIndex <= activeSegments then COLOR_ORANGE else COLOR_TRACK
 	end
-	appendLoadingLog(string.format("[%03d%%] %s", math.floor(clamped + 0.5), labelText))
+end
+
+local function setProgress(pct: number, labelText: string)
+	renderProgress(pct, labelText)
+	appendLoadingLog(string.format("[%03d%%] %s", math.floor(currentProgress), labelText))
 end
 
 -- Map photo slideshow controller (crossfade + subtle Ken Burns drift)
@@ -940,12 +915,39 @@ task.spawn(function()
 	end
 end)
 
+local skipRequested = false
+local skipAllowed = false
+local loadingFinished = false
+
+skipButton.Activated:Connect(function()
+	if skipRequested then
+		return
+	end
+	skipRequested = true
+	skipButton.Visible = false
+	LoadingAssetPreloader.EnterBackgroundMode()
+end)
+
+-- Skipping is only offered once the character exists, otherwise it would open an empty world
+task.spawn(function()
+	while not loadingFinished and not (skipAllowed and os.clock() - loadingStartedAt >= SKIP_AFTER_SEC) do
+		task.wait(0.1)
+	end
+	if loadingFinished then
+		return
+	end
+	skipButton.Visible = true
+	if string.find(UserInputService:GetLastInputType().Name, "Gamepad", 1, true) then
+		GuiService.SelectedObject = skipButton
+	end
+end)
+
 -- End-to-end load, last-position, and world-render gate
 local function waitForCondition(predicate: () -> boolean, timeoutSec: number, stepSec: number?): boolean
 	local interval = stepSec or 0.05
 	local deadline = os.clock() + timeoutSec
 	while os.clock() < deadline do
-		if predicate() then
+		if skipRequested or predicate() then
 			return true
 		end
 		task.wait(interval)
@@ -985,6 +987,8 @@ end
 setProgress(18, "Syncing core modules...")
 ReplicatedStorage:WaitForChild("Shared", 15)
 ReplicatedStorage:WaitForChild("SurvivalSystemRemotes", 15)
+-- Starts now so downloads overlap with the profile and spawn waits
+LoadingAssetPreloader.QueueRegistries(Shared)
 
 -- Stage 2: Profile & last-position restore from PlayerProfileService
 setProgress(30, "Loading profile & last position...")
@@ -998,6 +1002,7 @@ setProgress(48, "Positioning character at last location...")
 waitWithNotice(function()
 	return findReadyCharacter() ~= nil
 end, 12.0, "Still spawning your character...")
+skipAllowed = true
 
 local expectedResumePos = localPlayer:GetAttribute(ATTR_RESUME_POS)
 if typeof(expectedResumePos) == "Vector3" then
@@ -1013,139 +1018,95 @@ if typeof(expectedResumePos) == "Vector3" then
 		end
 	end
 end
-local character = findReadyCharacter()
 
--- Stage 4: Stream terrain & structures around final position + preload character assets
-setProgress(68, "Preloading audio & skybox...")
-local audioIds, skyboxIds, loadingAudioCount, loadingSkyboxCount = collectLoadingAssetIds()
-appendLoadingLog("[ASSET] Audio registry: " .. tostring(loadingAudioCount) .. " entries / " .. tostring(#audioIds) .. " unique")
-appendLoadingLog("[ASSET] Preloading skybox: " .. tostring(loadingSkyboxCount) .. " textures")
-
-if #audioIds > 0 then
-	local audioInstances: { Instance } = {}
-	for audioIndex, id in audioIds do
-		local sound = Instance.new("Sound")
-		sound.Name = "LoadingPreloadAudio_" .. tostring(audioIndex)
-		sound.SoundId = id
-		sound.Volume = 0.0
-		sound.Looped = false
-		sound.Parent = SoundService
-		table.insert(audioInstances, sound)
-	end
-
-	local loadedCount, failedCount = preloadInstances(audioInstances)
-	for _, sound in audioInstances do
-		sound:Destroy()
-	end
-	appendLoadingLog("[ASSET] Audio loaded: " .. tostring(loadedCount) .. "/" .. tostring(#audioIds))
-	if failedCount > 0 then
-		appendLoadingLog("[ASSET] Audio failed: " .. tostring(failedCount))
-	end
-else
-	appendLoadingLog("[ASSET] No audio registry found")
+-- Stage 4: The server has to finish the map before its assets can be listed
+setProgress(52, "Waiting for the world...")
+local worldReady = waitForCondition(function()
+	local worldAreas = Workspace:FindFirstChild("WorldAreas")
+	local meshCatalog = ReplicatedStorage:FindFirstChild("PreloadMeshCatalog")
+	return worldAreas ~= nil
+		and worldAreas:GetAttribute("ProceduralForestVersion") ~= nil
+		and meshCatalog ~= nil
+		and meshCatalog:GetAttribute("PendingModels") == 0
+end, WORLD_SIGNAL_MAX_SEC, 0.1)
+if not worldReady then
+	appendLoadingLog("[WORLD] Server map signal missing, continuing")
 end
 
-if #skyboxIds > 0 then
-	local skyboxInstances: { Instance } = {}
-	for skyboxIndex, id in skyboxIds do
-		local image = Instance.new("ImageLabel")
-		image.Name = "LoadingPreloadSkybox_" .. tostring(skyboxIndex)
-		image.Image = id
-		image.ImageTransparency = 1.0
-		image.Size = UDim2.fromOffset(1, 1)
-		image.Visible = false
-		image.Parent = screenGui
-		table.insert(skyboxInstances, image)
-	end
-
-	local loadedCount, failedCount = preloadInstances(skyboxInstances)
-	for _, image in skyboxInstances do
-		image:Destroy()
-	end
-	appendLoadingLog("[ASSET] Skybox loaded: " .. tostring(loadedCount) .. "/" .. tostring(#skyboxIds))
-	if failedCount > 0 then
-		appendLoadingLog("[ASSET] Skybox failed: " .. tostring(failedCount))
-	end
-else
-	appendLoadingLog("[ASSET] No active Sky found")
-end
-
-setProgress(68, "Streaming terrain around final position...")
-if character ~= nil then
-	local activeChar = character :: Model
-	appendLoadingLog("[STREAM] Server terrain stream complete")
-
-	setProgress(78, "Preloading character & local assets...")
-	pcall(function()
-		ContentProvider:PreloadAsync({ activeChar })
-	end)
-end
-
--- Stage 5: Rendering trees & procedural foliage around final position before 100%
-setProgress(84, "Rendering trees...")
+-- Stage 5: Every registry asset plus everything that replicated into the world
+setProgress(54, "Loading assets...")
 do
-	local treeDeadline = os.clock() + 10.0
-	local lastLoggedChunks = -1
-	while os.clock() < treeDeadline do
-		local worldAreas = Workspace:FindFirstChild("WorldAreas")
-		local serverForestBuilt = (worldAreas == nil) or (worldAreas:GetAttribute("ProceduralForestVersion") ~= nil)
-		local cullingReady = localPlayer:GetAttribute("SurvivalForestCullingReady") == true
-		local foliageReady = localPlayer:GetAttribute("SurvivalFoliageReady") == true
-		local fLoaded = localPlayer:GetAttribute("SurvivalFoliageLoaded")
-		local fTotal = localPlayer:GetAttribute("SurvivalFoliageTotal")
-
-		if typeof(fLoaded) == "number" and typeof(fTotal) == "number" and fTotal > 0 then
-			local ratio = math.clamp(fLoaded / fTotal, 0, 1)
-			local treePct = 84 + math.floor(ratio * 10 + 0.5)
-			if treePct > currentProgress then
-				currentProgress = treePct
-				pctLabel.Text = string.format("%d%%", math.floor(currentProgress + 0.5))
-				local activeSegments = math.ceil(currentProgress / 100.0 * SEGMENT_COUNT)
-				for segmentIndex, block in progressBlocks do
-					block.BackgroundColor3 = if segmentIndex <= activeSegments then COLOR_ORANGE else COLOR_TRACK
-				end
+	local nextLogAt = 0
+	local function waitForQueue()
+		while not skipRequested and not LoadingAssetPreloader.IsIdle() do
+			local done, total = LoadingAssetPreloader.GetCounts()
+			renderProgress(54 + 30 * done / math.max(total, 1), string.format("Loading assets... %d / %d", done, total))
+			if done >= nextLogAt then
+				nextLogAt = done + 150
+				appendLoadingLog(string.format("[ASSET] %d / %d", done, total))
 			end
-			if fLoaded ~= lastLoggedChunks and (fLoaded == fTotal or fLoaded % 6 == 0) then
-				lastLoggedChunks = fLoaded
-				appendLoadingLog(string.format("[TREES] Foliage chunks: %d/%d", fLoaded, fTotal))
-			end
+			task.wait(0.1)
 		end
+	end
 
-		if serverForestBuilt and cullingReady and foliageReady then
-			appendLoadingLog("[TREES] All nearby trees rendered")
-			break
+	-- Streaming keeps adding parts, so only two scans in a row without anything new count as complete
+	local quietScans = 0
+	while not skipRequested and quietScans < 2 do
+		local added = LoadingAssetPreloader.QueueWorld(findReadyCharacter(), playerGui, screenGui)
+		quietScans = if added == 0 then quietScans + 1 else 0
+		waitForQueue()
+		if quietScans < 2 and not skipRequested then
+			task.wait(0.75)
 		end
-		task.wait(0.08)
+	end
+
+	local done, total, failed = LoadingAssetPreloader.GetCounts()
+	appendLoadingLog(string.format("[ASSET] Loaded %d / %d", done - failed, total))
+	if failed > 0 then
+		warn(
+			"[LoadingScreen] Assets that failed after 3 tries: "
+				.. table.concat(LoadingAssetPreloader.GetFailedKeys(), ", ")
+		)
 	end
 end
 
--- Wait for streaming/asset queue to drain or stabilize before revealing the world
-setProgress(95, "Finalizing world render...")
-do
-	local queueDeadline = os.clock() + 4.0
-	local stableSince: number? = nil
+-- Nearby trees and foliage around the final position
+if not skipRequested then
+	setProgress(84, "Rendering trees...")
+	local treesReady = waitForCondition(function()
+		local loaded = localPlayer:GetAttribute("SurvivalFoliageLoaded")
+		local total = localPlayer:GetAttribute("SurvivalFoliageTotal")
+		if typeof(loaded) == "number" and typeof(total) == "number" and total > 0 then
+			renderProgress(84 + 10 * math.clamp(loaded / total, 0, 1), string.format("Rendering trees... %d / %d", loaded, total))
+		end
+		return localPlayer:GetAttribute("SurvivalForestCullingReady") == true
+			and localPlayer:GetAttribute("SurvivalFoliageReady") == true
+	end, WORLD_SIGNAL_MAX_SEC, 0.08)
+	if not skipRequested then
+		appendLoadingLog(if treesReady then "[TREES] All nearby trees rendered" else "[TREES] Foliage signal missing, continuing")
+	end
+end
+
+-- Let the engine's own request queue drain; a queue that stops moving is stuck on broken assets
+if not skipRequested then
+	setProgress(95, "Finalizing world render...")
 	local lastQueue = ContentProvider.RequestQueueSize
-	while os.clock() < queueDeadline do
-		local q = ContentProvider.RequestQueueSize
-		if q <= 6 then
-			break
+	local lastChangeAt = os.clock()
+	while not skipRequested do
+		local queueSize = ContentProvider.RequestQueueSize
+		if queueSize ~= lastQueue then
+			lastQueue = queueSize
+			lastChangeAt = os.clock()
 		end
-		if q == lastQueue then
-			if not stableSince then
-				stableSince = os.clock()
-			elseif (os.clock() - stableSince) >= 0.65 then
-				break
-			end
-		else
-			lastQueue = q
-			stableSince = nil
+		if queueSize == 0 or os.clock() - lastChangeAt >= 3.0 then
+			break
 		end
 		task.wait(0.08)
 	end
 end
 
 -- Stage 6: Wait for camera + several real GPU frames at final position
-setProgress(98, "Rendering scene...")
+setProgress(98, if skipRequested then "Skipping..." else "Rendering scene...")
 waitForCondition(function()
 	return Workspace.CurrentCamera ~= nil
 end, 3.0, 0.05)
@@ -1163,6 +1124,11 @@ end
 
 -- Runs even after a failed step, otherwise the player is locked behind this screen
 slideshowRunning = false
+loadingFinished = true
+skipButton.Visible = false
+if GuiService.SelectedObject == skipButton then
+	GuiService.SelectedObject = nil
+end
 setProgress(100, "Ready")
 waitForTerminalCatchUp(0.35)
 task.wait(0.12)

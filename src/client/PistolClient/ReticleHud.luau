@@ -68,7 +68,7 @@ local function buildCenterAimDot(): ShdReticleWidgets
 	local function makeMask(name: string): Frame
 		local m = Instance.new("Frame")
 		m.Name = name
-		m.BackgroundColor3 = Color3.fromRGB(5, 7, 11)
+		m.BackgroundColor3 = Color3.fromRGB(7, 8, 10)
 		m.BackgroundTransparency = 0.0
 		m.BorderSizePixel = 0
 		m.ZIndex = 2
@@ -96,7 +96,7 @@ local function buildCenterAimDot(): ShdReticleWidgets
 
 	-- Fully opaque circular border seals the 4 square corners cleanly without double-alpha overlap seams
 	local lensOuterMaskStroke = Instance.new("UIStroke")
-	lensOuterMaskStroke.Color = Color3.fromRGB(5, 7, 11)
+	lensOuterMaskStroke.Color = Color3.fromRGB(7, 8, 10)
 	lensOuterMaskStroke.Thickness = 210
 	lensOuterMaskStroke.Transparency = 0.0
 	lensOuterMaskStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -152,11 +152,11 @@ local function buildCenterAimDot(): ShdReticleWidgets
 		lbl.Position = pos
 		lbl.Size = size
 		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.RobotoMono
+		lbl.FontFace = ShdUiTheme.Fonts.Mono
 		lbl.TextSize = textSize
 		lbl.TextXAlignment = align
 		lbl.TextColor3 = col
-		lbl.TextStrokeColor3 = Color3.fromRGB(4, 6, 10)
+		lbl.TextStrokeColor3 = Color3.fromRGB(6, 7, 9)
 		lbl.TextStrokeTransparency = 0.16
 		lbl.ZIndex = 5
 		lbl.Parent = scopeLens
@@ -235,7 +235,7 @@ local function buildCenterAimDot(): ShdReticleWidgets
 		t.BorderSizePixel = 0
 		t.Parent = center
 		local st = Instance.new("UIStroke")
-		st.Color = Color3.fromRGB(8, 11, 15)
+		st.Color = Color3.fromRGB(11, 12, 14)
 		st.Thickness = 1
 		st.Transparency = 0.45
 		st.Parent = t
@@ -279,7 +279,7 @@ local function buildCenterAimDot(): ShdReticleWidgets
 	local barTrack = Instance.new("Frame")
 	barTrack.Size = UDim2.fromOffset(4, 34)
 	barTrack.Position = UDim2.fromOffset(0, 1)
-	barTrack.BackgroundColor3 = Color3.fromRGB(10, 14, 20)
+	barTrack.BackgroundColor3 = Color3.fromRGB(13, 14, 16)
 	barTrack.BackgroundTransparency = 0.35
 	barTrack.BorderSizePixel = 0
 	barTrack.Parent = arcGroup
@@ -302,11 +302,11 @@ local function buildCenterAimDot(): ShdReticleWidgets
 	ammoLbl.Position = UDim2.fromOffset(8, 1)
 	ammoLbl.Size = UDim2.fromOffset(56, 18)
 	ammoLbl.BackgroundTransparency = 1
-	ammoLbl.Font = Enum.Font.BuilderSansBold
+	ammoLbl.FontFace = ShdUiTheme.Fonts.Bold
 	ammoLbl.TextSize = 15
 	ammoLbl.TextXAlignment = Enum.TextXAlignment.Left
 	ammoLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
-	ammoLbl.TextStrokeColor3 = Color3.fromRGB(4, 6, 10)
+	ammoLbl.TextStrokeColor3 = Color3.fromRGB(6, 7, 9)
 	ammoLbl.TextStrokeTransparency = 0.14
 	ammoLbl.Text = "00"
 	ammoLbl.Parent = arcGroup
@@ -315,11 +315,11 @@ local function buildCenterAimDot(): ShdReticleWidgets
 	stateLbl.Position = UDim2.fromOffset(8, 19)
 	stateLbl.Size = UDim2.fromOffset(56, 15)
 	stateLbl.BackgroundTransparency = 1
-	stateLbl.Font = Enum.Font.BuilderSansBold
-	stateLbl.TextSize = 12
+	stateLbl.FontFace = ShdUiTheme.Fonts.Bold
+	stateLbl.TextSize = 13
 	stateLbl.TextXAlignment = Enum.TextXAlignment.Left
 	stateLbl.TextColor3 = Color3.fromRGB(255, 112, 12)
-	stateLbl.TextStrokeColor3 = Color3.fromRGB(4, 6, 10)
+	stateLbl.TextStrokeColor3 = Color3.fromRGB(6, 7, 9)
 	stateLbl.TextStrokeTransparency = 0.14
 	stateLbl.Text = "RDY"
 	stateLbl.Parent = arcGroup
@@ -358,7 +358,7 @@ local function buildCenterAimDot(): ShdReticleWidgets
 		seg.Parent = curvedRoot
 
 		local segStroke = Instance.new("UIStroke")
-		segStroke.Color = Color3.fromRGB(6, 9, 14)
+		segStroke.Color = Color3.fromRGB(9, 10, 12)
 		segStroke.Thickness = 1
 		segStroke.Transparency = 0.35
 		segStroke.Parent = seg
@@ -372,11 +372,11 @@ local function buildCenterAimDot(): ShdReticleWidgets
 	curvedHpLbl.Position = UDim2.new(0.5, -36, 0.5, 1)
 	curvedHpLbl.Size = UDim2.fromOffset(64, 18)
 	curvedHpLbl.BackgroundTransparency = 1
-	curvedHpLbl.Font = Enum.Font.BuilderSansBold
+	curvedHpLbl.FontFace = ShdUiTheme.Fonts.Bold
 	curvedHpLbl.TextSize = 14
 	curvedHpLbl.TextXAlignment = Enum.TextXAlignment.Right
 	curvedHpLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
-	curvedHpLbl.TextStrokeColor3 = Color3.fromRGB(4, 6, 10)
+	curvedHpLbl.TextStrokeColor3 = Color3.fromRGB(6, 7, 9)
 	curvedHpLbl.TextStrokeTransparency = 0.14
 	curvedHpLbl.Text = "100%"
 	curvedHpLbl.ZIndex = 10
@@ -388,11 +388,11 @@ local function buildCenterAimDot(): ShdReticleWidgets
 	curvedTagLbl.Position = UDim2.new(0.5, -36, 0.5, 1)
 	curvedTagLbl.Size = UDim2.fromOffset(64, 18)
 	curvedTagLbl.BackgroundTransparency = 1
-	curvedTagLbl.Font = Enum.Font.BuilderSansBold
+	curvedTagLbl.FontFace = ShdUiTheme.Fonts.Bold
 	curvedTagLbl.TextSize = 14
 	curvedTagLbl.TextXAlignment = Enum.TextXAlignment.Right
 	curvedTagLbl.TextColor3 = Color3.fromRGB(255, 112, 12)
-	curvedTagLbl.TextStrokeColor3 = Color3.fromRGB(4, 6, 10)
+	curvedTagLbl.TextStrokeColor3 = Color3.fromRGB(6, 7, 9)
 	curvedTagLbl.TextStrokeTransparency = 0.14
 	curvedTagLbl.Text = "HIT"
 	curvedTagLbl.ZIndex = 10

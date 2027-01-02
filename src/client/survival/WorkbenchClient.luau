@@ -8,7 +8,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
-local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
@@ -23,6 +22,8 @@ local WorkbenchConfig = require(SurvivalShared:WaitForChild("WorkbenchConfig"))
 
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
+local ShdIcons = require(UiFolder:WaitForChild("ShdIcons"))
+local PcHudLayout = require(UiFolder:WaitForChild("PcHudLayout"))
 local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
 local SurvivalUiFolder = script.Parent:WaitForChild("ui")
 local WorkbenchPcLayout = require(SurvivalUiFolder:WaitForChild("WorkbenchPcLayout"))
@@ -273,6 +274,9 @@ function WorkbenchClient.Start()
 	hudGui.Parent = playerGui
 
 	local stripSpec = UiPlatform.Select(WorkbenchPcLayout, WorkbenchMobileLayout).StripSpec
+	if not stripSpec.Compact then
+		PcHudLayout.BindScale(hudGui)
+	end
 	local safeTopY = UiPlatform.GetSafeTopInsetY()
 
 	local stripFrame = Instance.new("Frame")
@@ -306,7 +310,7 @@ function WorkbenchClient.Start()
 	salvagePill.LayoutOrder = 1
 	salvagePill.Size = stripSpec.SalvageSize
 	salvagePill.BackgroundColor3 = COLORS.SmokeGlass
-	salvagePill.BackgroundTransparency = 0.12
+	salvagePill.BackgroundTransparency = 0.25
 	salvagePill.BorderSizePixel = 0
 	salvagePill.Visible = false
 	salvagePill.Parent = stripFrame
@@ -317,7 +321,7 @@ function WorkbenchClient.Start()
 	salvagePillLbl.Size = UDim2.new(1, -16, 1, 0)
 	salvagePillLbl.Position = UDim2.fromOffset(8, 0)
 	salvagePillLbl.BackgroundTransparency = 1
-	salvagePillLbl.Font = FONTS.Bold
+	salvagePillLbl.FontFace = FONTS.Bold
 	salvagePillLbl.TextSize = stripSpec.SalvageTextSize
 	salvagePillLbl.TextXAlignment = stripSpec.TextAlign
 	salvagePillLbl.TextColor3 = COLORS.TextPrimary
@@ -341,8 +345,8 @@ function WorkbenchClient.Start()
 	suppressorLbl.Size = UDim2.new(1, -16, 0, 16)
 	suppressorLbl.Position = UDim2.fromOffset(8, 2)
 	suppressorLbl.BackgroundTransparency = 1
-	suppressorLbl.Font = FONTS.Bold
-	suppressorLbl.TextSize = 12
+	suppressorLbl.FontFace = FONTS.Bold
+	suppressorLbl.TextSize = 13
 	suppressorLbl.TextXAlignment = stripSpec.TextAlign
 	suppressorLbl.TextColor3 = COLORS.PostureCyan
 	suppressorLbl.Text = "Suppressor: 12/12"
@@ -381,16 +385,20 @@ function WorkbenchClient.Start()
 	swapBtn.Name = "CycleThrowableBtn"
 	swapBtn.Size = stripSpec.SwapSize
 	swapBtn.Position = UDim2.fromOffset(0, 0)
-	swapBtn.BackgroundColor3 = COLORS.Surface
-	swapBtn.BackgroundTransparency = 0.08
+	swapBtn.BackgroundColor3 = COLORS.SmokeGlass
+	swapBtn.BackgroundTransparency = 0.25
 	swapBtn.BorderSizePixel = 0
 	swapBtn.AutoButtonColor = true
-	swapBtn.Font = FONTS.Bold
-	swapBtn.TextSize = stripSpec.SwapTextSize
-	swapBtn.TextColor3 = COLORS.TextSecondary
-	swapBtn.Text = stripSpec.SwapText
+	swapBtn.Text = ""
 	swapBtn.Parent = throwRow
-	ShdUiTheme.AddCorner(swapBtn, 6)
+	if stripSpec.Compact then
+		ShdIcons.Decorate(swapBtn, "Swap", "SWAP", COLORS.TextPrimary, 18)
+	else
+		local swapCap = ShdUiTheme.CreateKeyCap(swapBtn, stripSpec.SwapText, 20)
+		swapCap.AnchorPoint = Vector2.new(0, 0.5)
+		swapCap.Position = UDim2.new(0, 8, 0.5, 0)
+		ShdIcons.Create(swapBtn, "Swap", 18, COLORS.TextPrimary).Position = UDim2.new(1, -18, 0.5, 0)
+	end
 	ShdUiTheme.AddStroke(swapBtn, COLORS.Hairline, 1.2, 0.25)
 
 	local throwBtn = Instance.new("TextButton")
@@ -398,41 +406,62 @@ function WorkbenchClient.Start()
 	throwBtn.Size = stripSpec.ThrowBtnSize
 	throwBtn.Position = stripSpec.ThrowBtnPos
 	throwBtn.BackgroundColor3 = COLORS.SmokeGlass
-	throwBtn.BackgroundTransparency = 0.08
+	throwBtn.BackgroundTransparency = 0.25
 	throwBtn.BorderSizePixel = 0
 	throwBtn.AutoButtonColor = true
 	throwBtn.Text = ""
 	throwBtn.Parent = throwRow
-	ShdUiTheme.AddCorner(throwBtn, 6)
+	if not stripSpec.Compact then
+		local throwCap = ShdUiTheme.CreateKeyCap(throwBtn, "G", 20)
+		throwCap.AnchorPoint = Vector2.new(0, 0.5)
+		throwCap.Position = UDim2.new(0, 8, 0.5, 0)
+	end
+	local throwIcon: Frame? = nil
+	local throwIconKind = ""
+	local function setThrowIcon(kindName: string, color: Color3)
+		local icon = throwIcon
+		if icon and throwIconKind == kindName then
+			ShdIcons.SetColor(icon, color)
+			return
+		end
+		if icon then
+			icon:Destroy()
+		end
+		throwIconKind = kindName
+		local newIcon = ShdIcons.Create(throwBtn, kindName, 20, color)
+		newIcon.Position = if stripSpec.Compact then UDim2.fromScale(0.5, 0.36) else UDim2.new(0, 47, 0.5, 0)
+		throwIcon = newIcon
+	end
 	local throwBtnStroke = ShdUiTheme.AddStroke(throwBtn, COLORS.SignalOrange, 1.4, 0.2)
 
 	local throwNameLbl = Instance.new("TextLabel")
-	throwNameLbl.Size = UDim2.new(1, -54, 0, 22)
-	throwNameLbl.Position = UDim2.fromOffset(10, 4)
+	throwNameLbl.Size = UDim2.new(1, -112, 1, 0)
+	throwNameLbl.Position = UDim2.fromOffset(66, 0)
 	throwNameLbl.BackgroundTransparency = 1
-	throwNameLbl.Font = FONTS.Bold
-	throwNameLbl.TextSize = 14
+	throwNameLbl.FontFace = FONTS.Bold
+	throwNameLbl.TextSize = 15
 	throwNameLbl.TextXAlignment = Enum.TextXAlignment.Left
 	throwNameLbl.TextColor3 = COLORS.TextPrimary
-	throwNameLbl.Text = "[4] Decoy Can"
+	throwNameLbl.Text = ""
 	throwNameLbl.Parent = throwBtn
 
 	local throwSubLbl = Instance.new("TextLabel")
-	throwSubLbl.Size = UDim2.new(1, -54, 0, 16)
-	throwSubLbl.Position = UDim2.fromOffset(10, 25)
+	throwSubLbl.Size = UDim2.new(1, -112, 0, 16)
+	throwSubLbl.Position = UDim2.fromOffset(66, 20)
+	throwSubLbl.Visible = false
 	throwSubLbl.BackgroundTransparency = 1
-	throwSubLbl.Font = FONTS.Body
-	throwSubLbl.TextSize = 12
+	throwSubLbl.FontFace = FONTS.Body
+	throwSubLbl.TextSize = 13
 	throwSubLbl.TextXAlignment = Enum.TextXAlignment.Left
 	throwSubLbl.TextColor3 = COLORS.TextMuted
 	throwSubLbl.Text = "Sound Lure"
 	throwSubLbl.Parent = throwBtn
 
 	local throwQtyLbl = Instance.new("TextLabel")
-	throwQtyLbl.Size = UDim2.fromOffset(42, 38)
-	throwQtyLbl.Position = UDim2.new(1, -50, 0, 4)
+	throwQtyLbl.Size = UDim2.new(0, 42, 1, 0)
+	throwQtyLbl.Position = UDim2.new(1, -52, 0, 0)
 	throwQtyLbl.BackgroundTransparency = 1
-	throwQtyLbl.Font = FONTS.Heavy
+	throwQtyLbl.FontFace = FONTS.Heavy
 	throwQtyLbl.TextSize = 18
 	throwQtyLbl.TextXAlignment = Enum.TextXAlignment.Right
 	throwQtyLbl.TextColor3 = COLORS.SignalOrange
@@ -441,13 +470,9 @@ function WorkbenchClient.Start()
 
 	if stripSpec.Compact then
 		-- 56px button: name on top, count below, no description line
-		throwSubLbl.Visible = false
-		throwNameLbl.Size = UDim2.new(1, 0, 0, 18)
-		throwNameLbl.Position = UDim2.fromOffset(0, 4)
-		throwNameLbl.TextSize = 10
-		throwNameLbl.TextXAlignment = Enum.TextXAlignment.Center
-		throwQtyLbl.Size = UDim2.new(1, 0, 0, 18)
-		throwQtyLbl.Position = UDim2.fromOffset(0, 22)
+		throwNameLbl.Visible = false
+		throwQtyLbl.Size = UDim2.new(1, 0, 0, 14)
+		throwQtyLbl.Position = UDim2.new(0, 0, 1, -16)
 		throwQtyLbl.TextSize = 13
 		throwQtyLbl.TextXAlignment = Enum.TextXAlignment.Center
 	end
@@ -514,8 +539,8 @@ function WorkbenchClient.Start()
 	chHint.Position = UDim2.new(0.5, 0, 0.5, 36)
 	chHint.Size = UDim2.fromOffset(280, 18)
 	chHint.BackgroundTransparency = 1
-	chHint.Font = FONTS.Mono
-	chHint.TextSize = 11
+	chHint.FontFace = FONTS.Mono
+	chHint.TextSize = 12
 	chHint.TextColor3 = COLORS.TextPrimary
 	chHint.Text = "HOLD LMB: CHARGE DISTANCE  |  RMB / [G]: CANCEL"
 	ShdUiTheme.StyleWorldText(chHint, 0.15)
@@ -1019,30 +1044,25 @@ function WorkbenchClient.Start()
 		local shockCnt = getIntAttr(localPlayer, WorkbenchConfig.ShockCountAttribute, 0)
 		local curCnt = if kind == "AcidVial" then acidCnt elseif kind == "ShockBomb" then shockCnt else decoyCnt
 
-		swapBtn.Text = stripSpec.SwapText
-		if kind == "AcidVial" then
-			throwNameLbl.Text = if throwableArmed then "[ARMED] Acid Vial" else stripSpec.ThrowAcidLabel
-			throwSubLbl.Text = if throwableArmed
-				then (if stripSpec.Compact then "HOLD THROW" else "HOLD LMB TO AIM  |  RMB CANCEL")
-				else string.format("Armor Softener (Decoy: %d)", decoyCnt)
-			throwBtnStroke.Color = if throwableArmed then COLORS.AcidLime elseif curCnt > 0 then COLORS.AcidLime else COLORS.Hairline
-			throwBtnStroke.Thickness = if throwableArmed then 2.4 else 1.4
-			throwQtyLbl.TextColor3 = if curCnt > 0 then COLORS.AcidLime else COLORS.TextMuted
-		else
-			throwNameLbl.Text = if throwableArmed then "[ARMED] Decoy Can" else stripSpec.ThrowDecoyLabel
-			throwSubLbl.Text = if throwableArmed
-				then (if stripSpec.Compact then "HOLD THROW" else "HOLD LMB TO AIM  |  RMB CANCEL")
-				else string.format("Sound Lure (Acid: %d)", acidCnt)
-			throwBtnStroke.Color = if throwableArmed then COLORS.OrangeGlow elseif curCnt > 0 then COLORS.SignalOrange else COLORS.Hairline
-			throwBtnStroke.Thickness = if throwableArmed then 2.4 else 1.4
-			throwQtyLbl.TextColor3 = if curCnt > 0 then COLORS.SignalOrange else COLORS.TextMuted
-		end
-		if kind == "ShockBomb" then
-			throwNameLbl.Text = if throwableArmed then "[ARMED] Stormburst" else "[G] Stormburst"
-			throwSubLbl.Text = if throwableArmed then "HOLD TO AIM" else "EMP Blast"
-			throwBtnStroke.Color = SHOCK_COLOR
-			throwQtyLbl.TextColor3 = SHOCK_COLOR
-		end
+		-- Ready to throw is the one state that earns the orange fill
+		local kindColor = if kind == "AcidVial" then COLORS.AcidLime elseif kind == "ShockBomb" then SHOCK_COLOR else COLORS.TextPrimary
+		local ink = if throwableArmed then COLORS.OrangeInk elseif curCnt > 0 then kindColor else COLORS.TextMuted
+		local kindLabel = if kind == "AcidVial"
+			then stripSpec.ThrowAcidLabel
+			elseif kind == "ShockBomb" then "Stormburst"
+			else stripSpec.ThrowDecoyLabel
+		throwBtn.BackgroundColor3 = if throwableArmed then COLORS.SignalOrange else COLORS.SmokeGlass
+		throwBtn.BackgroundTransparency = if throwableArmed then 0.05 else 0.25
+		throwBtnStroke.Color = if throwableArmed then COLORS.SignalOrange else COLORS.Hairline
+		setThrowIcon(kind, ink)
+		throwNameLbl.Text = kindLabel
+		throwNameLbl.TextColor3 = if throwableArmed then COLORS.OrangeInk elseif curCnt > 0 then COLORS.TextPrimary else COLORS.TextMuted
+		throwNameLbl.Size = UDim2.new(1, -112, if throwableArmed then 0.5 else 1, 0)
+		throwNameLbl.Position = UDim2.fromOffset(66, if throwableArmed then 2 else 0)
+		throwSubLbl.Visible = throwableArmed and not stripSpec.Compact
+		throwSubLbl.TextColor3 = COLORS.OrangeInk
+		throwSubLbl.Text = "LMB aim, RMB cancel"
+		throwQtyLbl.TextColor3 = if throwableArmed then COLORS.OrangeInk elseif curCnt > 0 then COLORS.TextPrimary else COLORS.TextMuted
 		throwQtyLbl.Text = string.format("x%d", curCnt)
 	end
 
@@ -1129,8 +1149,8 @@ function WorkbenchClient.Start()
 			titleLbl.Size = UDim2.new(1, -14, 0, 20)
 			titleLbl.Position = UDim2.fromOffset(7, 3)
 			titleLbl.BackgroundTransparency = 1
-			titleLbl.Font = FONTS.Bold
-			titleLbl.TextSize = 13
+			titleLbl.FontFace = FONTS.Bold
+			titleLbl.TextSize = 14
 			titleLbl.TextXAlignment = Enum.TextXAlignment.Left
 			titleLbl.TextColor3 = ECHO_AMBER_BRIGHT
 			titleLbl.Text = if isDropped then "Dropped Satchel" else "Salvage Cache"
@@ -1140,8 +1160,8 @@ function WorkbenchClient.Start()
 			distLbl.Size = UDim2.new(0, 56, 0, 20)
 			distLbl.Position = UDim2.new(1, -63, 0, 3)
 			distLbl.BackgroundTransparency = 1
-			distLbl.Font = FONTS.Mono
-			distLbl.TextSize = 13
+			distLbl.FontFace = FONTS.Mono
+			distLbl.TextSize = 14
 			distLbl.TextXAlignment = Enum.TextXAlignment.Right
 			distLbl.TextColor3 = COLORS.TextPrimary
 			distLbl.Text = string.format("%dm", math.floor(dist + 0.5))
@@ -1151,8 +1171,8 @@ function WorkbenchClient.Start()
 			hintLbl.Size = UDim2.new(1, -14, 0, 16)
 			hintLbl.Position = UDim2.fromOffset(7, 22)
 			hintLbl.BackgroundTransparency = 1
-			hintLbl.Font = FONTS.Body
-			hintLbl.TextSize = 12
+			hintLbl.FontFace = FONTS.Body
+			hintLbl.TextSize = 13
 			hintLbl.TextXAlignment = Enum.TextXAlignment.Left
 			hintLbl.TextColor3 = COLORS.TextSecondary
 			hintLbl.Text = if isDropped then "Hold [E] Recover Loot" else "Hold [E] Pry Parts"
@@ -1230,7 +1250,7 @@ function WorkbenchClient.Start()
 	titleBlock.Size = UDim2.new(0.40, 0, 0, 30)
 	titleBlock.Position = UDim2.fromOffset(0, 0)
 	titleBlock.BackgroundTransparency = 1
-	titleBlock.Font = FONTS.Heavy
+	titleBlock.FontFace = FONTS.Heavy
 	titleBlock.TextSize = 24
 	titleBlock.TextXAlignment = Enum.TextXAlignment.Left
 	titleBlock.TextColor3 = COLORS.TextPrimary
@@ -1241,7 +1261,7 @@ function WorkbenchClient.Start()
 	subBlock.Size = UDim2.new(0.35, 0, 0, 20)
 	subBlock.Position = UDim2.fromOffset(0, 31)
 	subBlock.BackgroundTransparency = 1
-	subBlock.Font = FONTS.Body
+	subBlock.FontFace = FONTS.Body
 	subBlock.TextSize = 14
 	subBlock.TextXAlignment = Enum.TextXAlignment.Left
 	subBlock.TextColor3 = COLORS.TextSecondary
@@ -1255,7 +1275,7 @@ function WorkbenchClient.Start()
 	closeBtn.Size = UDim2.fromOffset(104, 44)
 	closeBtn.BackgroundColor3 = COLORS.Surface
 	closeBtn.BorderSizePixel = 0
-	closeBtn.Font = FONTS.Bold
+	closeBtn.FontFace = FONTS.Bold
 	closeBtn.TextSize = 14
 	closeBtn.TextColor3 = COLORS.TextPrimary
 	closeBtn.Parent = headerBar
@@ -1314,7 +1334,7 @@ function WorkbenchClient.Start()
 	matTooltip.Name = "MaterialSourceTooltip"
 	matTooltip.Size = UDim2.fromOffset(324, 0)
 	matTooltip.AutomaticSize = Enum.AutomaticSize.Y
-	matTooltip.BackgroundColor3 = Color3.fromRGB(10, 16, 25)
+	matTooltip.BackgroundColor3 = Color3.fromRGB(15, 16, 18)
 	matTooltip.BackgroundTransparency = 0.03
 	matTooltip.BorderSizePixel = 0
 	matTooltip.Visible = false
@@ -1340,7 +1360,7 @@ function WorkbenchClient.Start()
 	tipTitleLbl.LayoutOrder = 1
 	tipTitleLbl.Size = UDim2.new(1, 0, 0, 20)
 	tipTitleLbl.BackgroundTransparency = 1
-	tipTitleLbl.Font = FONTS.Heavy
+	tipTitleLbl.FontFace = FONTS.Heavy
 	tipTitleLbl.TextSize = 14
 	tipTitleLbl.TextXAlignment = Enum.TextXAlignment.Left
 	tipTitleLbl.TextColor3 = COLORS.TextPrimary
@@ -1352,8 +1372,8 @@ function WorkbenchClient.Start()
 	tipTagLbl.LayoutOrder = 2
 	tipTagLbl.Size = UDim2.new(1, 0, 0, 16)
 	tipTagLbl.BackgroundTransparency = 1
-	tipTagLbl.Font = FONTS.Mono
-	tipTagLbl.TextSize = 11
+	tipTagLbl.FontFace = FONTS.Mono
+	tipTagLbl.TextSize = 12
 	tipTagLbl.TextXAlignment = Enum.TextXAlignment.Left
 	tipTagLbl.TextColor3 = COLORS.SignalOrange
 	tipTagLbl.Text = ""
@@ -1365,7 +1385,7 @@ function WorkbenchClient.Start()
 	tipSourceLbl.Size = UDim2.new(1, 0, 0, 0)
 	tipSourceLbl.AutomaticSize = Enum.AutomaticSize.Y
 	tipSourceLbl.BackgroundTransparency = 1
-	tipSourceLbl.Font = FONTS.Body
+	tipSourceLbl.FontFace = FONTS.Body
 	tipSourceLbl.TextSize = 14
 	tipSourceLbl.TextWrapped = true
 	tipSourceLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -1379,8 +1399,8 @@ function WorkbenchClient.Start()
 	tipDescLbl.Size = UDim2.new(1, 0, 0, 0)
 	tipDescLbl.AutomaticSize = Enum.AutomaticSize.Y
 	tipDescLbl.BackgroundTransparency = 1
-	tipDescLbl.Font = FONTS.Body
-	tipDescLbl.TextSize = 12
+	tipDescLbl.FontFace = FONTS.Body
+	tipDescLbl.TextSize = 13
 	tipDescLbl.TextWrapped = true
 	tipDescLbl.TextXAlignment = Enum.TextXAlignment.Left
 	tipDescLbl.TextColor3 = COLORS.TextMuted
@@ -1609,7 +1629,7 @@ function WorkbenchClient.Start()
 			lbl.Size = UDim2.new(1, -20, 1, 0)
 			lbl.Position = UDim2.fromOffset(10, 0)
 			lbl.BackgroundTransparency = 1
-			lbl.Font = FONTS.Body
+			lbl.FontFace = FONTS.Body
 			lbl.TextSize = 14
 			lbl.TextWrapped = true
 			lbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -1664,7 +1684,7 @@ function WorkbenchClient.Start()
 			nameLbl.Size = UDim2.new(1, -148, 1, 0)
 			nameLbl.Position = UDim2.fromOffset(14, 0)
 			nameLbl.BackgroundTransparency = 1
-			nameLbl.Font = FONTS.Bold
+			nameLbl.FontFace = FONTS.Bold
 			nameLbl.TextSize = 14
 			nameLbl.TextXAlignment = Enum.TextXAlignment.Left
 			nameLbl.TextColor3 = COLORS.TextPrimary
@@ -1676,8 +1696,8 @@ function WorkbenchClient.Start()
 			infoBadge.Position = UDim2.new(1, -126, 0.5, -11)
 			infoBadge.BackgroundColor3 = COLORS.Obsidian
 			infoBadge.BorderSizePixel = 0
-			infoBadge.Font = FONTS.Mono
-			infoBadge.TextSize = 12
+			infoBadge.FontFace = FONTS.Mono
+			infoBadge.TextSize = 13
 			infoBadge.TextColor3 = accentColor
 			infoBadge.Text = "?"
 			infoBadge.Parent = rowBtn
@@ -1688,7 +1708,7 @@ function WorkbenchClient.Start()
 			qtyLbl.Size = UDim2.fromOffset(96, 48)
 			qtyLbl.Position = UDim2.new(1, -100, 0, 0)
 			qtyLbl.BackgroundTransparency = 1
-			qtyLbl.Font = FONTS.Bold
+			qtyLbl.FontFace = FONTS.Bold
 			qtyLbl.TextSize = 14
 			qtyLbl.TextXAlignment = Enum.TextXAlignment.Right
 			qtyLbl.TextColor3 = if ok then COLORS.SafeEmerald else COLORS.CriticalRed
@@ -1736,8 +1756,8 @@ function WorkbenchClient.Start()
 				hintTxt.Size = UDim2.new(1, 0, 0, 0)
 				hintTxt.AutomaticSize = Enum.AutomaticSize.Y
 				hintTxt.BackgroundTransparency = 1
-				hintTxt.Font = FONTS.Body
-				hintTxt.TextSize = 13
+				hintTxt.FontFace = FONTS.Body
+				hintTxt.TextSize = 14
 				hintTxt.TextWrapped = true
 				hintTxt.TextXAlignment = Enum.TextXAlignment.Left
 				hintTxt.TextColor3 = COLORS.TextSecondary
@@ -1838,8 +1858,8 @@ function WorkbenchClient.Start()
 			tBtn.Size = UDim2.fromOffset(if isCompact then 84 else 112, 36)
 			tBtn.BackgroundColor3 = if isAct then COLORS.SignalOrange else COLORS.Surface
 			tBtn.BorderSizePixel = 0
-			tBtn.Font = FONTS.Bold
-			tBtn.TextSize = if isCompact then 11 else 12
+			tBtn.FontFace = FONTS.Bold
+			tBtn.TextSize = if isCompact then 12 else 13
 			tBtn.TextColor3 = if isAct then COLORS.OrangeInk else COLORS.TextPrimary
 			tBtn.Text = meta.Label
 			tBtn.AutoButtonColor = false
@@ -1979,8 +1999,8 @@ function WorkbenchClient.Start()
 				lbl.Position = UDim2.fromOffset(10, 6)
 				lbl.Size = UDim2.new(1, -56, 0, 18)
 				lbl.BackgroundTransparency = 1
-				lbl.Font = FONTS.Bold
-				lbl.TextSize = 13
+				lbl.FontFace = FONTS.Bold
+				lbl.TextSize = 14
 				lbl.TextXAlignment = Enum.TextXAlignment.Left
 				lbl.TextColor3 = COLORS.TextPrimary
 				lbl.Text = if wEntry then wEntry.DisplayName else wId
@@ -1990,8 +2010,8 @@ function WorkbenchClient.Start()
 				sub.Position = UDim2.fromOffset(10, 26)
 				sub.Size = UDim2.new(1, -56, 0, 16)
 				sub.BackgroundTransparency = 1
-				sub.Font = FONTS.Mono
-				sub.TextSize = 11
+				sub.FontFace = FONTS.Mono
+				sub.TextSize = 12
 				sub.TextXAlignment = Enum.TextXAlignment.Left
 				sub.TextColor3 = COLORS.TextMuted
 				sub.Text = if wEntry then wEntry.RoleTag else ""
@@ -2003,8 +2023,8 @@ function WorkbenchClient.Start()
 				tTag.Size = UDim2.fromOffset(36, 22)
 				tTag.BackgroundColor3 = COLORS.Obsidian
 				tTag.BorderSizePixel = 0
-				tTag.Font = FONTS.Mono
-				tTag.TextSize = 11
+				tTag.FontFace = FONTS.Mono
+				tTag.TextSize = 12
 				tTag.TextColor3 = COLORS.SignalOrange
 				tTag.Text = "T" .. tostring(tier)
 				tTag.Parent = wBtn
@@ -2068,8 +2088,8 @@ function WorkbenchClient.Start()
 			nLbl.Position = UDim2.fromOffset(10, 6)
 			nLbl.Size = UDim2.new(1, -20, 0, 18)
 			nLbl.BackgroundTransparency = 1
-			nLbl.Font = FONTS.Bold
-			nLbl.TextSize = 13
+			nLbl.FontFace = FONTS.Bold
+			nLbl.TextSize = 14
 			nLbl.TextXAlignment = Enum.TextXAlignment.Left
 			nLbl.TextColor3 = COLORS.TextPrimary
 			nLbl.Text = r.DisplayName
@@ -2080,8 +2100,8 @@ function WorkbenchClient.Start()
 			sLbl.Position = UDim2.fromOffset(10, 27)
 			sLbl.Size = UDim2.new(1, -20, 0, 16)
 			sLbl.BackgroundTransparency = 1
-			sLbl.Font = FONTS.Mono
-			sLbl.TextSize = 11
+			sLbl.FontFace = FONTS.Mono
+			sLbl.TextSize = 12
 			sLbl.TextXAlignment = Enum.TextXAlignment.Left
 			sLbl.TextColor3 = if canAct then COLORS.SafeEmerald else badgeColor
 			sLbl.Text = statusBadge
@@ -2121,7 +2141,7 @@ function WorkbenchClient.Start()
 			hintLbl.BackgroundColor3 = COLORS.SmokeGlass
 			hintLbl.BackgroundTransparency = 0.16
 			hintLbl.BorderSizePixel = 0
-			hintLbl.Font = FONTS.Mono
+			hintLbl.FontFace = FONTS.Mono
 			hintLbl.TextSize = 14
 			hintLbl.TextWrapped = true
 			hintLbl.TextColor3 = COLORS.TextSecondary
@@ -2142,7 +2162,7 @@ function WorkbenchClient.Start()
 			title.LayoutOrder = 1
 			title.Size = UDim2.new(1, 0, 0, 24)
 			title.BackgroundTransparency = 1
-			title.Font = FONTS.Bold
+			title.FontFace = FONTS.Bold
 			title.TextSize = 17
 			title.TextXAlignment = Enum.TextXAlignment.Left
 			title.TextColor3 = COLORS.TextPrimary
@@ -2154,7 +2174,7 @@ function WorkbenchClient.Start()
 			role.Size = UDim2.new(1, 0, 0, 0)
 			role.AutomaticSize = Enum.AutomaticSize.Y
 			role.BackgroundTransparency = 1
-			role.Font = FONTS.Mono
+			role.FontFace = FONTS.Mono
 			role.TextSize = 14
 			role.TextWrapped = true
 			role.TextXAlignment = Enum.TextXAlignment.Left
@@ -2166,8 +2186,8 @@ function WorkbenchClient.Start()
 			desc.LayoutOrder = 3
 			desc.Size = UDim2.new(1, 0, 0, 54)
 			desc.BackgroundTransparency = 1
-			desc.Font = FONTS.Body
-			desc.TextSize = 13
+			desc.FontFace = FONTS.Body
+			desc.TextSize = 14
 			desc.TextWrapped = true
 			desc.TextXAlignment = Enum.TextXAlignment.Left
 			desc.TextYAlignment = Enum.TextYAlignment.Top
@@ -2184,8 +2204,8 @@ function WorkbenchClient.Start()
 				gateLbl.AutomaticSize = Enum.AutomaticSize.Y
 				gateLbl.BackgroundColor3 = COLORS.Surface
 				gateLbl.BorderSizePixel = 0
-				gateLbl.Font = FONTS.Mono
-				gateLbl.TextSize = 12
+				gateLbl.FontFace = FONTS.Mono
+				gateLbl.TextSize = 13
 				gateLbl.TextWrapped = true
 				gateLbl.TextXAlignment = Enum.TextXAlignment.Left
 				gateLbl.TextColor3 = COLORS.AmberWarning
@@ -2208,8 +2228,8 @@ function WorkbenchClient.Start()
 					qb.Size = UDim2.fromOffset(58, 34)
 					qb.BackgroundColor3 = if batchCraftQty == qtyOpt then COLORS.SignalOrange else COLORS.Surface
 					qb.BorderSizePixel = 0
-					qb.Font = FONTS.Bold
-					qb.TextSize = 13
+					qb.FontFace = FONTS.Bold
+					qb.TextSize = 14
 					qb.TextColor3 = if batchCraftQty == qtyOpt then COLORS.OrangeInk else COLORS.TextPrimary
 					qb.Text = "x" .. tostring(qtyOpt)
 					qb.AutoButtonColor = false
@@ -2238,7 +2258,7 @@ function WorkbenchClient.Start()
 				local matNameW = math.max(88, rightW - 24 - 20 - 84)
 				local estTextH = 18
 				local okSz, sz = pcall(function()
-					return TextService:GetTextSize(matDisplayName, 14, FONTS.Body, Vector2.new(matNameW, 200))
+					return ShdUiTheme.MeasureText(matDisplayName, 14, FONTS.Body, Vector2.new(matNameW, 200))
 				end)
 				if okSz and typeof(sz) == "Vector2" then
 					estTextH = math.max(18, math.ceil(sz.Y))
@@ -2271,7 +2291,7 @@ function WorkbenchClient.Start()
 				ml.Position = UDim2.fromScale(0, 0.5)
 				ml.Size = UDim2.new(1, -84, 1, 0)
 				ml.BackgroundTransparency = 1
-				ml.Font = FONTS.Body
+				ml.FontFace = FONTS.Body
 				ml.TextSize = 14
 				ml.TextWrapped = true
 				ml.TextXAlignment = Enum.TextXAlignment.Left
@@ -2296,8 +2316,8 @@ function WorkbenchClient.Start()
 				qBadge.Size = UDim2.fromOffset(22, 20)
 				qBadge.BackgroundColor3 = COLORS.SurfaceAlt
 				qBadge.BorderSizePixel = 0
-				qBadge.Font = FONTS.Mono
-				qBadge.TextSize = 11
+				qBadge.FontFace = FONTS.Mono
+				qBadge.TextSize = 12
 				qBadge.TextColor3 = COLORS.PostureCyan
 				qBadge.Text = "?"
 				qBadge.Parent = mRow
@@ -2308,8 +2328,8 @@ function WorkbenchClient.Start()
 				mq.Position = UDim2.new(1, 0, 0.5, 0)
 				mq.Size = UDim2.fromOffset(54, 22)
 				mq.BackgroundTransparency = 1
-				mq.Font = FONTS.Mono
-				mq.TextSize = 12
+				mq.FontFace = FONTS.Mono
+				mq.TextSize = 13
 				mq.TextXAlignment = Enum.TextXAlignment.Right
 				mq.TextYAlignment = Enum.TextYAlignment.Center
 				mq.TextColor3 = if have >= need then COLORS.SafeEmerald else COLORS.CriticalRed
@@ -2364,7 +2384,7 @@ function WorkbenchClient.Start()
 			forgeBtn.Size = UDim2.new(1, 0, 0, 46)
 			forgeBtn.BackgroundColor3 = if canForge then COLORS.SignalOrange else COLORS.SurfaceAlt
 			forgeBtn.BorderSizePixel = 0
-			forgeBtn.Font = FONTS.Bold
+			forgeBtn.FontFace = FONTS.Bold
 			forgeBtn.TextSize = 14
 			forgeBtn.TextColor3 = if canForge then COLORS.OrangeInk else COLORS.TextMuted
 			forgeBtn.Text = if isOwned
@@ -2486,7 +2506,7 @@ function WorkbenchClient.Start()
 		leftHdr.LayoutOrder = 1
 		leftHdr.Size = UDim2.new(1, 0, 0, 22)
 		leftHdr.BackgroundTransparency = 1
-		leftHdr.Font = FONTS.Bold
+		leftHdr.FontFace = FONTS.Bold
 		leftHdr.TextSize = 14
 		leftHdr.TextXAlignment = Enum.TextXAlignment.Left
 		leftHdr.TextColor3 = COLORS.PostureCyan
@@ -2524,8 +2544,8 @@ function WorkbenchClient.Start()
 		outBadge.Size = UDim2.new(1, 0, 0, 22)
 		outBadge.BackgroundColor3 = if sel.PermanentHoldForge then COLORS.OrangeDim else COLORS.CyanBg
 		outBadge.BorderSizePixel = 0
-		outBadge.Font = FONTS.Bold
-		outBadge.TextSize = 12
+		outBadge.FontFace = FONTS.Bold
+		outBadge.TextSize = 13
 		outBadge.TextColor3 = if sel.PermanentHoldForge then COLORS.OrangeGlow else COLORS.PostureCyan
 		outBadge.Text = sel.OutputLabel
 		outBadge.Parent = centerCol
@@ -2536,7 +2556,7 @@ function WorkbenchClient.Start()
 		itemTitle.Size = UDim2.new(1, 0, 0, 0)
 		itemTitle.AutomaticSize = Enum.AutomaticSize.Y
 		itemTitle.BackgroundTransparency = 1
-		itemTitle.Font = FONTS.Heavy
+		itemTitle.FontFace = FONTS.Heavy
 		itemTitle.TextSize = 20
 		itemTitle.TextWrapped = true
 		itemTitle.TextXAlignment = Enum.TextXAlignment.Left
@@ -2556,8 +2576,8 @@ function WorkbenchClient.Start()
 		stockLeft.Size = UDim2.new(0.5, -8, 1, 0)
 		stockLeft.Position = UDim2.fromOffset(8, 0)
 		stockLeft.BackgroundTransparency = 1
-		stockLeft.Font = FONTS.Body
-		stockLeft.TextSize = 13
+		stockLeft.FontFace = FONTS.Body
+		stockLeft.TextSize = 14
 		stockLeft.TextXAlignment = Enum.TextXAlignment.Left
 		stockLeft.TextColor3 = COLORS.TextMuted
 		stockLeft.Text = "Current Stock"
@@ -2567,7 +2587,7 @@ function WorkbenchClient.Start()
 		stockRight.Size = UDim2.new(0.5, -8, 1, 0)
 		stockRight.Position = UDim2.new(0.5, 0, 0, 0)
 		stockRight.BackgroundTransparency = 1
-		stockRight.Font = FONTS.Bold
+		stockRight.FontFace = FONTS.Bold
 		stockRight.TextSize = 14
 		stockRight.TextXAlignment = Enum.TextXAlignment.Right
 		stockRight.TextColor3 = COLORS.TextPrimary
@@ -2579,7 +2599,7 @@ function WorkbenchClient.Start()
 		descLbl.Size = UDim2.new(1, 0, 0, 0)
 		descLbl.AutomaticSize = Enum.AutomaticSize.Y
 		descLbl.BackgroundTransparency = 1
-		descLbl.Font = FONTS.Body
+		descLbl.FontFace = FONTS.Body
 		descLbl.TextSize = 14
 		descLbl.TextWrapped = true
 		descLbl.TextXAlignment = Enum.TextXAlignment.Left
@@ -2622,7 +2642,7 @@ function WorkbenchClient.Start()
 		btnLabel.Position = UDim2.fromOffset(8, 0)
 		btnLabel.ZIndex = 2
 		btnLabel.BackgroundTransparency = 1
-		btnLabel.Font = FONTS.Bold
+		btnLabel.FontFace = FONTS.Bold
 		btnLabel.TextSize = 14
 		btnLabel.TextWrapped = true
 		btnLabel.TextColor3 = if not canCraftNow
@@ -2714,7 +2734,7 @@ function WorkbenchClient.Start()
 		rightHdr.LayoutOrder = 1
 		rightHdr.Size = UDim2.new(1, 0, 0, 22)
 		rightHdr.BackgroundTransparency = 1
-		rightHdr.Font = FONTS.Bold
+		rightHdr.FontFace = FONTS.Bold
 		rightHdr.TextSize = 14
 		rightHdr.TextXAlignment = Enum.TextXAlignment.Left
 		rightHdr.TextColor3 = COLORS.AcidLime
@@ -2757,7 +2777,7 @@ function WorkbenchClient.Start()
 			rTitle.Size = UDim2.new(1, -104, 0, 24)
 			rTitle.Position = UDim2.fromOffset(10, 6)
 			rTitle.BackgroundTransparency = 1
-			rTitle.Font = FONTS.Bold
+			rTitle.FontFace = FONTS.Bold
 			rTitle.TextSize = 14
 			rTitle.TextXAlignment = Enum.TextXAlignment.Left
 			rTitle.TextColor3 = COLORS.TextPrimary
@@ -2768,8 +2788,8 @@ function WorkbenchClient.Start()
 			rStat.Size = UDim2.fromOffset(88, 22)
 			rStat.Position = UDim2.new(1, -96, 0, 7)
 			rStat.BackgroundTransparency = 1
-			rStat.Font = FONTS.Bold
-			rStat.TextSize = 12
+			rStat.FontFace = FONTS.Bold
+			rStat.TextSize = 13
 			rStat.TextXAlignment = Enum.TextXAlignment.Right
 			rStat.TextColor3 = rTone
 			rStat.Text = rStatus
@@ -2779,8 +2799,8 @@ function WorkbenchClient.Start()
 			rRole.Size = UDim2.new(1, -86, 0, 20)
 			rRole.Position = UDim2.fromOffset(10, 36)
 			rRole.BackgroundTransparency = 1
-			rRole.Font = FONTS.Body
-			rRole.TextSize = 12
+			rRole.FontFace = FONTS.Body
+			rRole.TextSize = 13
 			rRole.TextXAlignment = Enum.TextXAlignment.Left
 			rRole.TextColor3 = COLORS.TextMuted
 			rRole.Text = r.RoleTag
@@ -2790,8 +2810,8 @@ function WorkbenchClient.Start()
 			rQty.Size = UDim2.fromOffset(72, 20)
 			rQty.Position = UDim2.new(1, -80, 0, 36)
 			rQty.BackgroundTransparency = 1
-			rQty.Font = FONTS.Mono
-			rQty.TextSize = 12
+			rQty.FontFace = FONTS.Mono
+			rQty.TextSize = 13
 			rQty.TextXAlignment = Enum.TextXAlignment.Right
 			rQty.TextColor3 = COLORS.TextSecondary
 			rQty.Text = rStock

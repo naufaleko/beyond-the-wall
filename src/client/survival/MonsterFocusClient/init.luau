@@ -34,14 +34,6 @@ export type MonsterFocusClient = {
 	Destroy: (self: MonsterFocusClient) -> (),
 }
 
-type HighlightStyleSpec = {
-	FillColor: Color3,
-	OutlineColor: Color3,
-	FillTransparency: number,
-	OutlineTransparency: number,
-	DepthMode: Enum.HighlightDepthMode,
-}
-
 type WaveTierBudget = {
 	RingSegments: number,
 	SpawnTiles: boolean,
@@ -52,20 +44,14 @@ type WaveTierBudget = {
 
 local ATTR = SurvivalTypes.Attributes
 local ENGINE_HIGHLIGHT_CAP = 26
-
--- Prioritize weakpoints & volatile sacs ahead of armor plates & world loot when Highlight cap is tight
-local COMPONENT_HIGHLIGHT_PRIORITY: { [string]: number } = table.freeze({
-	WeakpointCore = 1,
-	AcidSac = 2,
-	ElementalSac = 2,
-	LegTendon = 3,
-	ArmorPlate = 4,
-})
+-- A press this close to the end of the cooldown still counts, it runs when the scan is ready
+local SCAN_BUFFER_SEC = 0.6
 
 -- Contour Focus Wave visual tuning (SHD Signal-Orange + Focus Cyan hybrid)
 local MAX_RING_SEGMENTS = 56
 local WAVE_SPEED_STUDS = 185.0
-local WAVE_MAX_RADIUS = MonsterConfig.FocusScanBaseRangeStuds * 1.25 -- ~156 studs in ~0.84s
+-- The ring ends where the scan ends, so nothing outside of it is found
+local WAVE_MAX_RADIUS = MonsterConfig.FocusScanBaseRangeStuds
 local MAX_STEP_GAP = 16.0
 local TILE_POOL_SIZE = 120
 local TILE_FADE_DURATION = 0.62
@@ -75,38 +61,6 @@ local TRIANGLE_GRID_TEXTURE = "rbxassetid://6071575925"
 local WAVE_CORE_COLOR = ShdUiTheme.Colors.PostureCyan
 local WAVE_EDGE_COLOR = ShdUiTheme.Colors.SignalOrange
 local GRID_TILE_COLOR = ShdUiTheme.Colors.PostureCyan
-
-local SALVAGE_CACHE_STYLE: HighlightStyleSpec = table.freeze({
-	FillColor = ShdUiTheme.Colors.PostureCyan,
-	OutlineColor = Color3.fromRGB(165, 243, 252),
-	FillTransparency = 0.72,
-	OutlineTransparency = 0.14,
-	DepthMode = Enum.HighlightDepthMode.AlwaysOnTop,
-})
-
-local DROPPED_SATCHEL_STYLE: HighlightStyleSpec = table.freeze({
-	FillColor = ShdUiTheme.Colors.SignalOrange,
-	OutlineColor = ShdUiTheme.Colors.OrangeGlow,
-	FillTransparency = 0.48,
-	OutlineTransparency = 0.08,
-	DepthMode = Enum.HighlightDepthMode.AlwaysOnTop,
-})
-
-local MONSTER_DROP_STYLE: HighlightStyleSpec = table.freeze({
-	FillColor = ShdUiTheme.Colors.AcidLime,
-	OutlineColor = Color3.fromRGB(220, 252, 165),
-	FillTransparency = 0.50,
-	OutlineTransparency = 0.08,
-	DepthMode = Enum.HighlightDepthMode.AlwaysOnTop,
-})
-
-local MONSTER_BODY_STYLE: HighlightStyleSpec = table.freeze({
-	FillColor = ShdUiTheme.Colors.SignalOrange,
-	OutlineColor = ShdUiTheme.Colors.OrangeGlow,
-	FillTransparency = 0.86,
-	OutlineTransparency = 0.24,
-	DepthMode = Enum.HighlightDepthMode.AlwaysOnTop,
-})
 
 local WAVE_BUDGETS: { [string]: WaveTierBudget } = table.freeze({
 	Full = table.freeze({
@@ -158,8 +112,9 @@ local OUTCOME_TAGS: { [string]: string } = table.freeze({
 local MonsterFocusClient = {}
 local localPlayer = Players.LocalPlayer
 
-
 local FocusHelpers = require(script.FocusHelpers)
+local ScanMarkers = require(script.ScanMarkers)
+local TrackRoutes = require(script.TrackRoutes)
 type PooledBurstSlot = FocusHelpers.PooledBurstSlot
 type PooledSparkSlot = FocusHelpers.PooledSparkSlot
 type PooledDamageSlot = FocusHelpers.PooledDamageSlot
@@ -169,10 +124,6 @@ function MonsterFocusClient.new(
 	onLocalScan: (() -> ())?
 ): MonsterFocusClient
 	local connections: { RBXScriptConnection } = {}
-	local activeHighlights: { [Instance]: Highlight } = {}
-	local activeArBrackets: { [Model]: { Gui: BillboardGui, Tag: TextLabel, Warn: TextLabel } } = {}
-	local partySharedMonsters: { [Model]: number } = {}
-	local trackedModels: { Model } = {}
 	local scanActiveUntil = 0.0
 	local scanCooldownUntil = 0.0
 	local lastEngagedMonster: Model? = nil
@@ -183,6 +134,19 @@ function MonsterFocusClient.new(
 	local vfxFolder = Instance.new("Folder")
 	vfxFolder.Name = "MonsterFocusHitPool"
 	vfxFolder.Parent = Workspace
+
+	local lastPingSfxAt = 0.0
+	local function playScanDetectPing(isThreat: boolean)
+		local nowClock = os.clock()
+		if (nowClock - lastPingSfxAt) < 0.14 then
+			return
+		end
+		lastPingSfxAt = nowClock
+		SwordAudioClient.PlayFocusDetectPing(isThreat)
+	end
+
+	local markers = ScanMarkers.new(vfxFolder, playScanDetectPing)
+	local routes = TrackRoutes.new(vfxFolder)
 
 	-- ========================================================================
 	-- A. FOCUS VISION COLOR CORRECTION (Disabled when idle -> 0 GPU cost)
@@ -291,255 +255,6 @@ function MonsterFocusClient.new(
 	gridPoolFolder.Name = "FocusSurfaceGridPool"
 	gridPoolFolder.Parent = vfxFolder
 
-	local TRACK_DOT_POOL_SIZE = 44
-	local trackArrowPool: { ConeHandleAdornment } = table.create(TRACK_DOT_POOL_SIZE)
-	local anyTrackDotVisible = false
-	for i = 1, TRACK_DOT_POOL_SIZE do
-		local arrow = Instance.new("ConeHandleAdornment")
-		arrow.Name = "TrackScanArrow_" .. tostring(i)
-		arrow.Adornee = terrain
-		arrow.Radius = 0.68
-		arrow.Height = 1.85
-		arrow.AlwaysOnTop = true
-		arrow.ZIndex = 6
-		arrow.Color3 = WAVE_CORE_COLOR
-		arrow.Transparency = 1.0
-		arrow.Visible = false
-		arrow.CFrame = PARK_VFX_CF
-		arrow.Parent = gridPoolFolder
-		trackArrowPool[i] = arrow
-	end
-
-	-- Pre-allocated Beam spline pool for Horizon Zero Dawn style curved machine paths
-	local TRACK_SPLINE_SEGS = 48
-	local trackSplineAtts: { Attachment } = table.create(TRACK_SPLINE_SEGS + 1)
-	local trackSplineBeams: { Beam } = table.create(TRACK_SPLINE_SEGS)
-	for i = 1, TRACK_SPLINE_SEGS + 1 do
-		local att = Instance.new("Attachment")
-		att.Name = "TrackSplineAtt_" .. tostring(i)
-		att.Parent = terrain
-		trackSplineAtts[i] = att
-	end
-	for i = 1, TRACK_SPLINE_SEGS do
-		local b = Instance.new("Beam")
-		b.Name = "TrackSplineBeam_" .. tostring(i)
-		b.Attachment0 = trackSplineAtts[i]
-		b.Attachment1 = trackSplineAtts[i + 1]
-		b.Color = ColorSequence.new(WAVE_EDGE_COLOR)
-		b.LightEmission = 1
-		b.LightInfluence = 0
-		b.Brightness = 2.6
-		b.Width0 = 0.28
-		b.Width1 = 0.28
-		b.FaceCamera = true
-		b.Enabled = false
-		b.Parent = terrain
-		trackSplineBeams[i] = b
-	end
-
-	local function hideAllTrackDots()
-		if not anyTrackDotVisible then
-			return
-		end
-		anyTrackDotVisible = false
-		for i = 1, TRACK_DOT_POOL_SIZE do
-			trackArrowPool[i].Visible = false
-			trackArrowPool[i].Transparency = 1.0
-		end
-		for i = 1, TRACK_SPLINE_SEGS do
-			trackSplineBeams[i].Enabled = false
-		end
-	end
-
-	local function sampleGroundForTrack(pos: Vector3): Vector3
-		local hit = Workspace:Raycast(Vector3.new(pos.X, pos.Y + 18.0, pos.Z), Vector3.new(0, -40.0, 0), waveRayParams)
-		return if hit then (hit.Position + hit.Normal * 0.16) else (pos + Vector3.new(0, 0.22, 0))
-	end
-
-	local function evalCubicBezier(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, t: number): Vector3
-		local u = 1.0 - t
-		return (u * u * u) * p0 + (3.0 * u * u * t) * p1 + (3.0 * u * t * t) * p2 + (t * t * t) * p3
-	end
-
-	local function stepTrackScannerDots(nowClock: number)
-		local hasTrackPerk = localPlayer:GetAttribute("SurvivalTrackScanner") == true
-		if not hasTrackPerk or nowClock >= scanActiveUntil or localPlayer:GetAttribute("ShdTerminalOpen") == true or #trackedModels == 0 then
-			hideAllTrackDots()
-			return
-		end
-
-		local usedDots = 0
-		local usedBeams = 0
-		local usedAtts = 0
-
-		for _, m in trackedModels do
-			if usedDots >= TRACK_DOT_POOL_SIZE then
-				break
-			end
-			if not m.Parent or m:GetAttribute(ATTR.MonsterAlive) ~= true then
-				continue
-			end
-			local anchor = FocusHelpers.getMonsterAnchorPart(m)
-			if not anchor then
-				continue
-			end
-
-			local trailCountRaw = m:GetAttribute("TrackTrailCount")
-			local trailCount = if typeof(trailCountRaw) == "number" then math.clamp(math.floor(trailCountRaw), 0, 6) else 0
-			local pastPts: { Vector3 } = {}
-			for idx = 1, trailCount do
-				local pt = m:GetAttribute("TrackTrail_" .. tostring(idx))
-				if typeof(pt) == "Vector3" then
-					table.insert(pastPts, sampleGroundForTrack(pt))
-				end
-			end
-
-			local curFoot = sampleGroundForTrack(Vector3.new(
-				anchor.Position.X,
-				(if #pastPts > 0 then pastPts[#pastPts].Y else anchor.Position.Y),
-				anchor.Position.Z
-			))
-
-			for idx = 1, #pastPts do
-				if usedDots < TRACK_DOT_POOL_SIZE then
-					usedDots += 1
-					local arrow = trackArrowPool[usedDots]
-					local nextTarget = if idx < #pastPts then pastPts[idx + 1] else curFoot
-					local lookDir = nextTarget - pastPts[idx]
-					local flatLook = Vector3.new(lookDir.X, 0, lookDir.Z)
-					local cf = if flatLook.Magnitude > 0.1
-						then CFrame.lookAt(pastPts[idx] + Vector3.new(0, 0.45, 0), pastPts[idx] + Vector3.new(0, 0.45, 0) + flatLook.Unit)
-						else CFrame.new(pastPts[idx] + Vector3.new(0, 0.45, 0))
-					local blink = 0.5 + 0.5 * math.sin(nowClock * 7.0 - idx * 0.85)
-					arrow.Color3 = WAVE_CORE_COLOR
-					arrow.Transparency = 0.12 + 0.62 * (1.0 - blink)
-					arrow.CFrame = cf
-					arrow.Visible = true
-				end
-			end
-
-			-- Connect past trail nodes with Cyan spline segments
-			if #pastPts >= 1 and usedBeams + #pastPts <= TRACK_SPLINE_SEGS and usedAtts + #pastPts + 1 <= TRACK_SPLINE_SEGS + 1 then
-				local prevAttIdx = usedAtts + 1
-				usedAtts += 1
-				trackSplineAtts[prevAttIdx].WorldPosition = pastPts[1]
-				for pIdx = 2, #pastPts do
-					local nextAttIdx = usedAtts + 1
-					usedAtts += 1
-					trackSplineAtts[nextAttIdx].WorldPosition = pastPts[pIdx]
-					usedBeams += 1
-					local bm = trackSplineBeams[usedBeams]
-					bm.Attachment0 = trackSplineAtts[prevAttIdx]
-					bm.Attachment1 = trackSplineAtts[nextAttIdx]
-					bm.Color = ColorSequence.new(WAVE_CORE_COLOR)
-					bm.Transparency = NumberSequence.new(0.28)
-					bm.Enabled = true
-					prevAttIdx = nextAttIdx
-				end
-				local curAttIdx = usedAtts + 1
-				usedAtts += 1
-				trackSplineAtts[curAttIdx].WorldPosition = curFoot
-				usedBeams += 1
-				local bm = trackSplineBeams[usedBeams]
-				bm.Attachment0 = trackSplineAtts[prevAttIdx]
-				bm.Attachment1 = trackSplineAtts[curAttIdx]
-				bm.Color = ColorSequence.new(WAVE_CORE_COLOR)
-				bm.Transparency = NumberSequence.new(0.28)
-				bm.Enabled = true
-			end
-
-			-- Forward predicted multi-hop HZD cubic Bezier spline across TrackGoalPos -> TrackNextPos1 -> TrackNextPos2
-			local goalAttr = m:GetAttribute("TrackGoalPos")
-			if typeof(goalAttr) == "Vector3" then
-				local fwdHops: { Vector3 } = { sampleGroundForTrack(goalAttr) }
-				local next1 = m:GetAttribute("TrackNextPos1")
-				if typeof(next1) == "Vector3" and (next1 - goalAttr).Magnitude > 3.0 then
-					table.insert(fwdHops, sampleGroundForTrack(next1))
-				end
-				local next2 = m:GetAttribute("TrackNextPos2")
-				if typeof(next2) == "Vector3" and (next2 - fwdHops[#fwdHops]).Magnitude > 3.0 then
-					table.insert(fwdHops, sampleGroundForTrack(next2))
-				end
-
-				local prevPt = curFoot
-				local firstDelta = Vector3.new(fwdHops[1].X - curFoot.X, 0, fwdHops[1].Z - curFoot.Z)
-				local prevTangent = if firstDelta.Magnitude > 0.05 then firstDelta.Unit else Vector3.new(0, 0, -1)
-
-				for hopIdx, rawEnd in fwdHops do
-					local delta = rawEnd - prevPt
-					local flatDelta = Vector3.new(delta.X, 0, delta.Z)
-					if flatDelta.Magnitude <= 2.0 then
-						continue
-					end
-					-- Keep exact waypoint position fixed in world space so target arrows never slide with monster yaw
-					local segDist = flatDelta.Magnitude
-					local segEnd = rawEnd
-					local endDir = flatDelta.Unit
-					local handleLen = math.min(segDist * 0.36, 12.0)
-					local p0 = prevPt
-					local p3 = segEnd
-					local p1 = p0 + prevTangent * handleLen
-					local p2 = p3 - endDir * (handleLen * 0.65)
-
-					local SPLINE_STEPS = 5
-					if usedBeams + SPLINE_STEPS <= TRACK_SPLINE_SEGS and usedAtts + SPLINE_STEPS + 1 <= TRACK_SPLINE_SEGS + 1 then
-						local prevAttIdx = usedAtts + 1
-						usedAtts += 1
-						trackSplineAtts[prevAttIdx].WorldPosition = p0
-						local lastBezPt = p0
-						for sIdx = 1, SPLINE_STEPS do
-							local t = sIdx / SPLINE_STEPS
-							local bezPt = sampleGroundForTrack(evalCubicBezier(p0, p1, p2, p3, t))
-							local nextAttIdx = usedAtts + 1
-							usedAtts += 1
-							trackSplineAtts[nextAttIdx].WorldPosition = bezPt
-
-							usedBeams += 1
-							local bm = trackSplineBeams[usedBeams]
-							bm.Attachment0 = trackSplineAtts[prevAttIdx]
-							bm.Attachment1 = trackSplineAtts[nextAttIdx]
-							bm.Color = ColorSequence.new(WAVE_EDGE_COLOR)
-							local pulseA = 0.14 + 0.36 * (1.0 - (0.5 + 0.5 * math.sin(nowClock * 8.0 - (hopIdx * 5 + sIdx) * 0.7)))
-							bm.Transparency = NumberSequence.new(pulseA)
-							bm.Enabled = true
-							prevAttIdx = nextAttIdx
-
-							if usedDots < TRACK_DOT_POOL_SIZE then
-								usedDots += 1
-								local arrow = trackArrowPool[usedDots]
-								local dirVec = bezPt - lastBezPt
-								local flatDir = Vector3.new(dirVec.X, 0, dirVec.Z)
-								local useDir = if flatDir.Magnitude > 0.05 then flatDir.Unit else endDir
-								local blink = 0.5 + 0.5 * math.sin(nowClock * 8.5 - (hopIdx * 5 + sIdx) * 0.75)
-								arrow.Color3 = WAVE_EDGE_COLOR
-								arrow.Transparency = 0.10 + 0.60 * (1.0 - blink)
-								arrow.CFrame = CFrame.lookAt(bezPt + Vector3.new(0, 0.45, 0), bezPt + Vector3.new(0, 0.45, 0) + useDir)
-								arrow.Visible = true
-							end
-							lastBezPt = bezPt
-						end
-					end
-
-					prevPt = segEnd
-					prevTangent = endDir
-				end
-			end
-		end
-
-		for i = usedDots + 1, TRACK_DOT_POOL_SIZE do
-			if trackArrowPool[i].Visible then
-				trackArrowPool[i].Visible = false
-				trackArrowPool[i].Transparency = 1.0
-			end
-		end
-		for i = usedBeams + 1, TRACK_SPLINE_SEGS do
-			if trackSplineBeams[i].Enabled then
-				trackSplineBeams[i].Enabled = false
-			end
-		end
-		anyTrackDotVisible = usedDots > 0 or usedBeams > 0
-	end
-
 	local tileParts: { Part } = table.create(TILE_POOL_SIZE)
 	local tileTextures: { Texture } = table.create(TILE_POOL_SIZE)
 	local tileSpawnClock: { number } = table.create(TILE_POOL_SIZE, -100.0)
@@ -585,9 +300,6 @@ function MonsterFocusClient.new(
 	local waveCastDownDist = 130.0
 	local waveBudget: WaveTierBudget = getWaveBudget()
 	local waveRayParams = RaycastParams.new()
-	waveRayParams.FilterType = Enum.RaycastFilterType.Exclude
-	waveRayParams.RespectCanCollide = true
-	waveRayParams.IgnoreWater = false
 
 	local waveHitValid: { boolean } = table.create(MAX_RING_SEGMENTS, false)
 	local waveHitPos: { Vector3 } = table.create(MAX_RING_SEGMENTS, Vector3.zero)
@@ -606,16 +318,6 @@ function MonsterFocusClient.new(
 
 	local function stopContourWave(clearTiles: boolean?)
 		waveActive = false
-		for i = 1, TRACK_SPLINE_SEGS do
-			if trackSplineBeams[i].Parent then
-				trackSplineBeams[i]:Destroy()
-			end
-		end
-		for i = 1, TRACK_SPLINE_SEGS + 1 do
-			if trackSplineAtts[i].Parent then
-				trackSplineAtts[i]:Destroy()
-			end
-		end
 		for i = 1, MAX_RING_SEGMENTS do
 			waveBeams[i].Enabled = false
 		end
@@ -641,22 +343,12 @@ function MonsterFocusClient.new(
 		return if typeof(raw) == "number" and raw >= 1.0 then raw else 1.0
 	end
 
-	local function startContourWave(origin: Vector3, char: Model)
+	local function startContourWave(origin: Vector3)
 		local rangeMult = getFocusRangeMult()
 		waveMaxRadius = WAVE_MAX_RADIUS * rangeMult
 		waveSpeed = WAVE_SPEED_STUDS * rangeMult
 		waveBudget = getWaveBudget()
 		waveSegCount = math.clamp(waveBudget.RingSegments, 16, MAX_RING_SEGMENTS)
-		for i = 1, TRACK_SPLINE_SEGS do
-			if trackSplineBeams[i].Parent then
-				trackSplineBeams[i]:Destroy()
-			end
-		end
-		for i = 1, TRACK_SPLINE_SEGS + 1 do
-			if trackSplineAtts[i].Parent then
-				trackSplineAtts[i]:Destroy()
-			end
-		end
 		for i = 1, MAX_RING_SEGMENTS do
 			if i <= waveSegCount then
 				local nextIdx = (i % waveSegCount) + 1
@@ -667,30 +359,7 @@ function MonsterFocusClient.new(
 			end
 		end
 
-		local excludes: { Instance } = { char, vfxFolder }
-		for _, p in Players:GetPlayers() do
-			if p.Character then
-				table.insert(excludes, p.Character)
-			end
-		end
-		for _, obj in Workspace:GetChildren() do
-			if obj:IsA("Model") and obj:FindFirstChildOfClass("Humanoid") then
-				table.insert(excludes, obj)
-			end
-		end
-		local monsterFolder = Workspace:FindFirstChild(MonsterConfig.FolderName)
-		if monsterFolder then
-			table.insert(excludes, monsterFolder)
-		end
-		local dropFolder = Workspace:FindFirstChild(MonsterConfig.DropFolderName)
-		if dropFolder then
-			table.insert(excludes, dropFolder)
-		end
-		local holoStage = Workspace:FindFirstChild("ShdClientHoloStage")
-		if holoStage then
-			table.insert(excludes, holoStage)
-		end
-		waveRayParams.FilterDescendantsInstances = excludes
+		FocusHelpers.setGroundFilter(waveRayParams, vfxFolder)
 
 		-- Ceiling check so scanning inside a Ruko or under Ciliwung bridges hugs the floor instead of snapping to the roof
 		local ceilingHit = Workspace:Raycast(origin, Vector3.new(0, 55.0, 0), waveRayParams)
@@ -864,7 +533,7 @@ function MonsterFocusClient.new(
 		local label = Instance.new("TextLabel")
 		label.Size = UDim2.fromScale(1, 1)
 		label.BackgroundTransparency = 1
-		label.Font = ShdUiTheme.Fonts.Mono
+		label.FontFace = ShdUiTheme.Fonts.Mono
 		label.TextStrokeColor3 = ShdUiTheme.Colors.Obsidian
 		label.TextStrokeTransparency = 0.20
 		label.Text = ""
@@ -1090,337 +759,102 @@ function MonsterFocusClient.new(
 	end
 
 	-- ========================================================================
-	-- E. PROGRESSIVE FOCUS HIGHLIGHTS (MONSTERS + DROPS + SALVAGE CACHES)
+	-- E. WHAT THE SCAN FINDS (MONSTERS + DROPS + SALVAGE CACHES)
 	-- ========================================================================
-	local function fadeOutAndDestroyHighlight(hl: Highlight, instant: boolean?)
-		if not hl.Parent then
-			return
-		end
-		if instant then
-			hl:Destroy()
-			return
-		end
-		local tw = TweenService:Create(
-			hl,
-			TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-			{
-				FillTransparency = 1.0,
-				OutlineTransparency = 1.0,
-			}
-		)
-		tw.Completed:Connect(function()
-			if hl.Parent then
-				hl:Destroy()
+	local function findTargets(viewerPos: Vector3)
+		local range = WAVE_MAX_RADIUS * getFocusRangeMult()
+		-- The player can walk on during the scan, both circles count
+		local function isFound(pos: Vector3): boolean
+			local fromStart = (pos - waveOrigin).Magnitude
+			if waveActive and fromStart > waveRadius + 3.0 then
+				return false
 			end
-		end)
-		tw:Play()
-	end
-
-	local function clearAllHighlights(instant: boolean?)
-		for part, hl in activeHighlights do
-			fadeOutAndDestroyHighlight(hl, instant)
-			activeHighlights[part] = nil
+			return fromStart <= range or (pos - viewerPos).Magnitude <= range
 		end
-		for model, br in activeArBrackets do
-			if br.Gui.Parent then
-				br.Gui:Destroy()
+
+		local monsterFolder = Workspace:FindFirstChild(MonsterConfig.FolderName)
+		if monsterFolder then
+			for _, child in monsterFolder:GetChildren() do
+				if
+					child:IsA("Model")
+					and child:GetAttribute(ATTR.IsMonster) == true
+					and child:GetAttribute(ATTR.MonsterAlive) == true
+					and isFound(child:GetPivot().Position)
+				then
+					markers:MarkMonster(child, scanActiveUntil)
+				end
 			end
-			activeArBrackets[model] = nil
+		end
+
+		local dropFolder = Workspace:FindFirstChild(MonsterConfig.DropFolderName)
+		if dropFolder then
+			for _, item in dropFolder:GetChildren() do
+				if item:IsA("BasePart") and item:FindFirstChild("MonsterDropPickup") and isFound(item.Position) then
+					markers:MarkLoot(item, "Drop", scanActiveUntil)
+				end
+			end
+		end
+
+		local nowServer = Workspace:GetServerTimeNow()
+		for _, tagged in CollectionService:GetTagged(WorkbenchConfig.SalvageCacheTag) do
+			if not tagged:IsA("BasePart") or not tagged:IsDescendantOf(Workspace) or not isFound(tagged.Position) then
+				continue
+			end
+			local depletedUntil = tagged:GetAttribute(ATTR.SalvageCacheDepletedUntil)
+			if typeof(depletedUntil) ~= "number" or nowServer >= depletedUntil then
+				local isSatchel = tagged:GetAttribute("IsDroppedSatchel") == true
+				markers:MarkLoot(tagged, if isSatchel then "Satchel" else "Cache", scanActiveUntil)
+			end
 		end
 	end
 
-	local lastPingSfxAt = 0.0
-	local function playScanDetectPing(isThreat: boolean)
-		local nowClock = os.clock()
-		if (nowClock - lastPingSfxAt) < 0.14 then
-			return
-		end
-		lastPingSfxAt = nowClock
-		SwordAudioClient.PlayFocusDetectPing(isThreat)
-	end
-
-	local function resolveStyleForComponentKind(kind: string): HighlightStyleSpec?
-		local style = (MonsterConfig.HighlightStyles :: { [string]: MonsterConfig.ComponentHighlightStyle })[kind]
-		if not style then
-			return nil
-		end
-		local isArmor = (kind == "ArmorPlate")
-		return {
-			FillColor = if isArmor then ShdUiTheme.Colors.SignalOrange else style.FillColor,
-			OutlineColor = if isArmor then ShdUiTheme.Colors.OrangeGlow else style.OutlineColor,
-			FillTransparency = style.FillTransparency,
-			OutlineTransparency = style.OutlineTransparency,
-			DepthMode = Enum.HighlightDepthMode.AlwaysOnTop,
-		}
+	local function isHudHidden(char: Model?): boolean
+		return localPlayer:GetAttribute("ShdTerminalOpen") == true
+			or char == nil
+			or char:GetAttribute(ATTR.InMenuTerminal) == true
 	end
 
 	local function refreshFocusHighlights()
 		local now = os.clock()
 		local char = localPlayer.Character
-		local hasLocalScan = now < scanActiveUntil
+		local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
+		local isScanning = now < scanActiveUntil and not FocusHelpers.isCharacterBlockedFromFocus(char)
 
-		local hasPartyShared = false
-		for m, exp in partySharedMonsters do
-			if now < exp and m.Parent and m:GetAttribute(ATTR.MonsterAlive) == true then
-				hasPartyShared = true
-			else
-				partySharedMonsters[m] = nil
-			end
-		end
-
-		if (not hasLocalScan and not hasPartyShared) or FocusHelpers.isCharacterBlockedFromFocus(char) then
-			table.clear(trackedModels)
-			hideAllTrackDots()
+		if not isScanning then
 			if waveActive then
 				stopContourWave(true)
 			end
 			if gradingActive then
 				setFocusGrading(false, localPlayer:GetAttribute("ShdTerminalOpen") == true)
 			end
-			if next(activeHighlights) ~= nil or next(activeArBrackets) ~= nil then
-				clearAllHighlights(localPlayer:GetAttribute("ShdTerminalOpen") == true)
-			end
-			return
 		end
-
-		if not hasLocalScan then
-			if waveActive then
-				stopContourWave(true)
-			end
-			if gradingActive then
-				setFocusGrading(false, false)
-			end
-			hideAllTrackDots()
+		if isScanning and hrp and hrp:IsA("BasePart") then
+			findTargets(hrp.Position)
 		end
-
-		local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
-		local pg = localPlayer:FindFirstChildOfClass("PlayerGui")
-		if not hrp or not hrp:IsA("BasePart") or not pg then
-			clearAllHighlights()
-			return
-		end
-
-		local maxHighlights = math.min(ENGINE_HIGHLIGHT_CAP, PerformanceTierClient.GetSpec().MaxFocusHighlights)
-		local maxRange = MonsterConfig.FocusScanBaseRangeStuds * 1.45 * getFocusRangeMult()
-		local desiredModels: { [Model]: boolean } = {}
-		local desiredParts: { [Instance]: HighlightStyleSpec } = {}
-		local count = 0
-
-		local function isSweptByWave(worldPos: Vector3): boolean
-			if not waveActive then
-				return true
-			end
-			return Vector2.new(worldPos.X - waveOrigin.X, worldPos.Z - waveOrigin.Z).Magnitude <= (waveRadius + 3.0)
-		end
-
-		-- 1. Live Monsters + Weakpoint/Component Highlights + AR Threat Brackets
-		local monsterFolder = Workspace:FindFirstChild(MonsterConfig.FolderName)
-		if monsterFolder then
-			local monsterList: { { Model: Model, Anchor: BasePart, Dist: number } } = {}
-			for _, child in monsterFolder:GetChildren() do
-				if not child:IsA("Model") or child:GetAttribute(ATTR.IsMonster) ~= true then
-					continue
-				end
-				if child:GetAttribute(ATTR.MonsterAlive) ~= true then
-					continue
-				end
-				local anchor = FocusHelpers.getMonsterAnchorPart(child)
-				if not anchor then
-					continue
-				end
-				local dist = (anchor.Position - hrp.Position).Magnitude
-				local sharedActive = partySharedMonsters[child] ~= nil and partySharedMonsters[child] > now
-				local localHit = hasLocalScan and dist <= maxRange and isSweptByWave(anchor.Position)
-				if localHit or sharedActive then
-					table.insert(monsterList, { Model = child, Anchor = anchor, Dist = dist })
-				end
-			end
-
-			table.sort(monsterList, function(a, b)
-				return a.Dist < b.Dist
-			end)
-
-			table.clear(trackedModels)
-			for _, entry in monsterList do
-				desiredModels[entry.Model] = true
-				table.insert(trackedModels, entry.Model)
-				if count < maxHighlights and not desiredParts[entry.Model] then
-					desiredParts[entry.Model] = MONSTER_BODY_STYLE
-					count += 1
-				end
-				local br = activeArBrackets[entry.Model]
-				if not br then
-					local g, t, w = FocusHelpers.createArTargetBracketGui(entry.Anchor, pg)
-					br = { Gui = g, Tag = t, Warn = w }
-					activeArBrackets[entry.Model] = br
-					playScanDetectPing(true)
-				end
-				br.Warn.Visible = (localPlayer:GetAttribute("SurvivalTrackScanner") == true)
-					and (entry.Model:GetAttribute("MonsterAlertState") == "Spotted")
-				local meters = math.max(1, math.floor(entry.Dist * 0.28 + 0.5))
-				local coreOpen = entry.Model:GetAttribute(ATTR.MonsterCoreExposed) == true
-				local armIntact = entry.Model:GetAttribute(ATTR.MonsterArmorIntact)
-				local weakSuffix = if coreOpen
-					then "CORE!"
-					elseif typeof(armIntact) == "number" and armIntact > 0 then string.format("ARM %d", math.floor(armIntact))
-					else "WEAKPOINT"
-				br.Tag.Text = string.format("SCAN %dm | %s", meters, weakSuffix)
-
-				local candParts: { { Part: BasePart, Kind: string, Prio: number } } = {}
-				for _, desc in entry.Model:GetDescendants() do
-					if not desc:IsA("BasePart") or desc.Transparency >= 0.95 then
-						continue
-					end
-					if desc:GetAttribute(ATTR.MonsterComponentBroken) == true then
-						continue
-					end
-					local rawKind = desc:GetAttribute(ATTR.MonsterComponentKind)
-					if typeof(rawKind) == "string" and (MonsterConfig.HighlightStyles :: { [string]: any })[rawKind] then
-						table.insert(candParts, {
-							Part = desc,
-							Kind = rawKind,
-							Prio = COMPONENT_HIGHLIGHT_PRIORITY[rawKind] or 9,
-						})
-					end
-				end
-				table.sort(candParts, function(a, b)
-					return a.Prio < b.Prio
-				end)
-				for _, cp in candParts do
-					if count >= maxHighlights then
-						break
-					end
-					local styleSpec = resolveStyleForComponentKind(cp.Kind)
-					if styleSpec then
-						desiredParts[cp.Part] = styleSpec
-						count += 1
-					end
-				end
-			end
-		end
-
-		-- 2. Torn Physical Monster Drops + Active Salvage Caches & Dropped Satchels (uses remaining Highlight budget)
-		if hasLocalScan and count < maxHighlights then
-			local lootCandidates: { { Part: BasePart, Style: HighlightStyleSpec, Dist: number, Prio: number } } = {}
-			local nowServer = Workspace:GetServerTimeNow()
-
-			local dropFolder = Workspace:FindFirstChild(MonsterConfig.DropFolderName)
-			if dropFolder then
-				for _, item in dropFolder:GetChildren() do
-					if item:IsA("BasePart") and item.Transparency < 0.95 and item:FindFirstChild("MonsterDropPickup") then
-						local dist = (item.Position - hrp.Position).Magnitude
-						if dist <= maxRange and isSweptByWave(item.Position) then
-							table.insert(lootCandidates, {
-								Part = item,
-								Style = MONSTER_DROP_STYLE,
-								Dist = dist,
-								Prio = 1,
-							})
-						end
-					end
-				end
-			end
-
-			for _, tagged in CollectionService:GetTagged(WorkbenchConfig.SalvageCacheTag) do
-				if not tagged:IsA("BasePart") then
-					continue
-				end
-				local depletedUntil = tagged:GetAttribute(ATTR.SalvageCacheDepletedUntil)
-				if typeof(depletedUntil) == "number" and nowServer < depletedUntil then
-					continue
-				end
-				local dist = (tagged.Position - hrp.Position).Magnitude
-				if dist > maxRange or not isSweptByWave(tagged.Position) then
-					continue
-				end
-
-				-- Adorn the visible 3D mesh sibling (_Visual3D) because SalvageScoutService sets the collider Box Transparency = 1.0
-				local targetPart: BasePart = tagged
-				if tagged.Parent then
-					local vis = tagged.Parent:FindFirstChild(tagged.Name .. "_Visual3D")
-					if vis and vis:IsA("BasePart") and vis.Transparency < 0.95 then
-						targetPart = vis
-					end
-				end
-				if targetPart.Transparency >= 0.95 then
-					continue
-				end
-
-				local isSatchel = tagged:GetAttribute("IsDroppedSatchel") == true
-				table.insert(lootCandidates, {
-					Part = targetPart,
-					Style = if isSatchel then DROPPED_SATCHEL_STYLE else SALVAGE_CACHE_STYLE,
-					Dist = dist,
-					Prio = if isSatchel then 1 else 2,
-				})
-			end
-
-			table.sort(lootCandidates, function(a, b)
-				if a.Prio ~= b.Prio then
-					return a.Prio < b.Prio
-				end
-				return a.Dist < b.Dist
-			end)
-
-			for _, lc in lootCandidates do
-				if count >= maxHighlights then
-					break
-				end
-				if not desiredParts[lc.Part] then
-					desiredParts[lc.Part] = lc.Style
-					count += 1
-				end
-			end
-		end
-
-		for model, br in activeArBrackets do
-			if not desiredModels[model] or not model.Parent then
-				if br.Gui.Parent then
-					br.Gui:Destroy()
-				end
-				activeArBrackets[model] = nil
-			end
-		end
-
-		for part, hl in activeHighlights do
-			if not desiredParts[part] or not part.Parent then
-				fadeOutAndDestroyHighlight(hl, false)
-				activeHighlights[part] = nil
-			end
-		end
-
-		local playedLootPingThisPass = false
-		for part, style in desiredParts do
-			if not activeHighlights[part] then
-				if not playedLootPingThisPass and (style == SALVAGE_CACHE_STYLE or style == DROPPED_SATCHEL_STYLE or style == MONSTER_DROP_STYLE) then
-					playedLootPingThisPass = true
-					playScanDetectPing(false)
-				end
-				local hl = Instance.new("Highlight")
-				hl.Name = "MonsterFocusHighlight"
-				hl.Adornee = part
-				hl.DepthMode = style.DepthMode
-				hl.FillColor = style.FillColor
-				hl.OutlineColor = style.OutlineColor
-				hl.FillTransparency = 1.0
-				hl.OutlineTransparency = 1.0
-				hl.Parent = part
-				activeHighlights[part] = hl
-				TweenService:Create(
-					hl,
-					TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-					{
-						FillTransparency = style.FillTransparency,
-						OutlineTransparency = style.OutlineTransparency,
-					}
-				):Play()
-			end
+		if markers:HasAny() then
+			markers:Refresh(
+				now,
+				if hrp and hrp:IsA("BasePart") then hrp.Position else nil,
+				isHudHidden(char),
+				math.min(ENGINE_HIGHLIGHT_CAP, PerformanceTierClient.GetSpec().MaxFocusHighlights)
+			)
 		end
 	end
 
+	local isScanQueued = false
 	local function triggerScanInternal(): boolean
 		local now = os.clock()
 		if now < scanCooldownUntil then
+			local wait = scanCooldownUntil - now
+			if wait <= SCAN_BUFFER_SEC and not isScanQueued then
+				isScanQueued = true
+				task.delay(wait + 0.02, function()
+					isScanQueued = false
+					if not destroyed then
+						triggerScanInternal()
+					end
+				end)
+			end
 			return false
 		end
 		local char = localPlayer.Character
@@ -1442,7 +876,7 @@ function MonsterFocusClient.new(
 		localPlayer:SetAttribute("ShdFocusScanActiveUntil", scanActiveUntil)
 		localPlayer:SetAttribute("ShdFocusScanCooldownUntil", scanCooldownUntil)
 		SwordAudioClient.PlayMonsterFocusScan()
-		startContourWave(hrp.Position, char)
+		startContourWave(hrp.Position)
 		setFocusGrading(true, false)
 		flashPulseVisorSweep()
 		remotes.MonsterScan:FireServer()
@@ -1457,7 +891,18 @@ function MonsterFocusClient.new(
 			if localPlayer:GetAttribute("ShdTerminalOpen") == true then
 				stopContourWave(true)
 				setFocusGrading(false, true)
-				clearAllHighlights(true)
+				routes:Hide()
+			end
+			refreshFocusHighlights()
+		end)
+	)
+
+	-- The SCAN button of the mobile weapon strip only leaves this timestamp
+	table.insert(
+		connections,
+		localPlayer:GetAttributeChangedSignal("ShdMobileFocusScanRequestedAt"):Connect(function()
+			if localPlayer:GetAttribute("ShdTerminalOpen") ~= true then
+				triggerScanInternal()
 			end
 		end)
 	)
@@ -1504,6 +949,9 @@ function MonsterFocusClient.new(
 				local outcome = if typeof(a4) == "string" then a4 :: string else "Body"
 				local damage = if typeof(a5) == "number" then a5 :: number else 0
 				local hitWeaponId = if typeof(a7) == "string" then a7 :: string else nil
+				if model then
+					markers:NoteHit(model)
+				end
 				if attacker == localPlayer then
 					if model then
 						lastEngagedMonster = model
@@ -1572,8 +1020,7 @@ function MonsterFocusClient.new(
 				end
 			elseif kind == "PartyScanShare" and model then
 				local dur = if typeof(a3) == "number" then a3 else MonsterConfig.FocusScanDurationSec
-				partySharedMonsters[model] = os.clock() + dur
-				playScanDetectPing(true)
+				markers:MarkMonster(model, os.clock() + dur)
 				refreshFocusHighlights()
 			end
 		end)
@@ -1593,15 +1040,24 @@ function MonsterFocusClient.new(
 		refreshFocusHighlights()
 	end)
 
-	-- RenderStepped handles the 1.7s contour laser sweep, tile fade & blinking Track Scanner dots
+	-- RenderStepped handles the contour laser sweep, tile fade, marker blink and the monster routes
 	table.insert(
 		connections,
 		RunService.RenderStepped:Connect(function(dt: number)
 			if waveActive or anyTileVisible then
 				stepContourWaveAndTiles(dt)
 			end
-			if anyTrackDotVisible or (#trackedModels > 0 and localPlayer:GetAttribute("SurvivalTrackScanner") == true and os.clock() < scanActiveUntil) then
-				stepTrackScannerDots(os.clock())
+			local now = os.clock()
+			markers:Step(now)
+			local tracked = markers:GetTrackedMonsters()
+			if
+				#tracked > 0
+				and localPlayer:GetAttribute("SurvivalTrackScanner") == true
+				and not isHudHidden(localPlayer.Character)
+			then
+				routes:Step(now, tracked)
+			else
+				routes:Hide()
 			end
 		end)
 	)
@@ -1632,7 +1088,7 @@ function MonsterFocusClient.new(
 	end
 
 	function self:IsModelHighlighted(model: Model): boolean
-		return activeHighlights[model] ~= nil
+		return markers:IsFullScan(model)
 	end
 
 	function self:GetScanTimeLeft(): number
@@ -1655,21 +1111,12 @@ function MonsterFocusClient.new(
 		disconnectPerf()
 		stopContourWave(true)
 		setFocusGrading(false, true)
-		clearAllHighlights()
 		for _, conn in connections do
 			conn:Disconnect()
 		end
 		table.clear(connections)
-		for i = 1, TRACK_SPLINE_SEGS do
-			if trackSplineBeams[i].Parent then
-				trackSplineBeams[i]:Destroy()
-			end
-		end
-		for i = 1, TRACK_SPLINE_SEGS + 1 do
-			if trackSplineAtts[i].Parent then
-				trackSplineAtts[i]:Destroy()
-			end
-		end
+		markers:Destroy()
+		routes:Destroy()
 		for i = 1, MAX_RING_SEGMENTS do
 			if waveBeams[i].Parent then
 				waveBeams[i]:Destroy()

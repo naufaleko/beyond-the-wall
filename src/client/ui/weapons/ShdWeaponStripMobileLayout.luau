@@ -218,8 +218,8 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 	bagBtn.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
 	bagBtn.BackgroundTransparency = 0.14
 	bagBtn.BorderSizePixel = 0
-	bagBtn.Font = ShdUiTheme.Fonts.Heavy
-	bagBtn.TextSize = 10
+	bagBtn.FontFace = ShdUiTheme.Fonts.Heavy
+	bagBtn.TextSize = 12
 	bagBtn.TextColor3 = ShdUiTheme.Colors.SignalOrange
 	bagBtn.Text = "BAG"
 	bagBtn.AutoButtonColor = true
@@ -243,8 +243,8 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 	scanBtn.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
 	scanBtn.BackgroundTransparency = 0.16
 	scanBtn.BorderSizePixel = 0
-	scanBtn.Font = ShdUiTheme.Fonts.Heavy
-	scanBtn.TextSize = 10
+	scanBtn.FontFace = ShdUiTheme.Fonts.Heavy
+	scanBtn.TextSize = 12
 	scanBtn.TextColor3 = ShdUiTheme.Colors.PostureCyan
 	scanBtn.Text = "SCAN"
 	scanBtn.AutoButtonColor = true
@@ -345,8 +345,8 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 		codeLbl.Position = UDim2.fromOffset(6, 0)
 		codeLbl.Size = UDim2.fromOffset(26, 26)
 		codeLbl.BackgroundTransparency = 1
-		codeLbl.Font = ShdUiTheme.Fonts.Heavy
-		codeLbl.TextSize = 10
+		codeLbl.FontFace = ShdUiTheme.Fonts.Heavy
+		codeLbl.TextSize = 12
 		codeLbl.TextXAlignment = Enum.TextXAlignment.Left
 		codeLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 		codeLbl.Text = spec.Code
@@ -357,8 +357,8 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 		countLbl.Position = UDim2.fromOffset(30, 0)
 		countLbl.Size = UDim2.new(1, -35, 1, 0)
 		countLbl.BackgroundTransparency = 1
-		countLbl.Font = ShdUiTheme.Fonts.Heavy
-		countLbl.TextSize = 11
+		countLbl.FontFace = ShdUiTheme.Fonts.Heavy
+		countLbl.TextSize = 12
 		countLbl.TextXAlignment = Enum.TextXAlignment.Right
 		countLbl.TextColor3 = ShdUiTheme.Colors.SafeEmerald
 		countLbl.Text = "0"
@@ -387,8 +387,8 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 	carryBtn.Position = UDim2.new(0.5, 0, 1, -80)
 	carryBtn.Size = UDim2.fromOffset(142, 28)
 	carryBtn.BorderSizePixel = 0
-	carryBtn.Font = ShdUiTheme.Fonts.Heavy
-	carryBtn.TextSize = 10
+	carryBtn.FontFace = ShdUiTheme.Fonts.Heavy
+	carryBtn.TextSize = 12
 	carryBtn.Text = "DROP CARRIED"
 	carryBtn.AutoButtonColor = false
 	carryBtn.Visible = false
@@ -416,8 +416,8 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 	customJumpBtn.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
 	customJumpBtn.BackgroundTransparency = 0.22
 	customJumpBtn.BorderSizePixel = 0
-	customJumpBtn.Font = ShdUiTheme.Fonts.Heavy
-	customJumpBtn.TextSize = 10
+	customJumpBtn.FontFace = ShdUiTheme.Fonts.Heavy
+	customJumpBtn.TextSize = 12
 	customJumpBtn.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	customJumpBtn.Text = "JUMP"
 	customJumpBtn.AutoButtonColor = false
@@ -693,8 +693,8 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 			btn.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
 			btn.BackgroundTransparency = 0.06
 			btn.TextColor3 = Color3.fromRGB(14, 14, 16)
-			btn.Font = ShdUiTheme.Fonts.Heavy
-			btn.TextSize = 13
+			btn.FontFace = ShdUiTheme.Fonts.Heavy
+			btn.TextSize = 14
 			local st = ensureStroke(btn, Color3.fromRGB(255, 196, 120), 1.6, 0.15)
 			if t == "LIGHT" then
 				textReentryGuard[btn] = true
@@ -722,8 +722,8 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 			btn.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
 			btn.BackgroundTransparency = 0.22
 			btn.TextColor3 = ShdUiTheme.Colors.TextPrimary
-			btn.Font = ShdUiTheme.Fonts.Heavy
-			btn.TextSize = 10
+			btn.FontFace = ShdUiTheme.Fonts.Heavy
+			btn.TextSize = 12
 			local st = ensureStroke(btn, ShdUiTheme.Colors.HairlineBright, 1.2, 0.28)
 			harmonized[btn] = { Target = btn, Kind = "Dodge", ScaleInst = nil, StrokeInst = st }
 			applyAllHarmonizedPositions()
@@ -733,8 +733,8 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 			btn.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
 			btn.BackgroundTransparency = 0.22
 			btn.TextColor3 = ShdUiTheme.Colors.TextPrimary
-			btn.Font = ShdUiTheme.Fonts.Heavy
-			btn.TextSize = 10
+			btn.FontFace = ShdUiTheme.Fonts.Heavy
+			btn.TextSize = 12
 			local st = ensureStroke(btn, ShdUiTheme.Colors.HairlineBright, 1.2, 0.28)
 			harmonized[btn] = { Target = btn, Kind = "AdsHeavy", ScaleInst = nil, StrokeInst = st }
 			applyAllHarmonizedPositions()
@@ -744,8 +744,8 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 			btn.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
 			btn.BackgroundTransparency = 0.22
 			btn.TextColor3 = ShdUiTheme.Colors.SignalOrange
-			btn.Font = ShdUiTheme.Fonts.Heavy
-			btn.TextSize = 9
+			btn.FontFace = ShdUiTheme.Fonts.Heavy
+			btn.TextSize = 11
 			local st = ensureStroke(btn, ShdUiTheme.Colors.SignalOrange, 1.1, 0.35)
 			harmonized[btn] = { Target = btn, Kind = "RldLock", ScaleInst = nil, StrokeInst = st }
 			applyAllHarmonizedPositions()
@@ -755,8 +755,8 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 			btn.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
 			btn.BackgroundTransparency = 0.26
 			btn.TextColor3 = ShdUiTheme.Colors.PostureCyan
-			btn.Font = ShdUiTheme.Fonts.Heavy
-			btn.TextSize = 9
+			btn.FontFace = ShdUiTheme.Fonts.Heavy
+			btn.TextSize = 11
 			textReentryGuard[btn] = true
 			btn.Text = "CRCH"
 			textReentryGuard[btn] = false
@@ -769,8 +769,8 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 			btn.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
 			btn.BackgroundTransparency = 0.26
 			btn.TextColor3 = ShdUiTheme.Colors.PostureCyan
-			btn.Font = ShdUiTheme.Fonts.Heavy
-			btn.TextSize = 9
+			btn.FontFace = ShdUiTheme.Fonts.Heavy
+			btn.TextSize = 11
 			textReentryGuard[btn] = true
 			btn.Text = "PRN"
 			textReentryGuard[btn] = false
@@ -781,8 +781,8 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 			hasExternalFlashlightBtn = true
 			relaxParentContainerIfNeeded(btn)
 			ensureRoundedCorner(btn, 6)
-			btn.Font = ShdUiTheme.Fonts.Heavy
-			btn.TextSize = 10
+			btn.FontFace = ShdUiTheme.Fonts.Heavy
+			btn.TextSize = 12
 			local st = ensureStroke(btn, ShdUiTheme.Colors.HairlineBright, 1.1, 0.32)
 
 			local function syncFlAppearance(rawText: string)
@@ -822,8 +822,8 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 			btn.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
 			btn.BackgroundTransparency = 0.22
 			btn.TextColor3 = ShdUiTheme.Colors.TextPrimary
-			btn.Font = ShdUiTheme.Fonts.Heavy
-			btn.TextSize = 9
+			btn.FontFace = ShdUiTheme.Fonts.Heavy
+			btn.TextSize = 11
 			textReentryGuard[btn] = true
 			btn.Text = "SWP"
 			textReentryGuard[btn] = false

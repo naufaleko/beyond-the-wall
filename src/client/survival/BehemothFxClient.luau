@@ -5,9 +5,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
-local SurvivalShared = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("survival")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local SurvivalShared = Shared:WaitForChild("survival")
 local MonsterConfig = require(SurvivalShared:WaitForChild("MonsterConfig"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
+local WeaponsVFX = require(Shared:WaitForChild("WeaponsController"):WaitForChild("Vfx"))
 
 local SwordAudioClient = require(script.Parent:WaitForChild("SwordAudioClient"))
 
@@ -19,6 +21,7 @@ type Tremor = (dirWorld: Vector3, intensity: number) -> ()
 
 type Rock = {
 	Part: Part,
+	Cap: Part, -- top layer that still looks like the floor
 	StartAt: number,
 	Ground: CFrame,
 	Size: Vector3,
@@ -38,13 +41,18 @@ local DUST_LIFETIME_SEC = 1.1
 local PAW_AT = { 0.26, 0.62 }
 local RING_GAP_STUDS = 3.0
 local FIRST_RING_STUDS = 4.5
-local ROCK_GAP_STUDS = 4.2
+local ROCK_GAP_STUDS = 5.0
+local WAVE_PLATE_SEC = 0.42
 local MAX_ROCKS_PER_RING = 18
 local MAX_ROCKS = 90
 local ROCK_RISE_SEC = 0.07
 local FX_MAX_DIST = 170.0
 local TREMOR_DIST = 70.0
 local DEFAULT_GROUND = Color3.fromRGB(96, 84, 68)
+local STOMP_COLOR = Color3.fromRGB(226, 196, 150)
+-- What breaks out of a meadow is the soil below it, green dust looks like gas
+local SOIL = Color3.fromRGB(78, 70, 60)
+local GRASSES = { [Enum.Material.Grass] = true, [Enum.Material.LeafyGrass] = true }
 
 local BehemothFxClient = {}
 
@@ -53,7 +61,7 @@ local function dustEmitter(color: Color3, speed: number, size: number): Particle
 	dust.Texture = "rbxasset://textures/particles/smoke_main.dds"
 	dust.Color = ColorSequence.new(color:Lerp(Color3.new(0, 0, 0), 0.2))
 	dust.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0.0, size * 0.3), NumberSequenceKeypoint.new(1.0, size) })
-	dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0.0, 0.5), NumberSequenceKeypoint.new(1.0, 1.0) })
+	dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0.0, 0.3), NumberSequenceKeypoint.new(1.0, 1.0) })
 	dust.Lifetime = NumberRange.new(0.5, DUST_LIFETIME_SEC)
 	dust.Rate = 0
 	dust.Speed = NumberRange.new(speed * 0.35, speed)
@@ -71,7 +79,7 @@ function BehemothFxClient.new(remotes: SurvivalTypes.SurvivalRemoteBundle, onTre
 	folder.Name = "BehemothFx"
 	folder.Parent = Workspace
 	local rocks: { Rock } = {}
-	local spare: { Part } = {}
+	local spare: { { Part: Part, Cap: Part } } = {}
 	local waves: { Wave } = {}
 	local random = Random.new()
 
@@ -107,11 +115,12 @@ function BehemothFxClient.new(remotes: SurvivalTypes.SurvivalRemoteBundle, onTre
 	end
 
 	local function groundAt(position: Vector3): (RaycastResult?, Color3)
-		local hit = Workspace:Raycast(position + Vector3.new(0, 4, 0), Vector3.new(0, -12, 0), params)
+		local hit = WeaponsVFX.castFloor(position, Vector3.yAxis, 4, 8, params)
 		if hit and hit.Instance == Workspace.Terrain then
-			return hit, Workspace.Terrain:GetMaterialColor(hit.Material)
+			return hit, if GRASSES[hit.Material] then SOIL else Workspace.Terrain:GetMaterialColor(hit.Material)
 		elseif hit and hit.Instance:IsA("BasePart") then
-			return hit, hit.Instance.Color
+			-- The color of a textured road mesh is plain white, its look comes from the shared list
+			return hit, WeaponsVFX.groundStyleOf(hit.Instance, hit.Material).col
 		end
 		return hit, DEFAULT_GROUND
 	end
@@ -133,34 +142,40 @@ function BehemothFxClient.new(remotes: SurvivalTypes.SurvivalRemoteBundle, onTre
 		Debris:AddItem(holder, DUST_LIFETIME_SEC)
 	end
 
-	local function raiseRock(hit: RaycastResult, color: Color3, outward: Vector3, size: number, life: number)
+	local function newRockPart(): Part
+		local part = Instance.new("Part")
+		part.Name = "BehemothRock"
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		part.TopSurface = Enum.SurfaceType.Smooth
+		part.BottomSurface = Enum.SurfaceType.Smooth
+		part.Parent = folder
+		return part
+	end
+
+	local function raiseRock(hit: RaycastResult, color: Color3, outward: Vector3, full: Vector3, tilt: CFrame, life: number)
 		if #rocks >= MAX_ROCKS then
 			return
 		end
-		local part = table.remove(spare)
-		if not part then
-			part = Instance.new("Part")
-			part.Name = "BehemothRock"
-			part.Anchored = true
-			part.CanCollide = false
-			part.CanQuery = false
-			part.CanTouch = false
-			part.CastShadow = false
-			part.TopSurface = Enum.SurfaceType.Smooth
-			part.BottomSurface = Enum.SurfaceType.Smooth
-			part.Parent = folder
-		end
-		part.Material = hit.Material
-		part.Color = color:Lerp(Color3.new(0, 0, 0), random:NextNumber(0.05, 0.3))
+		local pair = table.remove(spare) or { Part = newRockPart(), Cap = newRockPart() }
+		local part, cap = pair.Part, pair.Cap
+		part.Material = if GRASSES[hit.Material] then Enum.Material.Ground else hit.Material
+		part.Color = color:Lerp(Color3.new(0, 0, 0), random:NextNumber(0.55, 0.7))
 		part.Transparency = 0
-		local full = Vector3.new(size * random:NextNumber(1.1, 1.7), size * random:NextNumber(0.9, 1.3), size * random:NextNumber(0.6, 0.9))
 		part.Size = full
-		-- Slabs lean away from the hooves, like ground pushed up by the shock below it
-		local tilt = CFrame.Angles(-math.rad(random:NextNumber(22, 48)), 0, math.rad(random:NextNumber(-16, 16)))
+		WeaponsVFX.dressGroundTop(cap, WeaponsVFX.groundStyleOf(hit.Instance, hit.Material))
+		cap.Transparency = 0
+		cap.Size = Vector3.new(full.X, 0.16, full.Z)
+		-- Stands on the slope of the ground, so a ring on a hill stays closed
+		local look = outward - hit.Normal * outward:Dot(hit.Normal)
 		table.insert(rocks, {
 			Part = part,
+			Cap = cap,
 			StartAt = os.clock(),
-			Ground = CFrame.lookAlong(hit.Position, outward) * tilt,
+			Ground = CFrame.lookAlong(hit.Position, look, hit.Normal) * tilt,
 			Size = full,
 			Life = life,
 		})
@@ -170,13 +185,16 @@ function BehemothFxClient.new(remotes: SurvivalTypes.SurvivalRemoteBundle, onTre
 		local count = math.clamp(math.floor(radius * math.pi * 2.0 / ROCK_GAP_STUDS), 6, MAX_ROCKS_PER_RING)
 		local strength = 1.0 - 0.45 * radius / KIT.Stomp.WaveRangeStuds
 		for i = 1, count do
-			local angle = wave.Turn + (i + random:NextNumber(-0.3, 0.3)) / count * math.pi * 2.0
+			local angle = wave.Turn + (i + random:NextNumber(-0.05, 0.05)) / count * math.pi * 2.0
 			local out = Vector3.new(math.cos(angle), 0, math.sin(angle))
-			local hit, color = groundAt(wave.Origin + out * (radius + random:NextNumber(-0.5, 0.5)))
+			local hit, color = groundAt(wave.Origin + out * (radius + random:NextNumber(-0.2, 0.2)))
 			if hit then
-				raiseRock(hit, color, out, 1.35 * strength, 0.5)
+				-- The plates of a ring touch, so the floor itself seems to roll outward
+				local plate = Vector3.new(radius * math.pi * 2.0 / count * random:NextNumber(0.9, 0.99), 1.5 * strength * random:NextNumber(0.85, 1.1), RING_GAP_STUDS * random:NextNumber(0.92, 1.02))
+				local tilt = CFrame.Angles(math.rad(random:NextNumber(5, 12)), 0, math.rad(random:NextNumber(-2.5, 2.5)))
+				raiseRock(hit, color, out, plate, tilt, WAVE_PLATE_SEC)
 				if i % 3 == 0 then
-					puff(hit.Position, color, 4, 9, 3.4 * strength)
+					puff(hit.Position + Vector3.new(0, 1, 0), color, 4, 11, 4.0 * strength)
 				end
 			end
 		end
@@ -188,6 +206,13 @@ function BehemothFxClient.new(remotes: SurvivalTypes.SurvivalRemoteBundle, onTre
 		local _, color = groundAt(position)
 		puff(position, color, if big then 34 else 20, if big then 26 else 17, if big then 6.5 else 4.5)
 		shake(position, if big then 0.75 else 0.4)
+		-- No wide ring here: the wave hurts where its plates are, a second front would lie about that
+		WeaponsVFX.playGroundSlam(position, Vector3.yAxis, {
+			radius = KIT.Stomp.RadiusStuds * (if big then 1.15 else 0.9),
+			primary = STOMP_COLOR,
+			core = Color3.fromRGB(255, 246, 228),
+			wideRing = false,
+		})
 		if big then
 			table.insert(waves, { Origin = position, StartAt = os.clock(), NextRing = FIRST_RING_STUDS, Turn = random:NextNumber(0, 6) })
 		end
@@ -247,12 +272,15 @@ function BehemothFxClient.new(remotes: SurvivalTypes.SurvivalRemoteBundle, onTre
 		local dir = if flat.Magnitude > 0.1 then flat.Unit else Vector3.zAxis
 		local wall = Workspace:Raycast(position - dir * 2.0, dir * 4.0, params)
 		local wallColor = if wall and wall.Instance:IsA("BasePart") and wall.Instance ~= Workspace.Terrain then wall.Instance.Color else DEFAULT_GROUND
-		puff(position, wallColor, 36, 22, 6.0)
+		puff(position + Vector3.new(0, 1.5, 0) - dir, wallColor, 40, 24, 7.5)
 		for _ = 1, 9 do
 			local side = Vector3.new(random:NextNumber(-3.5, 3.5), 0, random:NextNumber(-3.5, 3.5)) - dir * 1.5
 			local hit = groundAt(position + side)
 			if hit then
-				raiseRock(hit, wallColor, -dir, random:NextNumber(0.5, 1.1), 1.6)
+				local size = random:NextNumber(1.1, 2.1)
+				local full = Vector3.new(size * random:NextNumber(1.1, 1.7), size * random:NextNumber(0.9, 1.3), size * random:NextNumber(0.6, 0.9))
+				local tilt = CFrame.Angles(-math.rad(random:NextNumber(22, 48)), 0, math.rad(random:NextNumber(-16, 16)))
+				raiseRock(hit, wallColor, -dir, full, tilt, 1.8)
 			end
 		end
 	end
@@ -297,14 +325,19 @@ function BehemothFxClient.new(remotes: SurvivalTypes.SurvivalRemoteBundle, onTre
 			local age = now - rock.StartAt
 			if age >= rock.Life then
 				rock.Part.Transparency = 1
-				table.insert(spare, rock.Part)
+				rock.Cap.Transparency = 1
+				-- Pictures stay visible on a transparent part
+				rock.Cap:ClearAllChildren()
+				table.insert(spare, { Part = rock.Part, Cap = rock.Cap })
 				rocks[index] = rocks[#rocks]
 				rocks[#rocks] = nil
 				continue
 			end
 			local sink = math.clamp((age / rock.Life - 0.4) / 0.6, 0.0, 1.0)
 			local up = math.min(1.0, age / ROCK_RISE_SEC) * (1.0 - sink * sink)
-			rock.Part.CFrame = (rock.Ground + Vector3.new(0, rock.Size.Y * (up - 0.75), 0))
+			local cf = rock.Ground + Vector3.new(0, rock.Size.Y * (up - 0.62), 0)
+			rock.Part.CFrame = cf
+			rock.Cap.CFrame = cf * CFrame.new(0, rock.Size.Y * 0.5 + 0.06, 0)
 		end
 	end)
 

@@ -258,6 +258,7 @@ export type MonsterEventKind =
 	| "PerfectDodge"
 	| "Aggro"
 	| "AttackImpact"
+	| "SlamFx"
 	| "AcidSpit"
 	| "AcidSplash"
 	| "MonsterDeath"

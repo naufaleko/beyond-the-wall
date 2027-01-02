@@ -8,7 +8,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.dont_write_bytecode = True
-import hound  # noqa: E402
+from species import NAME, cfg, model as hound  # noqa: E402
 
 work, out = map(Path, sys.argv[sys.argv.index("--") + 1:][:2])
 bpy.ops.wm.open_mainfile(filepath=str(work / "low.blend"))
@@ -16,10 +16,10 @@ sc = bpy.context.scene
 
 
 def material(full):
-    m = bpy.data.materials.new("StalkerHound_PBR"); m.use_nodes = True
+    m = bpy.data.materials.new(f"{NAME}_PBR"); m.use_nodes = True
     nt = m.node_tree; bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     def tex(name, data, res=None):
-        im = bpy.data.images.load(str(out / f"StalkerHound_{name}{'_2K' if full else ''}.png"), check_existing=False)
+        im = bpy.data.images.load(str(out / f"{NAME}_{name}{'_2K' if full else ''}.png"), check_existing=False)
         im.colorspace_settings.name = "Non-Color" if data else "sRGB"
         if res:
             im.scale(res, res)
@@ -65,17 +65,17 @@ light = material(False)
 for o in objs:
     o.data.materials.append(light)
 bpy.ops.object.select_all(action="SELECT")
-bpy.ops.export_scene.gltf(filepath=str(out / "StalkerHound_low.glb"), export_format="GLB", use_selection=True, export_apply=True, export_yup=True,
+bpy.ops.export_scene.gltf(filepath=str(out / f"{NAME}_low.glb"), export_format="GLB", use_selection=True, export_apply=True, export_yup=True,
                           export_texcoords=True, export_normals=True, export_materials="EXPORT")
 full = material(True)
 for o in objs:
     o.data.materials[0] = full
 bpy.data.materials.remove(light)
-full.name = "StalkerHound_PBR"
-bpy.ops.wm.save_as_mainfile(filepath=str(out / "StalkerHound_low.blend"), compress=True)
+full.name = f"{NAME}_PBR"
+bpy.ops.wm.save_as_mainfile(filepath=str(out / f"{NAME}_low.blend"), compress=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=str(out / "StalkerHound_low.glb"))
+bpy.ops.import_scene.gltf(filepath=str(out / f"{NAME}_low.glb"))
 ms = [o for o in bpy.data.objects if o.type == "MESH"]
 tri = 0
 for o in ms:
@@ -83,6 +83,6 @@ for o in ms:
 co = np.array([o.matrix_world @ v.co for o in ms for v in o.data.vertices])
 print("S glb parts", len(ms), "tris", tri, "materials", {len(o.data.materials) for o in ms}, "bounds", co.min(0).round(3), co.max(0).round(3))
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=str(HERE.parent / "StalkerHound.glb"))
+bpy.ops.import_scene.gltf(filepath=str(HERE.parent / f"{NAME}.glb"))
 old = [o for o in bpy.data.objects if o.type == "MESH"]
 print("S same part names", sorted(o.name for o in old) == sorted(parts), "old bounds", *(f(np.array([o.matrix_world @ v.co for o in old for v in o.data.vertices]), 0).round(3) for f in (np.min, np.max)))

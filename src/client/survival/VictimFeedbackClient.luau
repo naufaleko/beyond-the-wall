@@ -12,6 +12,8 @@ local SurvivalTypes = require(Shared:WaitForChild("survival"):WaitForChild("Surv
 local SwordAudioClient = require(script.Parent:WaitForChild("SwordAudioClient"))
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
+local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
+local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
 
 type CharacterRemoteBundle = CharacterRemotes.RemoteBundle
 
@@ -71,11 +73,25 @@ local function buildVignetteGui(): (ScreenGui, { Frame }, Frame)
 	deathBanner.AnchorPoint = Vector2.new(0.5, 0)
 	deathBanner.Position = UDim2.new(0.5, 0, 0.16, 0)
 	deathBanner.Size = UDim2.fromOffset(312, 72)
-	deathBanner.BackgroundColor3 = Color3.fromRGB(8, 11, 16)
+	deathBanner.BackgroundColor3 = Color3.fromRGB(11, 12, 14)
 	deathBanner.BackgroundTransparency = 0.06
 	deathBanner.BorderSizePixel = 0
 	deathBanner.Visible = false
 	deathBanner.Parent = gui
+	if UiPlatform.IsMobileLayout() then
+		-- The vignette runs under the notch, the text must not
+		local bannerGui = Instance.new("ScreenGui")
+		bannerGui.Name = "DeathStatusGui"
+		bannerGui.ResetOnSpawn = false
+		bannerGui.IgnoreGuiInset = true
+		bannerGui.DisplayOrder = 30
+		bannerGui.Parent = localPlayer:WaitForChild("PlayerGui")
+		deathBanner.Parent = bannerGui
+		gui.Destroying:Once(function()
+			bannerGui:Destroy()
+		end)
+		MobileHudLayout.PlaceBanner(deathBanner, MobileHudLayout.BannerRow2, 312)
+	end
 	ShdUiTheme.AddStroke(deathBanner, ShdUiTheme.Colors.CriticalRed, 1.5, 0.12)
 	ShdUiTheme.AddCornerBrackets(deathBanner, ShdUiTheme.Colors.CriticalRed, 7)
 	ShdUiTheme.AddLeftAccent(deathBanner, ShdUiTheme.Colors.CriticalRed, 4)
@@ -85,10 +101,10 @@ local function buildVignetteGui(): (ScreenGui, { Frame }, Frame)
 	title.Position = UDim2.fromOffset(12, 10)
 	title.Size = UDim2.new(1, -24, 0, 28)
 	title.BackgroundTransparency = 1
-	title.Font = ShdUiTheme.Fonts.Heavy
+	title.FontFace = ShdUiTheme.Fonts.Heavy
 	title.TextSize = 22
 	title.TextColor3 = ShdUiTheme.Colors.CriticalRed
-	title.Text = "YOU DIED"
+	title.Text = "You died"
 	ShdUiTheme.StyleWorldText(title)
 	title.Parent = deathBanner
 
@@ -97,10 +113,10 @@ local function buildVignetteGui(): (ScreenGui, { Frame }, Frame)
 	sub.Position = UDim2.fromOffset(12, 40)
 	sub.Size = UDim2.new(1, -24, 0, 20)
 	sub.BackgroundTransparency = 1
-	sub.Font = ShdUiTheme.Fonts.Bold
-	sub.TextSize = 14
+	sub.FontFace = ShdUiTheme.Fonts.Bold
+	sub.TextSize = if UiPlatform.IsMobileLayout() then 14 else 16
 	sub.TextColor3 = ShdUiTheme.Colors.TextPrimary
-	sub.Text = "Respawning at Safe Shelter..."
+	sub.Text = "Taking you back to the shelter"
 	ShdUiTheme.StyleWorldText(sub)
 	sub.Parent = deathBanner
 

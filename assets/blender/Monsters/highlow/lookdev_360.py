@@ -9,8 +9,11 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent)); sys.dont_write_bytecode = True
+from species import NAME, cfg  # noqa: E402
+
 out, frames, first, last = sys.argv[sys.argv.index("--") + 1:][:4]
-bpy.ops.wm.open_mainfile(filepath=f"{out}/StalkerHound_low.blend")
+bpy.ops.wm.open_mainfile(filepath=f"{out}/{NAME}_low.blend")
 sc = bpy.context.scene
 obs = [o for o in sc.objects if o.type == "MESH"]
 table = bpy.data.objects.new("table", None); rig = bpy.data.objects.new("lights", None)

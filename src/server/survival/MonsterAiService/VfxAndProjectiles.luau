@@ -412,25 +412,12 @@ local function applyPlayerTrauma(
 	end
 end
 
-local function spawnGroundSlamVfx(pos: Vector3, radius: number, customColor: Color3?)
-	local ring = Instance.new("Part")
-	ring.Name = "MonsterSlamShockwave"
-	ring.Shape = Enum.PartType.Cylinder
-	ring.Size = Vector3.new(0.24, radius * 1.9, radius * 1.9)
-	ring.CFrame = CFrame.new(pos + Vector3.new(0, 0.16, 0)) * CFrame.Angles(0, 0, math.rad(90))
-	ring.Color = customColor or Color3.fromRGB(245, 158, 11)
-	ring.Material = Enum.Material.Neon
-	ring.Transparency = 0.42
-	ring.Anchored = true
-	ring.CanCollide = false
-	ring.CanTouch = false
-	ring.CanQuery = false
-	ring.Parent = wh.getMonsterFolder()
-	TweenService:Create(ring, TweenInfo.new(0.28, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
-		Size = Vector3.new(0.08, radius * 2.45, radius * 2.45),
-		Transparency = 1.0,
-	}):Play()
-	Debris:AddItem(ring, 0.32)
+-- Clients draw the slam themselves, see MonsterSlamFxClient. breaksFloor = false sends only the shock wave.
+local function spawnGroundSlamVfx(pos: Vector3, radius: number, customColor: Color3?, breaksFloor: boolean?)
+	local bundle = state.RemotesRef
+	if bundle then
+		bundle.MonsterEvent:FireAllClients("SlamFx", nil, pos, radius, customColor or Color3.fromRGB(245, 158, 11), breaksFloor ~= false)
+	end
 end
 
 -- 3 Parallel Razor Talon Slash Streaks for Wendigo's 7-Stud Alternating Scythe-Rake Combo
@@ -555,7 +542,7 @@ local function spawnExhaustBlackoutCloud(rig: BuiltMonsterRig, groundCenter: Vec
 
 	soot:Emit(38)
 	spores:Emit(22)
-	spawnGroundSlamVfx(groundCenter, 10.5, Color3.fromRGB(255, 82, 32))
+	spawnGroundSlamVfx(groundCenter, 10.5, Color3.fromRGB(255, 82, 32), false)
 
 	task.delay(4.4, function()
 		if hub.Parent then
@@ -568,7 +555,7 @@ end
 
 -- 180-Degree Bio-Electric Wire-Spline Tail Lash Arc VFX
 local function spawnWireLashShockVfx(centerPos: Vector3, radius: number)
-	spawnGroundSlamVfx(centerPos - Vector3.new(0, 1.2, 0), radius, Color3.fromRGB(92, 255, 64))
+	spawnGroundSlamVfx(centerPos - Vector3.new(0, 1.2, 0), radius, Color3.fromRGB(92, 255, 64), false)
 end
 
 local function computeProjectileCFrame(pos: Vector3, vel: Vector3): CFrame

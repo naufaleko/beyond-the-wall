@@ -1,384 +1,436 @@
 --!strict
 
+local NavWorld = require(script.Parent.NavWorld)
+
+type Agent = NavWorld.Agent
+
 local AStarPathfinder = {}
 
-export type FindPathOptions = {
-	StartPos: Vector3,
-	GoalPos: Vector3,
-	HipHeight: number,
-	AgentRadius: number,
-	MaxStepUp: number,
-	MaxDropOff: number,
-	MinWalkableNormalY: number,
-	AllowShelter: boolean,
-	CellSize: number?,
-	MaxExpansions: number?,
-	YieldEvery: number?,
-	SampleGroundHit: (worldXZ: Vector3, fallbackY: number, maxStartOffset: number?) -> (number, Vector3),
-	IsInsideOrNearShelter: (pos: Vector3) -> boolean,
-	IsBlockedHorizontal: (fromPos: Vector3, dirXZ: Vector3, dist: number, groundY: number) -> boolean,
+-- Reached: ends on the goal. Near: the goal itself has no way in, this ends beside it.
+-- Partial: ran out of budget on the way there. Closed: no way exists, this is the closest spot.
+export type PathStatus = "Reached" | "Near" | "Partial" | "Closed"
+
+export type PathRequest = {
+	Agent: Agent,
+	From: Vector3,
+	To: Vector3,
+	MaxNodes: number,
+	-- Extra studs per cell, keyed by CellKey. Keeps packs apart and avoids spots that failed before.
+	CellCosts: { [number]: number }?,
+	-- Set after a search already ran out of budget once, so the monster waits instead of wandering off
+	StayClose: boolean?,
 }
 
-export type FindPathResult = {
-	Waypoints: { Vector3 },
-	ReachedGoal: boolean,
-	IsPartial: boolean,
-	ExpandedNodes: number,
+export type PathResult = {
+	Points: { Vector3 },
+	Status: PathStatus,
+	HasLeap: boolean,
+	Nodes: number,
 }
 
 local SQRT2 = math.sqrt(2)
-local CELL_PACK_OFFSET = 32768
-local CELL_PACK_STRIDE = 65536
-local DEFAULT_CELL_SIZE = 5.0
-local LARGE_DIST_CELL_SIZE = 7.0
-local LARGE_DIST_THRESHOLD = 110.0
-local DEFAULT_MAX_EXPANSIONS = 220
-local DEFAULT_YIELD_EVERY = 48
+local CELL = 4.0
+local PACK_OFFSET = 32768
+local PACK_STRIDE = 65536
+-- Floors closer together than this count as one, so a bridge and the road below stay separate cells
+local LEVEL_STUDS = 9.0
+local LEVEL_COUNT = 256
+local HEURISTIC_WEIGHT = 1.2
+local PLAN_MARGIN = 0.35
+-- Server time all running searches may use together in one frame
+local FRAME_BUDGET_SEC = 0.002
+local POCKET_NODES = 36
+local NEAR_NODES = 45
+local PULL_MAX_STUDS = 64.0
 
--- 8 directions: 4 cardinal first, then 4 diagonal (diagonal skips if adjacent cardinals are blocked)
-local NEIGHBOR_DX: { number } = table.freeze({ 1, -1, 0, 0, 1, 1, -1, -1 })
-local NEIGHBOR_DZ: { number } = table.freeze({ 0, 0, 1, -1, 1, -1, 1, -1 })
-local NEIGHBOR_COST: { number } = table.freeze({ 1.0, 1.0, 1.0, 1.0, SQRT2, SQRT2, SQRT2, SQRT2 })
+local DX: { number } = table.freeze({ 1, -1, 0, 0, 1, 1, -1, -1 })
+local DZ: { number } = table.freeze({ 0, 0, 1, -1, 1, -1, 1, -1 })
+
+AStarPathfinder.CELL_SIZE = CELL
+AStarPathfinder.PLAN_MARGIN = PLAN_MARGIN
 
 local function packCell(gx: number, gz: number): number
-	return (gx + CELL_PACK_OFFSET) * CELL_PACK_STRIDE + (gz + CELL_PACK_OFFSET)
+	return (gx + PACK_OFFSET) * PACK_STRIDE + (gz + PACK_OFFSET)
 end
 
-local function worldToCell(x: number, z: number, cellSize: number): (number, number)
-	return math.floor(x / cellSize + 0.5), math.floor(z / cellSize + 0.5)
+local function packNode(cellKey: number, y: number): number
+	local level = math.clamp(math.floor(y / LEVEL_STUDS) + LEVEL_COUNT / 2, 0, LEVEL_COUNT - 1)
+	return cellKey * LEVEL_COUNT + level
 end
 
-local function cellToWorldXZ(gx: number, gz: number, cellSize: number): (number, number)
-	return gx * cellSize, gz * cellSize
+function AStarPathfinder.CellKey(x: number, z: number): number
+	return packCell(math.floor(x / CELL + 0.5), math.floor(z / CELL + 0.5))
 end
 
-local function octileHeuristic(gx: number, gz: number, goalX: number, goalZ: number): number
-	local dx = math.abs(gx - goalX)
-	local dz = math.abs(gz - goalZ)
-	if dx > dz then
-		return dx + (SQRT2 - 1.0) * dz
-	end
-	return dz + (SQRT2 - 1.0) * dx
+local function octile(x1: number, z1: number, x2: number, z2: number): number
+	local dx, dz = math.abs(x1 - x2), math.abs(z1 - z2)
+	return if dx > dz then dx + (SQRT2 - 1.0) * dz else dz + (SQRT2 - 1.0) * dx
 end
 
-local function heapPush(keys: { number }, fs: { number }, key: number, fVal: number)
-	local idx = #keys + 1
-	keys[idx] = key
-	fs[idx] = fVal
-	while idx > 1 do
-		local parent = idx // 2
-		if fs[idx] < fs[parent] then
-			keys[idx], keys[parent] = keys[parent], keys[idx]
-			fs[idx], fs[parent] = fs[parent], fs[idx]
-			idx = parent
-		else
+local function heapPush(ids: { number }, fs: { number }, id: number, f: number)
+	local i = #ids + 1
+	while i > 1 do
+		local parent = i // 2
+		if fs[parent] <= f then
 			break
 		end
+		ids[i], fs[i] = ids[parent], fs[parent]
+		i = parent
 	end
+	ids[i], fs[i] = id, f
 end
 
-local function heapPop(keys: { number }, fs: { number }): (number, number)
-	local topKey = keys[1]
-	local topF = fs[1]
-	local last = #keys
-	if last <= 1 then
-		keys[1] = nil
-		fs[1] = nil
-		return topKey, topF
+local function heapPop(ids: { number }, fs: { number }): number
+	local top = ids[1]
+	local size = #ids
+	local id, f = ids[size], fs[size]
+	ids[size], fs[size] = nil, nil
+	size -= 1
+	if size == 0 then
+		return top
 	end
-	keys[1] = keys[last]
-	fs[1] = fs[last]
-	keys[last] = nil
-	fs[last] = nil
-
-	local size = last - 1
-	local idx = 1
+	local i = 1
 	while true do
-		local left = idx * 2
-		if left > size then
+		local child = i * 2
+		if child > size then
 			break
 		end
-		local right = left + 1
-		local smallest = left
-		if right <= size and fs[right] < fs[left] then
-			smallest = right
+		if child < size and fs[child + 1] < fs[child] then
+			child += 1
 		end
-		if fs[smallest] < fs[idx] then
-			keys[idx], keys[smallest] = keys[smallest], keys[idx]
-			fs[idx], fs[smallest] = fs[smallest], fs[idx]
-			idx = smallest
-		else
+		if fs[child] >= f then
 			break
 		end
+		ids[i], fs[i] = ids[child], fs[child]
+		i = child
 	end
-	return topKey, topF
+	ids[i], fs[i] = id, f
+	return top
 end
 
-local function reconstructWaypoints(
-	endKey: number,
-	startKey: number,
-	parentKey: { [number]: number },
-	nodePos: { [number]: Vector3 },
-	goalPos: Vector3,
-	reachedGoal: boolean
-): { Vector3 }
-	local reversed: { Vector3 } = {}
-	local cur: number? = endKey
-	local guard = 0
-	while cur and guard < 1024 do
-		guard += 1
-		if cur == startKey then
-			break
-		end
-		local pos = nodePos[cur]
-		if pos then
-			table.insert(reversed, pos)
-		end
-		cur = parentKey[cur]
-	end
+local runningSearches = 0
 
-	local out: { Vector3 } = {}
-	for i = #reversed, 1, -1 do
-		table.insert(out, reversed[i])
-	end
-	if reachedGoal then
-		if #out == 0 then
-			table.insert(out, goalPos)
-		else
-			out[#out] = Vector3.new(goalPos.X, out[#out].Y, goalPos.Z)
+-- Each search gives the frame back after its share of the budget
+local function makeBreather(): () -> ()
+	local sliceStart = os.clock()
+	return function()
+		if os.clock() - sliceStart >= FRAME_BUDGET_SEC / math.max(1, runningSearches) then
+			task.wait()
+			sliceStart = os.clock()
 		end
+	end
+end
+
+-- Walks backward from the goal. A goal nothing can walk into (car roof, closed room) runs out
+-- of cells at once, and then there is no point in searching the whole city for a way in.
+local function goalPocketRadius(agent: Agent, goal: Vector3, start: Vector3, radius: number, breathe: () -> ()): number?
+	local startKey = AStarPathfinder.CellKey(start.X, start.Z)
+	local queue: { Vector3 } = { goal }
+	local seen: { [number]: boolean } = { [AStarPathfinder.CellKey(goal.X, goal.Z)] = true }
+	local head = 1
+	local reach = 0.0
+	while head <= #queue do
+		if head > POCKET_NODES then
+			return nil
+		end
+		breathe()
+		local cur = queue[head]
+		head += 1
+		local gx, gz = math.floor(cur.X / CELL + 0.5), math.floor(cur.Z / CELL + 0.5)
+		for i = 1, 4 do
+			local nx, nz = gx + DX[i], gz + DZ[i]
+			local key = packCell(nx, nz)
+			if seen[key] then
+				continue
+			end
+			local wx, wz = nx * CELL, nz * CELL
+			local ny = NavWorld.GroundAt(wx, wz, cur.Y, agent.StepUp + 1.2, NavWorld.MAX_DROP_STUDS)
+			if not ny then
+				continue
+			end
+			local pos = Vector3.new(wx, ny, wz)
+			if NavWorld.IsForbidden(agent, pos) then
+				continue
+			end
+			if NavWorld.EdgeFloor(agent, pos, cur.X, cur.Z, radius, NavWorld.LEAP_DROP_STUDS, cur.Y) then
+				if key == startKey then
+					return nil
+				end
+				seen[key] = true
+				table.insert(queue, pos)
+				reach = math.max(reach, Vector3.new(wx - goal.X, 0, wz - goal.Z).Magnitude)
+			end
+		end
+	end
+	return reach
+end
+
+-- Keeps only the corners. Raw cells zigzag, and every extra point makes a heavy monster brake.
+local function pullTight(agent: Agent, start: Vector3, raw: { Vector3 }, leaps: { [number]: boolean }, radius: number, breathe: () -> ()): { Vector3 }
+	local out: { Vector3 } = {}
+	local anchor = start
+	local i = 1
+	while i <= #raw do
+		if leaps[i] then
+			table.insert(out, raw[i])
+			anchor = raw[i]
+			i += 1
+			continue
+		end
+		local best = i
+		local jump = 1
+		while jump >= 1 do
+			breathe()
+			local probe = best + jump
+			local open = probe <= #raw
+			if open then
+				for k = best + 1, probe do
+					if leaps[k] then
+						open = false
+						break
+					end
+				end
+			end
+			if open then
+				local flat = Vector3.new(raw[probe].X - anchor.X, 0, raw[probe].Z - anchor.Z)
+				open = flat.Magnitude <= PULL_MAX_STUDS
+					and NavWorld.LineReaches(agent, anchor, raw[probe], radius + 0.25)
+			end
+			if open then
+				best = probe
+				jump *= 2
+			else
+				jump = jump // 2
+			end
+		end
+		table.insert(out, raw[best])
+		anchor = raw[best]
+		i = best + 1
 	end
 	return out
 end
 
-function AStarPathfinder.FindPath(opts: FindPathOptions): FindPathResult
-	local startPos = opts.StartPos
-	local goalPos = opts.GoalPos
-	local flatDelta = Vector3.new(goalPos.X - startPos.X, 0, goalPos.Z - startPos.Z)
-	local flatDist = flatDelta.Magnitude
+local function search(request: PathRequest): PathResult
+	local agent = request.Agent
+	local start, goal = request.From, request.To
+	local costs = request.CellCosts
+	local radius = agent.Radius + PLAN_MARGIN
+	local breathe = makeBreather()
 
-	local cellSize = opts.CellSize or (if flatDist > LARGE_DIST_THRESHOLD then LARGE_DIST_CELL_SIZE else DEFAULT_CELL_SIZE)
-	local maxExpansions = opts.MaxExpansions or DEFAULT_MAX_EXPANSIONS
-	local yieldEvery = opts.YieldEvery or DEFAULT_YIELD_EVERY
+	local pocket = goalPocketRadius(agent, goal, start, radius, breathe)
+	-- Standing beside an unreachable target is as good as it gets
+	local acceptRadius = if pocket then pocket + agent.Radius + 6.0 else 0.0
 
-	local startGX, startGZ = worldToCell(startPos.X, startPos.Z, cellSize)
-	local goalGX, goalGZ = worldToCell(goalPos.X, goalPos.Z, cellSize)
-	local startKey = packCell(startGX, startGZ)
-	local goalKey = packCell(goalGX, goalGZ)
-	local startGroundY = startPos.Y - opts.HipHeight
+	local px: { number }, py: { number }, pz: { number } = {}, {}, {}
+	local cellX: { number }, cellZ: { number } = {}, {}
+	local g: { number }, parent: { number } = {}, {}
+	local leap: { boolean }, closed: { boolean } = {}, {}
+	local idByKey: { [number]: number } = {}
+	local floorByCell: { [number]: number } = {}
+	local wetByCell: { [number]: number } = {}
+	local heapIds: { number }, heapFs: { number } = {}, {}
 
-	if startKey == goalKey or flatDist < cellSize * 0.65 then
-		return {
-			Waypoints = { Vector3.new(goalPos.X, startGroundY, goalPos.Z) },
-			ReachedGoal = true,
-			IsPartial = false,
-			ExpandedNodes = 0,
-		}
-	end
+	local startGX, startGZ = math.floor(start.X / CELL + 0.5), math.floor(start.Z / CELL + 0.5)
+	px[1], py[1], pz[1] = start.X, start.Y, start.Z
+	cellX[1], cellZ[1] = startGX, startGZ
+	g[1], parent[1], leap[1], closed[1] = 0.0, 0, false, false
+	idByKey[packNode(packCell(startGX, startGZ), start.Y)] = 1
+	local count = 1
 
-	-- Fast direct raycast check avoids expanding any A* nodes when the line is unobstructed.
-	if flatDist <= 28.0 then
-		local dirUnit = flatDelta.Unit
-		if not opts.IsBlockedHorizontal(startPos, dirUnit, flatDist, startGroundY) then
-			local midPos = startPos + flatDelta * 0.5
-			if opts.AllowShelter or not opts.IsInsideOrNearShelter(midPos) then
-				local midY, midNorm = opts.SampleGroundHit(midPos, startGroundY, opts.MaxStepUp + 2.5)
-				if
-					(midY - startGroundY) <= opts.MaxStepUp
-					and (startGroundY - midY) <= opts.MaxDropOff
-					and (midY <= startGroundY + 0.30 or midNorm.Y >= opts.MinWalkableNormalY)
-				then
-					local goalY = opts.SampleGroundHit(goalPos, midY, opts.MaxStepUp + 2.5)
-					return {
-						Waypoints = { Vector3.new(goalPos.X, goalY, goalPos.Z) },
-						ReachedGoal = true,
-						IsPartial = false,
-						ExpandedNodes = 0,
-					}
-				end
-			end
-		end
-	end
-
-	local gScore: { [number]: number } = { [startKey] = 0.0 }
-	local fScore: { [number]: number } = {}
-	local parentKey: { [number]: number } = {}
-	local closed: { [number]: boolean } = {}
-	local nodePos: { [number]: Vector3 } = { [startKey] = Vector3.new(startPos.X, startGroundY, startPos.Z) }
-	local nodeGX: { [number]: number } = { [startKey] = startGX }
-	local nodeGZ: { [number]: number } = { [startKey] = startGZ }
-	local groundCache: { [number]: number? } = { [startKey] = startGroundY }
-	local shelterBlockedCache: { [number]: boolean } = {}
-
-	local heapKeys: { number } = {}
-	local heapFs: { number } = {}
-
-	local startH = octileHeuristic(startGX, startGZ, goalGX, goalGZ)
-	fScore[startKey] = startH
-	heapPush(heapKeys, heapFs, startKey, startH)
-
-	local bestKey = startKey
-	local bestH = startH
+	local bestId, bestH = 1, octile(start.X, start.Z, goal.X, goal.Z)
+	heapPush(heapIds, heapFs, 1, bestH)
 	local expanded = 0
+	local goalId: number? = nil
+	local status: PathStatus = "Closed"
+	local endsOnGoal = false
+	local nearDist, nearDeadline = math.huge, math.huge
 
-	local function isEdgeStepWalkable(
-		fromGX: number,
-		fromGZ: number,
-		fromGroundY: number,
-		fromPos: Vector3,
-		toGX: number,
-		toGZ: number,
-		toKey: number,
-		dx: number,
-		dz: number
-	): (boolean, number, Vector3)
-		local wx, wz = cellToWorldXZ(toGX, toGZ, cellSize)
-		local candXZ = Vector3.new(wx, fromGroundY, wz)
+	local dryLimit, swimLimit = agent.Hip * 0.45, agent.Hip * 1.4
+	local cardinalOpen = { false, false, false, false }
 
-		local blockedShelter = shelterBlockedCache[toKey]
-		if blockedShelter == nil then
-			blockedShelter = (not opts.AllowShelter) and opts.IsInsideOrNearShelter(candXZ)
-			shelterBlockedCache[toKey] = blockedShelter
-		end
-		if blockedShelter then
-			return false, fromGroundY, candXZ
-		end
-
-		local segVec = Vector3.new(wx - fromPos.X, 0, wz - fromPos.Z)
-		local segDist = segVec.Magnitude
-		if segDist > 0.05 then
-			local segDir = segVec / segDist
-			local probeDist = segDist + math.min(opts.AgentRadius * 0.35, 1.2)
-			if opts.IsBlockedHorizontal(fromPos, segDir, probeDist, fromGroundY) then
-				return false, fromGroundY, candXZ
-			end
-		end
-
-		local cachedY = groundCache[toKey]
-		if cachedY == nil then
-			local gy, gNorm = opts.SampleGroundHit(candXZ, fromGroundY, opts.MaxStepUp + 2.5)
-			if (gy - fromGroundY) > opts.MaxStepUp then
-				return false, gy, candXZ
-			end
-			if (fromGroundY - gy) > opts.MaxDropOff then
-				return false, gy, candXZ
-			end
-			if gy > (fromGroundY + 0.30) and gNorm.Y < opts.MinWalkableNormalY then
-				return false, gy, candXZ
-			end
-			groundCache[toKey] = gy
-			cachedY = gy
-		else
-			if (cachedY - fromGroundY) > opts.MaxStepUp or (fromGroundY - cachedY) > opts.MaxDropOff then
-				return false, cachedY, candXZ
-			end
-		end
-
-		local nextY = cachedY :: number
-		return true, nextY, Vector3.new(wx, nextY, wz)
-	end
-
-	while #heapKeys > 0 and expanded < maxExpansions do
-		local curKey, poppedF = heapPop(heapKeys, heapFs)
-		local knownF = fScore[curKey]
-		if closed[curKey] or (knownF ~= nil and poppedF > knownF + 1e-4) then
+	while #heapIds > 0 do
+		local id = heapPop(heapIds, heapFs)
+		if closed[id] then
 			continue
 		end
-
-		if curKey == goalKey then
-			local waypoints = reconstructWaypoints(goalKey, startKey, parentKey, nodePos, goalPos, true)
-			return {
-				Waypoints = waypoints,
-				ReachedGoal = true,
-				IsPartial = false,
-				ExpandedNodes = expanded,
-			}
-		end
-
-		closed[curKey] = true
-		expanded += 1
-
-		-- Yield periodically so large A* searches stay smooth on server Heartbeat.
-		if yieldEvery > 0 and (expanded % yieldEvery) == 0 then
-			task.wait()
-		end
-
-		local curGX = nodeGX[curKey]
-		local curGZ = nodeGZ[curKey]
-		local curGroundY = groundCache[curKey] or startGroundY
-		local curPos = Vector3.new(nodePos[curKey].X, curGroundY + opts.HipHeight, nodePos[curKey].Z)
-		local curG = gScore[curKey]
-
-		local curH = octileHeuristic(curGX, curGZ, goalGX, goalGZ)
-		if curH < bestH then
-			bestH = curH
-			bestKey = curKey
-		end
-
-		local cardinalOpen = { false, false, false, false }
-		for dirIdx = 1, 8 do
-			local dx = NEIGHBOR_DX[dirIdx]
-			local dz = NEIGHBOR_DZ[dirIdx]
-			local nGX = curGX + dx
-			local nGZ = curGZ + dz
-			local nKey = packCell(nGX, nGZ)
-			if closed[nKey] then
-				if dirIdx <= 4 then
-					cardinalOpen[dirIdx] = true
-				end
-				continue
+		if expanded >= request.MaxNodes and not goalId then
+			-- Head for the open end of the search. The spot closest to the goal is often a dead end.
+			if not request.StayClose then
+				goalId, status = id, "Partial"
 			end
+			break
+		end
+		closed[id] = true
+		expanded += 1
+		breathe()
 
-			-- Prevent cutting corners diagonally through solid props or walls.
-			if dirIdx > 4 then
-				local xIdx = if dx > 0 then 1 else 2
-				local zIdx = if dz > 0 then 3 else 4
-				if not (cardinalOpen[xIdx] and cardinalOpen[zIdx]) then
+		local cur = Vector3.new(px[id], py[id], pz[id])
+		local toGoal = Vector3.new(goal.X - cur.X, 0, goal.Z - cur.Z).Magnitude
+		if pocket then
+			if toGoal <= acceptRadius then
+				-- In reach already, look around a little longer for the spot right beside the target
+				if nearDist == math.huge then
+					nearDeadline = expanded + NEAR_NODES
+				end
+				if toGoal < nearDist then
+					nearDist, goalId, status = toGoal, id, "Near"
+				end
+			end
+			if expanded >= nearDeadline then
+				break
+			end
+		elseif toGoal <= CELL * 2.2 and math.abs(cur.Y - goal.Y) <= 5.0 then
+			if NavWorld.LineReaches(agent, cur, goal, radius) then
+				goalId, status, endsOnGoal = id, "Reached", true
+				break
+			elseif toGoal <= CELL * 0.75 then
+				goalId, status = id, "Near"
+				break
+			end
+		end
+
+		local h = octile(cur.X, cur.Z, goal.X, goal.Z) + math.abs(cur.Y - goal.Y) * 0.5
+		if h < bestH then
+			bestH, bestId = h, id
+		end
+
+		local gx, gz = cellX[id], cellZ[id]
+		local walls = 0
+		local roomy = NavWorld.IsRoomy(agent, cur, CELL + radius * 1.5)
+		local pending: { { Gx: number, Gz: number, Y: number, Dist: number } } = {}
+		for i = 1, 8 do
+			local nGX, nGZ = gx + DX[i], gz + DZ[i]
+			if i > 4 then
+				-- No squeezing between two blocked sides
+				if not (cardinalOpen[if DX[i] > 0 then 1 else 2] and cardinalOpen[if DZ[i] > 0 then 3 else 4]) then
+					continue
+				end
+			else
+				cardinalOpen[i] = false
+			end
+			local cellKey = packCell(nGX, nGZ)
+			local known = floorByCell[cellKey]
+			if known and math.abs(known - cur.Y) <= LEVEL_STUDS * 0.5 then
+				local knownId = idByKey[packNode(cellKey, known)]
+				if knownId and closed[knownId] then
+					if i <= 4 then
+						cardinalOpen[i] = true
+					end
 					continue
 				end
 			end
 
-			local walkable, nextY, nextWorldPos = isEdgeStepWalkable(curGX, curGZ, curGroundY, curPos, nGX, nGZ, nKey, dx, dz)
-			if not walkable then
+			local wx, wz = nGX * CELL, nGZ * CELL
+			local floorY = NavWorld.EdgeFloor(agent, cur, wx, wz, radius, NavWorld.MAX_DROP_STUDS, known, roomy)
+			if not floorY and i <= 4 then
+				-- A ledge too high for a normal step can still be jumped down from
+				floorY = NavWorld.EdgeFloor(agent, cur, wx, wz, radius, NavWorld.LEAP_DROP_STUDS, nil)
+				if floorY and cur.Y - floorY <= NavWorld.MAX_DROP_STUDS then
+					floorY = nil
+				end
+			end
+			if not floorY then
+				if i <= 4 then
+					walls += 1
+				end
 				continue
 			end
-			if dirIdx <= 4 then
-				cardinalOpen[dirIdx] = true
+			local pos = Vector3.new(wx, floorY, wz)
+			if NavWorld.IsForbidden(agent, pos) then
+				continue
+			end
+			if agent.AvoidWater then
+				local depth = wetByCell[cellKey]
+				if not depth then
+					depth = NavWorld.WaterDepth(wx, floorY, wz)
+					wetByCell[cellKey] = depth
+				end
+				if depth > swimLimit then
+					continue
+				end
+			end
+			if i <= 4 then
+				cardinalOpen[i] = cur.Y - floorY <= NavWorld.MAX_DROP_STUDS
+			end
+			floorByCell[cellKey] = floorY
+			table.insert(pending, { Gx = nGX, Gz = nGZ, Y = floorY, Dist = Vector3.new(wx - cur.X, 0, wz - cur.Z).Magnitude })
+		end
+
+		for _, edge in pending do
+			local cellKey = packCell(edge.Gx, edge.Gz)
+			local nodeKey = packNode(cellKey, edge.Y)
+			local drop = cur.Y - edge.Y
+			local isLeap = drop > NavWorld.MAX_DROP_STUDS
+			local cost = edge.Dist + math.abs(drop) * 0.35 + walls * 0.7
+			if isLeap then
+				cost += 10.0 + drop
+			end
+			local depth = wetByCell[cellKey]
+			if depth and depth > dryLimit then
+				cost += 8.0
+			end
+			if costs then
+				cost += costs[cellKey] or 0.0
 			end
 
-			local slopePenalty = math.abs(nextY - curGroundY) * 0.12
-			local tentativeG = curG + NEIGHBOR_COST[dirIdx] + slopePenalty
-			local prevG = gScore[nKey]
-			if prevG == nil or tentativeG < prevG then
-				gScore[nKey] = tentativeG
-				parentKey[nKey] = curKey
-				nodePos[nKey] = nextWorldPos
-				nodeGX[nKey] = nGX
-				nodeGZ[nKey] = nGZ
-				local hVal = octileHeuristic(nGX, nGZ, goalGX, goalGZ)
-				local newF = tentativeG + hVal
-				fScore[nKey] = newF
-				heapPush(heapKeys, heapFs, nKey, newF)
+			local newG = g[id] + cost
+			local nodeId = idByKey[nodeKey]
+			if nodeId then
+				if closed[nodeId] or newG >= g[nodeId] then
+					continue
+				end
+			else
+				count += 1
+				nodeId = count
+				idByKey[nodeKey] = nodeId
+				closed[nodeId] = false
+				cellX[nodeId], cellZ[nodeId] = edge.Gx, edge.Gz
 			end
+			px[nodeId], py[nodeId], pz[nodeId] = edge.Gx * CELL, edge.Y, edge.Gz * CELL
+			g[nodeId], parent[nodeId], leap[nodeId] = newG, id, isLeap
+			heapPush(heapIds, heapFs, nodeId, newG + octile(px[nodeId], pz[nodeId], goal.X, goal.Z) * HEURISTIC_WEIGHT)
 		end
 	end
 
-	if bestKey ~= startKey then
-		local waypoints = reconstructWaypoints(bestKey, startKey, parentKey, nodePos, goalPos, false)
-		return {
-			Waypoints = waypoints,
-			ReachedGoal = false,
-			IsPartial = #waypoints > 0,
-			ExpandedNodes = expanded,
-		}
+	local endId = goalId or bestId
+	local raw: { Vector3 } = {}
+	local rawLeaps: { [number]: boolean } = {}
+	local chain: { number } = {}
+	local cursor = endId
+	while cursor > 1 do
+		table.insert(chain, cursor)
+		cursor = parent[cursor]
+	end
+	local hasLeap = false
+	for i = #chain, 1, -1 do
+		local id = chain[i]
+		table.insert(raw, Vector3.new(px[id], py[id], pz[id]))
+		if leap[id] then
+			hasLeap = true
+			-- Both the ledge and the landing have to stay in the route
+			rawLeaps[#raw] = true
+		end
+	end
+	if endsOnGoal then
+		table.insert(raw, goal)
 	end
 
 	return {
-		Waypoints = {},
-		ReachedGoal = false,
-		IsPartial = false,
-		ExpandedNodes = expanded,
+		Points = pullTight(agent, start, raw, rawLeaps, radius, breathe),
+		Status = status,
+		HasLeap = hasLeap,
+		Nodes = expanded,
 	}
+end
+
+function AStarPathfinder.FindPath(request: PathRequest): PathResult
+	runningSearches += 1
+	local ok, result = pcall(search, request)
+	runningSearches -= 1
+	if not ok then
+		error(result, 0)
+	end
+	return result
 end
 
 return AStarPathfinder

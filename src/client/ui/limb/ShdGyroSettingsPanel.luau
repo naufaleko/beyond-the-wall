@@ -11,6 +11,7 @@ local DuelConfig = require(SurvivalShared:WaitForChild("DuelConfig"))
 local ClientRoot = script.Parent.Parent.Parent
 local SurvivalClient = ClientRoot:WaitForChild("survival")
 local DuelGyroController = require(SurvivalClient:WaitForChild("DuelGyroController"))
+local ShdIcons = require(ClientRoot:WaitForChild("ui"):WaitForChild("ShdIcons"))
 local ShdUiTheme = require(ClientRoot:WaitForChild("ui"):WaitForChild("ShdUiTheme"))
 
 type GuardDirection = DuelConfig.GuardDirection
@@ -38,11 +39,11 @@ function ShdGyroSettingsPanel.Mount(parentScroll: ScrollingFrame, startLayoutOrd
 	hdr.Name = "GyroSettingsHeader"
 	hdr.Size = UDim2.new(1, -4, 0, 22)
 	hdr.BackgroundTransparency = 1
-	hdr.Font = ShdUiTheme.Fonts.Heavy
+	hdr.FontFace = ShdUiTheme.Fonts.Heavy
 	hdr.TextSize = 14
 	hdr.TextXAlignment = Enum.TextXAlignment.Left
-	hdr.TextColor3 = ShdUiTheme.Colors.SignalOrange
-	hdr.Text = "DUEL GYRO CALIBRATION & TEST"
+	hdr.TextColor3 = ShdUiTheme.Colors.TextPrimary
+	hdr.Text = "TILT TO GUARD (PHONE)"
 	hdr.LayoutOrder = startLayoutOrder
 	hdr.Parent = parentScroll
 
@@ -61,24 +62,24 @@ function ShdGyroSettingsPanel.Mount(parentScroll: ScrollingFrame, startLayoutOrd
 	sensTitle.Position = UDim2.fromOffset(10, 7)
 	sensTitle.Size = UDim2.new(1, -172, 0, 20)
 	sensTitle.BackgroundTransparency = 1
-	sensTitle.Font = ShdUiTheme.Fonts.Heavy
+	sensTitle.FontFace = ShdUiTheme.Fonts.Heavy
 	sensTitle.TextSize = 14
 	sensTitle.TextXAlignment = Enum.TextXAlignment.Left
 	sensTitle.TextTruncate = Enum.TextTruncate.AtEnd
 	sensTitle.TextColor3 = ShdUiTheme.Colors.TextPrimary
-	sensTitle.Text = "GYRO GUARD SENSITIVITY"
+	sensTitle.Text = "Tilt sensitivity"
 	sensTitle.Parent = sensRow
 
 	local sensSub = Instance.new("TextLabel")
 	sensSub.Position = UDim2.fromOffset(10, 29)
 	sensSub.Size = UDim2.new(1, -172, 0, 18)
 	sensSub.BackgroundTransparency = 1
-	sensSub.Font = ShdUiTheme.Fonts.Body
-	sensSub.TextSize = 12
+	sensSub.FontFace = ShdUiTheme.Fonts.Body
+	sensSub.TextSize = 13
 	sensSub.TextXAlignment = Enum.TextXAlignment.Left
 	sensSub.TextTruncate = Enum.TextTruncate.AtEnd
 	sensSub.TextColor3 = ShdUiTheme.Colors.TextSecondary
-	sensSub.Text = "Higher = smaller wrist tilt or flick to switch guard"
+	sensSub.Text = "Higher means a smaller tilt switches your guard"
 	sensSub.Parent = sensRow
 
 	local minusBtn = Instance.new("TextButton")
@@ -88,10 +89,11 @@ function ShdGyroSettingsPanel.Mount(parentScroll: ScrollingFrame, startLayoutOrd
 	minusBtn.Size = UDim2.fromOffset(44, 44)
 	minusBtn.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 	minusBtn.BorderSizePixel = 0
-	minusBtn.Font = ShdUiTheme.Fonts.Heavy
+	minusBtn.FontFace = ShdUiTheme.Fonts.Heavy
 	minusBtn.TextSize = 18
 	minusBtn.TextColor3 = ShdUiTheme.Colors.TextPrimary
-	minusBtn.Text = "-"
+	minusBtn.Text = ""
+	ShdIcons.Create(minusBtn, "Minus", 18, ShdUiTheme.Colors.TextPrimary, 3)
 	minusBtn.Parent = sensRow
 	ShdUiTheme.AddStroke(minusBtn, ShdUiTheme.Colors.HairlineBright, 1, 0.35)
 
@@ -101,10 +103,10 @@ function ShdGyroSettingsPanel.Mount(parentScroll: ScrollingFrame, startLayoutOrd
 	sensValLbl.Position = UDim2.new(1, -56, 0.5, 0)
 	sensValLbl.Size = UDim2.fromOffset(52, 44)
 	sensValLbl.BackgroundTransparency = 1
-	sensValLbl.Font = ShdUiTheme.Fonts.Mono
+	sensValLbl.FontFace = ShdUiTheme.Fonts.Mono
 	sensValLbl.TextSize = 15
 	sensValLbl.TextXAlignment = Enum.TextXAlignment.Right
-	sensValLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
+	sensValLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	sensValLbl.Text = "100%"
 	sensValLbl.Parent = sensRow
 
@@ -113,12 +115,13 @@ function ShdGyroSettingsPanel.Mount(parentScroll: ScrollingFrame, startLayoutOrd
 	plusBtn.AnchorPoint = Vector2.new(1, 0.5)
 	plusBtn.Position = UDim2.new(1, -6, 0.5, 0)
 	plusBtn.Size = UDim2.fromOffset(44, 44)
-	plusBtn.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
+	plusBtn.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 	plusBtn.BorderSizePixel = 0
-	plusBtn.Font = ShdUiTheme.Fonts.Heavy
+	plusBtn.FontFace = ShdUiTheme.Fonts.Heavy
 	plusBtn.TextSize = 18
 	plusBtn.TextColor3 = ShdUiTheme.Colors.OrangeInk
-	plusBtn.Text = "+"
+	plusBtn.Text = ""
+	ShdIcons.Create(plusBtn, "Plus", 18, ShdUiTheme.Colors.TextPrimary, 3)
 	plusBtn.Parent = sensRow
 	ShdUiTheme.AddStroke(plusBtn, ShdUiTheme.Colors.OrangeGlow, 1, 0.15)
 
@@ -137,8 +140,8 @@ function ShdGyroSettingsPanel.Mount(parentScroll: ScrollingFrame, startLayoutOrd
 		btn.Size = UDim2.new(1 / 3, -4, 1, 0)
 		btn.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 		btn.BorderSizePixel = 0
-		btn.Font = ShdUiTheme.Fonts.Bold
-		btn.TextSize = 12
+		btn.FontFace = ShdUiTheme.Fonts.Bold
+		btn.TextSize = 13
 		btn.TextColor3 = ShdUiTheme.Colors.TextPrimary
 		btn.Text = label
 		btn.AutoButtonColor = false
@@ -161,7 +164,6 @@ function ShdGyroSettingsPanel.Mount(parentScroll: ScrollingFrame, startLayoutOrd
 	testCard.LayoutOrder = startLayoutOrder + 3
 	testCard.Parent = parentScroll
 	ShdUiTheme.AddStroke(testCard, ShdUiTheme.Colors.HairlineBright, 1, 0.38)
-	ShdUiTheme.AddCornerBrackets(testCard, ShdUiTheme.Colors.SignalOrange, 5)
 
 	-- Top status bar inside test card
 	local statusLbl = Instance.new("TextLabel")
@@ -169,8 +171,8 @@ function ShdGyroSettingsPanel.Mount(parentScroll: ScrollingFrame, startLayoutOrd
 	statusLbl.Position = UDim2.fromOffset(10, 8)
 	statusLbl.Size = UDim2.new(0.58, -10, 0, 18)
 	statusLbl.BackgroundTransparency = 1
-	statusLbl.Font = ShdUiTheme.Fonts.Heavy
-	statusLbl.TextSize = 12
+	statusLbl.FontFace = ShdUiTheme.Fonts.Heavy
+	statusLbl.TextSize = 13
 	statusLbl.TextXAlignment = Enum.TextXAlignment.Left
 	statusLbl.TextColor3 = ShdUiTheme.Colors.SafeEmerald
 	statusLbl.Text = "SENSOR: READY"
@@ -181,8 +183,8 @@ function ShdGyroSettingsPanel.Mount(parentScroll: ScrollingFrame, startLayoutOrd
 	telemetryLbl.Position = UDim2.new(0.58, 0, 0, 8)
 	telemetryLbl.Size = UDim2.new(0.42, -10, 0, 18)
 	telemetryLbl.BackgroundTransparency = 1
-	telemetryLbl.Font = ShdUiTheme.Fonts.Mono
-	telemetryLbl.TextSize = 12
+	telemetryLbl.FontFace = ShdUiTheme.Fonts.Mono
+	telemetryLbl.TextSize = 13
 	telemetryLbl.TextXAlignment = Enum.TextXAlignment.Right
 	telemetryLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 	telemetryLbl.Text = "X:+0.0  Y:+0.0"
@@ -214,8 +216,8 @@ function ShdGyroSettingsPanel.Mount(parentScroll: ScrollingFrame, startLayoutOrd
 		local lbl = Instance.new("TextLabel")
 		lbl.Size = UDim2.fromScale(1, 1)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = ShdUiTheme.Fonts.Heavy
-		lbl.TextSize = 13
+		lbl.FontFace = ShdUiTheme.Fonts.Heavy
+		lbl.TextSize = 14
 		lbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 		lbl.Text = text
 		lbl.Parent = z
@@ -282,8 +284,8 @@ function ShdGyroSettingsPanel.Mount(parentScroll: ScrollingFrame, startLayoutOrd
 	lastGuardLbl.Position = UDim2.new(0.5, 0, 1, -4)
 	lastGuardLbl.Size = UDim2.new(1, -16, 0, 16)
 	lastGuardLbl.BackgroundTransparency = 1
-	lastGuardLbl.Font = ShdUiTheme.Fonts.Mono
-	lastGuardLbl.TextSize = 11
+	lastGuardLbl.FontFace = ShdUiTheme.Fonts.Mono
+	lastGuardLbl.TextSize = 12
 	lastGuardLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 	lastGuardLbl.Text = "Tilt or flick device to test guard"
 	lastGuardLbl.Parent = arena
@@ -295,7 +297,7 @@ function ShdGyroSettingsPanel.Mount(parentScroll: ScrollingFrame, startLayoutOrd
 	calibrateBtn.Size = UDim2.new(0.68, -14, 0, 44)
 	calibrateBtn.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
 	calibrateBtn.BorderSizePixel = 0
-	calibrateBtn.Font = ShdUiTheme.Fonts.Heavy
+	calibrateBtn.FontFace = ShdUiTheme.Fonts.Heavy
 	calibrateBtn.TextSize = 14
 	calibrateBtn.TextColor3 = ShdUiTheme.Colors.OrangeInk
 	calibrateBtn.Text = "CALIBRATE NEUTRAL"
@@ -308,8 +310,8 @@ function ShdGyroSettingsPanel.Mount(parentScroll: ScrollingFrame, startLayoutOrd
 	resetBtn.Size = UDim2.new(0.32, -12, 0, 44)
 	resetBtn.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 	resetBtn.BorderSizePixel = 0
-	resetBtn.Font = ShdUiTheme.Fonts.Bold
-	resetBtn.TextSize = 13
+	resetBtn.FontFace = ShdUiTheme.Fonts.Bold
+	resetBtn.TextSize = 14
 	resetBtn.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	resetBtn.Text = "RESET"
 	resetBtn.Parent = testCard
@@ -348,8 +350,8 @@ function ShdGyroSettingsPanel.Mount(parentScroll: ScrollingFrame, startLayoutOrd
 			statusLbl.Text = if cfg.Calibrated then "SENSOR: READY (CALIBRATED)" else "SENSOR: READY"
 			statusLbl.TextColor3 = ShdUiTheme.Colors.SafeEmerald
 		else
-			statusLbl.Text = "NO GYRO DETECTED (MOBILE ONLY)"
-			statusLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
+			statusLbl.Text = "Only works on a phone or tablet"
+			statusLbl.TextColor3 = ShdUiTheme.Colors.TextMuted
 		end
 	end
 

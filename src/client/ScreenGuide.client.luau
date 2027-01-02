@@ -14,6 +14,7 @@ local TutorialConfig = require(SurvivalShared:WaitForChild("TutorialConfig"))
 
 local UiFolder = script.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
+local ShdIcons = require(UiFolder:WaitForChild("ShdIcons"))
 local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
 local OnboardingUi = UiFolder:WaitForChild("onboarding")
 local HighlightOverlay = require(OnboardingUi:WaitForChild("HighlightOverlay"))
@@ -358,7 +359,7 @@ local function updateMapWaypointHint(info: OpenScreenInfo)
 		lbl.Size = UDim2.fromOffset(0, 40)
 		lbl.AutomaticSize = Enum.AutomaticSize.X
 		lbl.BackgroundTransparency = 1
-		lbl.Font = F.Bold
+		lbl.FontFace = F.Bold
 		lbl.TextSize = 14
 		lbl.TextColor3 = C.TextPrimary
 		lbl.ZIndex = 171
@@ -527,17 +528,22 @@ local function ensureGuideButton(info: OpenScreenInfo)
 	btn.BackgroundColor3 = SURFACE
 	btn.BackgroundTransparency = 0.06
 	btn.BorderSizePixel = 0
-	btn.Font = F.Heavy
+	btn.FontFace = F.Heavy
 	btn.TextSize = 15
-	btn.TextColor3 = ACCENT
+	btn.TextColor3 = C.TextPrimary
 	btn.Text = "Guide"
 	btn.AutoButtonColor = true
 	btn.ZIndex = 175
 	btn.Visible = not guideOpen
 	placeGuideButton(btn, info)
 	btn.Parent = info.Host
-	ShdUiTheme.AddCorner(btn, 6)
-	ShdUiTheme.AddStroke(btn, ACCENT, 1.5, 0.18)
+	ShdUiTheme.AddStroke(btn, C.HairlineBright, 1, 0.5)
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 24)
+	pad.Parent = btn
+	local icon = ShdIcons.Create(btn, "Info", 18, C.TextSecondary, 176)
+	-- The padding shifts children too, so the icon goes back to the left of the word
+	icon.Position = UDim2.new(0, -6, 0.5, 0)
 
 	local lastBtnClickAt = 0.0
 	local function openManualGuide()

@@ -20,10 +20,14 @@ local MedicalConfig = require(SurvivalShared:WaitForChild("MedicalConfig"))
 local MeleeConfig = require(SurvivalShared:WaitForChild("MeleeConfig"))
 local MonsterConfig = require(SurvivalShared:WaitForChild("MonsterConfig"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
+local TutorialConfig = require(SurvivalShared:WaitForChild("TutorialConfig"))
 local ZoneConfig = require(SurvivalShared:WaitForChild("ZoneConfig"))
 
 local ShdHoloPlane3D = require(script.Parent:WaitForChild("ShdHoloPlane3D"))
 local ShdUiTheme = require(script.Parent:WaitForChild("ShdUiTheme"))
+local ShdIcons = require(script.Parent:WaitForChild("ShdIcons"))
+local PcHudLayout = require(script.Parent:WaitForChild("PcHudLayout"))
+local MobileHudLayout = require(script.Parent:WaitForChild("MobileHudLayout"))
 local ShdWeaponStripClient = require(script.Parent:WaitForChild("ShdWeaponStripClient"))
 local SpatialProjector = require(script.Parent:WaitForChild("SpatialProjector"))
 local UiPlatform = require(script.Parent:WaitForChild("UiPlatform"))
@@ -123,160 +127,120 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	gui.DisplayOrder = 12
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = playerGui
+	if not isMobileLayout then
+		PcHudLayout.BindScale(gui)
+	end
 
-	-- ==================== 1. TOP-RIGHT LANE A: READ-ONLY TELEMETRY COLUMN (right: -24 on iPhone 17 Pro) ====================
+	-- ==================== 1. READ-ONLY TELEMETRY COLUMN ====================
 	local safeTopY = ShdUiTheme.GetSafeTopInsetY()
-	local rightEdgeInset = if isMobileLayout then 24 else 14
+	local rightEdgeInset = 24
 	local clockRowHeight = if isMobileLayout then 24 else 28
 	local alertRowHeight = if isMobileLayout then 22 else 28
-	local barFontSize = if isMobileLayout then 10 else 12
-	-- On PC, stack the World Clock & Toast Notifications cleanly beneath the 290px-tall Minimap HUD
-	local minimapReserveY = if isMobileLayout then 0 else 298
+	local barFontSize = if isMobileLayout then 12 else 14
 
 	local topRightRoot = Instance.new("Frame")
 	topRightRoot.Name = "TopRightTelemetryRoot"
 	topRightRoot.AnchorPoint = Vector2.new(1, 0)
-	topRightRoot.Position = UDim2.new(1, -rightEdgeInset, 0, safeTopY + minimapReserveY)
+	topRightRoot.Position = UDim2.new(1, -rightEdgeInset, 0, safeTopY)
+	-- Right edge on PC. On a phone the right edge belongs to the thumb, so the column sits beside the minimap.
+	local columnAlign = if isMobileLayout then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
+	local addColumnEdge = if isMobileLayout then ShdUiTheme.AddLeftAccent else ShdUiTheme.AddRightAccent
+	if isMobileLayout then
+		MobileHudLayout.PlaceTelemetry(topRightRoot)
+	end
 
-	-- Bottom-left semi-transparent Keybinds HUD (desktop only; hidden on mobile & Studio phone emulator)
-	local keybindsExpanded = true
+	-- Full control list beside the minimap. Closed until asked for, the hint row below the map names the key.
+	local keybindsExpanded = false
 	local keybindsPanel = Instance.new("Frame")
 	keybindsPanel.Name = "KeybindsHudPanel"
 	keybindsPanel.AnchorPoint = Vector2.new(0, 1)
-	keybindsPanel.Position = UDim2.new(0, 16, 1, -16)
-	keybindsPanel.Size = UDim2.fromOffset(204, 307)
-	keybindsPanel.ClipsDescendants = true
-	keybindsPanel.BackgroundColor3 = Color3.fromRGB(10, 13, 18)
-	keybindsPanel.BackgroundTransparency = 0.58
+	keybindsPanel.Position = UDim2.new(0, PcHudLayout.Margin + PcHudLayout.RadarPx + 10, 1, -PcHudLayout.Margin)
+	keybindsPanel.Size = UDim2.fromOffset(236, 412)
+	keybindsPanel.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
+	keybindsPanel.BackgroundTransparency = 0.14
 	keybindsPanel.BorderSizePixel = 0
-	keybindsPanel.Visible = (not isMobileLayout) and UserInputService.KeyboardEnabled
+	keybindsPanel.Visible = false
+	keybindsPanel.ZIndex = 4
 	keybindsPanel.Parent = gui
-
-	local kbCorner = Instance.new("UICorner")
-	kbCorner.CornerRadius = UDim.new(0, 6)
-	kbCorner.Parent = keybindsPanel
-
-	local kbStroke = Instance.new("UIStroke")
-	kbStroke.Color = Color3.fromRGB(68, 76, 88)
-	kbStroke.Thickness = 1
-	kbStroke.Transparency = 0.62
-	kbStroke.Parent = keybindsPanel
-
-	local kbAccent = Instance.new("Frame")
-	kbAccent.Name = "LeftAccent"
-	kbAccent.Size = UDim2.new(0, 2, 1, 0)
-	kbAccent.Position = UDim2.fromOffset(0, 0)
-	kbAccent.BackgroundColor3 = Color3.fromRGB(230, 155, 46)
-	kbAccent.BackgroundTransparency = 0.15
-	kbAccent.BorderSizePixel = 0
-	kbAccent.Parent = keybindsPanel
-
-	local kbHeader = Instance.new("Frame")
-	kbHeader.Name = "Header"
-	kbHeader.Position = UDim2.fromOffset(10, 6)
-	kbHeader.Size = UDim2.new(1, -18, 0, 20)
-	kbHeader.BackgroundTransparency = 1
-	kbHeader.Parent = keybindsPanel
-
-	local kbTitle = Instance.new("TextLabel")
-	kbTitle.Size = UDim2.new(1, -60, 1, 0)
-	kbTitle.BackgroundTransparency = 1
-	kbTitle.Font = ShdUiTheme.Fonts.Bold
-	kbTitle.TextSize = 13
-	kbTitle.TextXAlignment = Enum.TextXAlignment.Left
-	kbTitle.TextColor3 = Color3.fromRGB(230, 155, 46)
-	kbTitle.Text = "KEYBINDS"
-	kbTitle.Parent = kbHeader
-
-	local kbToggleBtn = Instance.new("TextButton")
-	kbToggleBtn.Name = "ToggleBtn"
-	kbToggleBtn.AnchorPoint = Vector2.new(1, 0.5)
-	kbToggleBtn.Position = UDim2.new(1, 0, 0.5, 0)
-	kbToggleBtn.Size = UDim2.fromOffset(58, 20)
-	kbToggleBtn.BackgroundColor3 = Color3.fromRGB(24, 29, 38)
-	kbToggleBtn.BackgroundTransparency = 0.25
-	kbToggleBtn.Font = ShdUiTheme.Fonts.Mono
-	kbToggleBtn.TextSize = 11
-	kbToggleBtn.TextColor3 = Color3.fromRGB(205, 214, 226)
-	kbToggleBtn.Text = "[U] HIDE"
-	kbToggleBtn.AutoButtonColor = true
-	kbToggleBtn.Parent = kbHeader
-
-	local kbBtnCorner = Instance.new("UICorner")
-	kbBtnCorner.CornerRadius = UDim.new(0, 4)
-	kbBtnCorner.Parent = kbToggleBtn
+	ShdUiTheme.CreateSectionHeader(keybindsPanel, "CONTROLS", UDim2.fromOffset(14, 10), UDim2.new(1, -28, 0, 24))
 
 	local kbListFrame = Instance.new("Frame")
 	kbListFrame.Name = "Rows"
-	kbListFrame.Position = UDim2.fromOffset(10, 30)
-	kbListFrame.Size = UDim2.new(1, -18, 0, 271)
+	kbListFrame.Position = UDim2.fromOffset(14, 42)
+	kbListFrame.Size = UDim2.new(1, -28, 1, -50)
 	kbListFrame.BackgroundTransparency = 1
 	kbListFrame.Parent = keybindsPanel
 
 	local kbRowsLayout = Instance.new("UIListLayout")
 	kbRowsLayout.FillDirection = Enum.FillDirection.Vertical
 	kbRowsLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	kbRowsLayout.Padding = UDim.new(0, 3)
+	kbRowsLayout.Padding = UDim.new(0, 4)
 	kbRowsLayout.Parent = kbListFrame
 
 	local KEYBIND_ITEMS = {
 		{ Key = "WASD", Desc = "Move" },
 		{ Key = "SHIFT", Desc = "Sprint" },
-		{ Key = "Z", Desc = "Crouch (Stealth)" },
-		{ Key = "X", Desc = "Prone (Tiarap)" },
-		{ Key = "2x WASD", Desc = "Quick Dodge" },
+		{ Key = "Z", Desc = "Crouch (stealth)" },
+		{ Key = "X", Desc = "Prone" },
+		{ Key = "2x WASD", Desc = "Dodge" },
 		{ Key = "F", Desc = "Flashlight" },
-		{ Key = "C", Desc = "Focus Scan" },
-		{ Key = "E", Desc = "Interact / Carve" },
-		{ Key = "V", Desc = "Special Skill" },
+		{ Key = "C", Desc = "Focus scan" },
+		{ Key = "E", Desc = "Interact, carve" },
+		{ Key = "V", Desc = "Weapon skill" },
 		{ Key = "R", Desc = "Reload" },
-		{ Key = "G", Desc = "Throwable (Aim)" },
-		{ Key = "ALT/MMB", Desc = "Lock-On (Melee)" },
-		{ Key = "TAB", Desc = "Character Menu" },
+		{ Key = "G", Desc = "Ready throwable" },
+		{ Key = "ALT", Desc = "Lock on (melee)" },
+		{ Key = "TAB", Desc = "Character menu" },
 		{ Key = "B", Desc = "Backpack" },
-		{ Key = "M", Desc = "Tactical Map" },
+		{ Key = "M", Desc = "Map" },
 	}
 
 	for idx, item in KEYBIND_ITEMS do
 		local row = Instance.new("Frame")
 		row.Name = "Row_" .. item.Key
-		row.Size = UDim2.new(1, 0, 0, 19)
+		row.Size = UDim2.new(1, 0, 0, 20)
 		row.BackgroundTransparency = 1
 		row.LayoutOrder = idx
 		row.Parent = kbListFrame
-
-		local badge = Instance.new("TextLabel")
-		badge.Size = UDim2.fromOffset(56, 18)
-		badge.Position = UDim2.fromOffset(0, 0)
-		badge.BackgroundColor3 = Color3.fromRGB(28, 34, 44)
-		badge.BackgroundTransparency = 0.42
-		badge.Font = ShdUiTheme.Fonts.Mono
-		badge.TextSize = 11
-		badge.TextColor3 = Color3.fromRGB(240, 244, 250)
-		badge.Text = item.Key
-		badge.Parent = row
-
-		local bc = Instance.new("UICorner")
-		bc.CornerRadius = UDim.new(0, 3)
-		bc.Parent = badge
+		ShdUiTheme.CreateKeyCap(row, item.Key, 20)
 
 		local descLbl = Instance.new("TextLabel")
-		descLbl.Size = UDim2.new(1, -64, 1, 0)
-		descLbl.Position = UDim2.fromOffset(64, 0)
+		descLbl.Size = UDim2.new(1, -80, 1, 0)
+		descLbl.Position = UDim2.fromOffset(80, 0)
 		descLbl.BackgroundTransparency = 1
-		descLbl.Font = ShdUiTheme.Fonts.Body
-		descLbl.TextSize = 13
+		descLbl.FontFace = ShdUiTheme.Fonts.Body
+		descLbl.TextSize = 15
 		descLbl.TextXAlignment = Enum.TextXAlignment.Left
-		descLbl.TextColor3 = Color3.fromRGB(214, 222, 232)
+		descLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 		descLbl.Text = item.Desc
 		descLbl.Parent = row
 	end
 
 	local function toggleKeybindsPanel()
 		keybindsExpanded = not keybindsExpanded
-		kbListFrame.Visible = keybindsExpanded
-		keybindsPanel.Size = if keybindsExpanded then UDim2.fromOffset(220, 366) else UDim2.fromOffset(220, 34)
-		kbToggleBtn.Text = if keybindsExpanded then "[U] HIDE" else "[U] SHOW"
+		keybindsPanel.Visible = keybindsExpanded
+	end
+
+	-- The three keys that open everything else, always in view under the map
+	if not isMobileLayout then
+		local hintRow = Instance.new("Frame")
+		hintRow.Name = "NavHintRow"
+		hintRow.AnchorPoint = Vector2.new(0, 1)
+		hintRow.Position = UDim2.new(0, PcHudLayout.Margin, 1, -PcHudLayout.Margin)
+		hintRow.Size = UDim2.fromOffset(PcHudLayout.RadarPx, PcHudLayout.HintRowH)
+		hintRow.BackgroundTransparency = 1
+		hintRow.Parent = gui
+		local hintLayout = Instance.new("UIListLayout")
+		hintLayout.FillDirection = Enum.FillDirection.Horizontal
+		hintLayout.HorizontalFlex = Enum.UIFlexAlignment.SpaceBetween
+		hintLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+		hintLayout.SortOrder = Enum.SortOrder.LayoutOrder
+		hintLayout.Parent = hintRow
+		for i, item in { { "M", "Map" }, { "TAB", "Menu" }, { "U", "Keys" } } do
+			local hint, lbl = ShdUiTheme.CreateKeyHint(hintRow, item[1], item[2], 20)
+			hint.LayoutOrder = i
+			ShdUiTheme.StyleWorldText(lbl, 0.35)
+		end
 	end
 
 	-- Prevent Roblox built-in BackSlash UI navigation box from hijacking PC keyboard controls.
@@ -286,7 +250,6 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 		end)
 	end
 
-	table.insert(connections, kbToggleBtn.MouseButton1Click:Connect(toggleKeybindsPanel))
 	table.insert(
 		connections,
 		UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
@@ -311,7 +274,9 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 
 	local topLayout = Instance.new("UIListLayout")
 	topLayout.FillDirection = Enum.FillDirection.Vertical
-	topLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	topLayout.HorizontalAlignment = if isMobileLayout
+		then Enum.HorizontalAlignment.Left
+		else Enum.HorizontalAlignment.Right
 	topLayout.Padding = UDim.new(0, 4)
 	topLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	topLayout.Parent = topRightRoot
@@ -321,9 +286,9 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	stealthEyePill.Name = "StealthHiddenEyeBadge"
 	stealthEyePill.AnchorPoint = Vector2.new(0.5, 1)
 	stealthEyePill.Position = layoutSpec.StealthEyePos
-	stealthEyePill.Size = if isMobileLayout then UDim2.fromOffset(96, 22) else UDim2.fromOffset(118, 28)
+	stealthEyePill.Size = if isMobileLayout then UDim2.fromOffset(92, 24) else UDim2.fromOffset(112, 30)
 	stealthEyePill.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
-	stealthEyePill.BackgroundTransparency = if isMobileLayout then 0.16 else 0.35
+	stealthEyePill.BackgroundTransparency = 0.25
 	stealthEyePill.BorderSizePixel = 0
 	stealthEyePill.Visible = false
 	stealthEyePill.Parent = gui
@@ -331,45 +296,18 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	local _stealthEyeStroke = ShdUiTheme.AddStroke(stealthEyePill, ShdUiTheme.Colors.PostureCyan, 1.2, 0.25)
 
 	local eyeBox = Instance.new("Frame")
-	eyeBox.Position = if isMobileLayout then UDim2.fromOffset(8, 4) else UDim2.fromOffset(10, 6)
-	eyeBox.Size = if isMobileLayout then UDim2.fromOffset(18, 14) else UDim2.fromOffset(22, 16)
+	eyeBox.Position = UDim2.fromOffset(8, 0)
+	eyeBox.Size = UDim2.new(0, 20, 1, 0)
 	eyeBox.BackgroundTransparency = 1
 	eyeBox.Parent = stealthEyePill
-
-	local eyeOuter = Instance.new("Frame")
-	eyeOuter.AnchorPoint = Vector2.new(0.5, 0.5)
-	eyeOuter.Position = UDim2.fromScale(0.5, 0.5)
-	eyeOuter.Size = if isMobileLayout then UDim2.fromOffset(16, 10) else UDim2.fromOffset(20, 12)
-	eyeOuter.BackgroundTransparency = 1
-	eyeOuter.Parent = eyeBox
-	ShdUiTheme.AddCorner(eyeOuter, 6)
-	local _eyeOuterStroke = ShdUiTheme.AddStroke(eyeOuter, ShdUiTheme.Colors.PostureCyan, 1.5, 0.0)
-
-	local eyePupil = Instance.new("Frame")
-	eyePupil.AnchorPoint = Vector2.new(0.5, 0.5)
-	eyePupil.Position = UDim2.fromScale(0.5, 0.5)
-	eyePupil.Size = if isMobileLayout then UDim2.fromOffset(5, 5) else UDim2.fromOffset(6, 6)
-	eyePupil.BackgroundColor3 = ShdUiTheme.Colors.PostureCyan
-	eyePupil.BorderSizePixel = 0
-	eyePupil.Parent = eyeBox
-	ShdUiTheme.AddCorner(eyePupil, 3)
-
-	local eyeSlash = Instance.new("Frame")
-	eyeSlash.AnchorPoint = Vector2.new(0.5, 0.5)
-	eyeSlash.Position = UDim2.fromScale(0.5, 0.5)
-	eyeSlash.Size = if isMobileLayout then UDim2.fromOffset(18, 2) else UDim2.fromOffset(22, 2)
-	eyeSlash.Rotation = -35
-	eyeSlash.BackgroundColor3 = ShdUiTheme.Colors.PostureCyan
-	eyeSlash.BorderSizePixel = 0
-	eyeSlash.ZIndex = 3
-	eyeSlash.Parent = eyeBox
+	ShdIcons.Create(eyeBox, "Hidden", if isMobileLayout then 17 else 20, ShdUiTheme.Colors.PostureCyan, 2)
 
 	local stealthEyeLbl = Instance.new("TextLabel")
-	stealthEyeLbl.Position = if isMobileLayout then UDim2.fromOffset(30, 0) else UDim2.fromOffset(38, 0)
-	stealthEyeLbl.Size = if isMobileLayout then UDim2.new(1, -34, 1, 0) else UDim2.new(1, -44, 1, 0)
+	stealthEyeLbl.Position = UDim2.fromOffset(35, 0)
+	stealthEyeLbl.Size = UDim2.new(1, -38, 1, 0)
 	stealthEyeLbl.BackgroundTransparency = 1
-	stealthEyeLbl.Font = ShdUiTheme.Fonts.Heavy
-	stealthEyeLbl.TextSize = if isMobileLayout then 10 else 12
+	stealthEyeLbl.FontFace = ShdUiTheme.Fonts.Heavy
+	stealthEyeLbl.TextSize = if isMobileLayout then 13 else 15
 	stealthEyeLbl.TextXAlignment = Enum.TextXAlignment.Left
 	stealthEyeLbl.TextColor3 = ShdUiTheme.Colors.PostureCyan
 	stealthEyeLbl.Text = "HIDDEN"
@@ -381,22 +319,21 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	clockZoneBar.Name = "PersistentClockZoneBar"
 	clockZoneBar.Size = UDim2.new(1, 0, 0, clockRowHeight)
 	clockZoneBar.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
-	clockZoneBar.BackgroundTransparency = if isMobileLayout then 0.14 else 0.08
+	clockZoneBar.BackgroundTransparency = 0.3
 	clockZoneBar.BorderSizePixel = 0
 	clockZoneBar.LayoutOrder = 1
 	clockZoneBar.Parent = topRightRoot
-	local zoneAccent = ShdUiTheme.AddRightAccent(clockZoneBar, ShdUiTheme.Colors.SafeEmerald, 3)
-	ShdUiTheme.AddStroke(clockZoneBar, ShdUiTheme.Colors.Hairline, 1, 0.35)
+	local zoneAccent = addColumnEdge(clockZoneBar, ShdUiTheme.Colors.SafeEmerald, 3)
 
 	local zoneTitleLbl = Instance.new("TextLabel")
 	zoneTitleLbl.AnchorPoint = Vector2.new(1, 0)
 	zoneTitleLbl.Position = UDim2.new(1, -8, 0, 0)
 	zoneTitleLbl.Size = UDim2.new(1, -14, 1, 0)
 	zoneTitleLbl.BackgroundTransparency = 1
-	zoneTitleLbl.Font = ShdUiTheme.Fonts.Heavy
+	zoneTitleLbl.FontFace = ShdUiTheme.Fonts.Heavy
 	zoneTitleLbl.TextSize = barFontSize
 	zoneTitleLbl.TextTruncate = Enum.TextTruncate.AtEnd
-	zoneTitleLbl.TextXAlignment = Enum.TextXAlignment.Right
+	zoneTitleLbl.TextXAlignment = columnAlign
 	zoneTitleLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	zoneTitleLbl.Text = "SAFE SHELTER"
 	ShdUiTheme.StyleWorldText(zoneTitleLbl)
@@ -407,22 +344,21 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	fadeGroup.Name = "AutoFadeZoneGroup"
 	fadeGroup.Size = if isMobileLayout then UDim2.fromOffset(118, 20) else UDim2.fromOffset(146, 26)
 	fadeGroup.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
-	fadeGroup.BackgroundTransparency = if isMobileLayout then 0.12 else 0.08
+	fadeGroup.BackgroundTransparency = 0.3
 	fadeGroup.BorderSizePixel = 0
 	fadeGroup.GroupTransparency = 1.0
 	fadeGroup.LayoutOrder = 2
 	fadeGroup.Parent = topRightRoot
-	ShdUiTheme.AddRightAccent(fadeGroup, ShdUiTheme.Colors.SignalOrange, 3)
-	ShdUiTheme.AddStroke(fadeGroup, ShdUiTheme.Colors.Hairline, 1, 0.35)
+	addColumnEdge(fadeGroup, ShdUiTheme.Colors.AmberWarning, 3)
 
 	local goldLbl = Instance.new("TextLabel")
-	goldLbl.Position = UDim2.fromOffset(6, 0)
+	goldLbl.Position = UDim2.fromOffset(8, 0)
 	goldLbl.Size = UDim2.new(1, -14, 1, 0)
 	goldLbl.BackgroundTransparency = 1
-	goldLbl.Font = ShdUiTheme.Fonts.Heavy
-	goldLbl.TextSize = if isMobileLayout then 10 else 13
-	goldLbl.TextXAlignment = Enum.TextXAlignment.Right
-	goldLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
+	goldLbl.FontFace = ShdUiTheme.Fonts.Heavy
+	goldLbl.TextSize = if isMobileLayout then 12 else 14
+	goldLbl.TextXAlignment = columnAlign
+	goldLbl.TextColor3 = ShdUiTheme.Colors.AmberWarning
 	goldLbl.Text = "150 G"
 	ShdUiTheme.StyleWorldText(goldLbl)
 	goldLbl.Parent = fadeGroup
@@ -437,16 +373,16 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	wantedCard.Visible = false
 	wantedCard.LayoutOrder = 3
 	wantedCard.Parent = topRightRoot
-	ShdUiTheme.AddRightAccent(wantedCard, ShdUiTheme.Colors.CriticalRed, 3)
+	addColumnEdge(wantedCard, ShdUiTheme.Colors.CriticalRed, 3)
 	ShdUiTheme.AddHazardStripes(wantedCard, ShdUiTheme.Colors.CriticalRed, 0.72, 12)
 
 	local wantedLbl = Instance.new("TextLabel")
-	wantedLbl.Position = UDim2.fromOffset(6, 0)
+	wantedLbl.Position = UDim2.fromOffset(8, 0)
 	wantedLbl.Size = UDim2.new(1, -14, 1, 0)
 	wantedLbl.BackgroundTransparency = 1
-	wantedLbl.Font = ShdUiTheme.Fonts.Heavy
+	wantedLbl.FontFace = ShdUiTheme.Fonts.Heavy
 	wantedLbl.TextSize = barFontSize
-	wantedLbl.TextXAlignment = Enum.TextXAlignment.Right
+	wantedLbl.TextXAlignment = columnAlign
 	wantedLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	wantedLbl.ZIndex = 3
 	wantedLbl.Text = "ROGUE [*] | 0 G"
@@ -464,16 +400,16 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	combatTagCard.Visible = false
 	combatTagCard.LayoutOrder = 3
 	combatTagCard.Parent = topRightRoot
-	local combatTagAccent = ShdUiTheme.AddRightAccent(combatTagCard, ShdUiTheme.Colors.SignalOrange, 3)
+	local combatTagAccent = addColumnEdge(combatTagCard, ShdUiTheme.Colors.SignalOrange, 3)
 	local combatTagStripes = ShdUiTheme.AddHazardStripes(combatTagCard, ShdUiTheme.Colors.SignalOrange, 0.74, 12)
 
 	local combatTagLbl = Instance.new("TextLabel")
-	combatTagLbl.Position = UDim2.fromOffset(6, 0)
+	combatTagLbl.Position = UDim2.fromOffset(8, 0)
 	combatTagLbl.Size = UDim2.new(1, -14, 1, 0)
 	combatTagLbl.BackgroundTransparency = 1
-	combatTagLbl.Font = ShdUiTheme.Fonts.Heavy
+	combatTagLbl.FontFace = ShdUiTheme.Fonts.Heavy
 	combatTagLbl.TextSize = barFontSize
-	combatTagLbl.TextXAlignment = Enum.TextXAlignment.Right
+	combatTagLbl.TextXAlignment = columnAlign
 	combatTagLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	combatTagLbl.ZIndex = 3
 	combatTagLbl.Text = "COMBAT TAG | 15s"
@@ -499,23 +435,23 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 
 	local witnessCard = Instance.new("Frame")
 	witnessCard.Name = "WitnessReportStrip"
-	witnessCard.Size = UDim2.new(1, 0, 0, if isMobileLayout then 44 else 52)
+	witnessCard.Size = UDim2.new(1, 0, 0, if isMobileLayout then 48 else 52)
 	witnessCard.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
 	witnessCard.BackgroundTransparency = 0.06
 	witnessCard.BorderSizePixel = 0
 	witnessCard.Visible = false
 	witnessCard.LayoutOrder = 4
 	witnessCard.Parent = topRightRoot
-	ShdUiTheme.AddRightAccent(witnessCard, ShdUiTheme.Colors.SignalOrange, 3)
+	addColumnEdge(witnessCard, ShdUiTheme.Colors.SignalOrange, 3)
 	ShdUiTheme.AddStroke(witnessCard, ShdUiTheme.Colors.SignalOrange, 1, 0.35)
 
 	local witnessBtn = Instance.new("TextButton")
 	witnessBtn.AnchorPoint = Vector2.new(0, 0.5)
 	witnessBtn.Position = UDim2.new(0, 4, 0.5, 0)
-	witnessBtn.Size = UDim2.fromOffset(witnessBtnW, if isMobileLayout then 36 else 44)
+	witnessBtn.Size = UDim2.fromOffset(witnessBtnW, 44)
 	witnessBtn.BorderSizePixel = 0
-	witnessBtn.Font = ShdUiTheme.Fonts.Heavy
-	witnessBtn.TextSize = if isMobileLayout then 10 else 12
+	witnessBtn.FontFace = ShdUiTheme.Fonts.Heavy
+	witnessBtn.TextSize = if isMobileLayout then 12 else 13
 	witnessBtn.Text = if isMobileLayout then "REPORT" else "[K] REPORT"
 	witnessBtn.AutoButtonColor = false
 	ShdUiTheme.ApplyDivisionAmberBar(witnessBtn)
@@ -525,10 +461,10 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	witnessTitle.Position = UDim2.fromOffset(witnessTextLeft, if isMobileLayout then 4 else 5)
 	witnessTitle.Size = UDim2.new(1, -(witnessTextLeft + 8), 0, if isMobileLayout then 17 else 19)
 	witnessTitle.BackgroundTransparency = 1
-	witnessTitle.Font = ShdUiTheme.Fonts.Heavy
-	witnessTitle.TextSize = if isMobileLayout then 10 else 11
+	witnessTitle.FontFace = ShdUiTheme.Fonts.Heavy
+	witnessTitle.TextSize = if isMobileLayout then 12 else 12
 	witnessTitle.TextTruncate = Enum.TextTruncate.AtEnd
-	witnessTitle.TextXAlignment = Enum.TextXAlignment.Right
+	witnessTitle.TextXAlignment = columnAlign
 	witnessTitle.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	witnessTitle.Text = "CRIME WITNESSED"
 	ShdUiTheme.StyleWorldText(witnessTitle)
@@ -538,9 +474,9 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	witnessTimer.Position = UDim2.fromOffset(witnessTextLeft, if isMobileLayout then 22 else 25)
 	witnessTimer.Size = UDim2.new(1, -(witnessTextLeft + 8), 0, 17)
 	witnessTimer.BackgroundTransparency = 1
-	witnessTimer.Font = ShdUiTheme.Fonts.Heavy
-	witnessTimer.TextSize = if isMobileLayout then 10 else 11
-	witnessTimer.TextXAlignment = Enum.TextXAlignment.Right
+	witnessTimer.FontFace = ShdUiTheme.Fonts.Heavy
+	witnessTimer.TextSize = if isMobileLayout then 12 else 12
+	witnessTimer.TextXAlignment = columnAlign
 	witnessTimer.TextColor3 = ShdUiTheme.Colors.SignalOrange
 	witnessTimer.Text = "45s"
 	ShdUiTheme.StyleWorldText(witnessTimer)
@@ -597,7 +533,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 		BaseSizeStuds = layoutSpec.BaseSizeStuds,
 		ParallaxDepthStuds = 0.038,
 		AccentColor = ShdUiTheme.Colors.SignalOrange,
-		EnableBackPlane = true,
+		EnableBackPlane = false,
 		EnableTether = true,
 		Interactive = layoutSpec.Interactive,
 	})
@@ -608,11 +544,10 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	vitalsCard.Name = "CompactVitalsRow"
 	vitalsCard.Size = UDim2.new(1, 0, 0, 68)
 	vitalsCard.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
-	vitalsCard.BackgroundTransparency = 0.08
+	vitalsCard.BackgroundTransparency = 0.2
 	vitalsCard.BorderSizePixel = 0
 	vitalsCard.Parent = holoRoot
 	local coreAccent = ShdUiTheme.AddLeftAccent(vitalsCard, ShdUiTheme.Colors.SignalOrange, 3)
-	ShdUiTheme.AddStroke(vitalsCard, ShdUiTheme.Colors.HairlineBright, 1, 0.35)
 
 	local bodyBoxFrame = Instance.new("Frame")
 	bodyBoxFrame.Name = "BoxyR15InjuryIcon"
@@ -655,7 +590,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	ammoBigLbl.Position = UDim2.fromOffset(0, 1)
 	ammoBigLbl.Size = UDim2.new(1, -6, 0, 29)
 	ammoBigLbl.BackgroundTransparency = 1
-	ammoBigLbl.Font = ShdUiTheme.Fonts.Heavy
+	ammoBigLbl.FontFace = ShdUiTheme.Fonts.Heavy
 	ammoBigLbl.TextSize = 26
 	ammoBigLbl.TextXAlignment = Enum.TextXAlignment.Right
 	ammoBigLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -667,8 +602,8 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 	ammoSubLbl.Position = UDim2.fromOffset(0, 30)
 	ammoSubLbl.Size = UDim2.new(1, -6, 0, 16)
 	ammoSubLbl.BackgroundTransparency = 1
-	ammoSubLbl.Font = ShdUiTheme.Fonts.Heavy
-	ammoSubLbl.TextSize = 12
+	ammoSubLbl.FontFace = ShdUiTheme.Fonts.Heavy
+	ammoSubLbl.TextSize = 13
 	ammoSubLbl.TextXAlignment = Enum.TextXAlignment.Right
 	ammoSubLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 	ammoSubLbl.Text = layoutSpec.AmmoSubEmpty
@@ -691,6 +626,20 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 
 	local updateVitals = (require(script.Parent:WaitForChild("waist"):WaitForChild("ShdWaistVitals")) :: any)
 		.Create(barsWrap, holoRoot, isMobileLayout)
+
+	-- Without a gun there is no round count, so the bars take that space instead of showing dashes
+	local ammoShown = true
+	local function setAmmoColumn(visible: boolean)
+		if isMobileLayout or visible == ammoShown then
+			return
+		end
+		ammoShown = visible
+		ammoCol.Visible = visible
+		vDivider.Visible = visible
+		local left = if visible then 120 else 52
+		barsWrap.Position = UDim2.fromOffset(left, 4)
+		barsWrap.Size = UDim2.new(1, -(left + 10), 0, 60)
+	end
 
 	local holoExtras = layoutModule.CreateHoloExtras(holoRoot, layoutCallbacks)
 
@@ -788,21 +737,21 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 		row.Size = UDim2.new(1, 0, 0, alertRowHeight)
 		row.AutomaticSize = Enum.AutomaticSize.Y
 		row.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
-		row.BackgroundTransparency = if isMobileLayout then 0.12 else 0.08
+		row.BackgroundTransparency = 0.25
 		row.BorderSizePixel = 0
 		row.LayoutOrder = toastSeq
 		row.Parent = toastStack
-		ShdUiTheme.AddRightAccent(row, accentCol, 3)
+		addColumnEdge(row, accentCol, 3)
 
 		local lbl = Instance.new("TextLabel")
-		lbl.Position = UDim2.fromOffset(6, 0)
+		lbl.Position = UDim2.fromOffset(8, 0)
 		lbl.Size = UDim2.new(1, -14, 0, alertRowHeight)
 		lbl.AutomaticSize = Enum.AutomaticSize.Y
 		lbl.BackgroundTransparency = 1
-		lbl.Font = ShdUiTheme.Fonts.Bold
+		lbl.FontFace = ShdUiTheme.Fonts.Bold
 		lbl.TextSize = barFontSize
 		lbl.TextWrapped = true
-		lbl.TextXAlignment = Enum.TextXAlignment.Right
+		lbl.TextXAlignment = columnAlign
 		lbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 		lbl.Text = message
 		ShdUiTheme.StyleWorldText(lbl)
@@ -1063,8 +1012,11 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 		if gui.Enabled ~= hudVisible then
 			gui.Enabled = hudVisible
 		end
-		if topRightRoot.Visible ~= hudVisible then
-			topRightRoot.Visible = hudVisible
+		-- On a phone the tutorial step card takes this spot
+		local columnVisible = hudVisible
+			and not (isMobileLayout and localPlayer:GetAttribute(TutorialConfig.InTutorialAttribute) == true)
+		if topRightRoot.Visible ~= columnVisible then
+			topRightRoot.Visible = columnVisible
 		end
 		local rawDock = dockHandle :: any
 		if typeof(rawDock) == "table" then
@@ -1230,6 +1182,7 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 
 		local tool = char:FindFirstChildOfClass("Tool")
 		local curAmmoSnap = -2
+		setAmmoColumn(tool ~= nil and WeaponConfig.IsBallisticGun(tool))
 		if tool and WeaponConfig.IsBallisticGun(tool) then
 			local stats = WeaponConfig.ReadFromTool(tool)
 			local rawAmmo = tool:GetAttribute(ATTR.AmmoInMag)
@@ -1395,8 +1348,9 @@ function ShdWaistHudClient.new(remotes: SurvivalRemoteBundle, options: ShdWaistH
 
 		local angularHeightFrac = layoutSpec.AngularHeightFrac
 		-- Scale down gently as camera zooms out and cap max screen height so Waist HUD never looks oversized
-		local zoomScale = math.clamp(9.2 / math.max(hipDepthZ, 6.2), 0.56, 1.0)
-		local maxPlaneH = halfH * math.min(angularHeightFrac, if isMobileLayout then 0.28 else 0.31)
+		-- PC text is drawn close to 1:1 on screen, so the panel may only shrink a little with distance
+		local zoomScale = math.clamp(9.2 / math.max(hipDepthZ, 6.2), if isMobileLayout then 0.56 else 0.88, 1.0)
+		local maxPlaneH = halfH * math.min(angularHeightFrac, if isMobileLayout then 0.28 else 0.42)
 		local planeH = math.min(halfH * angularHeightFrac * zoomScale, maxPlaneH)
 		local planeW = planeH * (CANVAS_W / CANVAS_H)
 

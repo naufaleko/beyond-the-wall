@@ -7,9 +7,12 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent)); sys.dont_write_bytecode = True
+from species import NAME, cfg  # noqa: E402
+
 work, out, mode, *keys = sys.argv[sys.argv.index("--") + 1:]
 lay = json.loads((Path(work) / "layout.json").read_text())
-bpy.ops.wm.open_mainfile(filepath=f"{out}/StalkerHound_low.blend")
+bpy.ops.wm.open_mainfile(filepath=f"{out}/{NAME}_low.blend")
 sc = bpy.context.scene
 obs = {o.name: o for o in sc.objects if o.type == "MESH"}
 for o in obs.values():

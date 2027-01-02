@@ -6,13 +6,16 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent)); sys.dont_write_bytecode = True
+from species import NAME, cfg  # noqa: E402
+
 work, mode, *keys = sys.argv[1:]
 MON = Path(__file__).resolve().parent.parent
 cams = json.loads((Path(work) / "cameras.json").read_text())
 for key, L in cams.items():
     if keys and key[:2] not in keys:
         continue
-    pic = cv2.imread(str(next((MON / "nano_banana_results/StalkerHound").glob(f"*{key}*"))))
+    pic = cv2.imread(str(next((MON / f"nano_banana_results/{NAME}").glob(f"*{key}*"))))
     ren = cv2.imread(f"{work}/s_{mode}_{key}.png")
     top, bot, mixd = [], [], []
     for v in L["views"]:

@@ -14,6 +14,7 @@ local DevAccessConfig = require(SurvivalShared:WaitForChild("DevAccessConfig"))
 local MissionConfig = require(SurvivalShared:WaitForChild("MissionConfig"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 local ShdUiTheme = require(script.Parent:WaitForChild("ShdUiTheme"))
+local ShdIcons = require(script.Parent:WaitForChild("ShdIcons"))
 local UiPlatform = require(script.Parent:WaitForChild("UiPlatform"))
 
 type SurvivalRemoteBundle = SurvivalTypes.SurvivalRemoteBundle
@@ -62,7 +63,7 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 	panel.AnchorPoint = Vector2.new(1, 0.5)
 	panel.Position = UDim2.new(1, -18, 0.5, 0)
 	panel.Size = UDim2.fromOffset(panelW, panelH)
-	panel.BackgroundColor3 = Color3.fromRGB(9, 13, 20)
+	panel.BackgroundColor3 = Color3.fromRGB(13, 14, 16)
 	panel.BackgroundTransparency = 0.06
 	panel.BorderSizePixel = 0
 	panel.Parent = gui
@@ -72,7 +73,7 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 	local header = Instance.new("Frame")
 	header.Name = "DragHeader"
 	header.Size = UDim2.new(1, 0, 0, 44)
-	header.BackgroundColor3 = Color3.fromRGB(15, 22, 33)
+	header.BackgroundColor3 = Color3.fromRGB(21, 22, 24)
 	header.BorderSizePixel = 0
 	header.Parent = panel
 
@@ -80,7 +81,7 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 	titleLbl.Position = UDim2.fromOffset(12, 0)
 	titleLbl.Size = UDim2.new(1, -64, 1, 0)
 	titleLbl.BackgroundTransparency = 1
-	titleLbl.Font = ShdUiTheme.Fonts.Heavy
+	titleLbl.FontFace = ShdUiTheme.Fonts.Heavy
 	titleLbl.TextSize = 14
 	titleLbl.TextXAlignment = Enum.TextXAlignment.Left
 	titleLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -91,21 +92,21 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 	closeBtn.AnchorPoint = Vector2.new(1, 0)
 	closeBtn.Position = UDim2.new(1, 0, 0, 0)
 	closeBtn.Size = UDim2.fromOffset(44, 44)
-	closeBtn.BackgroundColor3 = Color3.fromRGB(22, 30, 44)
+	closeBtn.BackgroundColor3 = Color3.fromRGB(29, 30, 32)
 	closeBtn.BorderSizePixel = 0
-	closeBtn.Font = ShdUiTheme.Fonts.Bold
+	closeBtn.FontFace = ShdUiTheme.Fonts.Bold
 	closeBtn.TextSize = 14
-	closeBtn.TextColor3 = ShdUiTheme.Colors.SignalOrange
-	closeBtn.Text = "X"
+	closeBtn.Text = ""
 	closeBtn.Parent = header
+	ShdIcons.Create(closeBtn, "Close", 16, ShdUiTheme.Colors.TextPrimary, 3)
 
 	-- Search Bar
 	local searchBox = Instance.new("TextBox")
 	searchBox.Position = UDim2.fromOffset(10, 52)
 	searchBox.Size = UDim2.new(1, -20, 0, 44)
-	searchBox.BackgroundColor3 = Color3.fromRGB(6, 9, 14)
+	searchBox.BackgroundColor3 = Color3.fromRGB(9, 10, 12)
 	searchBox.BorderSizePixel = 0
-	searchBox.Font = ShdUiTheme.Fonts.Body
+	searchBox.FontFace = ShdUiTheme.Fonts.Body
 	searchBox.TextSize = 14
 	searchBox.TextXAlignment = Enum.TextXAlignment.Left
 	searchBox.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -492,8 +493,8 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 		lbl.Position = UDim2.fromOffset(10, y)
 		lbl.Size = UDim2.new(1, -20, 0, 18)
 		lbl.BackgroundTransparency = 1
-		lbl.Font = ShdUiTheme.Fonts.Mono
-		lbl.TextSize = 11
+		lbl.FontFace = ShdUiTheme.Fonts.Mono
+		lbl.TextSize = 12
 		lbl.TextXAlignment = Enum.TextXAlignment.Left
 		lbl.TextColor3 = color or ShdUiTheme.Colors.TextSecondary
 		lbl.Text = text
@@ -506,13 +507,13 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 		b.Position = pos
 		b.Size = size
 		b.BorderSizePixel = 0
-		b.Font = ShdUiTheme.Fonts.Bold
-		b.TextSize = 12
+		b.FontFace = ShdUiTheme.Fonts.Bold
+		b.TextSize = 13
 		b.Text = text
 		b.BackgroundColor3 = if primary
 			then ShdUiTheme.Colors.SignalOrange
 			elseif danger then Color3.fromRGB(127, 29, 29)
-			else Color3.fromRGB(24, 34, 48)
+			else Color3.fromRGB(33, 34, 36)
 		b.TextColor3 = if primary
 			then ShdUiTheme.Colors.OrangeInk
 			elseif danger then Color3.fromRGB(254, 202, 202)
@@ -532,7 +533,7 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 		local card = Instance.new("Frame")
 		card.LayoutOrder = order
 		card.Size = UDim2.new(1, -6, 0, height)
-		card.BackgroundColor3 = Color3.fromRGB(14, 21, 31)
+		card.BackgroundColor3 = Color3.fromRGB(20, 21, 23)
 		card.BorderSizePixel = 0
 		card.Parent = scroll
 		ShdUiTheme.AddStroke(card, ShdUiTheme.Colors.HairlineBright, 1, 0.45)
@@ -569,8 +570,8 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 		flDesc.Position = UDim2.fromOffset(10, 26)
 		flDesc.Size = UDim2.new(1, -20, 0, 18)
 		flDesc.BackgroundTransparency = 1
-		flDesc.Font = ShdUiTheme.Fonts.Body
-		flDesc.TextSize = 12
+		flDesc.FontFace = ShdUiTheme.Fonts.Body
+		flDesc.TextSize = 13
 		flDesc.TextXAlignment = Enum.TextXAlignment.Left
 		flDesc.TextColor3 = ShdUiTheme.Colors.TextMuted
 		flDesc.Text = "Double-tap [Space] to fly/land. [Ctrl] down, [Shift] boost."
@@ -586,7 +587,7 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 				sendDevAction({ Command = "SysAction", Action = "SetFlight", Enabled = not flightOn })
 			end
 		)
-		flBtn.TextSize = 13
+		flBtn.TextSize = 14
 
 		-- 2. Target Player Picker
 		local allPlayers = Players:GetPlayers()
@@ -632,9 +633,9 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 		local goldBox = Instance.new("TextBox")
 		goldBox.Position = UDim2.fromOffset(10, 30)
 		goldBox.Size = UDim2.new(1, -138, 0, 44)
-		goldBox.BackgroundColor3 = Color3.fromRGB(6, 9, 14)
+		goldBox.BackgroundColor3 = Color3.fromRGB(9, 10, 12)
 		goldBox.BorderSizePixel = 0
-		goldBox.Font = ShdUiTheme.Fonts.Mono
+		goldBox.FontFace = ShdUiTheme.Fonts.Mono
 		goldBox.TextSize = 14
 		goldBox.TextColor3 = ShdUiTheme.Colors.TextPrimary
 		goldBox.ClearTextOnFocus = false
@@ -679,15 +680,15 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 					end
 					rebuildSysPanel()
 				end
-			).TextSize = 11
+			).TextSize = 12
 		end
 		local itemIdBox = Instance.new("TextBox")
 		itemIdBox.Position = UDim2.fromOffset(10, 82)
 		itemIdBox.Size = UDim2.new(1, -94, 0, 44)
-		itemIdBox.BackgroundColor3 = Color3.fromRGB(6, 9, 14)
+		itemIdBox.BackgroundColor3 = Color3.fromRGB(9, 10, 12)
 		itemIdBox.BorderSizePixel = 0
-		itemIdBox.Font = ShdUiTheme.Fonts.Mono
-		itemIdBox.TextSize = 13
+		itemIdBox.FontFace = ShdUiTheme.Fonts.Mono
+		itemIdBox.TextSize = 14
 		itemIdBox.TextColor3 = ShdUiTheme.Colors.TextPrimary
 		itemIdBox.ClearTextOnFocus = false
 		itemIdBox.Text = sysItemIdText
@@ -699,10 +700,10 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 		local amtBox = Instance.new("TextBox")
 		amtBox.Position = UDim2.new(1, -76, 0, 82)
 		amtBox.Size = UDim2.fromOffset(66, 44)
-		amtBox.BackgroundColor3 = Color3.fromRGB(6, 9, 14)
+		amtBox.BackgroundColor3 = Color3.fromRGB(9, 10, 12)
 		amtBox.BorderSizePixel = 0
-		amtBox.Font = ShdUiTheme.Fonts.Mono
-		amtBox.TextSize = 13
+		amtBox.FontFace = ShdUiTheme.Fonts.Mono
+		amtBox.TextSize = 14
 		amtBox.TextColor3 = ShdUiTheme.Colors.TextPrimary
 		amtBox.ClearTextOnFocus = false
 		amtBox.Text = sysItemAmtText
@@ -741,7 +742,7 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 					rebuildSysPanel()
 				end
 			)
-			qb.TextSize = 11
+			qb.TextSize = 12
 			qb.TextTruncate = Enum.TextTruncate.AtEnd
 		end
 	end
@@ -781,8 +782,8 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 				b.Size = UDim2.new(1 / 3, if i == 1 then -2 else -3, 0, 44)
 				b.BackgroundColor3 = if activeItemFilter == f.Id then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
 				b.BorderSizePixel = 0
-				b.Font = ShdUiTheme.Fonts.Bold
-				b.TextSize = 12
+				b.FontFace = ShdUiTheme.Fonts.Bold
+				b.TextSize = 13
 				b.TextColor3 = if activeItemFilter == f.Id then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextPrimary
 				b.Text = f.Label
 				b.Parent = subBar
@@ -807,8 +808,8 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 				b.Size = UDim2.new(1 / 3, if i == 1 then -2 else -3, 0, 44)
 				b.BackgroundColor3 = if activeAiMode == m.Mode then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
 				b.BorderSizePixel = 0
-				b.Font = ShdUiTheme.Fonts.Bold
-				b.TextSize = 12
+				b.FontFace = ShdUiTheme.Fonts.Bold
+				b.TextSize = 13
 				b.TextColor3 = if activeAiMode == m.Mode then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextPrimary
 				b.Text = m.Label
 				b.Parent = subBar
@@ -857,7 +858,7 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 				local row = Instance.new("Frame")
 				row.LayoutOrder = order
 				row.Size = UDim2.new(1, -6, 0, 52)
-				row.BackgroundColor3 = Color3.fromRGB(14, 21, 31)
+				row.BackgroundColor3 = Color3.fromRGB(20, 21, 23)
 				row.BorderSizePixel = 0
 				row.Parent = scroll
 				ShdUiTheme.AddStroke(row, ShdUiTheme.Colors.HairlineBright, 1, 0.45)
@@ -866,7 +867,7 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 				tLbl.Position = UDim2.fromOffset(10, 5)
 				tLbl.Size = UDim2.new(1, -124, 0, 22)
 				tLbl.BackgroundTransparency = 1
-				tLbl.Font = ShdUiTheme.Fonts.Bold
+				tLbl.FontFace = ShdUiTheme.Fonts.Bold
 				tLbl.TextSize = 14
 				tLbl.TextXAlignment = Enum.TextXAlignment.Left
 				tLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -877,8 +878,8 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 				mLbl.Position = UDim2.fromOffset(10, 27)
 				mLbl.Size = UDim2.new(1, -124, 0, 18)
 				mLbl.BackgroundTransparency = 1
-				mLbl.Font = ShdUiTheme.Fonts.Mono
-				mLbl.TextSize = 11
+				mLbl.FontFace = ShdUiTheme.Fonts.Mono
+				mLbl.TextSize = 12
 				mLbl.TextXAlignment = Enum.TextXAlignment.Left
 				mLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 				mLbl.Text = cmd.Meta
@@ -897,8 +898,8 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 				actBtn.Position = UDim2.new(1, -6, 0.5, 0)
 				actBtn.Size = UDim2.fromOffset(108, 44)
 				actBtn.BorderSizePixel = 0
-				actBtn.Font = ShdUiTheme.Fonts.Bold
-				actBtn.TextSize = 12
+				actBtn.FontFace = ShdUiTheme.Fonts.Bold
+				actBtn.TextSize = 13
 				actBtn.TextColor3 = if isToggleOn or isMapUnlocked
 					then Color3.fromRGB(167, 243, 208)
 					elseif cmd.IsDanger then Color3.fromRGB(254, 202, 202)
@@ -910,7 +911,7 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 				actBtn.BackgroundColor3 = if isToggleOn or isMapUnlocked
 					then Color3.fromRGB(16, 68, 44)
 					elseif cmd.IsDanger then Color3.fromRGB(127, 29, 29)
-					else Color3.fromRGB(24, 34, 48)
+					else Color3.fromRGB(33, 34, 36)
 				actBtn.Parent = row
 				ShdUiTheme.AddStroke(
 					actBtn,
@@ -945,8 +946,8 @@ function DevToolsConsoleClient.new(): DevToolsConsoleClient
 		b.Size = UDim2.new(1 / catCount, if i == 1 then -2 else -3, 0, 44)
 		b.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 		b.BorderSizePixel = 0
-		b.Font = ShdUiTheme.Fonts.Bold
-		b.TextSize = if panelW < 380 then 10 else 11
+		b.FontFace = ShdUiTheme.Fonts.Bold
+		b.TextSize = if panelW < 380 then 12 else 12
 		b.Text = def.Label
 		b.Parent = catBar
 		ShdUiTheme.AddStroke(b, ShdUiTheme.Colors.HairlineBright, 1, 0.35)

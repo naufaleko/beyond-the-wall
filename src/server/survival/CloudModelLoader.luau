@@ -227,6 +227,36 @@ local cachedAlbedoUrls: { [string]: string } = {}
 local albedoState: { [string]: "Pending" | "Done" } = {}
 local warnedMissingFamily: { [string]: boolean } = {}
 
+-- Templates live only on the server, so clients learn the mesh ids from this folder and can preload them before a spawn
+local meshCatalog = Instance.new("Folder")
+meshCatalog.Name = "PreloadMeshCatalog"
+meshCatalog.Parent = ReplicatedStorage
+
+local pendingModels = 0
+local catalogedMeshes: { [string]: boolean } = {}
+
+local function changePendingModels(delta: number)
+	pendingModels += delta
+	meshCatalog:SetAttribute("PendingModels", pendingModels)
+end
+
+local function publishMesh(inst: Instance)
+	if not inst:IsA("MeshPart") or inst.MeshId == "" then
+		return
+	end
+	local key = inst.MeshId .. " " .. inst.TextureID
+	if catalogedMeshes[key] then
+		return
+	end
+	catalogedMeshes[key] = true
+	local entry = Instance.new("SpecialMesh")
+	entry.Name = inst.Name
+	entry.MeshType = Enum.MeshType.FileMesh
+	entry.MeshId = inst.MeshId
+	entry.TextureId = inst.TextureID
+	entry.Parent = meshCatalog
+end
+
 local function waitForPending(stateMap: { [string]: "Pending" | "Done" }, key: string)
 	local waitStart = os.clock()
 	while stateMap[key] == "Pending" and (os.clock() - waitStart) < 4.5 do
@@ -384,6 +414,10 @@ function CloudModelLoader.FindTemplate(assetKey: string, folderName: string?): I
 				end
 			end
 		end
+		publishMesh(loaded)
+		for _, desc in loaded:GetDescendants() do
+			publishMesh(desc)
+		end
 		cachedTemplates[assetKey] = loaded
 	else
 		warn(string.format("[CloudModelLoader] Cloud model load failed for %s (%d): %s", assetKey, assetId, tostring(errMsg)))
@@ -499,9 +533,15 @@ function CloudModelLoader.ApplyAlbedoToPart(part: BasePart, albedoUrl: string?, 
 end
 
 function CloudModelLoader.PreloadKeys(assetKeys: { string }, _sharedDecalKey: string?)
+	changePendingModels(#assetKeys)
 	task.spawn(function()
 		for _, key in assetKeys do
-			CloudModelLoader.FindTemplate(key)
+			-- One broken model must not leave the pending count above zero, loading screens wait on it
+			local ok, err = pcall(CloudModelLoader.FindTemplate, key)
+			if not ok then
+				warn(string.format("[CloudModelLoader] Preload failed for %s: %s", key, tostring(err)))
+			end
+			changePendingModels(-1)
 		end
 	end)
 end

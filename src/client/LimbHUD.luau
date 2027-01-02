@@ -39,6 +39,7 @@ local ShdWeaponBoard = require(LimbUiFolder:WaitForChild("ShdWeaponBoard"))
 local ShdBagGrid = require(LimbUiFolder:WaitForChild("ShdBagGrid"))
 local ShdTerminalHolo = require(LimbUiFolder:WaitForChild("ShdTerminalHolo"))
 local ShdMasteryWeb = require(LimbUiFolder:WaitForChild("ShdMasteryWeb"))
+local ShdIcons = require(UiFolder:WaitForChild("ShdIcons"))
 local ShdGyroSettingsPanel = require(LimbUiFolder:WaitForChild("ShdGyroSettingsPanel"))
 local ShdTacticalMapClient = require(UiFolder:WaitForChild("ShdTacticalMapClient"))
 
@@ -75,9 +76,11 @@ type TabNavWidget = {
 	TopEdge: Frame,
 	BotEdge: Frame,
 	Stroke: UIStroke,
+	Icon: Frame,
 }
 
 type ArmorSlotWidget = {
+	Icon: Frame,
 	Btn: TextButton,
 	Stroke: UIStroke,
 	Accent: Frame,
@@ -113,6 +116,7 @@ type StatRowWidget = {
 	MinusStroke: UIStroke,
 	PlusBtn: TextButton,
 	PlusStroke: UIStroke,
+	PlusIcon: Frame,
 }
 
 type TreeNodeWidget = {
@@ -236,9 +240,10 @@ export type LimbHUD = typeof(setmetatable(
 		ArmorTriageStrip: Frame,
 		ArmorTriageSummaryLbl: TextLabel,
 		ArmorMedButtons: { [MedicalItemId]: TextButton },
+		ArmorMedFaces: { [string]: { Icon: Frame, Label: TextLabel, Name: string } },
 		BagHotbarWidgets: { HotbarSlotWidget },
 		BagAmmoValueLbls: { [string]: TextLabel },
-		BagTabButtons: { [BagCompartmentId]: { Btn: TextButton, Stroke: UIStroke } },
+		BagTabButtons: { [BagCompartmentId]: { Btn: TextButton, Stroke: UIStroke, Line: Frame } },
 		BagZoneHintLbl: TextLabel,
 		BagContentScroll: ScrollingFrame,
 		StatsLevelLbl: TextLabel,
@@ -433,23 +438,22 @@ end
 
 local function formatStatLiveBonus(statId: AgentStatId, pts: number): string
 	local eff = MasteryConfig.GetEffectiveStatPoints(pts)
-	local capTag = if pts > MasteryConfig.SoftCapThreshold then " [SC]" else ""
 	if statId == "VIT" then
-		return string.format("+%.0f HP | -%.0f%% Bleed%s", eff * 4.0, math.min(55, eff * 2.5), capTag)
+		return string.format("+%.0f health, %.0f%% less bleeding", eff * 4.0, math.min(55, eff * 2.5))
 	elseif statId == "END" then
-		return string.format("+%.0f STM | -%.0f%% Frac%s", eff * 5.0, math.min(45, eff * 2.2), capTag)
+		return string.format("+%.0f stamina, %.0f%% less fracture damage", eff * 5.0, math.min(45, eff * 2.2))
 	elseif statId == "STR" then
-		return string.format("+%.0f%% Melee & Tear%s", eff * 3.5, capTag)
+		return string.format("+%.0f%% melee damage and armor tear", eff * 3.5)
 	elseif statId == "PRC" then
-		return string.format("+%.0f%% Crit | +%.0f%% Rld%s", eff * 3.5, eff * 2.0, capTag)
+		return string.format("+%.0f%% weak point damage, %.0f%% faster reload", eff * 3.5, eff * 2.0)
 	elseif statId == "AGI" then
-		return string.format("+%.0f%% Spd | -%.0f%% Dodge%s", eff * 1.8, math.min(50, eff * 2.5), capTag)
+		return string.format("+%.0f%% speed, %.0f%% cheaper dodge", eff * 1.8, math.min(50, eff * 2.5))
 	elseif statId == "RES" then
-		return string.format("+%.0f%% Skill [V] | -%.0f%% CD%s", eff * 3.5, math.min(55, eff * 1.8), capTag)
+		return string.format("+%.0f%% skill power, %.0f%% shorter cooldown", eff * 3.5, math.min(55, eff * 1.8))
 	elseif statId == "COM" then
-		return string.format("+%.0f%% Poise | -%.0f%% Guard%s", eff * 3.5, math.min(55, eff * 2.0), capTag)
+		return string.format("+%.0f%% balance, %.0f%% lighter blocking", eff * 3.5, math.min(55, eff * 2.0))
 	else
-		return string.format("-%.0f%% Noise | +%.0f%% Field%s", math.min(60, eff * 2.2), eff * 2.5, capTag)
+		return string.format("%.0f%% less noise, %.0f%% faster field work", math.min(60, eff * 2.2), eff * 2.5)
 	end
 end
 
@@ -528,6 +532,7 @@ function LimbHUD.new(callbacks: LimbHUDCallbacks): LimbHUD
 		ArmorTriageStrip = nil :: any,
 		ArmorTriageSummaryLbl = nil :: any,
 		ArmorMedButtons = {} :: any,
+		ArmorMedFaces = {},
 		BagHotbarWidgets = {},
 		BagAmmoValueLbls = {},
 		BagTabButtons = {} :: any,
@@ -772,7 +777,7 @@ function LimbHUD:_buildUI()
 	-- ==================== RIGHT DYNAMIC SHD STAGE WORKSPACE ====================
 	local workspaceFrame = Instance.new("Frame")
 	workspaceFrame.Name = "RightStageWorkspace"
-	workspaceFrame.BackgroundColor3 = Color3.fromRGB(7, 11, 17)
+	workspaceFrame.BackgroundColor3 = Color3.fromRGB(10, 11, 13)
 	workspaceFrame.BackgroundTransparency = layoutSpec.WorkspaceTransparency
 	workspaceFrame.BorderSizePixel = 0
 	workspaceFrame.ZIndex = 12
@@ -818,19 +823,19 @@ function LimbHUD:_buildUI()
 		local hdr = Instance.new("TextLabel")
 		hdr.Size = UDim2.new(1, -130, 0, 24)
 		hdr.BackgroundTransparency = 1
-		hdr.Font = ShdUiTheme.Fonts.Heavy
+		hdr.FontFace = ShdUiTheme.Fonts.Heavy
 		hdr.TextSize = layoutSpec.ArmorHeaderTextSize
 		hdr.TextXAlignment = Enum.TextXAlignment.Left
 		hdr.TextColor3 = ShdUiTheme.Colors.TextPrimary
-		hdr.Text = "REGIONAL ARMOR LOADOUT"
+		hdr.Text = "WORN ARMOR"
 		hdr.Parent = self.ArmorPane
 
 		local totLbl = Instance.new("TextLabel")
 		totLbl.AnchorPoint = Vector2.new(1, 0)
 		totLbl.Position = UDim2.new(1, 0, 0, 0)
-		totLbl.Size = UDim2.fromOffset(126, 24)
+		totLbl.Size = UDim2.fromOffset(180, 24)
 		totLbl.BackgroundTransparency = 1
-		totLbl.Font = ShdUiTheme.Fonts.Heavy
+		totLbl.FontFace = ShdUiTheme.Fonts.Heavy
 		totLbl.TextSize = 15
 		totLbl.TextXAlignment = Enum.TextXAlignment.Right
 		totLbl.TextColor3 = ShdUiTheme.Colors.SafeEmerald
@@ -842,11 +847,11 @@ function LimbHUD:_buildUI()
 		hint.Position = UDim2.fromOffset(0, 24)
 		hint.Size = UDim2.new(1, 0, 0, 18)
 		hint.BackgroundTransparency = 1
-		hint.Font = ShdUiTheme.Fonts.Bold
-		hint.TextSize = 12
+		hint.FontFace = ShdUiTheme.Fonts.Bold
+		hint.TextSize = 13
 		hint.TextXAlignment = Enum.TextXAlignment.Left
 		hint.TextColor3 = ShdUiTheme.Colors.TextSecondary
-		hint.Text = "AVATAR TRIAGE: ALL LIMBS HEALTHY (NO HIGHLIGHT)"
+		hint.Text = "All limbs healthy"
 		hint.Parent = self.ArmorPane
 		self.ArmorInjuryHintLbl = hint
 
@@ -878,14 +883,17 @@ function LimbHUD:_buildUI()
 			acc.BorderSizePixel = 0
 			acc.Parent = btn
 
+			local slotIcon = ShdIcons.Create(btn, "Armor" .. slotId, 26, ShdUiTheme.Colors.TextSecondary, 3)
+			slotIcon.Position = UDim2.new(0, 26, 0.5, 0)
+
 			local sTag = Instance.new("TextLabel")
-			sTag.Position = UDim2.fromOffset(10, 4)
-			sTag.Size = UDim2.new(1, -60, 0, 15)
+			sTag.Position = UDim2.fromOffset(50, 4)
+			sTag.Size = UDim2.new(1, -106, 0, 17)
 			sTag.BackgroundTransparency = 1
-			sTag.Font = ShdUiTheme.Fonts.Heavy
-			sTag.TextSize = 13
+			sTag.FontFace = ShdUiTheme.Fonts.Heavy
+			sTag.TextSize = 14
 			sTag.TextXAlignment = Enum.TextXAlignment.Left
-			sTag.TextColor3 = ShdUiTheme.Colors.SignalOrange
+			sTag.TextColor3 = ShdUiTheme.Colors.TextMuted
 			sTag.Text = BackpackConfig.ArmorSlotLabels[slotId]
 			sTag.Parent = btn
 
@@ -894,18 +902,18 @@ function LimbHUD:_buildUI()
 			mitL.Position = UDim2.new(1, -8, 0, 4)
 			mitL.Size = UDim2.fromOffset(52, 16)
 			mitL.BackgroundTransparency = 1
-			mitL.Font = ShdUiTheme.Fonts.Heavy
-			mitL.TextSize = 13
+			mitL.FontFace = ShdUiTheme.Fonts.Heavy
+			mitL.TextSize = 14
 			mitL.TextXAlignment = Enum.TextXAlignment.Right
-			mitL.TextColor3 = ShdUiTheme.Colors.SafeEmerald
-			mitL.Text = "-10%"
+			mitL.TextColor3 = ShdUiTheme.Colors.TextPrimary
+			mitL.Text = "10%"
 			mitL.Parent = btn
 
 			local nLbl = Instance.new("TextLabel")
-			nLbl.Position = UDim2.fromOffset(10, 22)
-			nLbl.Size = UDim2.new(1, -16, 0, 22)
+			nLbl.Position = UDim2.fromOffset(50, 22)
+			nLbl.Size = UDim2.new(1, -56, 0, 22)
 			nLbl.BackgroundTransparency = 1
-			nLbl.Font = ShdUiTheme.Fonts.Bold
+			nLbl.FontFace = ShdUiTheme.Fonts.Bold
 			nLbl.TextSize = layoutSpec.ArmorSlotNameTextSize
 			nLbl.TextXAlignment = Enum.TextXAlignment.Left
 			nLbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -920,6 +928,7 @@ function LimbHUD:_buildUI()
 				SlotTagLbl = sTag,
 				NameLbl = nLbl,
 				MitLbl = mitL,
+				Icon = slotIcon,
 			}
 
 			local chosenSlot = slotId
@@ -959,26 +968,26 @@ function LimbHUD:_buildUI()
 		triage.BorderSizePixel = 0
 		triage.Visible = false
 		triage.Parent = self.ArmorPane
-		ShdUiTheme.AddStroke(triage, ShdUiTheme.Colors.CriticalRed, 1.2, 0.20)
+		ShdUiTheme.AddLeftAccent(triage, ShdUiTheme.Colors.CriticalRed, 3)
 		self.ArmorTriageStrip = triage
 
 		local trSum = Instance.new("TextLabel")
-		trSum.Position = UDim2.fromOffset(8, 4)
+		trSum.Position = UDim2.fromOffset(12, 4)
 		trSum.Size = UDim2.new(1, -16, 0, 18)
 		trSum.BackgroundTransparency = 1
-		trSum.Font = ShdUiTheme.Fonts.Heavy
-		trSum.TextSize = 12
+		trSum.FontFace = ShdUiTheme.Fonts.Heavy
+		trSum.TextSize = 14
 		trSum.TextXAlignment = Enum.TextXAlignment.Left
 		trSum.TextColor3 = ShdUiTheme.Colors.CriticalRed
-		trSum.Text = "TRAUMA DETECTED - QUICK FIELD TRIAGE"
+		trSum.Text = "You are hurt."
 		trSum.Parent = triage
 		self.ArmorTriageSummaryLbl = trSum
 
 		local medIds: { MedicalItemId } = { "Bandage", "Splint", "FieldMedkit" }
-		local medInitials: { [MedicalItemId]: string } = {
-			Bandage = "B - BANDAGE",
-			Splint = "S - SPLINT",
-			FieldMedkit = "M - MEDKIT",
+		local medFace: { [MedicalItemId]: { string } } = {
+			Bandage = { "Bandage", "Bandage", "H" },
+			Splint = { "Splint", "Splint", "T" },
+			FieldMedkit = { "Medkit", "Medkit", "J" },
 		}
 		for idx, itemId in medIds do
 			local mb = Instance.new("TextButton")
@@ -986,13 +995,33 @@ function LimbHUD:_buildUI()
 			mb.Size = UDim2.new(1 / 3, if idx == 2 then -6 else -9, 0, 44)
 			mb.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 			mb.BorderSizePixel = 0
-			mb.Font = ShdUiTheme.Fonts.Heavy
-			mb.TextSize = 12
+			mb.FontFace = ShdUiTheme.Fonts.Heavy
+			mb.TextSize = 13
 			mb.TextColor3 = ShdUiTheme.Colors.TextPrimary
-			mb.Text = medInitials[itemId]
+			mb.Text = ""
 			mb.Parent = triage
-			ShdUiTheme.AddStroke(mb, ShdUiTheme.Colors.SignalOrange, 1, 0.30)
+			local face = medFace[itemId]
+			local medIcon = ShdIcons.Create(mb, face[1], 22, ShdUiTheme.Colors.TextPrimary, 4)
+			medIcon.Position = UDim2.new(0, 22, 0.5, 0)
+			local medLbl = Instance.new("TextLabel")
+			medLbl.Name = "MedCountLbl"
+			medLbl.Position = UDim2.fromOffset(42, 0)
+			medLbl.Size = UDim2.new(1, -46, 1, 0)
+			medLbl.BackgroundTransparency = 1
+			medLbl.FontFace = ShdUiTheme.Fonts.Bold
+			medLbl.TextSize = 15
+			medLbl.TextXAlignment = Enum.TextXAlignment.Left
+			medLbl.TextTruncate = Enum.TextTruncate.AtEnd
+			medLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
+			medLbl.Text = face[2]
+			medLbl.Parent = mb
+			if not isTouch then
+				local cap = ShdUiTheme.CreateKeyCap(mb, face[3], 20)
+				cap.AnchorPoint = Vector2.new(1, 0.5)
+				cap.Position = UDim2.new(1, -10, 0.5, 0)
+			end
 			self.ArmorMedButtons[itemId] = mb
+			self.ArmorMedFaces[itemId] = { Icon = medIcon, Label = medLbl, Name = face[2] }
 
 			local chosenMed = itemId
 			mb.Activated:Connect(function()
@@ -1016,7 +1045,7 @@ function LimbHUD:_buildUI()
 		local leftHdr = Instance.new("TextLabel")
 		leftHdr.Size = UDim2.new(1, 0, 0, 24)
 		leftHdr.BackgroundTransparency = 1
-		leftHdr.Font = ShdUiTheme.Fonts.Heavy
+		leftHdr.FontFace = ShdUiTheme.Fonts.Heavy
 		leftHdr.TextSize = layoutSpec.BackpackHeaderTextSize
 		leftHdr.TextXAlignment = Enum.TextXAlignment.Left
 		leftHdr.TextColor3 = ShdUiTheme.Colors.SignalOrange
@@ -1027,8 +1056,8 @@ function LimbHUD:_buildUI()
 		leftSub.Position = UDim2.fromOffset(0, 22)
 		leftSub.Size = UDim2.new(1, 0, 0, 16)
 		leftSub.BackgroundTransparency = 1
-		leftSub.Font = ShdUiTheme.Fonts.Body
-		leftSub.TextSize = 12
+		leftSub.FontFace = ShdUiTheme.Fonts.Body
+		leftSub.TextSize = 13
 		leftSub.TextXAlignment = Enum.TextXAlignment.Left
 		leftSub.TextColor3 = ShdUiTheme.Colors.TextSecondary
 		leftSub.Text = "Tap to draw. Arrows reorder."
@@ -1062,8 +1091,8 @@ function LimbHUD:_buildUI()
 			sNum.Position = UDim2.fromOffset(8, 4)
 			sNum.Size = UDim2.fromOffset(22, 18)
 			sNum.BackgroundTransparency = 1
-			sNum.Font = ShdUiTheme.Fonts.Heavy
-			sNum.TextSize = 13
+			sNum.FontFace = ShdUiTheme.Fonts.Heavy
+			sNum.TextSize = 14
 			sNum.TextXAlignment = Enum.TextXAlignment.Left
 			sNum.TextColor3 = ShdUiTheme.Colors.SignalOrange
 			sNum.Text = string.format("[%d]", i)
@@ -1079,7 +1108,7 @@ function LimbHUD:_buildUI()
 			nLbl.Position = UDim2.fromOffset(8, 22)
 			nLbl.Size = UDim2.new(1, -12, 0, 18)
 			nLbl.BackgroundTransparency = 1
-			nLbl.Font = ShdUiTheme.Fonts.Heavy
+			nLbl.FontFace = ShdUiTheme.Fonts.Heavy
 			nLbl.TextSize = layoutSpec.BackpackSlotNameTextSize
 			nLbl.TextXAlignment = Enum.TextXAlignment.Left
 			nLbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -1091,8 +1120,8 @@ function LimbHUD:_buildUI()
 			mLbl.Position = UDim2.fromOffset(8, 39)
 			mLbl.Size = UDim2.new(1, -12, 0, 15)
 			mLbl.BackgroundTransparency = 1
-			mLbl.Font = ShdUiTheme.Fonts.Bold
-			mLbl.TextSize = 13
+			mLbl.FontFace = ShdUiTheme.Fonts.Bold
+			mLbl.TextSize = 14
 			mLbl.TextXAlignment = Enum.TextXAlignment.Left
 			mLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 			mLbl.Text = ""
@@ -1105,10 +1134,11 @@ function LimbHUD:_buildUI()
 			upB.Size = UDim2.new(0, 36, 0.5, -4)
 			upB.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 			upB.BorderSizePixel = 0
-			upB.Font = ShdUiTheme.Fonts.Heavy
-			upB.TextSize = 12
+			upB.FontFace = ShdUiTheme.Fonts.Heavy
+			upB.TextSize = 13
 			upB.TextColor3 = ShdUiTheme.Colors.TextPrimary
-			upB.Text = "^"
+			upB.Text = ""
+			ShdIcons.Create(upB, "Up", 14, ShdUiTheme.Colors.TextPrimary, 3)
 			upB.Visible = i > 1
 			upB.Parent = row
 
@@ -1118,10 +1148,11 @@ function LimbHUD:_buildUI()
 			dnB.Size = UDim2.new(0, 36, 0.5, -4)
 			dnB.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 			dnB.BorderSizePixel = 0
-			dnB.Font = ShdUiTheme.Fonts.Heavy
-			dnB.TextSize = 12
+			dnB.FontFace = ShdUiTheme.Fonts.Heavy
+			dnB.TextSize = 13
 			dnB.TextColor3 = ShdUiTheme.Colors.TextPrimary
-			dnB.Text = "v"
+			dnB.Text = ""
+			ShdIcons.Create(dnB, "Down", 14, ShdUiTheme.Colors.TextPrimary, 3)
 			dnB.Visible = i < maxSlots
 			dnB.Parent = row
 
@@ -1198,8 +1229,8 @@ function LimbHUD:_buildUI()
 		pouchHdr.Position = UDim2.fromOffset(8, 3)
 		pouchHdr.Size = UDim2.new(1, -16, 0, 15)
 		pouchHdr.BackgroundTransparency = 1
-		pouchHdr.Font = ShdUiTheme.Fonts.Heavy
-		pouchHdr.TextSize = 13
+		pouchHdr.FontFace = ShdUiTheme.Fonts.Heavy
+		pouchHdr.TextSize = 14
 		pouchHdr.TextXAlignment = Enum.TextXAlignment.Left
 		pouchHdr.TextColor3 = ShdUiTheme.Colors.SignalOrange
 		pouchHdr.Text = "RESERVE AMMO POUCH"
@@ -1224,8 +1255,8 @@ function LimbHUD:_buildUI()
 			local kL = Instance.new("TextLabel")
 			kL.Size = UDim2.new(0.48, 0, 1, 0)
 			kL.BackgroundTransparency = 1
-			kL.Font = ShdUiTheme.Fonts.Bold
-			kL.TextSize = 13
+			kL.FontFace = ShdUiTheme.Fonts.Bold
+			kL.TextSize = 14
 			kL.TextXAlignment = Enum.TextXAlignment.Left
 			kL.TextColor3 = ShdUiTheme.Colors.TextSecondary
 			kL.Text = shortAmmoLabels[ammoType] or ammoType
@@ -1235,8 +1266,8 @@ function LimbHUD:_buildUI()
 			vL.Position = UDim2.new(0.48, 0, 0, 0)
 			vL.Size = UDim2.new(0.52, 0, 1, 0)
 			vL.BackgroundTransparency = 1
-			vL.Font = ShdUiTheme.Fonts.Heavy
-			vL.TextSize = 12
+			vL.FontFace = ShdUiTheme.Fonts.Heavy
+			vL.TextSize = 13
 			vL.TextXAlignment = Enum.TextXAlignment.Right
 			vL.TextColor3 = ShdUiTheme.Colors.TextPrimary
 			vL.Text = string.format("00/%02d", BackpackConfig.GetAmmoCap(ammoType))
@@ -1269,14 +1300,23 @@ function LimbHUD:_buildUI()
 			b.Size = UDim2.new(1 / 3, -4, 1, 0)
 			b.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 			b.BorderSizePixel = 0
-			b.Font = ShdUiTheme.Fonts.Heavy
+			b.FontFace = ShdUiTheme.Fonts.Heavy
 			b.TextSize = layoutSpec.BackpackTabTextSize
 			b.TextColor3 = ShdUiTheme.Colors.TextPrimary
 			b.Text = bt.Label
 			b.AutoButtonColor = false
 			b.Parent = bagTabBar
 			local st = ShdUiTheme.AddStroke(b, ShdUiTheme.Colors.HairlineBright, 1, 0.35)
-			self.BagTabButtons[bt.Id] = { Btn = b, Stroke = st }
+			local line = Instance.new("Frame")
+			line.Name = "SelectedLine"
+			line.AnchorPoint = Vector2.new(0, 1)
+			line.Position = UDim2.fromScale(0, 1)
+			line.Size = UDim2.new(1, 0, 0, 3)
+			line.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
+			line.BorderSizePixel = 0
+			line.Active = false
+			line.Parent = b
+			self.BagTabButtons[bt.Id] = { Btn = b, Stroke = st, Line = line }
 
 			local chosenSub = bt.Id
 			b.Activated:Connect(function()
@@ -1288,11 +1328,11 @@ function LimbHUD:_buildUI()
 		end
 
 		local zoneHint = Instance.new("TextLabel")
-		zoneHint.Position = UDim2.fromOffset(0, 44)
+		zoneHint.Position = UDim2.fromOffset(0, 48)
 		zoneHint.Size = UDim2.new(1, 0, 0, 18)
 		zoneHint.BackgroundTransparency = 1
-		zoneHint.Font = ShdUiTheme.Fonts.Bold
-		zoneHint.TextSize = 12
+		zoneHint.FontFace = ShdUiTheme.Fonts.Body
+		zoneHint.TextSize = 14
 		zoneHint.TextXAlignment = Enum.TextXAlignment.Left
 		zoneHint.TextColor3 = ShdUiTheme.Colors.TextSecondary
 		zoneHint.Text = ""
@@ -1300,8 +1340,8 @@ function LimbHUD:_buildUI()
 		self.BagZoneHintLbl = zoneHint
 
 		local bagScroll = Instance.new("ScrollingFrame")
-		bagScroll.Position = UDim2.fromOffset(0, 66)
-		bagScroll.Size = UDim2.new(1, 0, 1, -66)
+		bagScroll.Position = UDim2.fromOffset(0, 72)
+		bagScroll.Size = UDim2.new(1, 0, 1, -72)
 		bagScroll.BackgroundTransparency = 1
 		bagScroll.BorderSizePixel = 0
 		bagScroll.CanvasSize = UDim2.fromOffset(0, 0)
@@ -1332,7 +1372,7 @@ function LimbHUD:_buildUI()
 		lvLbl.Position = UDim2.fromOffset(10, 6)
 		lvLbl.Size = UDim2.fromOffset(160, 22)
 		lvLbl.BackgroundTransparency = 1
-		lvLbl.Font = ShdUiTheme.Fonts.Heavy
+		lvLbl.FontFace = ShdUiTheme.Fonts.Heavy
 		lvLbl.TextSize = 17
 		lvLbl.TextXAlignment = Enum.TextXAlignment.Left
 		lvLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -1345,7 +1385,7 @@ function LimbHUD:_buildUI()
 		spBadge.Position = UDim2.new(1, -10, 0, 6)
 		spBadge.Size = UDim2.fromOffset(180, 22)
 		spBadge.BackgroundTransparency = 1
-		spBadge.Font = ShdUiTheme.Fonts.Heavy
+		spBadge.FontFace = ShdUiTheme.Fonts.Heavy
 		spBadge.TextSize = 16
 		spBadge.TextXAlignment = Enum.TextXAlignment.Right
 		spBadge.TextColor3 = ShdUiTheme.Colors.SignalOrange
@@ -1356,7 +1396,7 @@ function LimbHUD:_buildUI()
 		local xpBg = Instance.new("Frame")
 		xpBg.Position = UDim2.fromOffset(10, 34)
 		xpBg.Size = UDim2.new(1, -20, 0, 8)
-		xpBg.BackgroundColor3 = Color3.fromRGB(24, 32, 44)
+		xpBg.BackgroundColor3 = Color3.fromRGB(31, 32, 34)
 		xpBg.BorderSizePixel = 0
 		xpBg.Parent = topCard
 
@@ -1371,8 +1411,8 @@ function LimbHUD:_buildUI()
 		xpLbl.Position = UDim2.fromOffset(10, 46)
 		xpLbl.Size = UDim2.new(0.45, -10, 0, 20)
 		xpLbl.BackgroundTransparency = 1
-		xpLbl.Font = ShdUiTheme.Fonts.Bold
-		xpLbl.TextSize = 12
+		xpLbl.FontFace = ShdUiTheme.Fonts.Bold
+		xpLbl.TextSize = 13
 		xpLbl.TextXAlignment = Enum.TextXAlignment.Left
 		xpLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 		xpLbl.Text = "0 / 120 XP"
@@ -1384,8 +1424,8 @@ function LimbHUD:_buildUI()
 		ruleLbl.Position = UDim2.new(1, -10, 0, 46)
 		ruleLbl.Size = UDim2.new(0.55, -10, 0, 20)
 		ruleLbl.BackgroundTransparency = 1
-		ruleLbl.Font = ShdUiTheme.Fonts.Bold
-		ruleLbl.TextSize = 12
+		ruleLbl.FontFace = ShdUiTheme.Fonts.Bold
+		ruleLbl.TextSize = 13
 		ruleLbl.TextXAlignment = Enum.TextXAlignment.Right
 		ruleLbl.TextColor3 = ShdUiTheme.Colors.SafeEmerald
 		ruleLbl.Text = "+ Anywhere | -/Reset in Shelter"
@@ -1433,19 +1473,20 @@ function LimbHUD:_buildUI()
 			codeL.Position = UDim2.fromOffset(10, 5)
 			codeL.Size = UDim2.fromOffset(42, 18)
 			codeL.BackgroundTransparency = 1
-			codeL.Font = ShdUiTheme.Fonts.Heavy
+			codeL.FontFace = ShdUiTheme.Fonts.Heavy
 			codeL.TextSize = 15
 			codeL.TextXAlignment = Enum.TextXAlignment.Left
 			codeL.TextColor3 = ShdUiTheme.Colors.SignalOrange
 			codeL.Text = def.ShortCode
+			codeL.Visible = false
 			codeL.Parent = r
 
 			local nameL = Instance.new("TextLabel")
-			nameL.Position = UDim2.fromOffset(52, 5)
+			nameL.Position = UDim2.fromOffset(10, 4)
 			nameL.Size = UDim2.new(1, -210, 0, 18)
 			nameL.BackgroundTransparency = 1
-			nameL.Font = ShdUiTheme.Fonts.Heavy
-			nameL.TextSize = 14
+			nameL.FontFace = ShdUiTheme.Fonts.Heavy
+			nameL.TextSize = 16
 			nameL.TextXAlignment = Enum.TextXAlignment.Left
 			nameL.TextColor3 = ShdUiTheme.Colors.TextPrimary
 			nameL.Text = string.upper(def.DisplayName)
@@ -1456,8 +1497,8 @@ function LimbHUD:_buildUI()
 			softTag.Position = UDim2.new(1, -108, 0, 5)
 			softTag.Size = UDim2.fromOffset(64, 16)
 			softTag.BackgroundTransparency = 1
-			softTag.Font = ShdUiTheme.Fonts.Mono
-			softTag.TextSize = 12
+			softTag.FontFace = ShdUiTheme.Fonts.Mono
+			softTag.TextSize = 13
 			softTag.TextXAlignment = Enum.TextXAlignment.Right
 			softTag.TextColor3 = ShdUiTheme.Colors.AmberWarning
 			softTag.Text = ""
@@ -1467,8 +1508,8 @@ function LimbHUD:_buildUI()
 			sumL.Position = UDim2.fromOffset(10, 24)
 			sumL.Size = UDim2.new(1, -122, 0, 16)
 			sumL.BackgroundTransparency = 1
-			sumL.Font = ShdUiTheme.Fonts.Bold
-			sumL.TextSize = 12
+			sumL.FontFace = ShdUiTheme.Fonts.Body
+			sumL.TextSize = 15
 			sumL.TextXAlignment = Enum.TextXAlignment.Left
 			sumL.TextTruncate = Enum.TextTruncate.AtEnd
 			sumL.TextColor3 = ShdUiTheme.Colors.TextSecondary
@@ -1479,7 +1520,7 @@ function LimbHUD:_buildUI()
 			local barBg = Instance.new("Frame")
 			barBg.Position = UDim2.fromOffset(10, rowH - 12)
 			barBg.Size = UDim2.new(1, -124, 0, 6)
-			barBg.BackgroundColor3 = Color3.fromRGB(22, 30, 42)
+			barBg.BackgroundColor3 = Color3.fromRGB(29, 30, 32)
 			barBg.BorderSizePixel = 0
 			barBg.Parent = r
 
@@ -1495,7 +1536,7 @@ function LimbHUD:_buildUI()
 					tick.AnchorPoint = Vector2.new(0.5, 0)
 					tick.Position = UDim2.fromScale(bpVal / MasteryConfig.MaxPointsPerStat, 0)
 					tick.Size = UDim2.new(0, 2, 1, 0)
-					tick.BackgroundColor3 = Color3.fromRGB(14, 18, 26)
+					tick.BackgroundColor3 = Color3.fromRGB(18, 19, 21)
 					tick.BorderSizePixel = 0
 					tick.ZIndex = 3
 					tick.Parent = barBg
@@ -1525,7 +1566,7 @@ function LimbHUD:_buildUI()
 			valL.Position = UDim2.new(1, -56, 0.5, 0)
 			valL.Size = UDim2.fromOffset(52, 44)
 			valL.BackgroundTransparency = 1
-			valL.Font = ShdUiTheme.Fonts.Heavy
+			valL.FontFace = ShdUiTheme.Fonts.Heavy
 			valL.TextSize = 15
 			valL.TextXAlignment = Enum.TextXAlignment.Right
 			valL.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -1538,14 +1579,15 @@ function LimbHUD:_buildUI()
 			plusB.Size = UDim2.fromOffset(44, 44)
 			plusB.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
 			plusB.BorderSizePixel = 0
-			plusB.Font = ShdUiTheme.Fonts.Heavy
+			plusB.FontFace = ShdUiTheme.Fonts.Heavy
 			plusB.TextSize = 18
 			plusB.TextColor3 = ShdUiTheme.Colors.OrangeInk
-			plusB.Text = "+"
+			plusB.Text = ""
 			plusB.AutoButtonColor = false
 			plusB.ZIndex = 3
 			plusB.Parent = r
-			local plusSt = ShdUiTheme.AddStroke(plusB, ShdUiTheme.Colors.OrangeGlow, 1, 0.15)
+			local plusSt = ShdUiTheme.AddStroke(plusB, ShdUiTheme.Colors.OrangeGlow, 1, 1)
+			local plusIcon = ShdIcons.Create(plusB, "Plus", 20, ShdUiTheme.Colors.OrangeInk, 4)
 
 			self.StatRowWidgets[statId] = {
 				Row = r,
@@ -1561,6 +1603,7 @@ function LimbHUD:_buildUI()
 				MinusStroke = minSt,
 				PlusBtn = plusB,
 				PlusStroke = plusSt,
+				PlusIcon = plusIcon,
 			}
 
 			local chosenStat = statId
@@ -1586,16 +1629,16 @@ function LimbHUD:_buildUI()
 		bpCard.BackgroundTransparency = 0.06
 		bpCard.BorderSizePixel = 0
 		bpCard.Parent = self.StatsPane
-		ShdUiTheme.AddStroke(bpCard, ShdUiTheme.Colors.SignalOrange, 1, 0.35)
+		ShdUiTheme.AddStroke(bpCard, ShdUiTheme.Colors.HairlineBright, 1, 0.8)
 
 		local bpTitle = Instance.new("TextLabel")
 		bpTitle.Position = UDim2.fromOffset(10, 5)
 		bpTitle.Size = UDim2.new(1, -20, 0, 16)
 		bpTitle.BackgroundTransparency = 1
-		bpTitle.Font = ShdUiTheme.Fonts.Heavy
-		bpTitle.TextSize = 12
+		bpTitle.FontFace = ShdUiTheme.Fonts.Heavy
+		bpTitle.TextSize = 13
 		bpTitle.TextXAlignment = Enum.TextXAlignment.Left
-		bpTitle.TextColor3 = ShdUiTheme.Colors.SignalOrange
+		bpTitle.TextColor3 = ShdUiTheme.Colors.TextPrimary
 		bpTitle.Text = "VIT BREAKPOINTS (SOFT CAP 12)"
 		bpTitle.Parent = bpCard
 		self.StatsBpTitleLbl = bpTitle
@@ -1606,8 +1649,8 @@ function LimbHUD:_buildUI()
 			line.Position = UDim2.fromOffset(10, 22 + (bpIdx - 1) * 19)
 			line.Size = UDim2.new(1, -20, 0, 18)
 			line.BackgroundTransparency = 1
-			line.Font = ShdUiTheme.Fonts.Bold
-			line.TextSize = 13
+			line.FontFace = ShdUiTheme.Fonts.Bold
+			line.TextSize = 14
 			line.TextXAlignment = Enum.TextXAlignment.Left
 			line.TextTruncate = Enum.TextTruncate.AtEnd
 			line.TextColor3 = ShdUiTheme.Colors.TextSecondary
@@ -1623,7 +1666,7 @@ function LimbHUD:_buildUI()
 		resetBtn.Size = UDim2.new(1, 0, 0, 44)
 		resetBtn.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 		resetBtn.BorderSizePixel = 0
-		resetBtn.Font = ShdUiTheme.Fonts.Heavy
+		resetBtn.FontFace = ShdUiTheme.Fonts.Heavy
 		resetBtn.TextSize = 14
 		resetBtn.TextColor3 = ShdUiTheme.Colors.TextPrimary
 		resetBtn.Text = string.format("RESET ALL STATS (%d GOLD, SAFE SHELTER)", MasteryConfig.RespecGoldCost)
@@ -1649,7 +1692,7 @@ function LimbHUD:_buildUI()
 		local eqLbl = Instance.new("TextLabel")
 		eqLbl.Size = UDim2.new(0.62, 0, 1, 0)
 		eqLbl.BackgroundTransparency = 1
-		eqLbl.Font = ShdUiTheme.Fonts.Heavy
+		eqLbl.FontFace = ShdUiTheme.Fonts.Heavy
 		eqLbl.TextSize = layoutSpec.BackpackEquipTextSize
 		eqLbl.TextXAlignment = Enum.TextXAlignment.Left
 		eqLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -1662,8 +1705,8 @@ function LimbHUD:_buildUI()
 		shLbl.Position = UDim2.new(1, 0, 0, 0)
 		shLbl.Size = UDim2.new(0.38, 0, 1, 0)
 		shLbl.BackgroundTransparency = 1
-		shLbl.Font = ShdUiTheme.Fonts.Bold
-		shLbl.TextSize = 12
+		shLbl.FontFace = ShdUiTheme.Fonts.Bold
+		shLbl.TextSize = 13
 		shLbl.TextXAlignment = Enum.TextXAlignment.Right
 		shLbl.TextColor3 = ShdUiTheme.Colors.SafeEmerald
 		shLbl.Text = "SAFE SHELTER: EQUIP READY"
@@ -1684,8 +1727,8 @@ function LimbHUD:_buildUI()
 				b.Size = UDim2.new(0.2, -3, 1, 0)
 				b.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 				b.BorderSizePixel = 0
-				b.Font = ShdUiTheme.Fonts.Heavy
-				b.TextSize = 12
+				b.FontFace = ShdUiTheme.Fonts.Heavy
+				b.TextSize = 13
 				b.TextColor3 = ShdUiTheme.Colors.TextPrimary
 				b.Text = string.upper(track)
 				b.AutoButtonColor = false
@@ -1743,8 +1786,8 @@ function LimbHUD:_buildUI()
 				tName.Position = UDim2.fromOffset(6, 3)
 				tName.Size = UDim2.new(1, -12, 0, 16)
 				tName.BackgroundTransparency = 1
-				tName.Font = ShdUiTheme.Fonts.Heavy
-				tName.TextSize = 13
+				tName.FontFace = ShdUiTheme.Fonts.Heavy
+				tName.TextSize = 14
 				tName.TextXAlignment = Enum.TextXAlignment.Left
 				tName.TextColor3 = ShdUiTheme.Colors.SignalOrange
 				tName.Text = string.upper(track)
@@ -1754,8 +1797,8 @@ function LimbHUD:_buildUI()
 				tLv.Position = UDim2.fromOffset(6, 18)
 				tLv.Size = UDim2.new(1, -12, 0, 14)
 				tLv.BackgroundTransparency = 1
-				tLv.Font = ShdUiTheme.Fonts.Bold
-				tLv.TextSize = 13
+				tLv.FontFace = ShdUiTheme.Fonts.Bold
+				tLv.TextSize = 14
 				tLv.TextXAlignment = Enum.TextXAlignment.Left
 				tLv.TextColor3 = ShdUiTheme.Colors.TextSecondary
 				tLv.Text = "LV 01 | 0/100"
@@ -1765,7 +1808,7 @@ function LimbHUD:_buildUI()
 				local xpTrackBg = Instance.new("Frame")
 				xpTrackBg.Position = UDim2.fromOffset(6, 34)
 				xpTrackBg.Size = UDim2.new(1, -12, 0, 4)
-				xpTrackBg.BackgroundColor3 = Color3.fromRGB(24, 32, 44)
+				xpTrackBg.BackgroundColor3 = Color3.fromRGB(31, 32, 34)
 				xpTrackBg.BorderSizePixel = 0
 				xpTrackBg.Parent = tHead
 
@@ -1818,8 +1861,8 @@ function LimbHUD:_buildUI()
 					tierLbl.Position = UDim2.fromOffset(6, 5)
 					tierLbl.Size = UDim2.new(1, -12, 0, 14)
 					tierLbl.BackgroundTransparency = 1
-					tierLbl.Font = ShdUiTheme.Fonts.Bold
-					tierLbl.TextSize = 13
+					tierLbl.FontFace = ShdUiTheme.Fonts.Bold
+					tierLbl.TextSize = 14
 					tierLbl.TextXAlignment = Enum.TextXAlignment.Left
 					tierLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 					tierLbl.Text = string.format("%s - LV %d", def.NodeCode, def.UnlockLevel)
@@ -1829,8 +1872,8 @@ function LimbHUD:_buildUI()
 					nmLbl.Position = UDim2.fromOffset(6, 20)
 					nmLbl.Size = UDim2.new(1, -12, 0, 32)
 					nmLbl.BackgroundTransparency = 1
-					nmLbl.Font = ShdUiTheme.Fonts.Heavy
-					nmLbl.TextSize = 13
+					nmLbl.FontFace = ShdUiTheme.Fonts.Heavy
+					nmLbl.TextSize = 14
 					nmLbl.TextWrapped = true
 					nmLbl.TextXAlignment = Enum.TextXAlignment.Left
 					nmLbl.TextYAlignment = Enum.TextYAlignment.Top
@@ -1843,8 +1886,8 @@ function LimbHUD:_buildUI()
 					stLbl.Position = UDim2.new(0, 6, 1, -4)
 					stLbl.Size = UDim2.new(1, -12, 0, 14)
 					stLbl.BackgroundTransparency = 1
-					stLbl.Font = ShdUiTheme.Fonts.Heavy
-					stLbl.TextSize = 13
+					stLbl.FontFace = ShdUiTheme.Fonts.Heavy
+					stLbl.TextSize = 14
 					stLbl.TextXAlignment = Enum.TextXAlignment.Left
 					stLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
 					stLbl.Text = "READY"
@@ -1880,7 +1923,7 @@ function LimbHUD:_buildUI()
 			insp.AnchorPoint = Vector2.new(1, 0)
 			insp.Position = UDim2.new(1, 0, 0, 34)
 			insp.Size = UDim2.new(0, 232, 1, -38)
-			insp.BackgroundColor3 = Color3.fromRGB(11, 16, 24)
+			insp.BackgroundColor3 = Color3.fromRGB(15, 16, 18)
 			insp.BackgroundTransparency = 0.04
 			insp.BorderSizePixel = 0
 			insp.Parent = self.MasteryPane
@@ -1890,7 +1933,7 @@ function LimbHUD:_buildUI()
 			iTitle.Position = UDim2.fromOffset(12, 12)
 			iTitle.Size = UDim2.new(1, -24, 0, 24)
 			iTitle.BackgroundTransparency = 1
-			iTitle.Font = ShdUiTheme.Fonts.Heavy
+			iTitle.FontFace = ShdUiTheme.Fonts.Heavy
 			iTitle.TextSize = 16
 			iTitle.TextWrapped = true
 			iTitle.TextXAlignment = Enum.TextXAlignment.Left
@@ -1903,8 +1946,8 @@ function LimbHUD:_buildUI()
 			iMeta.Position = UDim2.fromOffset(12, 40)
 			iMeta.Size = UDim2.new(1, -24, 0, 18)
 			iMeta.BackgroundTransparency = 1
-			iMeta.Font = ShdUiTheme.Fonts.Bold
-			iMeta.TextSize = 12
+			iMeta.FontFace = ShdUiTheme.Fonts.Bold
+			iMeta.TextSize = 13
 			iMeta.TextXAlignment = Enum.TextXAlignment.Left
 			iMeta.TextColor3 = ShdUiTheme.Colors.SignalOrange
 			iMeta.Text = "BREAKER - TIER I (LV 1)"
@@ -1915,7 +1958,7 @@ function LimbHUD:_buildUI()
 			iDesc.Position = UDim2.fromOffset(12, 66)
 			iDesc.Size = UDim2.new(1, -24, 1, -182)
 			iDesc.BackgroundTransparency = 1
-			iDesc.Font = ShdUiTheme.Fonts.Body
+			iDesc.FontFace = ShdUiTheme.Fonts.Body
 			iDesc.TextSize = 14
 			iDesc.TextWrapped = true
 			iDesc.TextXAlignment = Enum.TextXAlignment.Left
@@ -1931,7 +1974,7 @@ function LimbHUD:_buildUI()
 			actBtn.Size = UDim2.new(1, -24, 0, 44)
 			actBtn.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
 			actBtn.BorderSizePixel = 0
-			actBtn.Font = ShdUiTheme.Fonts.Heavy
+			actBtn.FontFace = ShdUiTheme.Fonts.Heavy
 			actBtn.TextSize = 14
 			actBtn.TextColor3 = ShdUiTheme.Colors.OrangeInk
 			actBtn.Text = "EQUIP PERK"
@@ -1949,8 +1992,8 @@ function LimbHUD:_buildUI()
 			exitBtn.Size = UDim2.new(1, -24, 0, 44)
 			exitBtn.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 			exitBtn.BorderSizePixel = 0
-			exitBtn.Font = ShdUiTheme.Fonts.Bold
-			exitBtn.TextSize = 13
+			exitBtn.FontFace = ShdUiTheme.Fonts.Bold
+			exitBtn.TextSize = 14
 			exitBtn.TextColor3 = ShdUiTheme.Colors.TextPrimary
 			exitBtn.Text = "EXIT TERMINAL [M]"
 			exitBtn.Parent = insp
@@ -1970,18 +2013,17 @@ function LimbHUD:_buildUI()
 		topCard.BackgroundTransparency = 0.08
 		topCard.BorderSizePixel = 0
 		topCard.Parent = self.SquadPane
-		ShdUiTheme.AddStroke(topCard, SQUAD_CYAN, 1.2, 0.28)
-		ShdUiTheme.AddLeftAccent(topCard, SQUAD_CYAN, 3)
+		ShdUiTheme.AddLeftAccent(topCard, ShdUiTheme.Colors.HairlineBright, 3)
 
 		local sqTitle = Instance.new("TextLabel")
 		sqTitle.Position = UDim2.fromOffset(12, 5)
 		sqTitle.Size = UDim2.new(1, -148, 0, 22)
 		sqTitle.BackgroundTransparency = 1
-		sqTitle.Font = ShdUiTheme.Fonts.Heavy
+		sqTitle.FontFace = ShdUiTheme.Fonts.Heavy
 		sqTitle.TextSize = layoutSpec.SquadTitleTextSize
 		sqTitle.TextXAlignment = Enum.TextXAlignment.Left
 		sqTitle.TextColor3 = ShdUiTheme.Colors.TextPrimary
-		sqTitle.Text = "CO-OP SQUAD"
+		sqTitle.Text = "YOUR SQUAD"
 		sqTitle.Parent = topCard
 
 		local sqBadge = Instance.new("TextLabel")
@@ -1989,11 +2031,11 @@ function LimbHUD:_buildUI()
 		sqBadge.Position = UDim2.new(1, -10, 0, 5)
 		sqBadge.Size = UDim2.fromOffset(132, 22)
 		sqBadge.BackgroundTransparency = 1
-		sqBadge.Font = ShdUiTheme.Fonts.Heavy
+		sqBadge.FontFace = ShdUiTheme.Fonts.Heavy
 		sqBadge.TextSize = 14
 		sqBadge.TextXAlignment = Enum.TextXAlignment.Right
-		sqBadge.TextColor3 = SQUAD_CYAN
-		sqBadge.Text = "SOLO | 1/4"
+		sqBadge.TextColor3 = ShdUiTheme.Colors.TextSecondary
+		sqBadge.Text = "1 of 4 players"
 		sqBadge.Parent = topCard
 		self.SquadCountBadgeLbl = sqBadge
 
@@ -2001,12 +2043,12 @@ function LimbHUD:_buildUI()
 		sqRule.Position = UDim2.fromOffset(12, 28)
 		sqRule.Size = UDim2.new(1, -22, 0, 20)
 		sqRule.BackgroundTransparency = 1
-		sqRule.Font = ShdUiTheme.Fonts.Bold
-		sqRule.TextSize = 12
+		sqRule.FontFace = ShdUiTheme.Fonts.Body
+		sqRule.TextSize = 15
 		sqRule.TextTruncate = Enum.TextTruncate.AtEnd
 		sqRule.TextXAlignment = Enum.TextXAlignment.Left
-		sqRule.TextColor3 = ShdUiTheme.Colors.SafeEmerald
-		sqRule.Text = "FRIENDLY FIRE: OFF | Shots pierce allies | Revive & Carry enabled"
+		sqRule.TextColor3 = ShdUiTheme.Colors.TextSecondary
+		sqRule.Text = "Squadmates cannot hurt each other. You can revive and carry them."
 		sqRule.Parent = topCard
 
 		local sqScroll = Instance.new("ScrollingFrame")
@@ -2039,7 +2081,6 @@ function LimbHUD:_buildUI()
 		kpiBar.BorderSizePixel = 0
 		kpiBar.Parent = self.SettingsPane
 		ShdUiTheme.AddStroke(kpiBar, ShdUiTheme.Colors.HairlineBright, 1, 0.34)
-		ShdUiTheme.AddCornerBrackets(kpiBar, ShdUiTheme.Colors.SignalOrange, 5)
 
 		local function makeKpiCol(colIdx: number, capText: string, defaultVal: string, valColor: Color3): TextLabel
 			local col = Instance.new("Frame")
@@ -2051,8 +2092,8 @@ function LimbHUD:_buildUI()
 			local capL = Instance.new("TextLabel")
 			capL.Size = UDim2.new(1, 0, 0, 16)
 			capL.BackgroundTransparency = 1
-			capL.Font = ShdUiTheme.Fonts.Bold
-			capL.TextSize = 13
+			capL.FontFace = ShdUiTheme.Fonts.Bold
+			capL.TextSize = 14
 			capL.TextXAlignment = Enum.TextXAlignment.Left
 			capL.TextColor3 = ShdUiTheme.Colors.TextSecondary
 			capL.Text = capText
@@ -2062,18 +2103,18 @@ function LimbHUD:_buildUI()
 			valL.Position = UDim2.fromOffset(0, 18)
 			valL.Size = UDim2.new(1, 0, 0, 24)
 			valL.BackgroundTransparency = 1
-			valL.Font = ShdUiTheme.Fonts.Mono
+			valL.FontFace = ShdUiTheme.Fonts.Mono
 			valL.TextSize = layoutSpec.StatValueTextSize
-			valL.TextXAlignment = Enum.TextXAlignment.Right
+			valL.TextXAlignment = Enum.TextXAlignment.Left
 			valL.TextColor3 = valColor
 			valL.Text = defaultVal
 			valL.Parent = col
 			return valL
 		end
 
-		self.SettingsFpsValLbl = makeKpiCol(1, "LIVE FPS", "60 FPS", ShdUiTheme.Colors.SafeEmerald)
-		self.SettingsPingValLbl = makeKpiCol(2, "NET PING", "0 ms", ShdUiTheme.Colors.TextPrimary)
-		self.SettingsHudModeValLbl = makeKpiCol(3, "WAIST HUD", "3D DUAL", ShdUiTheme.Colors.SignalOrange)
+		self.SettingsFpsValLbl = makeKpiCol(1, "Frame rate", "60 FPS", ShdUiTheme.Colors.SafeEmerald)
+		self.SettingsPingValLbl = makeKpiCol(2, "Ping", "0 ms", ShdUiTheme.Colors.TextPrimary)
+		self.SettingsHudModeValLbl = makeKpiCol(3, "HUD style", "3D DUAL", ShdUiTheme.Colors.TextPrimary)
 
 		local setScroll = Instance.new("ScrollingFrame")
 		setScroll.Name = "SettingsControlsScroll"
@@ -2095,11 +2136,11 @@ function LimbHUD:_buildUI()
 		local presetHdr = Instance.new("TextLabel")
 		presetHdr.Size = UDim2.new(1, -4, 0, 20)
 		presetHdr.BackgroundTransparency = 1
-		presetHdr.Font = ShdUiTheme.Fonts.Heavy
+		presetHdr.FontFace = ShdUiTheme.Fonts.Heavy
 		presetHdr.TextSize = 14
 		presetHdr.TextXAlignment = Enum.TextXAlignment.Left
-		presetHdr.TextColor3 = ShdUiTheme.Colors.SignalOrange
-		presetHdr.Text = "GRAPHICS & CPU PRESET (MANUAL)"
+		presetHdr.TextColor3 = ShdUiTheme.Colors.TextPrimary
+		presetHdr.Text = "GRAPHICS QUALITY"
 		presetHdr.LayoutOrder = 1
 		presetHdr.Parent = setScroll
 
@@ -2111,9 +2152,9 @@ function LimbHUD:_buildUI()
 		presetRow.Parent = setScroll
 
 		local presetMeta: { { Id: PerfPresetId, Title: string, Sub: string } } = {
-			{ Id = "Lite", Title = "LITE", Sub = "3-4 GB RAM" },
-			{ Id = "Balanced", Title = "BALANCED", Sub = "DEFAULT" },
-			{ Id = "High", Title = "HIGH", Sub = "FULL FX" },
+			{ Id = "Lite", Title = "LITE", Sub = "Older phones" },
+			{ Id = "Balanced", Title = "BALANCED", Sub = "Recommended" },
+			{ Id = "High", Title = "HIGH", Sub = "All effects" },
 		}
 		for idx, pm in presetMeta do
 			local pBtn = Instance.new("TextButton")
@@ -2131,7 +2172,7 @@ function LimbHUD:_buildUI()
 			tL.Position = UDim2.fromOffset(6, 6)
 			tL.Size = UDim2.new(1, -12, 0, 20)
 			tL.BackgroundTransparency = 1
-			tL.Font = ShdUiTheme.Fonts.Heavy
+			tL.FontFace = ShdUiTheme.Fonts.Heavy
 			tL.TextSize = 14
 			tL.TextXAlignment = Enum.TextXAlignment.Center
 			tL.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -2142,8 +2183,8 @@ function LimbHUD:_buildUI()
 			sL.Position = UDim2.fromOffset(4, 28)
 			sL.Size = UDim2.new(1, -8, 0, 18)
 			sL.BackgroundTransparency = 1
-			sL.Font = ShdUiTheme.Fonts.Bold
-			sL.TextSize = 13
+			sL.FontFace = ShdUiTheme.Fonts.Bold
+			sL.TextSize = 14
 			sL.TextXAlignment = Enum.TextXAlignment.Center
 			sL.TextColor3 = ShdUiTheme.Colors.TextSecondary
 			sL.Text = pm.Sub
@@ -2174,8 +2215,8 @@ function LimbHUD:_buildUI()
 		sumLbl.Position = UDim2.fromOffset(10, 5)
 		sumLbl.Size = UDim2.new(1, -20, 1, -10)
 		sumLbl.BackgroundTransparency = 1
-		sumLbl.Font = ShdUiTheme.Fonts.Body
-		sumLbl.TextSize = 13
+		sumLbl.FontFace = ShdUiTheme.Fonts.Body
+		sumLbl.TextSize = 14
 		sumLbl.TextWrapped = true
 		sumLbl.TextXAlignment = Enum.TextXAlignment.Left
 		sumLbl.TextYAlignment = Enum.TextYAlignment.Center
@@ -2187,11 +2228,11 @@ function LimbHUD:_buildUI()
 		local tuneHdr = Instance.new("TextLabel")
 		tuneHdr.Size = UDim2.new(1, -4, 0, 20)
 		tuneHdr.BackgroundTransparency = 1
-		tuneHdr.Font = ShdUiTheme.Fonts.Heavy
+		tuneHdr.FontFace = ShdUiTheme.Fonts.Heavy
 		tuneHdr.TextSize = 14
 		tuneHdr.TextXAlignment = Enum.TextXAlignment.Left
-		tuneHdr.TextColor3 = ShdUiTheme.Colors.SignalOrange
-		tuneHdr.Text = "CONTROLS & AUDIO MIX"
+		tuneHdr.TextColor3 = ShdUiTheme.Colors.TextPrimary
+		tuneHdr.Text = "CONTROLS AND SOUND"
 		tuneHdr.LayoutOrder = 4
 		tuneHdr.Parent = setScroll
 
@@ -2216,7 +2257,7 @@ function LimbHUD:_buildUI()
 			tL.Position = UDim2.fromOffset(10, 7)
 			tL.Size = UDim2.new(1, -172, 0, 20)
 			tL.BackgroundTransparency = 1
-			tL.Font = ShdUiTheme.Fonts.Heavy
+			tL.FontFace = ShdUiTheme.Fonts.Heavy
 			tL.TextSize = 14
 			tL.TextXAlignment = Enum.TextXAlignment.Left
 			tL.TextTruncate = Enum.TextTruncate.AtEnd
@@ -2228,8 +2269,8 @@ function LimbHUD:_buildUI()
 			sL.Position = UDim2.fromOffset(10, 29)
 			sL.Size = UDim2.new(1, -172, 0, 18)
 			sL.BackgroundTransparency = 1
-			sL.Font = ShdUiTheme.Fonts.Body
-			sL.TextSize = 12
+			sL.FontFace = ShdUiTheme.Fonts.Body
+			sL.TextSize = 13
 			sL.TextXAlignment = Enum.TextXAlignment.Left
 			sL.TextTruncate = Enum.TextTruncate.AtEnd
 			sL.TextColor3 = ShdUiTheme.Colors.TextSecondary
@@ -2243,13 +2284,14 @@ function LimbHUD:_buildUI()
 			minusB.Size = UDim2.fromOffset(44, 44)
 			minusB.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 			minusB.BorderSizePixel = 0
-			minusB.Font = ShdUiTheme.Fonts.Heavy
+			minusB.FontFace = ShdUiTheme.Fonts.Heavy
 			minusB.TextSize = 18
 			minusB.TextColor3 = ShdUiTheme.Colors.TextPrimary
-			minusB.Text = "-"
+			minusB.Text = ""
 			minusB.AutoButtonColor = true
 			minusB.Parent = r
-			ShdUiTheme.AddStroke(minusB, ShdUiTheme.Colors.HairlineBright, 1, 0.35)
+			ShdUiTheme.AddStroke(minusB, ShdUiTheme.Colors.HairlineBright, 1, 0.7)
+			ShdIcons.Create(minusB, "Minus", 18, ShdUiTheme.Colors.TextPrimary, 3)
 
 			local valL = Instance.new("TextLabel")
 			valL.Name = "Val_" .. key
@@ -2257,10 +2299,10 @@ function LimbHUD:_buildUI()
 			valL.Position = UDim2.new(1, -56, 0.5, 0)
 			valL.Size = UDim2.fromOffset(52, 44)
 			valL.BackgroundTransparency = 1
-			valL.Font = ShdUiTheme.Fonts.Mono
+			valL.FontFace = ShdUiTheme.Fonts.Mono
 			valL.TextSize = 15
 			valL.TextXAlignment = Enum.TextXAlignment.Right
-			valL.TextColor3 = ShdUiTheme.Colors.SignalOrange
+			valL.TextColor3 = ShdUiTheme.Colors.TextPrimary
 			valL.Text = "100%"
 			valL.Parent = r
 
@@ -2269,15 +2311,13 @@ function LimbHUD:_buildUI()
 			plusB.AnchorPoint = Vector2.new(1, 0.5)
 			plusB.Position = UDim2.new(1, -6, 0.5, 0)
 			plusB.Size = UDim2.fromOffset(44, 44)
-			plusB.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
+			plusB.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 			plusB.BorderSizePixel = 0
-			plusB.Font = ShdUiTheme.Fonts.Heavy
-			plusB.TextSize = 18
-			plusB.TextColor3 = ShdUiTheme.Colors.OrangeInk
-			plusB.Text = "+"
+			plusB.Text = ""
 			plusB.AutoButtonColor = true
 			plusB.Parent = r
-			ShdUiTheme.AddStroke(plusB, ShdUiTheme.Colors.OrangeGlow, 1, 0.15)
+			ShdUiTheme.AddStroke(plusB, ShdUiTheme.Colors.HairlineBright, 1, 0.7)
+			ShdIcons.Create(plusB, "Plus", 18, ShdUiTheme.Colors.TextPrimary, 3)
 
 			self.SettingsSteppers[key] = {
 				ValueLbl = valL,
@@ -2432,22 +2472,22 @@ function LimbHUD:_setTab(tab: TerminalTabId)
 	if self.DirectiveTitleLbl and self.DirectiveBodyLbl then
 		if tab == "Body" then
 			self.DirectiveTitleLbl.Text = "ARMOR"
-			self.DirectiveBodyLbl.Text = "Pick a body part, then equip or craft armor."
+			self.DirectiveBodyLbl.Text = "Pick a body part, then wear or craft armor."
 		elseif tab == "Arsenal" then
-			self.DirectiveTitleLbl.Text = "BACKPACK"
+			self.DirectiveTitleLbl.Text = "INVENTORY"
 			self.DirectiveBodyLbl.Text = "Change weapons, check loot, use items."
 		elseif tab == "Stats" then
 			self.DirectiveTitleLbl.Text = "STATS"
-			self.DirectiveBodyLbl.Text = "Spend your stat points."
+			self.DirectiveBodyLbl.Text = "Spend points to get stronger."
 		elseif tab == "Mastery" then
 			self.DirectiveTitleLbl.Text = "MASTERY"
-			self.DirectiveBodyLbl.Text = "Equip up to 2 perks in Shelter."
+			self.DirectiveBodyLbl.Text = "Unlock perks with mastery points."
 		elseif tab == "Squad" then
 			self.DirectiveTitleLbl.Text = "SQUAD"
-			self.DirectiveBodyLbl.Text = "Invite up to 3 agents."
+			self.DirectiveBodyLbl.Text = "Play with up to 3 friends."
 		else
 			self.DirectiveTitleLbl.Text = "SETTINGS"
-			self.DirectiveBodyLbl.Text = "Graphics, controls and audio."
+			self.DirectiveBodyLbl.Text = "Graphics, controls and sound."
 		end
 	end
 
@@ -2456,25 +2496,15 @@ function LimbHUD:_setTab(tab: TerminalTabId)
 		local pip = self.TabPips[id]
 		local selected = (id == tab)
 		if nav then
-			if selected then
-				nav.Btn.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
-				nav.Btn.BackgroundTransparency = 0.02
-				nav.TopEdge.Visible = true
-				nav.BotEdge.Visible = true
-				nav.TitleLbl.TextColor3 = ShdUiTheme.Colors.OrangeInk
-				nav.TagLbl.TextColor3 = ShdUiTheme.Colors.OrangeInk
-				nav.Stroke.Color = ShdUiTheme.Colors.OrangeGlow
-				nav.Stroke.Transparency = 0.05
-			else
-				nav.Btn.BackgroundColor3 = Color3.fromRGB(12, 17, 25)
-				nav.Btn.BackgroundTransparency = 0.14
-				nav.TopEdge.Visible = false
-				nav.BotEdge.Visible = false
-				nav.TitleLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
-				nav.TagLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
-				nav.Stroke.Color = ShdUiTheme.Colors.HairlineBright
-				nav.Stroke.Transparency = 0.42
-			end
+			nav.Btn.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
+			nav.Btn.BackgroundTransparency = if selected then 0.08 else 1
+			nav.TopEdge.Visible = false
+			nav.BotEdge.Visible = selected
+			nav.BotEdge.Size = UDim2.new(1, 0, 0, 3)
+			nav.BotEdge.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
+			nav.TitleLbl.TextColor3 = if selected then ShdUiTheme.Colors.TextPrimary else ShdUiTheme.Colors.TextSecondary
+			nav.TagLbl.TextColor3 = if selected then ShdUiTheme.Colors.TextSecondary else ShdUiTheme.Colors.TextMuted
+			ShdIcons.SetColor(nav.Icon, if selected then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.TextMuted)
 		end
 		if pip then
 			pip.BackgroundColor3 = if selected then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
@@ -2576,7 +2606,8 @@ local function fireTerminalStateRemote(hud: LimbHUD, isOpen: boolean)
 end
 
 function LimbHUD:Open(tab: TerminalTabId?, fromStation: boolean?)
-	if self.IsDestroyed then
+	-- Behind the loading screen the character may still be moved around
+	if self.IsDestroyed or localPlayer:GetAttribute("SurvivalLoadingActive") == true then
 		return
 	end
 	local char = localPlayer.Character
@@ -2670,11 +2701,11 @@ function LimbHUD:Open(tab: TerminalTabId?, fromStation: boolean?)
 		Enum.KeyCode.Thumbstick1
 	)
 
-	self:_setTab(self.ActiveTab)
-
+	-- Camera first: whatever happens while a page draws, the player still sees their own character
 	if self.Callbacks.OnOpenChanged then
 		self.Callbacks.OnOpenChanged(true)
 	end
+	self:_setTab(self.ActiveTab)
 end
 
 function LimbHUD:_clearLimbHighlights()
@@ -2839,16 +2870,17 @@ function LimbHUD:_refreshArmorPane()
 		if w then
 			local selected = (self.SelectedArmorSlot == slotId)
 			w.NameLbl.Text = if def then def.DisplayName else "Unarmored"
-			w.MitLbl.Text = string.format("-%d%%", mit)
-			w.Stroke.Color = if selected then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.HairlineBright
-			w.Stroke.Transparency = if selected then 0.0 else 0.42
-			w.Btn.BackgroundColor3 = if selected then Color3.fromRGB(22, 30, 44) else ShdUiTheme.Colors.Surface
-			w.Accent.BackgroundColor3 = if def and def.Tier >= 2 then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SafeEmerald
+			w.MitLbl.Text = string.format("%d%%", mit)
+			w.Stroke.Color = ShdUiTheme.Colors.HairlineBright
+			w.Stroke.Transparency = if selected then 0.35 else 0.8
+			w.Btn.BackgroundColor3 = if selected then ShdUiTheme.Colors.SurfaceAlt else ShdUiTheme.Colors.Surface
+			w.Accent.Visible = selected
+			ShdIcons.SetColor(w.Icon, if selected then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.TextSecondary)
 		end
 	end
 
 	local avgArmor = math.floor(totalMitSum / 4 + 0.5)
-	self.ArmorHeaderTotalLbl.Text = string.format("AVG ARMOR %d%%", avgArmor)
+	self.ArmorHeaderTotalLbl.Text = string.format("Blocks %d%% damage", avgArmor)
 	if self.TabNavs.Body then
 		self.TabNavs.Body.TagLbl.Text = string.format("%d%%", avgArmor)
 	end
@@ -2890,13 +2922,15 @@ function LimbHUD:_refreshArmorPane()
 	local hasAnyTrauma = isBleeding or brokenCount > 0 or injuredCount > 0 or damagedCount > 0
 
 	if isBleeding or brokenCount > 0 then
-		self.ArmorInjuryHintLbl.Text = string.format("AVATAR TRIAGE: %d CRITICAL RED / %d AMBER LIMB BLINK", brokenCount, injuredCount)
+		self.ArmorInjuryHintLbl.Text = if brokenCount > 0
+			then string.format("%d broken, %d injured. Hurt limbs glow on your character.", brokenCount, injuredCount)
+			else "Bleeding. Hurt limbs glow on your character."
 		self.ArmorInjuryHintLbl.TextColor3 = ShdUiTheme.Colors.CriticalRed
 	elseif injuredCount > 0 then
-		self.ArmorInjuryHintLbl.Text = string.format("AVATAR TRIAGE: %d DAMAGED LIMBS BLINKING AMBER", injuredCount)
+		self.ArmorInjuryHintLbl.Text = string.format("%d injured. Hurt limbs glow on your character.", injuredCount)
 		self.ArmorInjuryHintLbl.TextColor3 = YELLOW_BLINK_COLOR
 	else
-		self.ArmorInjuryHintLbl.Text = "AVATAR TRIAGE: ALL LIMBS INTACT (ZERO GLOW)"
+		self.ArmorInjuryHintLbl.Text = "All limbs healthy"
 		self.ArmorInjuryHintLbl.TextColor3 = ShdUiTheme.Colors.SafeEmerald
 	end
 
@@ -2908,9 +2942,16 @@ function LimbHUD:_refreshArmorPane()
 		local bCnt = readMedCount(ATTR.MedicalBandageCount, MedicalConfig.Items.Bandage.StartingCount)
 		local sCnt = readMedCount(ATTR.MedicalSplintCount, MedicalConfig.Items.Splint.StartingCount)
 		local mCnt = readMedCount(ATTR.MedicalMedkitCount, MedicalConfig.Items.FieldMedkit.StartingCount)
-		self.ArmorMedButtons.Bandage.Text = self.LayoutSpec.FormatBandageBtn(bCnt)
-		self.ArmorMedButtons.Splint.Text = self.LayoutSpec.FormatSplintBtn(sCnt)
-		self.ArmorMedButtons.FieldMedkit.Text = self.LayoutSpec.FormatMedkitBtn(mCnt)
+		for itemId, count in { Bandage = bCnt, Splint = sCnt, FieldMedkit = mCnt } :: { [string]: number } do
+			local face = self.ArmorMedFaces[itemId]
+			if face then
+				-- An empty item stays in place but goes grey, so the buttons never move under the cursor
+				local ink = if count > 0 then ShdUiTheme.Colors.TextPrimary else ShdUiTheme.Colors.TextMuted
+				face.Label.Text = string.format("%s  x%d", face.Name, count)
+				face.Label.TextColor3 = ink
+				ShdIcons.SetColor(face.Icon, ink)
+			end
+		end
 		self.ArmorTriageSummaryLbl.Text = if isBleeding
 			then self.LayoutSpec.BleedPrompt
 			elseif brokenCount > 0 then self.LayoutSpec.FracturePrompt
@@ -2955,7 +2996,7 @@ function LimbHUD:_refreshArmorPane()
 			tBadge.Position = UDim2.fromOffset(10, 6)
 			tBadge.Size = UDim2.new(1, -90, 0, 18)
 			tBadge.BackgroundTransparency = 1
-			tBadge.Font = ShdUiTheme.Fonts.Heavy
+			tBadge.FontFace = ShdUiTheme.Fonts.Heavy
 			tBadge.TextSize = 14
 			tBadge.TextXAlignment = Enum.TextXAlignment.Left
 			tBadge.TextColor3 = if def.Tier >= 2 then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.TextPrimary
@@ -2967,7 +3008,7 @@ function LimbHUD:_refreshArmorPane()
 			mitVal.Position = UDim2.new(1, -10, 0, 6)
 			mitVal.Size = UDim2.fromOffset(76, 18)
 			mitVal.BackgroundTransparency = 1
-			mitVal.Font = ShdUiTheme.Fonts.Heavy
+			mitVal.FontFace = ShdUiTheme.Fonts.Heavy
 			mitVal.TextSize = 14
 			mitVal.TextXAlignment = Enum.TextXAlignment.Right
 			mitVal.TextColor3 = ShdUiTheme.Colors.SafeEmerald
@@ -2978,8 +3019,8 @@ function LimbHUD:_refreshArmorPane()
 			desc.Position = UDim2.fromOffset(10, 26)
 			desc.Size = UDim2.new(1, -20, 0, 18)
 			desc.BackgroundTransparency = 1
-			desc.Font = ShdUiTheme.Fonts.Body
-			desc.TextSize = 12
+			desc.FontFace = ShdUiTheme.Fonts.Body
+			desc.TextSize = 13
 			desc.TextXAlignment = Enum.TextXAlignment.Left
 			desc.TextTruncate = Enum.TextTruncate.AtEnd
 			desc.TextColor3 = ShdUiTheme.Colors.TextSecondary
@@ -2990,8 +3031,8 @@ function LimbHUD:_refreshArmorPane()
 			actB.Position = UDim2.fromOffset(10, 48)
 			actB.Size = UDim2.new(1, -20, 0, 44)
 			actB.BorderSizePixel = 0
-			actB.Font = ShdUiTheme.Fonts.Heavy
-			actB.TextSize = 13
+			actB.FontFace = ShdUiTheme.Fonts.Heavy
+			actB.TextSize = 14
 			actB.AutoButtonColor = false
 			actB.Parent = card
 
@@ -3100,10 +3141,11 @@ function LimbHUD:_refreshBackpackPane()
 	-- 2. Right Column Compartment Sub-Tabs
 	for id, pair in self.BagTabButtons do
 		local sel = (id == self.SelectedBagTab)
-		pair.Btn.BackgroundColor3 = if sel then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
-		pair.Btn.TextColor3 = if sel then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextPrimary
-		pair.Stroke.Color = if sel then ShdUiTheme.Colors.OrangeGlow else ShdUiTheme.Colors.HairlineBright
-		pair.Stroke.Transparency = if sel then 0.05 else 0.40
+		pair.Btn.BackgroundColor3 = if sel then ShdUiTheme.Colors.SurfaceAlt else ShdUiTheme.Colors.Surface
+		pair.Btn.BackgroundTransparency = if sel then 0 else 0.45
+		pair.Btn.TextColor3 = if sel then ShdUiTheme.Colors.TextPrimary else ShdUiTheme.Colors.TextMuted
+		pair.Stroke.Transparency = 1
+		pair.Line.Visible = sel
 	end
 
 	clearDynamicChildren(self.BagContentScroll)
@@ -3150,7 +3192,7 @@ function LimbHUD:_refreshBackpackPane()
 			hdr.LayoutOrder = 1
 			hdr.Size = UDim2.new(1, 0, 0, 20)
 			hdr.BackgroundTransparency = 1
-			hdr.Font = ShdUiTheme.Fonts.Heavy
+			hdr.FontFace = ShdUiTheme.Fonts.Heavy
 			hdr.TextSize = 14
 			hdr.TextXAlignment = Enum.TextXAlignment.Left
 			hdr.TextColor3 = ShdUiTheme.Colors.SignalOrange
@@ -3164,7 +3206,7 @@ function LimbHUD:_refreshBackpackPane()
 				emptyLbl.BackgroundColor3 = ShdUiTheme.Colors.Surface
 				emptyLbl.BackgroundTransparency = 0.35
 				emptyLbl.BorderSizePixel = 0
-				emptyLbl.Font = ShdUiTheme.Fonts.Body
+				emptyLbl.FontFace = ShdUiTheme.Fonts.Body
 				emptyLbl.TextSize = 14
 				emptyLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 				emptyLbl.Text = emptyText
@@ -3212,7 +3254,7 @@ function LimbHUD:_refreshBackpackPane()
 					l.Position = UDim2.fromOffset(12, y)
 					l.Size = UDim2.new(1, -24, 0, 18)
 					l.BackgroundTransparency = 1
-					l.Font = ShdUiTheme.Fonts.Bold
+					l.FontFace = ShdUiTheme.Fonts.Bold
 					l.TextSize = size
 					l.TextXAlignment = Enum.TextXAlignment.Left
 					l.TextTruncate = Enum.TextTruncate.AtEnd
@@ -3269,8 +3311,8 @@ function LimbHUD:_refreshBackpackPane()
 						b.BorderSizePixel = 0
 						b.BackgroundColor3 = if i == 1 then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
 						b.TextColor3 = if i == 1 then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextPrimary
-						b.Font = ShdUiTheme.Fonts.Bold
-						b.TextSize = 13
+						b.FontFace = ShdUiTheme.Fonts.Bold
+						b.TextSize = 14
 						b.Text = a.Text
 						b.Parent = cell
 						b.Activated:Connect(function()
@@ -3334,7 +3376,7 @@ function LimbHUD:_refreshBackpackPane()
 				nm.Position = UDim2.fromOffset(10, 6)
 				nm.Size = UDim2.new(1, -210, 0, 20)
 				nm.BackgroundTransparency = 1
-				nm.Font = ShdUiTheme.Fonts.Heavy
+				nm.FontFace = ShdUiTheme.Fonts.Heavy
 				nm.TextSize = 14
 				nm.TextXAlignment = Enum.TextXAlignment.Left
 				nm.TextTruncate = Enum.TextTruncate.AtEnd
@@ -3347,7 +3389,7 @@ function LimbHUD:_refreshBackpackPane()
 				qty.Position = UDim2.new(1, -150, 0, 6)
 				qty.Size = UDim2.fromOffset(54, 20)
 				qty.BackgroundTransparency = 1
-				qty.Font = ShdUiTheme.Fonts.Heavy
+				qty.FontFace = ShdUiTheme.Fonts.Heavy
 				qty.TextSize = 15
 				qty.TextXAlignment = Enum.TextXAlignment.Right
 				qty.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -3358,8 +3400,8 @@ function LimbHUD:_refreshBackpackPane()
 				desc.Position = UDim2.fromOffset(10, 28)
 				desc.Size = UDim2.new(1, -156, 0, 34)
 				desc.BackgroundTransparency = 1
-				desc.Font = ShdUiTheme.Fonts.Body
-				desc.TextSize = 12
+				desc.FontFace = ShdUiTheme.Fonts.Body
+				desc.TextSize = 13
 				desc.TextWrapped = true
 				desc.TextXAlignment = Enum.TextXAlignment.Left
 				desc.TextYAlignment = Enum.TextYAlignment.Top
@@ -3374,8 +3416,8 @@ function LimbHUD:_refreshBackpackPane()
 				sellBtn.Size = UDim2.fromOffset(134, 44)
 				sellBtn.BackgroundColor3 = if inShelter and securedCnt > 0 then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
 				sellBtn.BorderSizePixel = 0
-				sellBtn.Font = ShdUiTheme.Fonts.Heavy
-				sellBtn.TextSize = 13
+				sellBtn.FontFace = ShdUiTheme.Fonts.Heavy
+				sellBtn.TextSize = 14
 				sellBtn.TextColor3 = if inShelter and securedCnt > 0 then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextSecondary
 				sellBtn.Text = if inShelter and securedCnt > 0
 					then string.format("SELL +%d G", def.SellGold)
@@ -3396,7 +3438,7 @@ function LimbHUD:_refreshBackpackPane()
 			local empty = Instance.new("TextLabel")
 			empty.Size = UDim2.new(1, -8, 0, 66)
 			empty.BackgroundTransparency = 1
-			empty.Font = ShdUiTheme.Fonts.Body
+			empty.FontFace = ShdUiTheme.Fonts.Body
 			empty.TextSize = 14
 			empty.TextWrapped = true
 			empty.TextXAlignment = Enum.TextXAlignment.Left
@@ -3429,18 +3471,18 @@ function LimbHUD:_refreshStatsPane()
 	local gold = if typeof(rawGold) == "number" then math.floor(rawGold) else 0
 	local respecCost = MasteryConfig.RespecGoldCost
 
-	self.StatsLevelLbl.Text = string.format("AGENT LV %02d", lv)
-	self.StatsXpLbl.Text = string.format("%d / %d AGENT XP", xp, nextXp)
+	self.StatsLevelLbl.Text = string.format("Level %d", lv)
+	self.StatsXpLbl.Text = string.format("%d / %d XP to the next level", xp, nextXp)
 	self.StatsXpFill.Size = UDim2.fromScale(math.clamp(xp / nextXp, 0, 1), 1)
-	self.StatsSpBadgeLbl.Text = string.format("%d / %d SP FREE", sp, totalSp)
+	self.StatsSpBadgeLbl.Text = if sp == 1 then "1 point to spend" else string.format("%d points to spend", sp)
 	self.StatsSpBadgeLbl.TextColor3 = if sp > 0 then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.TextSecondary
 	self.StatsZoneRuleLbl.Text = if inShelter
-		then string.format("SHELTER: RESET %dG | SOFT CAP %d", respecCost, MasteryConfig.SoftCapThreshold)
-		else string.format("+ ANYWHERE | RESET %dG IN SHELTER", respecCost)
-	self.StatsZoneRuleLbl.TextColor3 = if inShelter then ShdUiTheme.Colors.SafeEmerald else ShdUiTheme.Colors.SignalOrange
+		then string.format("Points above %d in one stat give less.", MasteryConfig.SoftCapThreshold)
+		else "You can spend points anywhere."
+	self.StatsZoneRuleLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 
 	if self.TabNavs.Stats then
-		self.TabNavs.Stats.TagLbl.Text = if sp > 0 then string.format("+%d SP", sp) else string.format("LV%02d", lv)
+		self.TabNavs.Stats.TagLbl.Text = if sp > 0 then string.format("%d to spend", sp) else string.format("Level %d", lv)
 	end
 	if self.ScoreLevelLbl then
 		self.ScoreLevelLbl.Text = string.format("LV %02d", lv)
@@ -3471,9 +3513,8 @@ function LimbHUD:_refreshStatsPane()
 			w.ValueLbl.TextColor3 = if pts >= def.MaxPoints
 				then ShdUiTheme.Colors.SafeEmerald
 				elseif pts > MasteryConfig.SoftCapThreshold then ShdUiTheme.Colors.AmberWarning
-				elseif pts > 0 then ShdUiTheme.Colors.SignalOrange
 				else ShdUiTheme.Colors.TextPrimary
-			w.SummaryLbl.Text = if pts > 0 then formatStatLiveBonus(statId, pts) else def.PerPointSummary
+			w.SummaryLbl.Text = if pts > 0 then formatStatLiveBonus(statId, pts) else ("Each point: " .. formatStatLiveBonus(statId, 1))
 			w.SummaryLbl.TextColor3 = if pts > 0 then ShdUiTheme.Colors.SafeEmerald else ShdUiTheme.Colors.TextSecondary
 			w.ProgressFill.Size = UDim2.fromScale(math.clamp(pts / math.max(1, def.MaxPoints), 0, 1), 1)
 			w.ProgressFill.BackgroundColor3 = if pts >= def.MaxPoints
@@ -3481,14 +3522,14 @@ function LimbHUD:_refreshStatsPane()
 				elseif pts > MasteryConfig.SoftCapThreshold then ShdUiTheme.Colors.AmberWarning
 				else ShdUiTheme.Colors.SignalOrange
 			w.SoftCapTag.Text = if pts > MasteryConfig.SoftCapThreshold then "SOFT CAP" else ""
-			w.RowStroke.Color = if isSelected then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.HairlineBright
-			w.RowStroke.Transparency = if isSelected then 0.12 else 0.45
+			w.RowStroke.Color = ShdUiTheme.Colors.HairlineBright
+			w.RowStroke.Transparency = if isSelected then 0.3 else 0.85
 
 			local canAdd = sp > 0 and pts < def.MaxPoints
-			w.PlusBtn.BackgroundColor3 = if canAdd then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
-			w.PlusBtn.TextColor3 = if canAdd then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextMuted
-			w.PlusStroke.Color = if canAdd then ShdUiTheme.Colors.OrangeGlow else ShdUiTheme.Colors.Hairline
-			w.PlusStroke.Transparency = if canAdd then 0.10 else 0.55
+			-- Eight solid orange blocks would shout over the numbers, so only the sign is orange
+			w.PlusBtn.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
+			w.PlusBtn.BackgroundTransparency = if canAdd then 0 else 0.5
+			ShdIcons.SetColor(w.PlusIcon, if canAdd then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.Hairline)
 		end
 	end
 
@@ -3498,21 +3539,14 @@ function LimbHUD:_refreshStatsPane()
 	local selPts = (stats :: any)[selId] or 0
 	local bps = (MasteryConfig.StatBreakpoints :: { [string]: { MasteryConfig.StatBreakpointDef } })[selId]
 	if self.StatsBpTitleLbl and selDef then
-		self.StatsBpTitleLbl.Text = string.format(
-			"%s (%s) BREAKPOINTS: %d/%d  |  SOFT CAP AT %d",
-			selDef.ShortCode,
-			string.upper(selDef.DisplayName),
-			selPts,
-			selDef.MaxPoints,
-			MasteryConfig.SoftCapThreshold
-		)
+		self.StatsBpTitleLbl.Text = string.format("%s BONUSES", string.upper(selDef.DisplayName))
 	end
 	if bps and self.StatsBpLines then
 		for idx, line in self.StatsBpLines do
 			local bp = bps[idx]
 			if bp then
 				local unlocked = selPts >= bp.Threshold
-				line.Text = string.format("[%02d] %s: %s", bp.Threshold, bp.Title, bp.Description)
+				line.Text = string.format("%d points: %s. %s", bp.Threshold, bp.Title, bp.Description)
 				line.TextColor3 = if unlocked then ShdUiTheme.Colors.SafeEmerald else ShdUiTheme.Colors.TextMuted
 			else
 				line.Text = ""
@@ -3523,10 +3557,10 @@ function LimbHUD:_refreshStatsPane()
 	local hasGold = gold >= respecCost
 	local canReset = inShelter and spentTotal > 0 and hasGold
 	self.StatsResetBtn.Text = if not inShelter
-		then string.format("RESET ALL STATS (%dG, SAFE SHELTER ONLY)", respecCost)
-		elseif spentTotal <= 0 then "NO INVESTED STATS TO RESET"
-		elseif not hasGold then string.format("NEED %d GOLD TO RESET (HAVE %dG)", respecCost, gold)
-		else string.format("RESET ALL STATS (-%d GOLD)", respecCost)
+		then string.format("Reset all stats in the shelter for %d gold", respecCost)
+		elseif spentTotal <= 0 then "No points spent yet"
+		elseif not hasGold then string.format("Reset costs %d gold. You have %d.", respecCost, gold)
+		else string.format("Reset all stats for %d gold", respecCost)
 	self.StatsResetBtn.BackgroundColor3 = if canReset then Color3.fromRGB(36, 20, 22) else ShdUiTheme.Colors.SurfaceAlt
 	self.StatsResetBtn.TextColor3 = if canReset then ShdUiTheme.Colors.CriticalRed else ShdUiTheme.Colors.TextMuted
 	self.StatsResetStroke.Color = if canReset then ShdUiTheme.Colors.CriticalRed else ShdUiTheme.Colors.Hairline
@@ -3538,7 +3572,7 @@ function LimbHUD:_refreshMasteryPane()
 	local inShelter = isInSafeShelter()
 
 	if self.TabNavs.Mastery then
-		self.TabNavs.Mastery.TagLbl.Text = string.format("%d MP", snap.MasteryPointsAvailable or 0)
+		self.TabNavs.Mastery.TagLbl.Text = string.format("%d to spend", snap.MasteryPointsAvailable or 0)
 	end
 
 	ShdMasteryWeb.Render(self.MasteryPane, snap, inShelter, self.IsTouch, self.SurvivalRemotes, function()
@@ -3586,7 +3620,7 @@ function LimbHUD:_legacyUnusedMasteryPaneRefresh()
 			local trHdr = Instance.new("TextLabel")
 			trHdr.Size = UDim2.new(1, -4, 0, 22)
 			trHdr.BackgroundTransparency = 1
-			trHdr.Font = ShdUiTheme.Fonts.Heavy
+			trHdr.FontFace = ShdUiTheme.Fonts.Heavy
 			trHdr.TextSize = 14
 			trHdr.TextXAlignment = Enum.TextXAlignment.Left
 			trHdr.TextColor3 = ShdUiTheme.Colors.SignalOrange
@@ -3619,7 +3653,7 @@ function LimbHUD:_legacyUnusedMasteryPaneRefresh()
 					tLbl.Position = UDim2.fromOffset(10, 6)
 					tLbl.Size = UDim2.new(1, -138, 0, 20)
 					tLbl.BackgroundTransparency = 1
-					tLbl.Font = ShdUiTheme.Fonts.Heavy
+					tLbl.FontFace = ShdUiTheme.Fonts.Heavy
 					tLbl.TextSize = 15
 					tLbl.TextXAlignment = Enum.TextXAlignment.Left
 					tLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -3630,8 +3664,8 @@ function LimbHUD:_legacyUnusedMasteryPaneRefresh()
 					dLbl.Position = UDim2.fromOffset(10, 28)
 					dLbl.Size = UDim2.new(1, -138, 0, 56)
 					dLbl.BackgroundTransparency = 1
-					dLbl.Font = ShdUiTheme.Fonts.Body
-					dLbl.TextSize = 13
+					dLbl.FontFace = ShdUiTheme.Fonts.Body
+					dLbl.TextSize = 14
 					dLbl.TextWrapped = true
 					dLbl.TextXAlignment = Enum.TextXAlignment.Left
 					dLbl.TextYAlignment = Enum.TextYAlignment.Top
@@ -3644,8 +3678,8 @@ function LimbHUD:_legacyUnusedMasteryPaneRefresh()
 					eqB.Position = UDim2.new(1, -8, 0.5, 0)
 					eqB.Size = UDim2.fromOffset(118, 46)
 					eqB.BorderSizePixel = 0
-					eqB.Font = ShdUiTheme.Fonts.Heavy
-					eqB.TextSize = 13
+					eqB.FontFace = ShdUiTheme.Fonts.Heavy
+					eqB.TextSize = 14
 					eqB.AutoButtonColor = false
 					eqB.Parent = card
 
@@ -3714,7 +3748,7 @@ function LimbHUD:_legacyUnusedMasteryPaneRefresh()
 						node.StateLbl.TextColor3 = ShdUiTheme.Colors.SafeEmerald
 						node.NameLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 					else
-						node.Btn.BackgroundColor3 = Color3.fromRGB(10, 14, 20)
+						node.Btn.BackgroundColor3 = Color3.fromRGB(13, 14, 16)
 						node.Accent.BackgroundColor3 = ShdUiTheme.Colors.Hairline
 						node.StateLbl.Text = string.format("REQ LV %d", def.UnlockLevel)
 						node.StateLbl.TextColor3 = ShdUiTheme.Colors.TextMuted
@@ -3774,9 +3808,9 @@ function LimbHUD:_refreshSquadPane()
 
 	if self.TabNavs.Squad then
 		self.TabNavs.Squad.TagLbl.Text = if pendingInv
-			then "INV!"
-			elseif inParty then string.format("%d/%d", memberCount, PartyConfig.MaxMembers)
-			else "SOLO"
+			then "New invite"
+			elseif inParty then string.format("%d of %d", memberCount, PartyConfig.MaxMembers)
+			else "Solo"
 		if self.ActiveTab ~= "Squad" then
 			self.TabNavs.Squad.TagLbl.TextColor3 = if pendingInv or inParty then SQUAD_CYAN else ShdUiTheme.Colors.TextSecondary
 		end
@@ -3786,9 +3820,7 @@ function LimbHUD:_refreshSquadPane()
 		return
 	end
 
-	self.SquadCountBadgeLbl.Text = if inParty
-		then string.format("ACTIVE | %d/%d", memberCount, PartyConfig.MaxMembers)
-		else string.format("SOLO | 1/%d", PartyConfig.MaxMembers)
+	self.SquadCountBadgeLbl.Text = string.format("%d of %d players", memberCount, PartyConfig.MaxMembers)
 	self.SquadCountBadgeLbl.TextColor3 = if inParty then SQUAD_CYAN else ShdUiTheme.Colors.TextSecondary
 
 	clearDynamicChildren(self.SquadContentScroll)
@@ -3803,7 +3835,7 @@ function LimbHUD:_refreshSquadPane()
 		local invCard = Instance.new("Frame")
 		invCard.Name = "PendingSquadInviteCard"
 		invCard.Size = UDim2.new(1, -4, 0, 96)
-		invCard.BackgroundColor3 = Color3.fromRGB(10, 20, 32)
+		invCard.BackgroundColor3 = Color3.fromRGB(18, 19, 21)
 		invCard.BackgroundTransparency = 0.04
 		invCard.BorderSizePixel = 0
 		invCard.LayoutOrder = nextOrder()
@@ -3815,8 +3847,8 @@ function LimbHUD:_refreshSquadPane()
 		hL.Position = UDim2.fromOffset(12, 6)
 		hL.Size = UDim2.new(1, -24, 0, 18)
 		hL.BackgroundTransparency = 1
-		hL.Font = ShdUiTheme.Fonts.Mono
-		hL.TextSize = 12
+		hL.FontFace = ShdUiTheme.Fonts.Mono
+		hL.TextSize = 13
 		hL.TextXAlignment = Enum.TextXAlignment.Left
 		hL.TextColor3 = SQUAD_CYAN
 		hL.Text = "INCOMING SQUAD INVITE"
@@ -3826,7 +3858,7 @@ function LimbHUD:_refreshSquadPane()
 		fL.Position = UDim2.fromOffset(12, 24)
 		fL.Size = UDim2.new(1, -24, 0, 18)
 		fL.BackgroundTransparency = 1
-		fL.Font = ShdUiTheme.Fonts.Heavy
+		fL.FontFace = ShdUiTheme.Fonts.Heavy
 		fL.TextSize = 14
 		fL.TextXAlignment = Enum.TextXAlignment.Left
 		fL.TextTruncate = Enum.TextTruncate.AtEnd
@@ -3840,9 +3872,9 @@ function LimbHUD:_refreshSquadPane()
 		accB.Size = UDim2.new(0.5, -16, 0, 44)
 		accB.BackgroundColor3 = ShdUiTheme.Colors.SafeEmerald
 		accB.BorderSizePixel = 0
-		accB.Font = ShdUiTheme.Fonts.Heavy
-		accB.TextSize = 13
-		accB.TextColor3 = Color3.fromRGB(6, 14, 18)
+		accB.FontFace = ShdUiTheme.Fonts.Heavy
+		accB.TextSize = 14
+		accB.TextColor3 = Color3.fromRGB(12, 13, 15)
 		accB.Text = "ACCEPT INVITE"
 		accB.Parent = invCard
 
@@ -3852,8 +3884,8 @@ function LimbHUD:_refreshSquadPane()
 		decB.Size = UDim2.new(0.5, -16, 0, 44)
 		decB.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 		decB.BorderSizePixel = 0
-		decB.Font = ShdUiTheme.Fonts.Heavy
-		decB.TextSize = 13
+		decB.FontFace = ShdUiTheme.Fonts.Heavy
+		decB.TextSize = 14
 		decB.TextColor3 = ShdUiTheme.Colors.TextPrimary
 		decB.Text = "DECLINE"
 		decB.Parent = invCard
@@ -3872,11 +3904,11 @@ function LimbHUD:_refreshSquadPane()
 	local rosterHdr = Instance.new("TextLabel")
 	rosterHdr.Size = UDim2.new(1, -4, 0, 20)
 	rosterHdr.BackgroundTransparency = 1
-	rosterHdr.Font = ShdUiTheme.Fonts.Heavy
-	rosterHdr.TextSize = 13
+	rosterHdr.FontFace = ShdUiTheme.Fonts.Heavy
+	rosterHdr.TextSize = 14
 	rosterHdr.TextXAlignment = Enum.TextXAlignment.Left
-	rosterHdr.TextColor3 = ShdUiTheme.Colors.SignalOrange
-	rosterHdr.Text = "CURRENT SQUAD ROSTER"
+	rosterHdr.TextColor3 = ShdUiTheme.Colors.TextPrimary
+	rosterHdr.Text = "MEMBERS"
 	rosterHdr.LayoutOrder = nextOrder()
 	rosterHdr.Parent = self.SquadContentScroll
 
@@ -3895,13 +3927,13 @@ function LimbHUD:_refreshSquadPane()
 		soloLbl.Position = UDim2.fromOffset(10, 6)
 		soloLbl.Size = UDim2.new(1, -20, 1, -12)
 		soloLbl.BackgroundTransparency = 1
-		soloLbl.Font = ShdUiTheme.Fonts.Body
-		soloLbl.TextSize = 13
+		soloLbl.FontFace = ShdUiTheme.Fonts.Body
+		soloLbl.TextSize = 14
 		soloLbl.TextWrapped = true
 		soloLbl.TextXAlignment = Enum.TextXAlignment.Left
 		soloLbl.TextYAlignment = Enum.TextYAlignment.Center
 		soloLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
-		soloLbl.Text = "Operating solo. Invite nearby agents below to share squad chevrons and disable friendly fire."
+		soloLbl.Text = "You are playing alone. Invite someone below to team up."
 		soloLbl.Parent = soloCard
 	else
 		local amLeader = (snap.LeaderUserId == localPlayer.UserId)
@@ -3922,7 +3954,7 @@ function LimbHUD:_refreshSquadPane()
 			nmL.Position = UDim2.fromOffset(10, 7)
 			nmL.Size = UDim2.new(1, -120, 0, 20)
 			nmL.BackgroundTransparency = 1
-			nmL.Font = ShdUiTheme.Fonts.Heavy
+			nmL.FontFace = ShdUiTheme.Fonts.Heavy
 			nmL.TextSize = 14
 			nmL.TextXAlignment = Enum.TextXAlignment.Left
 			nmL.TextTruncate = Enum.TextTruncate.AtEnd
@@ -3961,8 +3993,8 @@ function LimbHUD:_refreshSquadPane()
 			subL.Position = UDim2.fromOffset(10, 28)
 			subL.Size = UDim2.new(1, -120, 0, 18)
 			subL.BackgroundTransparency = 1
-			subL.Font = ShdUiTheme.Fonts.Body
-			subL.TextSize = 12
+			subL.FontFace = ShdUiTheme.Fonts.Body
+			subL.TextSize = 13
 			subL.TextXAlignment = Enum.TextXAlignment.Left
 			subL.TextTruncate = Enum.TextTruncate.AtEnd
 			subL.TextColor3 = if isDowned then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SafeEmerald
@@ -3979,8 +4011,8 @@ function LimbHUD:_refreshSquadPane()
 				leaveB.Size = UDim2.fromOffset(96, 44)
 				leaveB.BackgroundColor3 = ShdUiTheme.Colors.CriticalBg
 				leaveB.BorderSizePixel = 0
-				leaveB.Font = ShdUiTheme.Fonts.Heavy
-				leaveB.TextSize = 13
+				leaveB.FontFace = ShdUiTheme.Fonts.Heavy
+				leaveB.TextSize = 14
 				leaveB.TextColor3 = ShdUiTheme.Colors.TextPrimary
 				leaveB.Text = "LEAVE"
 				leaveB.Parent = row
@@ -3996,8 +4028,8 @@ function LimbHUD:_refreshSquadPane()
 				kickB.Size = UDim2.fromOffset(88, 44)
 				kickB.BackgroundColor3 = ShdUiTheme.Colors.SurfaceAlt
 				kickB.BorderSizePixel = 0
-				kickB.Font = ShdUiTheme.Fonts.Heavy
-				kickB.TextSize = 13
+				kickB.FontFace = ShdUiTheme.Fonts.Heavy
+				kickB.TextSize = 14
 				kickB.TextColor3 = ShdUiTheme.Colors.CriticalRed
 				kickB.Text = "KICK"
 				kickB.Parent = row
@@ -4014,11 +4046,11 @@ function LimbHUD:_refreshSquadPane()
 	local srvHdr = Instance.new("TextLabel")
 	srvHdr.Size = UDim2.new(1, -4, 0, 20)
 	srvHdr.BackgroundTransparency = 1
-	srvHdr.Font = ShdUiTheme.Fonts.Heavy
-	srvHdr.TextSize = 13
+	srvHdr.FontFace = ShdUiTheme.Fonts.Heavy
+	srvHdr.TextSize = 14
 	srvHdr.TextXAlignment = Enum.TextXAlignment.Left
-	srvHdr.TextColor3 = ShdUiTheme.Colors.SignalOrange
-	srvHdr.Text = "ONLINE AGENTS IN SERVER"
+	srvHdr.TextColor3 = ShdUiTheme.Colors.TextPrimary
+	srvHdr.Text = "PLAYERS IN THIS SERVER"
 	srvHdr.LayoutOrder = nextOrder()
 	srvHdr.Parent = self.SquadContentScroll
 
@@ -4044,15 +4076,15 @@ function LimbHUD:_refreshSquadPane()
 		emptyLbl.Position = UDim2.fromOffset(10, 6)
 		emptyLbl.Size = UDim2.new(1, -20, 1, -12)
 		emptyLbl.BackgroundTransparency = 1
-		emptyLbl.Font = ShdUiTheme.Fonts.Body
-		emptyLbl.TextSize = 13
+		emptyLbl.FontFace = ShdUiTheme.Fonts.Body
+		emptyLbl.TextSize = 14
 		emptyLbl.TextWrapped = true
 		emptyLbl.TextXAlignment = Enum.TextXAlignment.Left
 		emptyLbl.TextYAlignment = Enum.TextYAlignment.Center
 		emptyLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 		emptyLbl.Text = if inParty
 			then "All connected server agents are already in your squad."
-			else "No other agents connected in this server right now."
+			else "No other players in this server right now."
 		emptyLbl.Parent = emptyCard
 	else
 		for _, plr in candidates do
@@ -4070,7 +4102,7 @@ function LimbHUD:_refreshSquadPane()
 			nmL.Position = UDim2.fromOffset(10, 7)
 			nmL.Size = UDim2.new(1, -126, 0, 20)
 			nmL.BackgroundTransparency = 1
-			nmL.Font = ShdUiTheme.Fonts.Heavy
+			nmL.FontFace = ShdUiTheme.Fonts.Heavy
 			nmL.TextSize = 14
 			nmL.TextXAlignment = Enum.TextXAlignment.Left
 			nmL.TextTruncate = Enum.TextTruncate.AtEnd
@@ -4085,8 +4117,8 @@ function LimbHUD:_refreshSquadPane()
 			subL.Position = UDim2.fromOffset(10, 28)
 			subL.Size = UDim2.new(1, -126, 0, 18)
 			subL.BackgroundTransparency = 1
-			subL.Font = ShdUiTheme.Fonts.Body
-			subL.TextSize = 12
+			subL.FontFace = ShdUiTheme.Fonts.Body
+			subL.TextSize = 13
 			subL.TextXAlignment = Enum.TextXAlignment.Left
 			subL.TextTruncate = Enum.TextTruncate.AtEnd
 			subL.TextColor3 = ShdUiTheme.Colors.TextSecondary
@@ -4101,8 +4133,8 @@ function LimbHUD:_refreshSquadPane()
 			invB.Size = UDim2.fromOffset(106, 44)
 			invB.BackgroundColor3 = if canInvite then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.SurfaceAlt
 			invB.BorderSizePixel = 0
-			invB.Font = ShdUiTheme.Fonts.Heavy
-			invB.TextSize = 13
+			invB.FontFace = ShdUiTheme.Fonts.Heavy
+			invB.TextSize = 14
 			invB.TextColor3 = if canInvite then ShdUiTheme.Colors.OrangeInk else ShdUiTheme.Colors.TextMuted
 			invB.Text = if squadFull then "FULL" elseif partyHud == nil then "SYNCING" else "+ INVITE"
 			invB.AutoButtonColor = canInvite
@@ -4142,7 +4174,7 @@ function LimbHUD:_refreshSettingsPane()
 	local spec = PerformanceTierClient.GetSpec()
 
 	if self.TabNavs.Settings then
-		self.TabNavs.Settings.TagLbl.Text = if presetId == "Balanced" then "BAL" else string.upper(presetId)
+		self.TabNavs.Settings.TagLbl.Text = presetId .. " graphics"
 	end
 
 	if not self.IsTerminalOpen then

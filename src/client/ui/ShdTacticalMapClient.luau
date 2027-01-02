@@ -20,6 +20,9 @@ local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 local ZoneConfig = require(SurvivalShared:WaitForChild("ZoneConfig"))
 
 local ShdUiTheme = require(script.Parent:WaitForChild("ShdUiTheme"))
+local ShdIcons = require(script.Parent:WaitForChild("ShdIcons"))
+local PcHudLayout = require(script.Parent:WaitForChild("PcHudLayout"))
+local MobileHudLayout = require(script.Parent:WaitForChild("MobileHudLayout"))
 local OutlawMarker = require(script.Parent:WaitForChild("OutlawMarker"))
 local UiPlatform = require(script.Parent:WaitForChild("UiPlatform"))
 
@@ -442,117 +445,8 @@ local function resolvePoiIconKind(poi: MapPoiDef): MapIconKind
 	return "Armory"
 end
 
-local function getMiniGlyphText(kind: MapIconKind): string
-	if kind == "Clinic" then
-		return "+"
-	elseif kind == "Ammo" then
-		return "A"
-	elseif kind == "Ordnance" then
-		return "B"
-	elseif kind == "Exchange" then
-		return "$"
-	elseif kind == "Forge" then
-		return "F"
-	elseif kind == "Armory" then
-		return "P"
-	elseif kind == "Warden" then
-		return "W"
-	elseif kind == "Boss" then
-		return "!"
-	elseif kind == "Gate" then
-		return "G"
-	end
-	return ""
-end
-
--- Renders crisp geometric SHD tactical icon glyphs inside a 28x28 rounded badge (no external asset dependency)
-local function buildShdTacticalGlyph(parent: Frame, kind: MapIconKind, col: Color3, zBase: number)
-	local function bar(x: number, y: number, w: number, h: number, rot: number?, corner: number?)
-		local f = Instance.new("Frame")
-		f.AnchorPoint = Vector2.new(0.5, 0.5)
-		f.Position = UDim2.new(0.5, x, 0.5, y)
-		f.Size = UDim2.fromOffset(w, h)
-		f.Rotation = rot or 0
-		f.BackgroundColor3 = col
-		f.BorderSizePixel = 0
-		f.ZIndex = zBase
-		f.Parent = parent
-		if corner and corner > 0 then
-			ShdUiTheme.AddCorner(f, corner)
-		end
-		return f
-	end
-
-	if kind == "Clinic" then
-		bar(0, 0, 14, 4, 0, 1)
-		bar(0, 0, 4, 14, 0, 1)
-	elseif kind == "Ammo" then
-		-- Twin ballistic cartridges
-		bar(-3, 2, 4, 9, 0, 1)
-		bar(-3, -4, 3, 4, 45, 0)
-		bar(3, 2, 4, 9, 0, 1)
-		bar(3, -4, 3, 4, 45, 0)
-	elseif kind == "Ordnance" then
-		-- Grenade body + angled fuse pin
-		bar(-1, 2, 10, 10, 0, 5)
-		bar(3, -4, 5, 2, -40, 1)
-		bar(5, -6, 3, 3, 0, 2)
-	elseif kind == "Exchange" then
-		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.fromScale(1, 1)
-		lbl.BackgroundTransparency = 1
-		lbl.Font = F.Heavy
-		lbl.TextSize = 15
-		lbl.TextColor3 = col
-		lbl.Text = "$"
-		lbl.ZIndex = zBase
-		lbl.Parent = parent
-	elseif kind == "Forge" then
-		-- Anvil base + hammer silhouette
-		bar(0, 4, 14, 4, 0, 1)
-		bar(0, 1, 8, 4, 0, 1)
-		bar(0, -4, 12, 3, 0, 1)
-	elseif kind == "Armory" or kind == "Warden" or kind == "Base" then
-		-- Tactical shield / bastion chevron
-		local shield = Instance.new("Frame")
-		shield.AnchorPoint = Vector2.new(0.5, 0.5)
-		shield.Position = UDim2.fromScale(0.5, 0.5)
-		shield.Size = UDim2.fromOffset(13, 14)
-		shield.BackgroundTransparency = 1
-		shield.ZIndex = zBase
-		shield.Parent = parent
-		ShdUiTheme.AddCorner(shield, 3)
-		ShdUiTheme.AddStroke(shield, col, 1.8, 0)
-		bar(0, 0, 5, 5, 45, 1)
-	elseif kind == "Gate" then
-		bar(-4, 0, 3, 12, 0, 1)
-		bar(4, 0, 3, 12, 0, 1)
-		bar(0, -4, 10, 3, 0, 1)
-	elseif kind == "Boss" then
-		-- Apex hazard skull / bio-warning diamond
-		bar(0, 0, 12, 12, 45, 2)
-		local core = bar(0, 0, 6, 6, 45, 1)
-		core.BackgroundColor3 = Color3.fromRGB(10, 14, 20)
-		core.ZIndex = zBase + 1
-		local dot = bar(0, 0, 3, 3, 0, 2)
-		dot.ZIndex = zBase + 2
-	elseif kind == "Lawless" then
-		-- Crossed hazard diamond
-		bar(0, 0, 12, 3, 45, 1)
-		bar(0, 0, 12, 3, -45, 1)
-	else
-		-- Perimeter radar diamond
-		local dia = Instance.new("Frame")
-		dia.AnchorPoint = Vector2.new(0.5, 0.5)
-		dia.Position = UDim2.fromScale(0.5, 0.5)
-		dia.Size = UDim2.fromOffset(11, 11)
-		dia.Rotation = 45
-		dia.BackgroundTransparency = 1
-		dia.ZIndex = zBase
-		dia.Parent = parent
-		ShdUiTheme.AddStroke(dia, col, 1.8, 0)
-		bar(0, 0, 4, 4, 0, 2)
-	end
+local function buildShdTacticalGlyph(parent: Frame, kind: MapIconKind, col: Color3, zBase: number, sizePx: number)
+	ShdIcons.Create(parent, kind, sizePx, col, zBase)
 end
 
 local function worldToUV(wx: number, wz: number): (number, number)
@@ -775,7 +669,7 @@ local function buildRingFogOverlays(parent: GuiObject, canvasPx: number, baseZ: 
 			Name = "RingFogLock_" .. tostring(d.Ring),
 			Position = UDim2.fromOffset(0, d.Y),
 			Size = UDim2.fromOffset(canvasPx, d.H),
-			BackgroundColor3 = Color3.fromRGB(7, 11, 18),
+			BackgroundColor3 = Color3.fromRGB(11, 12, 14),
 			BackgroundTransparency = 0.12,
 			ClipsDescendants = true,
 			ZIndex = baseZ,
@@ -785,9 +679,9 @@ local function buildRingFogOverlays(parent: GuiObject, canvasPx: number, baseZ: 
 		local grad = Instance.new("UIGradient")
 		grad.Rotation = 90
 		grad.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(10, 15, 24)),
-			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(16, 22, 32)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(8, 12, 19)),
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(14, 15, 17)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(21, 22, 24)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 13, 15)),
 		})
 		grad.Transparency = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 0.06),
@@ -814,7 +708,7 @@ local function buildRingFogOverlays(parent: GuiObject, canvasPx: number, baseZ: 
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(if d.Ring == 1 then 0.68 else 0.5, 0.5),
 				Size = UDim2.fromOffset(292, 54),
-				BackgroundColor3 = Color3.fromRGB(8, 13, 21),
+				BackgroundColor3 = Color3.fromRGB(12, 13, 15),
 				BackgroundTransparency = 0.08,
 				ZIndex = baseZ + 2,
 			})
@@ -826,8 +720,8 @@ local function buildRingFogOverlays(parent: GuiObject, canvasPx: number, baseZ: 
 				Position = UDim2.fromOffset(12, 7),
 				Size = UDim2.new(1, -20, 0, 18),
 				BackgroundTransparency = 1,
-				Font = F.Heavy,
-				TextSize = 13,
+				FontFace = F.Heavy,
+				TextSize = 14,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextColor3 = d.Color,
 				Text = "[NOT ON MAP]  " .. d.Title,
@@ -837,8 +731,8 @@ local function buildRingFogOverlays(parent: GuiObject, canvasPx: number, baseZ: 
 				Position = UDim2.fromOffset(12, 28),
 				Size = UDim2.new(1, -20, 0, 16),
 				BackgroundTransparency = 1,
-				Font = F.Mono,
-				TextSize = 12,
+				FontFace = F.Mono,
+				TextSize = 13,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextColor3 = C.TextSecondary,
 				Text = d.Sub,
@@ -956,10 +850,10 @@ local function buildZoneBoundaries(parent: GuiObject, canvasPx: number, baseZ: n
 				AnchorPoint = Vector2.new(if alignRight then 1 else 0, 0.5),
 				Position = UDim2.fromOffset(xPos, yPos),
 				Size = UDim2.fromOffset(186, 15),
-				BackgroundColor3 = Color3.fromRGB(7, 10, 15),
+				BackgroundColor3 = Color3.fromRGB(10, 11, 13),
 				BackgroundTransparency = 0.30,
-				Font = F.Mono,
-				TextSize = 11,
+				FontFace = F.Mono,
+				TextSize = 12,
 				TextColor3 = color,
 				Text = " " .. text .. " ",
 				ZIndex = baseZ + 6,
@@ -1047,7 +941,7 @@ local function createPulsingPlayerMarker(
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(coreSizePx, coreSizePx),
-		BackgroundColor3 = Color3.fromRGB(7, 10, 15),
+		BackgroundColor3 = Color3.fromRGB(10, 11, 13),
 		BackgroundTransparency = 0.08,
 		ZIndex = baseZ + 2,
 	})
@@ -1063,7 +957,7 @@ local function createPulsingPlayerMarker(
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(triSize + 4, triSize + 4),
 		BackgroundTransparency = 1,
-		Font = F.Bold,
+		FontFace = F.Bold,
 		TextSize = triSize,
 		TextColor3 = C.SignalOrange,
 		Text = "\u{25B2}",
@@ -1244,8 +1138,8 @@ function ShdTacticalMapClient.Start()
 			Position = UDim2.new(0.5, 0, 0, 16),
 			Size = UDim2.new(1, 0, 0, 14),
 			BackgroundTransparency = 1,
-			Font = F.Bold,
-			TextSize = 13,
+			FontFace = F.Bold,
+			TextSize = 14,
 			TextColor3 = wp.Color,
 			Text = wp.Label,
 		})
@@ -1256,8 +1150,8 @@ function ShdTacticalMapClient.Start()
 			Position = UDim2.new(0.5, 0, 0, 30),
 			Size = UDim2.new(1, 0, 0, 14),
 			BackgroundTransparency = 1,
-			Font = F.Mono,
-			TextSize = 12,
+			FontFace = F.Mono,
+			TextSize = 13,
 			TextColor3 = C.TextPrimary,
 			Text = "0m",
 		})
@@ -1280,51 +1174,37 @@ function ShdTacticalMapClient.Start()
 
 	local isMobile = UiPlatform.IsTouch()
 	local topInsetY = ShdUiTheme.GetSafeTopInsetY()
-	local HDR_H = if isMobile then 16 else 22
-	local RADAR_PX = if isMobile then 104 else 224
-	local FOOTER_H = if isMobile then 18 else 44
+	local HDR_H = if isMobile then 18 else PcHudLayout.RadarHeaderH
+	local RADAR_PX = if isMobile then MobileHudLayout.MinimapPx else PcHudLayout.RadarPx
+	if not isMobile then
+		PcHudLayout.BindScale(miniGui)
+	end
 	local RADAR_SPAN_STUDS = 1600.0
 	local MINI_ATLAS_PX = (FULL_WORLD / RADAR_SPAN_STUDS) * RADAR_PX
 
-	-- On mobile, place compact radar at top-left (clear of top-right telemetry/utility and right thumb buttons)
+	-- Top left on a phone, because the thumbs own both bottom corners. Bottom left on PC.
 	local miniWrap: Frame = make("Frame", miniGui, {
 		Name = "MinimapContainer",
-		AnchorPoint = if isMobile then Vector2.new(0, 0) else Vector2.new(1, 0),
-		Position = if isMobile then UDim2.new(0, 12, 0, topInsetY) else UDim2.new(1, -14, 0, topInsetY),
-		Size = UDim2.fromOffset(RADAR_PX, HDR_H + RADAR_PX + FOOTER_H),
-		BackgroundColor3 = Color3.fromRGB(7, 10, 15),
-		BackgroundTransparency = 0.06,
+		AnchorPoint = if isMobile then Vector2.new(0, 0) else Vector2.new(0, 1),
+		Position = if isMobile
+			then UDim2.new(0, MobileHudLayout.MinimapLeft, 0, topInsetY)
+			else UDim2.new(0, PcHudLayout.Margin, 1, -PcHudLayout.MinimapBottom),
+		Size = UDim2.fromOffset(RADAR_PX, HDR_H + RADAR_PX),
+		BackgroundColor3 = C.Obsidian,
+		BackgroundTransparency = 0.25,
 	})
-	ShdUiTheme.AddCorner(miniWrap, 4)
 	ShdUiTheme.AddStroke(miniWrap, C.Hairline, 1, 0.36)
-	ShdUiTheme.AddCornerBrackets(miniWrap, C.SignalOrange, if isMobile then 5 else 8)
 
 	if isMobile then
 		local miniScale = Instance.new("UIScale")
 		miniScale.Parent = miniWrap
-		local function syncMiniScale()
-			local cam = Workspace.CurrentCamera
-			local vpY = if cam and cam.ViewportSize.Y > 1 then cam.ViewportSize.Y else 402.0
-			miniScale.Scale = math.clamp(vpY / 402.0, 0.78, 1.0)
-		end
-		syncMiniScale()
-		local curCam = Workspace.CurrentCamera
-		if curCam then
-			curCam:GetPropertyChangedSignal("ViewportSize"):Connect(syncMiniScale)
-		end
-		Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
-			syncMiniScale()
-			local nextCam = Workspace.CurrentCamera
-			if nextCam then
-				nextCam:GetPropertyChangedSignal("ViewportSize"):Connect(syncMiniScale)
-			end
-		end)
+		MobileHudLayout.PlaceMinimap(miniWrap, miniScale)
 	end
 
 	local miniHdr: Frame = make("Frame", miniWrap, {
 		Size = UDim2.new(1, 0, 0, HDR_H),
 		BackgroundColor3 = C.Obsidian,
-		BackgroundTransparency = 0.12,
+		BackgroundTransparency = 0.25,
 		ZIndex = 6,
 	})
 	make("Frame", miniHdr, {
@@ -1332,27 +1212,16 @@ function ShdTacticalMapClient.Start()
 		BackgroundColor3 = C.SignalOrange,
 		ZIndex = 7,
 	})
-	make("TextLabel", miniHdr, {
-		Position = UDim2.fromOffset(if isMobile then 6 else 9, 0),
-		Size = UDim2.new(1, if isMobile then -50 else -76, 1, 0),
-		BackgroundTransparency = 1,
-		Font = F.Mono,
-		TextSize = if isMobile then 8 else 10,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = C.TextSecondary,
-		Text = if isMobile then "MAP" else "MINIMAP",
-		ZIndex = 7,
-	})
 	local headingLbl: TextLabel = make("TextLabel", miniHdr, {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, if isMobile then -5 else -8, 0, 0),
-		Size = UDim2.fromOffset(if isMobile then 46 else 62, HDR_H),
+		AnchorPoint = Vector2.new(if isMobile then 0.5 else 1, 0),
+		Position = UDim2.new(if isMobile then 0.5 else 1, if isMobile then 0 else -8, 0, 0),
+		Size = UDim2.fromOffset(52, HDR_H),
 		BackgroundTransparency = 1,
-		Font = F.Mono,
-		TextSize = if isMobile then 8 else 10,
-		TextXAlignment = Enum.TextXAlignment.Right,
-		TextColor3 = C.SignalOrange,
-		Text = "000\u{00B0} N",
+		FontFace = F.Mono,
+		TextSize = if isMobile then 12 else 14,
+		TextXAlignment = if isMobile then Enum.TextXAlignment.Center else Enum.TextXAlignment.Right,
+		TextColor3 = if isMobile then C.TextPrimary else C.TextSecondary,
+		Text = "N",
 		ZIndex = 7,
 	})
 	make("Frame", miniWrap, {
@@ -1424,63 +1293,38 @@ function ShdTacticalMapClient.Start()
 
 	make("TextLabel", radarBox, {
 		Position = UDim2.fromOffset(0, 2),
-		Size = UDim2.new(1, 0, 0, if isMobile then 10 else 12),
+		Size = UDim2.new(1, 0, 0, 14),
 		BackgroundTransparency = 1,
-		Font = F.Mono,
-		TextSize = if isMobile then 7 else 9,
-		TextColor3 = C.TextMuted,
-		Text = if isMobile then "W \u{00B7} N \u{00B7} E" else "W      \u{00B7}      N      \u{00B7}      E",
+		FontFace = F.Bold,
+		TextSize = 13,
+		TextColor3 = C.TextPrimary,
+		Text = "N",
 		ZIndex = 4,
-	})
-	make("Frame", radarBox, {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 0),
-		Size = UDim2.fromOffset(10, 2),
-		BackgroundColor3 = C.SignalOrange,
-		ZIndex = 5,
-	})
-
-	local footerTopY = HDR_H + RADAR_PX
-	make("Frame", miniWrap, {
-		Position = UDim2.fromOffset(0, footerTopY),
-		Size = UDim2.new(1, 0, 0, 1),
-		BackgroundColor3 = C.Hairline,
-		BackgroundTransparency = 0.5,
-		ZIndex = 6,
 	})
 
 	local miniBlips: { { Poi: MapPoiDef, Dot: Frame, Lbl: TextLabel } } = {}
 	for _, poi in POIS do
 		local isShop = poi.Category == "SHOP"
-		local glyph = getMiniGlyphText(resolvePoiIconKind(poi))
-		local dotSz = if isShop then 12 else 7
+		local dotSz = if isShop then 16 else 7
 		local dot: Frame = make("Frame", radarBox, {
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Size = UDim2.fromOffset(dotSz, dotSz),
-			BackgroundColor3 = if isShop then Color3.fromRGB(9, 14, 22) else poi.Color,
+			BackgroundColor3 = if isShop then Color3.fromRGB(13, 14, 16) else poi.Color,
 			ZIndex = if isShop then 5 else 4,
 		})
 		ShdUiTheme.AddCorner(dot, if isShop then 3 else 4)
 		ShdUiTheme.AddStroke(dot, if isShop then poi.Color else C.Obsidian, if isShop then 1.3 else 1.0, 0.08)
 
-		if isShop and glyph ~= "" then
-			make("TextLabel", dot, {
-				Size = UDim2.fromScale(1, 1),
-				BackgroundTransparency = 1,
-				Font = F.Heavy,
-				TextSize = 10,
-				TextColor3 = poi.Color,
-				Text = glyph,
-				ZIndex = 6,
-			})
+		if isShop then
+			buildShdTacticalGlyph(dot, resolvePoiIconKind(poi), poi.Color, 6, 12)
 		end
 
 		local lbl: TextLabel = make("TextLabel", radarBox, {
 			AnchorPoint = Vector2.new(0.5, 0),
 			Size = UDim2.fromOffset(48, 10),
 			BackgroundTransparency = 1,
-			Font = F.Mono,
-			TextSize = 10,
+			FontFace = F.Mono,
+			TextSize = 12,
 			TextColor3 = poi.Color,
 			Text = poi.ShortCode,
 			ZIndex = 4,
@@ -1516,76 +1360,47 @@ function ShdTacticalMapClient.Start()
 		7
 	)
 
-	local zoneDot: Frame = make("Frame", miniWrap, {
-		Position = UDim2.fromOffset(if isMobile then 6 else 9, footerTopY + (if isMobile then 6 else 9)),
-		Size = UDim2.fromOffset(if isMobile then 5 else 6, if isMobile then 5 else 6),
+	local zoneDot: Frame = make("Frame", miniHdr, {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, if isMobile then 7 else 10, 0.5, 0),
+		Size = UDim2.fromOffset(6, 6),
 		BackgroundColor3 = C.SafeEmerald,
-		ZIndex = 6,
+		ZIndex = 7,
 	})
 	local zdCorner = Instance.new("UICorner")
 	zdCorner.CornerRadius = UDim.new(0.5, 0)
 	zdCorner.Parent = zoneDot
 
-	local zoneLbl: TextLabel = make("TextLabel", miniWrap, {
-		Position = UDim2.fromOffset(if isMobile then 15 else 20, footerTopY + (if isMobile then 2 else 5)),
-		Size = UDim2.new(1, if isMobile then -18 else -76, 0, if isMobile then 14 else 15),
+	local zoneLbl: TextLabel = make("TextLabel", miniHdr, {
+		Position = UDim2.fromOffset(if isMobile then 17 else 22, 0),
+		Size = UDim2.new(1, if isMobile then -40 else -84, 1, 0),
 		BackgroundTransparency = 1,
-		Font = F.Bold,
-		TextSize = if isMobile then 9 else 11,
+		FontFace = F.Bold,
+		TextSize = if isMobile then 12 else 14,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = C.TextPrimary,
-		Text = "SAFE SHELTER  [D6]",
+		Text = "SAFE SHELTER",
 		TextTruncate = Enum.TextTruncate.AtEnd,
-		ZIndex = 6,
-	})
-
-	local mapKeyBadge: TextButton = make("TextButton", miniWrap, {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -7, 0, footerTopY + 5),
-		Size = UDim2.fromOffset(48, 16),
-		BackgroundColor3 = C.SurfaceAlt,
-		TextColor3 = C.SignalOrange,
-		Font = F.Mono,
-		TextSize = 11,
-		Text = "[M] MAP",
-		AutoButtonColor = false,
+		-- The clock bar beside a phone minimap already names the zone
 		Visible = not isMobile,
 		ZIndex = 7,
 	})
-	ShdUiTheme.AddCorner(mapKeyBadge, 3)
-	ShdUiTheme.AddStroke(mapKeyBadge, C.SignalOrange, 1, 0.45)
 
-	local xyzLbl: TextLabel = make("TextLabel", miniWrap, {
-		Position = UDim2.fromOffset(9, footerTopY + 23),
-		Size = UDim2.new(1, -72, 0, 15),
-		BackgroundTransparency = 1,
-		Font = F.Mono,
-		TextSize = 11,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = C.TextMuted,
-		Text = "X 0   Y 0   Z 0",
-		Visible = not isMobile,
-		ZIndex = 6,
-	})
-
-	local wpMiniLbl: TextLabel = make("TextLabel", miniWrap, {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, if isMobile then -4 else -7, 0, footerTopY + (if isMobile then 2 else 23)),
-		Size = UDim2.fromOffset(if isMobile then 46 else 62, if isMobile then 14 else 15),
-		BackgroundTransparency = 1,
-		Font = F.Mono,
-		TextSize = if isMobile then 8 else 10,
-		TextXAlignment = Enum.TextXAlignment.Right,
+	local wpMiniLbl: TextLabel = make("TextLabel", radarBox, {
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -4, 1, -4),
+		Size = UDim2.fromOffset(if isMobile then 44 else 56, if isMobile then 15 else 18),
+		BackgroundColor3 = C.Obsidian,
+		BackgroundTransparency = 0.2,
+		FontFace = F.Bold,
+		TextSize = if isMobile then 12 else 14,
 		TextColor3 = C.AmberWarning,
 		Text = "",
 		Visible = false,
-		ZIndex = 6,
+		ZIndex = 8,
 	})
 
 	radarBox.Activated:Connect(function()
-		ShdTacticalMapClient.ToggleBigMap()
-	end)
-	mapKeyBadge.Activated:Connect(function()
 		ShdTacticalMapClient.ToggleBigMap()
 	end)
 
@@ -1605,7 +1420,7 @@ function ShdTacticalMapClient.Start()
 	local mapViewport: Frame = make("Frame", bigGui, {
 		Name = "MegaMapViewport",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(5, 7, 11),
+		BackgroundColor3 = Color3.fromRGB(7, 8, 10),
 		BackgroundTransparency = 0.04,
 		ClipsDescendants = true,
 		Active = true,
@@ -1628,7 +1443,7 @@ function ShdTacticalMapClient.Start()
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromOffset(MAP_CANVAS_SIZE, MAP_CANVAS_SIZE),
-		BackgroundColor3 = Color3.fromRGB(8, 12, 18),
+		BackgroundColor3 = Color3.fromRGB(11, 12, 14),
 		ZIndex = 1,
 	})
 	ShdUiTheme.AddStroke(mapCanvas, C.Hairline, 1, 0.68)
@@ -1644,7 +1459,7 @@ function ShdTacticalMapClient.Start()
 	make("Frame", mapCanvas, {
 		Name = "HoloTintOverlay",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(6, 10, 16),
+		BackgroundColor3 = Color3.fromRGB(9, 10, 12),
 		BackgroundTransparency = 0.86,
 		ZIndex = 2,
 	})
@@ -1669,8 +1484,8 @@ function ShdTacticalMapClient.Start()
 				Position = UDim2.fromOffset(x + 6, 4),
 				Size = UDim2.fromOffset(18, 14),
 				BackgroundTransparency = 1,
-				Font = F.Mono,
-				TextSize = 12,
+				FontFace = F.Mono,
+				TextSize = 13,
 				TextColor3 = C.TextMuted,
 				Text = colLetters[i + 1],
 				ZIndex = 3,
@@ -1692,8 +1507,8 @@ function ShdTacticalMapClient.Start()
 				Position = UDim2.fromOffset(4, y + 6),
 				Size = UDim2.fromOffset(18, 14),
 				BackgroundTransparency = 1,
-				Font = F.Mono,
-				TextSize = 12,
+				FontFace = F.Mono,
+				TextSize = 13,
 				TextColor3 = C.TextMuted,
 				Text = tostring(j + 1),
 				ZIndex = 3,
@@ -1749,8 +1564,8 @@ function ShdTacticalMapClient.Start()
 			Position = UDim2.fromOffset(cx, cy),
 			Size = UDim2.fromOffset(30, 18),
 			BackgroundTransparency = 1,
-			Font = F.Mono,
-			TextSize = if cd.Text == "N" then 13 else 11,
+			FontFace = F.Mono,
+			TextSize = if cd.Text == "N" then 14 else 12,
 			TextColor3 = cd.Col,
 			Text = cd.Text,
 			ZIndex = 4,
@@ -1810,8 +1625,8 @@ function ShdTacticalMapClient.Start()
 		Size = UDim2.fromOffset(140, 16),
 		BackgroundColor3 = C.Obsidian,
 		BackgroundTransparency = 0.16,
-		Font = F.Mono,
-		TextSize = 12,
+		FontFace = F.Mono,
+		TextSize = 13,
 		TextColor3 = C.AmberWarning,
 		Text = "WAYPOINT",
 		ZIndex = 10,
@@ -1839,8 +1654,8 @@ function ShdTacticalMapClient.Start()
 		make("TextLabel", filterRibbon, {
 			Size = UDim2.fromOffset(20, 26),
 			BackgroundTransparency = 1,
-			Font = F.Mono,
-			TextSize = 12,
+			FontFace = F.Mono,
+			TextSize = 13,
 			TextColor3 = C.SignalOrange,
 			Text = "Q",
 			ZIndex = 25,
@@ -1854,11 +1669,11 @@ function ShdTacticalMapClient.Start()
 		local btnW = if isMobile then 60 else (if cat == "ALL" then 48 else 82)
 		local btn: TextButton = make("TextButton", filterRibbon, {
 			Size = UDim2.fromOffset(btnW, if isMobile then 26 else 28),
-			BackgroundColor3 = Color3.fromRGB(10, 14, 21),
+			BackgroundColor3 = Color3.fromRGB(14, 15, 17),
 			BackgroundTransparency = 0.28,
 			TextColor3 = C.TextSecondary,
-			Font = F.Bold,
-			TextSize = if isMobile then 10 else 11,
+			FontFace = F.Bold,
+			TextSize = if isMobile then 12 else 12,
 			Text = label,
 			AutoButtonColor = false,
 			Active = true,
@@ -1879,8 +1694,8 @@ function ShdTacticalMapClient.Start()
 		make("TextLabel", filterRibbon, {
 			Size = UDim2.fromOffset(20, 26),
 			BackgroundTransparency = 1,
-			Font = F.Mono,
-			TextSize = 12,
+			FontFace = F.Mono,
+			TextSize = 13,
 			TextColor3 = C.SignalOrange,
 			Text = "E",
 			ZIndex = 25,
@@ -1896,7 +1711,7 @@ function ShdTacticalMapClient.Start()
 		Name = "FloatingLeftInspector",
 		Position = UDim2.fromOffset(if isMobile then 10 else 16, topBarY + 38),
 		Size = UDim2.fromOffset(leftW, leftH),
-		BackgroundColor3 = Color3.fromRGB(10, 16, 25),
+		BackgroundColor3 = Color3.fromRGB(15, 16, 18),
 		BackgroundTransparency = 0.06,
 		Active = true,
 		ZIndex = 24,
@@ -1915,8 +1730,8 @@ function ShdTacticalMapClient.Start()
 		Position = UDim2.fromOffset(14, 10),
 		Size = UDim2.new(1, -24, 0, 16),
 		BackgroundTransparency = 1,
-		Font = F.Mono,
-		TextSize = if isMobile then 10 else 11,
+		FontFace = F.Mono,
+		TextSize = if isMobile then 12 else 12,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = C.SafeEmerald,
 		Text = "RING 0 - SAFE ZONE  42m",
@@ -1927,7 +1742,7 @@ function ShdTacticalMapClient.Start()
 		Position = UDim2.fromOffset(14, 27),
 		Size = UDim2.new(1, -24, 0, if isMobile then 20 else 24),
 		BackgroundTransparency = 1,
-		Font = F.Heavy,
+		FontFace = F.Heavy,
 		TextSize = if isMobile then 15 else 18,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = C.TextPrimary,
@@ -1939,10 +1754,10 @@ function ShdTacticalMapClient.Start()
 	local intelCoordsPill: TextLabel = make("TextLabel", leftIntel, {
 		Position = UDim2.fromOffset(14, if isMobile then 50 else 56),
 		Size = UDim2.new(1, -26, 0, 22),
-		BackgroundColor3 = Color3.fromRGB(20, 30, 44),
+		BackgroundColor3 = Color3.fromRGB(29, 30, 32),
 		BackgroundTransparency = 0.08,
-		Font = F.Mono,
-		TextSize = if isMobile then 10 else 11,
+		FontFace = F.Mono,
+		TextSize = if isMobile then 12 else 12,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = Color3.fromRGB(255, 214, 178),
 		Text = "  GRID D6  |  X:0 Z:0",
@@ -1959,8 +1774,8 @@ function ShdTacticalMapClient.Start()
 		Position = UDim2.fromOffset(14, if isMobile then 78 else 86),
 		Size = UDim2.new(1, -26, 0, if isMobile then 36 else 44),
 		BackgroundTransparency = 1,
-		Font = F.Body,
-		TextSize = if isMobile then 12 else 13,
+		FontFace = F.Body,
+		TextSize = if isMobile then 13 else 14,
 		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Top,
@@ -1972,7 +1787,7 @@ function ShdTacticalMapClient.Start()
 	local lootCard: Frame = make("Frame", leftIntel, {
 		Position = UDim2.fromOffset(14, if isMobile then 116 else 134),
 		Size = UDim2.new(1, -26, 0, if isMobile then 40 else 56),
-		BackgroundColor3 = Color3.fromRGB(16, 25, 37),
+		BackgroundColor3 = Color3.fromRGB(24, 25, 27),
 		BackgroundTransparency = 0.1,
 		ZIndex = 25,
 	})
@@ -1983,8 +1798,8 @@ function ShdTacticalMapClient.Start()
 		Position = UDim2.fromOffset(10, 6),
 		Size = UDim2.new(1, -20, 1, -12),
 		BackgroundTransparency = 1,
-		Font = F.Body,
-		TextSize = if isMobile then 11 else 13,
+		FontFace = F.Body,
+		TextSize = if isMobile then 12 else 14,
 		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Top,
@@ -2000,8 +1815,8 @@ function ShdTacticalMapClient.Start()
 		Size = UDim2.fromOffset(if isMobile then 126 else 184, 44),
 		BackgroundColor3 = C.SignalOrange,
 		TextColor3 = C.OrangeInk,
-		Font = F.Heavy,
-		TextSize = if isMobile then 12 else 13,
+		FontFace = F.Heavy,
+		TextSize = if isMobile then 13 else 14,
 		Text = if isMobile then "WAYPOINT" else "SET WAYPOINT [F]",
 		AutoButtonColor = true,
 		Active = true,
@@ -2014,8 +1829,8 @@ function ShdTacticalMapClient.Start()
 		Size = UDim2.fromOffset(if isMobile then 66 else 84, 44),
 		BackgroundColor3 = C.SurfaceAlt,
 		TextColor3 = C.AmberWarning,
-		Font = F.Heavy,
-		TextSize = if isMobile then 12 else 13,
+		FontFace = F.Heavy,
+		TextSize = if isMobile then 13 else 14,
 		Text = "CLEAR",
 		AutoButtonColor = true,
 		Active = true,
@@ -2036,7 +1851,7 @@ function ShdTacticalMapClient.Start()
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, if isMobile then -10 else -16, 0, topBarY),
 		Size = UDim2.fromOffset(rightW, if isMobile then 90 else 114),
-		BackgroundColor3 = Color3.fromRGB(7, 10, 15),
+		BackgroundColor3 = Color3.fromRGB(10, 11, 13),
 		BackgroundTransparency = 0.24,
 		Active = true,
 		ZIndex = 24,
@@ -2063,8 +1878,8 @@ function ShdTacticalMapClient.Start()
 		Position = UDim2.fromOffset(8, 5),
 		Size = UDim2.new(1, -18, 0, if isMobile then 17 else 20),
 		BackgroundTransparency = 1,
-		Font = F.Bold,
-		TextSize = if isMobile then 12 else 16,
+		FontFace = F.Bold,
+		TextSize = if isMobile then 13 else 16,
 		TextXAlignment = Enum.TextXAlignment.Right,
 		TextColor3 = C.TextPrimary,
 		Text = "SAFE SHELTER",
@@ -2076,8 +1891,8 @@ function ShdTacticalMapClient.Start()
 		Position = UDim2.fromOffset(8, if isMobile then 22 else 26),
 		Size = UDim2.new(1, -18, 0, 13),
 		BackgroundTransparency = 1,
-		Font = F.Mono,
-		TextSize = if isMobile then 9 else 10,
+		FontFace = F.Mono,
+		TextSize = if isMobile then 11 else 12,
 		TextXAlignment = Enum.TextXAlignment.Right,
 		TextColor3 = C.SafeEmerald,
 		Text = "RING 0 SAFE",
@@ -2088,8 +1903,8 @@ function ShdTacticalMapClient.Start()
 		Position = UDim2.fromOffset(8, if isMobile then 35 else 40),
 		Size = UDim2.new(1, -18, 0, 13),
 		BackgroundTransparency = 1,
-		Font = F.Mono,
-		TextSize = if isMobile then 9 else 10,
+		FontFace = F.Mono,
+		TextSize = if isMobile then 11 else 12,
 		TextXAlignment = Enum.TextXAlignment.Right,
 		TextColor3 = C.TextSecondary,
 		Text = "PVP: DISABLED",
@@ -2100,8 +1915,8 @@ function ShdTacticalMapClient.Start()
 		Position = UDim2.fromOffset(8, if isMobile then 48 else 54),
 		Size = UDim2.new(1, -18, 0, 13),
 		BackgroundTransparency = 1,
-		Font = F.Mono,
-		TextSize = if isMobile then 8 else 10,
+		FontFace = F.Mono,
+		TextSize = if isMobile then 11 else 12,
 		TextXAlignment = Enum.TextXAlignment.Right,
 		TextColor3 = C.TextMuted,
 		Text = "X 0 Y 0 Z 0 [D6]",
@@ -2114,8 +1929,8 @@ function ShdTacticalMapClient.Start()
 		Size = UDim2.fromOffset(if isMobile then 76 else 96, if isMobile then 26 else 30),
 		BackgroundColor3 = C.SurfaceAlt,
 		TextColor3 = C.TextPrimary,
-		Font = F.Bold,
-		TextSize = if isMobile then 10 else 11,
+		FontFace = F.Bold,
+		TextSize = if isMobile then 12 else 12,
 		Text = if isMobile then "CLOSE" else "CLOSE [M]",
 		AutoButtonColor = false,
 		Active = true,
@@ -2142,8 +1957,8 @@ function ShdTacticalMapClient.Start()
 			-- Leave room on the right for both Guide and the zoom controls.
 			Size = UDim2.new(1, -348, 1, 0),
 			BackgroundTransparency = 1,
-			Font = F.Mono,
-			TextSize = 12,
+			FontFace = F.Mono,
+			TextSize = 13,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = C.TextMuted,
 			Text = "[F] MARK WP   [L-CLICK] CUSTOM WP   [R-CLICK] CLEAR   [Q/E] FILTER   [C] CENTER   [M/ESC] CLOSE",
@@ -2155,7 +1970,7 @@ function ShdTacticalMapClient.Start()
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, if isMobile then -10 else -16, 0.5, 0),
 		Size = UDim2.fromOffset(if isMobile then 212 else 224, 32),
-		BackgroundColor3 = Color3.fromRGB(10, 14, 21),
+		BackgroundColor3 = Color3.fromRGB(14, 15, 17),
 		BackgroundTransparency = 0.18,
 		Active = true,
 		ZIndex = 25,
@@ -2171,26 +1986,26 @@ function ShdTacticalMapClient.Start()
 
 	local zOutB: TextButton = make("TextButton", zoomRow, {
 		Size = UDim2.fromOffset(28, 26), BackgroundColor3 = C.SurfaceAlt, TextColor3 = C.TextPrimary,
-		Font = F.Bold, TextSize = 14, Text = "-", AutoButtonColor = false, Active = true, ZIndex = 26,
+		FontFace = F.Bold, TextSize = 14, Text = "-", AutoButtonColor = false, Active = true, ZIndex = 26,
 	})
 	ShdUiTheme.AddCorner(zOutB, 2)
 	local zoomLblBig: TextLabel = make("TextLabel", zoomRow, {
 		Size = UDim2.fromOffset(42, 26), BackgroundTransparency = 1, TextColor3 = C.SignalOrange,
-		Font = F.Mono, TextSize = 12, Text = "100%", ZIndex = 26,
+		FontFace = F.Mono, TextSize = 13, Text = "100%", ZIndex = 26,
 	})
 	local zInB: TextButton = make("TextButton", zoomRow, {
 		Size = UDim2.fromOffset(28, 26), BackgroundColor3 = C.SurfaceAlt, TextColor3 = C.TextPrimary,
-		Font = F.Bold, TextSize = 14, Text = "+", AutoButtonColor = false, Active = true, ZIndex = 26,
+		FontFace = F.Bold, TextSize = 14, Text = "+", AutoButtonColor = false, Active = true, ZIndex = 26,
 	})
 	ShdUiTheme.AddCorner(zInB, 2)
 	local zFitB: TextButton = make("TextButton", zoomRow, {
 		Size = UDim2.fromOffset(38, 26), BackgroundColor3 = C.Surface, TextColor3 = C.TextSecondary,
-		Font = F.Mono, TextSize = 12, Text = "FIT", AutoButtonColor = false, Active = true, ZIndex = 26,
+		FontFace = F.Mono, TextSize = 13, Text = "FIT", AutoButtonColor = false, Active = true, ZIndex = 26,
 	})
 	ShdUiTheme.AddCorner(zFitB, 2)
 	local zMeB: TextButton = make("TextButton", zoomRow, {
 		Size = UDim2.fromOffset(if isMobile then 56 else 64, 26), BackgroundColor3 = C.Surface, TextColor3 = C.SignalOrange,
-		Font = F.Mono, TextSize = 12, Text = "CENTER", AutoButtonColor = false, Active = true, ZIndex = 26,
+		FontFace = F.Mono, TextSize = 13, Text = "CENTER", AutoButtonColor = false, Active = true, ZIndex = 26,
 	})
 	ShdUiTheme.AddCorner(zMeB, 2)
 
@@ -2306,23 +2121,23 @@ function ShdTacticalMapClient.Start()
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
 			Size = UDim2.fromOffset(26, 26),
-			BackgroundColor3 = Color3.fromRGB(10, 16, 25),
+			BackgroundColor3 = Color3.fromRGB(15, 16, 18),
 			BackgroundTransparency = 0.05,
 			ZIndex = 7,
 		})
 		ShdUiTheme.AddCorner(pinRing, 7)
 		local pinRingStroke = ShdUiTheme.AddStroke(pinRing, poi.Color, 1.8, 0.06)
-		buildShdTacticalGlyph(pinRing, resolvePoiIconKind(poi), poi.Color, 8)
+		buildShdTacticalGlyph(pinRing, resolvePoiIconKind(poi), poi.Color, 8, 17)
 
 		local tag: TextLabel = make("TextLabel", markerWrap, {
 			AnchorPoint = Vector2.new(0.5, 0),
 			Position = UDim2.new(0.5, 0, 1, -2),
 			AutomaticSize = Enum.AutomaticSize.X,
 			Size = UDim2.fromOffset(48, 15),
-			BackgroundColor3 = Color3.fromRGB(9, 14, 22),
+			BackgroundColor3 = Color3.fromRGB(13, 14, 16),
 			BackgroundTransparency = 0.12,
-			Font = F.Mono,
-			TextSize = 11,
+			FontFace = F.Mono,
+			TextSize = 12,
 			TextColor3 = C.TextPrimary,
 			Text = "  " .. poi.ShortCode .. "  ",
 			ZIndex = 8,
@@ -2464,7 +2279,7 @@ function ShdTacticalMapClient.Start()
 				local row: TextButton = make("TextButton", quickJumpScroll, {
 					LayoutOrder = idx,
 					Size = UDim2.new(1, -6, 0, 34),
-					BackgroundColor3 = if isSel then Color3.fromRGB(26, 19, 14) else Color3.fromRGB(10, 14, 21),
+					BackgroundColor3 = if isSel then Color3.fromRGB(26, 19, 14) else Color3.fromRGB(14, 15, 17),
 					BackgroundTransparency = if isSel then 0.14 else 0.32,
 					Text = "",
 					AutoButtonColor = false,
@@ -2480,8 +2295,8 @@ function ShdTacticalMapClient.Start()
 					Position = UDim2.fromOffset(10, 0),
 					Size = UDim2.new(1, -68, 1, 0),
 					BackgroundTransparency = 1,
-					Font = F.Bold,
-					TextSize = 12,
+					FontFace = F.Bold,
+					TextSize = 13,
 					TextXAlignment = Enum.TextXAlignment.Left,
 					TextColor3 = if isSel then C.TextPrimary else C.TextSecondary,
 					Text = p.Name,
@@ -2493,8 +2308,8 @@ function ShdTacticalMapClient.Start()
 					Position = UDim2.new(1, -8, 0, 0),
 					Size = UDim2.fromOffset(52, 34),
 					BackgroundTransparency = 1,
-					Font = F.Mono,
-					TextSize = 12,
+					FontFace = F.Mono,
+					TextSize = 13,
 					TextXAlignment = Enum.TextXAlignment.Right,
 					TextColor3 = p.Color,
 					Text = p.ShortCode,
@@ -2513,7 +2328,7 @@ function ShdTacticalMapClient.Start()
 			local entry = filterButtons[cat]
 			if entry then
 				local isAct = cat == activeFilter
-				entry.Btn.BackgroundColor3 = if isAct then C.SignalOrange else Color3.fromRGB(10, 14, 21)
+				entry.Btn.BackgroundColor3 = if isAct then C.SignalOrange else Color3.fromRGB(14, 15, 17)
 				entry.Btn.BackgroundTransparency = if isAct then 0 else 0.26
 				entry.Btn.TextColor3 = if isAct then C.OrangeInk else C.TextSecondary
 				entry.Stroke.Color = if isAct then C.SignalOrange else C.Hairline
@@ -2821,8 +2636,8 @@ function ShdTacticalMapClient.Start()
 			AnchorPoint = Vector2.new(0.5, 0),
 			Size = UDim2.fromOffset(90, 13),
 			BackgroundTransparency = 1,
-			Font = F.Mono,
-			TextSize = 12,
+			FontFace = F.Mono,
+			TextSize = 13,
 			TextColor3 = SQUAD_CYAN,
 			Text = plr.DisplayName,
 			Visible = false,
@@ -2864,7 +2679,7 @@ function ShdTacticalMapClient.Start()
 		AnchorPoint = Vector2.new(0.5, 0),
 		Size = UDim2.fromOffset(180, 18),
 		BackgroundTransparency = 1,
-		Font = F.Bold,
+		FontFace = F.Bold,
 		TextSize = 14,
 		TextColor3 = C.TextPrimary,
 		Visible = false,
@@ -2956,7 +2771,8 @@ function ShdTacticalMapClient.Start()
 		local pos = hrp.Position
 		local ix, iy, iz = math.floor(pos.X + 0.5), math.floor(pos.Y + 0.5), math.floor(pos.Z + 0.5)
 
-		local zoneIdRaw = localPlayer:GetAttribute(ATTR.CurrentZone)
+		-- The server stamps the zone on the character, not on the player
+		local zoneIdRaw = (char :: Model):GetAttribute(ATTR.CurrentZone)
 		local zoneIdStr = if typeof(zoneIdRaw) == "string" then zoneIdRaw else "SafeShelter"
 		local zDef = (ZoneConfig.Zones :: any)[zoneIdStr]
 		local zName = if zDef then zDef.ShortLabel else "FRONTIER"
@@ -2995,9 +2811,8 @@ function ShdTacticalMapClient.Start()
 
 		if not hideMini then
 			zoneDot.BackgroundColor3 = zCol
-			zoneLbl.Text = string.format("%s  [%s]", zName, gridCode)
-			xyzLbl.Text = string.format("X %d  Y %d  Z %d", ix, iy, iz)
-			headingLbl.Text = string.format("%03d\u{00B0} %s", deg360, card)
+			zoneLbl.Text = zName
+			headingLbl.Text = if isMobile then card else string.format("%03d\u{00B0} %s", deg360, card)
 
 			local halfRadar = RADAR_PX * 0.5
 			miniAtlasFrame.Position = UDim2.fromOffset(halfRadar - u * MINI_ATLAS_PX, halfRadar - v * MINI_ATLAS_PX)
@@ -3022,7 +2837,8 @@ function ShdTacticalMapClient.Start()
 					item.Dot.Visible = true
 					item.Dot.Position = UDim2.fromOffset(sx, sy)
 					item.Dot.BackgroundTransparency = if inBounds then 0 else 0.45
-					item.Lbl.Visible = inBounds
+					-- Shops already carry an icon, a code on top of it only adds noise
+					item.Lbl.Visible = inBounds and item.Poi.Category ~= "SHOP"
 					if inBounds then
 						item.Lbl.Position = UDim2.fromOffset(sx, sy + 4)
 					end
@@ -3033,7 +2849,7 @@ function ShdTacticalMapClient.Start()
 				local dx = wp.Pos.X - pos.X
 				local dz = wp.Pos.Y - pos.Z
 				local distM = math.floor(math.sqrt(dx * dx + dz * dz) * 0.28 + 0.5)
-				wpMiniLbl.Text = string.format("\u{25C6} %dm", distM)
+				wpMiniLbl.Text = string.format("%dm", distM)
 				wpMiniLbl.Visible = true
 				local rx = math.clamp(dx / halfSpan, -0.90, 0.90)
 				local rz = math.clamp(dz / halfSpan, -0.90, 0.90)

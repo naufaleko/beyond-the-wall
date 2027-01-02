@@ -188,9 +188,9 @@ OnboardingConfig.ScreenGuides = table.freeze({
 		{ { "StatsResetBtn" }, "Reset", "Gives every point back for 150 Gold. It only works in the shelter.", "Use it if you want to try something else." },
 	}),
 	["Terminal.Mastery"] = guide("Mastery", {
-		{ { "MasteryTrackTabs" }, "Five classes", "BRE hunts monsters. MED heals. SCO explores and finds loot. WAR fights people. ART crafts. You can level all five.", "Select a class. It levels up when you do what it is about." },
-		{ { "WebViewport" }, "Skill tree", "Each circle is a skill. You must unlock the one before it first.", "Select a circle to read what it does." },
-		{ { "MasteryInspectorPanel" }, "Skill details", "Shows the effect, the class level it needs and the cost in Mastery Points (MP).", "Read this before you spend points." },
+		{ { "MasteryTrackTabs" }, "Five classes", "Breaker hunts monsters. Medic heals. Scout explores and finds loot. Warden fights people. Artisan crafts. You can level all five.", "Select a class. It levels up when you do what it is about." },
+		{ { "WebViewport" }, "Skill tree", "Each shape is a skill. Filled ones are yours, bright outlines can be unlocked now, dim ones are still locked.", "Select one to read what it does." },
+		{ { "MasteryInspectorPanel" }, "Skill details", "Shows the effect, the class level it needs and how many points it costs.", "Read this before you spend points." },
 		{ { "MasteryUnlockActionBtn" }, "Unlock button", "Unlocks the skill. Skills called Keystones must also be equipped, and only in the shelter.", "Select it to spend your points." },
 	}),
 	["Terminal.Squad"] = guide("Squad", {

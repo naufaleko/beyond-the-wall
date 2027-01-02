@@ -67,6 +67,9 @@ def build_clip_meta():
             ("Drag", 0.0, True, "Action2", 0.10, 0.18),
             ("Pin", 0.0, True, "Action2", 0.08, 0.18),
             ("Sonar", 0.0, False, "Action3", 0.10, 0.18),
+            ("Ram", 0.0, True, "Action3", 0.10, 0.10),
+            ("Skid", 0.0, False, "Action3", 0.08, 0.20),
+            ("Crash", 0.0, False, "Action3", 0.03, 0.22),
         ]
         defaults += [clip for clip in extras if generated and f"{species_id}_{clip[0]}" in generated]
         for action_key, fallback_duration, looped, priority, fade_in, fade_out in defaults:

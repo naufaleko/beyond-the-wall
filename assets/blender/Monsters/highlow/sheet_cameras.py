@@ -9,6 +9,9 @@ from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent)); sys.dont_write_bytecode = True
+from species import NAME, cfg  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 MON = HERE.parent
 SHEETS = ["00_full", "01_head", "02_torso", "03_front_limb", "04_hind_leg", "05_tail", "06_armor", "07_weakpoints"]
@@ -17,12 +20,12 @@ SHEETS = ["00_full", "01_head", "02_torso", "03_front_limb", "04_hind_leg", "05_
 def layout(work):
     import bpy
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=str(MON / "StalkerHound.glb"))
+    bpy.ops.import_scene.gltf(filepath=str(MON / f"{NAME}.glb"))
     pts = {o.name: np.array([o.matrix_world @ v.co for v in o.data.vertices]) for o in bpy.data.objects if o.type == "MESH"}
     order, names = [o.name for o in bpy.context.scene.objects if o.type == "MESH"], sorted(pts)
     group = {"00_full": order, "01_head": ["Head", "OpticVisor"], "02_torso": ["UpperTorso", "LowerTorso"],
              "03_front_limb": [n for n in names if n.startswith("FL_")], "04_hind_leg": [n for n in names if n.startswith("RL_")] + ["Comp_LeftLegTendon"],
-             "05_tail": ["Tail"], "06_armor": ["Comp_LeftArmorPlate", "Comp_RightArmorPlate"], "07_weakpoints": ["Comp_SpineCore", "Comp_AcidSac"]}
+             "05_tail": ["Tail"], "06_armor": cfg("ARMOR", ["Comp_LeftArmorPlate", "Comp_RightArmorPlate"]), "07_weakpoints": cfg("WEAK", ["Comp_SpineCore", "Comp_AcidSac"])}
     out = {}
     for key, parts in group.items():
         base = np.vstack([pts[n] for n in parts])
@@ -52,8 +55,8 @@ def fit(work):
     lay = json.loads((work / "layout.json").read_text())
     for key in SHEETS:
         L = lay[key]
-        ref = cv2.imread(str(MON / f"preview/nano_banana_refs/StalkerHound/StalkerHound_{key}.png"))
-        pic = cv2.imread(str(next((MON / "nano_banana_results/StalkerHound").glob(f"*{key}*"))))
+        ref = cv2.imread(str(MON / f"preview/nano_banana_refs/{NAME}/{NAME}_{key}.png"))
+        pic = cv2.imread(str(next((MON / f"nano_banana_results/{NAME}").glob(f"*{key}*"))))
         s0 = pic.shape[1] / L["res"][0]
         ty = (pic.shape[0] - L["res"][1] * s0) / 2
 
@@ -62,9 +65,24 @@ def fit(work):
             m = sum(cv2.Sobel(g[..., c], cv2.CV_32F, 1, 0)**2 + cv2.Sobel(g[..., c], cv2.CV_32F, 0, 1)**2 for c in range(3))
             return cv2.GaussianBlur(np.minimum(np.sqrt(m), 60), (0, 0), sigma)
         big = cv2.warpAffine(ref, np.float32([[s0, 0, 0], [0, s0, ty]]), (pic.shape[1], pic.shape[0]), borderValue=tuple(int(v) for v in ref[2, 2]))
+        def extent(im):
+            # The image model may stretch a wide sheet to fill its frame, so start from matching outlines.
+            g = cv2.GaussianBlur(im.astype("f4"), (0, 0), 2)
+            m = (np.abs(g - np.median(g, (0, 1))).max(-1) > 14).astype("u1")
+            n, lab, st, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5))))
+            st = st[1:][st[1:, 4] > 1500]
+            return st[:, 0].min(), st[:, 1].min(), (st[:, 0] + st[:, 2]).max(), (st[:, 1] + st[:, 3]).max()
+        if cfg("FIT_EXTENT", False):
+            a, b = extent(big), extent(pic)
+            sx, sy = (b[2] - b[0]) / (a[2] - a[0]), (b[3] - b[1]) / (a[3] - a[1])
+            G = np.array([[sx, 0, b[0] - sx * a[0]], [0, sy, b[1] - sy * a[1]], [0, 0, 1]])
+            big = cv2.warpAffine(big, G[:2], (pic.shape[1], pic.shape[0]), borderValue=tuple(int(v) for v in ref[2, 2]))
+        else:
+            G = np.eye(3)
+        print("S", key, "stretch", np.round(np.diag(G)[:2], 3))
         for n, v in enumerate(L["views"]):
-            x0, x1 = (int((L["k"] * v[e][0] + L["off"][0]) * s0) for e in ("lo", "hi"))
-            y1, y0 = (int((-L["k"] * v[e][2] + L["off"][1]) * s0 + ty) for e in ("lo", "hi"))
+            x0, x1 = (int((L["k"] * v[e][0] + L["off"][0]) * s0 * G[0, 0] + G[0, 2]) for e in ("lo", "hi"))
+            y1, y0 = (int((-L["k"] * v[e][2] + L["off"][1]) * s0 * G[1, 1] + ty * G[1, 1] + G[1, 2]) for e in ("lo", "hi"))
             m = 30
             x0, y0, x1, y1 = max(x0 - m, 0), max(y0 - m, 0), min(x1 + m, pic.shape[1]), min(y1 + m, pic.shape[0])
             A, score = np.float32([[1, 0, 0], [0, 1, 0]]), -1
@@ -75,7 +93,7 @@ def fit(work):
                     print("S ECC failed", key, n, sig)
             F = np.vstack([A, [0, 0, 1]])
             O = np.array([[1, 0, -x0], [0, 1, -y0], [0, 0, 1.0]])
-            full = np.linalg.inv(O) @ F @ O @ np.array([[s0, 0, 0], [0, s0, ty], [0, 0, 1]])
+            full = np.linalg.inv(O) @ F @ O @ G @ np.array([[s0, 0, 0], [0, s0, ty], [0, 0, 1]])
             v["pix"] = full[:2].tolist()
             v["box"] = [x0, y0, x1, y1]
             print("S", key, n, "score", round(float(score), 3), "scale", np.round(np.diag(A), 3), "move", np.round(F[:2] @ [(x1 - x0) / 2, (y1 - y0) / 2, 1] - [(x1 - x0) / 2, (y1 - y0) / 2], 1))

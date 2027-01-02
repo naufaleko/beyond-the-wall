@@ -14,6 +14,7 @@ local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
 local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
+local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
 
 type SurvivalRemoteBundle = SurvivalTypes.SurvivalRemoteBundle
 
@@ -74,30 +75,35 @@ function BleedOutClient.new(remotes: SurvivalRemoteBundle): BleedOutClient
 	panel.BackgroundTransparency = 0.16
 	panel.BorderSizePixel = 0
 	panel.Parent = gui
+	local isPhone = UiPlatform.IsMobileLayout()
+	if isPhone then
+		panel.Size = UDim2.fromOffset(300, 90)
+		MobileHudLayout.PlaceBanner(panel, MobileHudLayout.BannerRow2, 300)
+	end
 	ShdUiTheme.AddCorner(panel, 4)
 	ShdUiTheme.AddStroke(panel, C.CriticalRed, 1.2, 0.3)
 
-	local function label(y: number, height: number, font: Enum.Font, size: number, color: Color3, text: string): TextLabel
+	local function label(y: number, height: number, font: Font, size: number, color: Color3, text: string): TextLabel
 		local lbl = Instance.new("TextLabel")
 		lbl.BackgroundTransparency = 1
 		lbl.Position = UDim2.fromOffset(10, y)
 		lbl.Size = UDim2.new(1, -20, 0, height)
-		lbl.Font = font
+		lbl.FontFace = font
 		lbl.TextSize = size
 		lbl.TextColor3 = color
 		lbl.Text = text
 		lbl.Parent = panel
 		return lbl
 	end
-	label(8, 24, F.Heavy, 20, C.TextPrimary, "You are down")
-	local statusLbl = label(34, 22, F.Bold, 16, C.TextPrimary, "")
+	label(if isPhone then 2 else 8, if isPhone then 20 else 24, F.Heavy, if isPhone then 16 else 20, C.TextPrimary, "You are down")
+	local statusLbl = label(if isPhone then 20 else 34, 20, F.Bold, if isPhone then 14 else 16, C.TextPrimary, "")
 
 	local button = Instance.new("TextButton")
 	button.Name = "GiveUpButton"
 	button.AutoButtonColor = false
 	button.AnchorPoint = Vector2.new(0.5, 1)
-	button.Position = UDim2.new(0.5, 0, 1, -10)
-	button.Size = UDim2.new(1, -20, 0, 46)
+	button.Position = UDim2.new(0.5, 0, 1, if isPhone then -3 else -10)
+	button.Size = UDim2.new(1, if isPhone then -8 else -20, 0, 46)
 	button.BackgroundColor3 = C.SurfaceAlt
 	button.BorderSizePixel = 0
 	button.ClipsDescendants = true
@@ -114,7 +120,7 @@ function BleedOutClient.new(remotes: SurvivalRemoteBundle): BleedOutClient
 	local buttonLbl = Instance.new("TextLabel")
 	buttonLbl.BackgroundTransparency = 1
 	buttonLbl.Size = UDim2.fromScale(1, 1)
-	buttonLbl.Font = F.Bold
+	buttonLbl.FontFace = F.Bold
 	buttonLbl.TextSize = 16
 	buttonLbl.TextColor3 = C.TextPrimary
 	buttonLbl.ZIndex = 2

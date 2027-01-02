@@ -7,7 +7,10 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ApexBossConfig = require(Shared:WaitForChild("survival"):WaitForChild("ApexBossConfig"))
 local LimbConfig = require(Shared:WaitForChild("LimbConfig"))
-local ShdUiTheme = require(script.Parent:WaitForChild("ui"):WaitForChild("ShdUiTheme"))
+local UiFolder = script.Parent:WaitForChild("ui")
+local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
+local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
+local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
 
 local C = ShdUiTheme.Colors
 local F = ShdUiTheme.Fonts
@@ -26,8 +29,14 @@ gui.Parent = localPlayer:WaitForChild("PlayerGui")
 
 local panel = Instance.new("Frame")
 panel.AnchorPoint = Vector2.new(0.5, 0)
-panel.Position = UDim2.new(0.5, 0, 0, ShdUiTheme.GetSafeTopInsetY() + 64)
+-- Below the boss health bar and its warning line, which share the top centre
+panel.Position = UDim2.new(0.5, 0, 0, ShdUiTheme.GetSafeTopInsetY() + 130)
 panel.Size = UDim2.fromOffset(300, 54)
+local isMobile = UiPlatform.IsMobileLayout()
+if isMobile then
+	panel.Size = UDim2.fromOffset(300, 42)
+	MobileHudLayout.PlaceBanner(panel, MobileHudLayout.BannerRow2, 300)
+end
 panel.BackgroundColor3 = C.Obsidian
 panel.BackgroundTransparency = 0.2
 panel.BorderSizePixel = 0
@@ -35,19 +44,19 @@ panel.Parent = gui
 ShdUiTheme.AddCorner(panel, 4)
 local stroke = ShdUiTheme.AddStroke(panel, C.CriticalRed, 1.2, 0.3)
 
-local function makeLabel(y: number, size: number, font: Enum.Font): TextLabel
+local function makeLabel(y: number, size: number, font: Font): TextLabel
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Position = UDim2.fromOffset(10, y)
 	label.Size = UDim2.new(1, -20, 0, 22)
-	label.Font = font
+	label.FontFace = font
 	label.TextSize = size
 	label.TextColor3 = C.TextPrimary
 	label.Parent = panel
 	return label
 end
-local titleLbl = makeLabel(5, 16, F.Heavy)
-local detailLbl = makeLabel(27, 15, F.Bold)
+local titleLbl = makeLabel(if isMobile then 1 else 5, if isMobile then 14 else 16, F.Heavy)
+local detailLbl = makeLabel(if isMobile then 19 else 27, if isMobile then 14 else 15, F.Bold)
 
 local resultUntil = 0.0
 -- Only players who were in the arena during the fight should see how it ended

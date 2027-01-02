@@ -16,6 +16,8 @@ local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 local SwordAudioClient = require(script.Parent:WaitForChild("SwordAudioClient"))
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
+local ShdIcons = require(UiFolder:WaitForChild("ShdIcons"))
+local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
 local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
 local SurvivalUiFolder = script.Parent:WaitForChild("ui")
 local DuelGuardPcLayout = require(SurvivalUiFolder:WaitForChild("DuelGuardPcLayout"))
@@ -80,10 +82,10 @@ local COLOR_BLOCK = ShdUiTheme.Colors.SafeEmerald
 local COLOR_BG = ShdUiTheme.Colors.Obsidian
 
 -- Screen-space radial angles (degrees, 0 = right, -90 = top, 180 = left)
-local ARC_SPANS: { [GuardDirection]: { StartDeg: number, EndDeg: number, NotchDeg: number, ArrowGlyph: string } } = table.freeze({
-	Top = { StartDeg = -130, EndDeg = -50, NotchDeg = -90, ArrowGlyph = "▼" },
-	Left = { StartDeg = 140, EndDeg = 220, NotchDeg = 180, ArrowGlyph = "►" },
-	Right = { StartDeg = -40, EndDeg = 40, NotchDeg = 0, ArrowGlyph = "◄" },
+local ARC_SPANS: { [GuardDirection]: { StartDeg: number, EndDeg: number, NotchDeg: number, ArrowIcon: string } } = table.freeze({
+	Top = { StartDeg = -130, EndDeg = -50, NotchDeg = -90, ArrowIcon = "Down" },
+	Left = { StartDeg = 140, EndDeg = 220, NotchDeg = 180, ArrowIcon = "Right" },
+	Right = { StartDeg = -40, EndDeg = 40, NotchDeg = 0, ArrowIcon = "Left" },
 })
 
 local function buildArcSegments(
@@ -213,12 +215,16 @@ local function buildRadialArcBillboard(): (
 		arrow.BackgroundColor3 = COLOR_THREAT
 		arrow.BackgroundTransparency = 0.08
 		arrow.TextColor3 = Color3.fromRGB(255, 255, 255)
-		arrow.Font = Enum.Font.BuilderSansBold
+		arrow.FontFace = ShdUiTheme.Fonts.Bold
 		arrow.TextSize = 15
-		arrow.Text = span.ArrowGlyph
+		arrow.Text = ""
 		arrow.Visible = false
 		arrow.ZIndex = 6
 		arrow.Parent = root
+		local arrowIcon = ShdIcons.Create(arrow, span.ArrowIcon, 18, arrow.TextColor3, 7)
+		arrow:GetPropertyChangedSignal("TextColor3"):Connect(function()
+			ShdIcons.SetColor(arrowIcon, arrow.TextColor3)
+		end)
 
 		local aCorner = Instance.new("UICorner")
 		aCorner.CornerRadius = UDim.new(1, 0)
@@ -282,7 +288,7 @@ local function buildRadialArcBillboard(): (
 	shieldBody.ZIndex = 8
 	shieldBody.Parent = shieldBreakBadge
 	local sbCorner = Instance.new("UICorner")
-	sbCorner.CornerRadius = UDim.new(0, 8)
+	sbCorner.CornerRadius = UDim.new(0, 0)
 	sbCorner.Parent = shieldBody
 	local sbStroke = Instance.new("UIStroke")
 	sbStroke.Thickness = 2.4
@@ -329,8 +335,8 @@ local function buildRadialArcBillboard(): (
 	shieldLabel.Size = UDim2.fromOffset(92, 18)
 	shieldLabel.BackgroundColor3 = Color3.fromRGB(56, 12, 16)
 	shieldLabel.BackgroundTransparency = 0.08
-	shieldLabel.Font = Enum.Font.RobotoMono
-	shieldLabel.TextSize = 12
+	shieldLabel.FontFace = ShdUiTheme.Fonts.Mono
+	shieldLabel.TextSize = 13
 	shieldLabel.TextColor3 = Color3.fromRGB(255, 212, 208)
 	shieldLabel.Text = "SHIELD BREAK"
 	shieldLabel.ZIndex = 9
@@ -343,15 +349,15 @@ local function buildRadialArcBillboard(): (
 	offHandTag.Size = UDim2.fromOffset(92, 18)
 	offHandTag.BackgroundColor3 = COLOR_BG
 	offHandTag.BackgroundTransparency = 0.08
-	offHandTag.Font = Enum.Font.RobotoMono
-	offHandTag.TextSize = 12
+	offHandTag.FontFace = ShdUiTheme.Fonts.Mono
+	offHandTag.TextSize = 13
 	offHandTag.TextColor3 = COLOR_AMBER
 	offHandTag.Text = "OFF-HAND [L]"
 	offHandTag.Visible = false
 	offHandTag.ZIndex = 7
 	offHandTag.Parent = root
 	local ohCorner = Instance.new("UICorner")
-	ohCorner.CornerRadius = UDim.new(0, 3)
+	ohCorner.CornerRadius = UDim.new(0, 0)
 	ohCorner.Parent = offHandTag
 	local ohStroke = Instance.new("UIStroke")
 	ohStroke.Thickness = 1.0
@@ -368,14 +374,14 @@ local function buildRadialArcBillboard(): (
 	parryTag.BackgroundColor3 = COLOR_PARRY
 	parryTag.BackgroundTransparency = 0.06
 	parryTag.TextColor3 = COLOR_BG
-	parryTag.Font = Enum.Font.RobotoMono
-	parryTag.TextSize = 11
+	parryTag.FontFace = ShdUiTheme.Fonts.Mono
+	parryTag.TextSize = 12
 	parryTag.Text = "PARRY"
 	parryTag.Visible = false
 	parryTag.ZIndex = 7
 	parryTag.Parent = root
 	local tagCorner = Instance.new("UICorner")
-	tagCorner.CornerRadius = UDim.new(0, 3)
+	tagCorner.CornerRadius = UDim.new(0, 0)
 	tagCorner.Parent = parryTag
 	local tagStroke = Instance.new("UIStroke")
 	tagStroke.Thickness = 1.0
@@ -417,15 +423,15 @@ local function buildRadialArcBillboard(): (
 	energyBadge.Size = UDim2.fromOffset(158, 22)
 	energyBadge.BackgroundColor3 = Color3.fromRGB(56, 16, 20)
 	energyBadge.BackgroundTransparency = 0.05
-	energyBadge.Font = Enum.Font.RobotoMono
-	energyBadge.TextSize = 12
+	energyBadge.FontFace = ShdUiTheme.Fonts.Mono
+	energyBadge.TextSize = 13
 	energyBadge.TextColor3 = Color3.fromRGB(255, 214, 210)
 	energyBadge.Text = "LOW STAMINA"
 	energyBadge.Visible = false
 	energyBadge.ZIndex = 9
 	energyBadge.Parent = root
 	local ebCorner = Instance.new("UICorner")
-	ebCorner.CornerRadius = UDim.new(0, 3)
+	ebCorner.CornerRadius = UDim.new(0, 0)
 	ebCorner.Parent = energyBadge
 	local ebStroke = Instance.new("UIStroke")
 	ebStroke.Thickness = 1.1
@@ -470,7 +476,7 @@ local function buildDuelHudScreenGui(): (
 	stamCard.Visible = false
 	stamCard.Parent = gui
 	local cardCorner = Instance.new("UICorner")
-	cardCorner.CornerRadius = UDim.new(0, 8)
+	cardCorner.CornerRadius = UDim.new(0, 0)
 	cardCorner.Parent = stamCard
 	local cardStroke = Instance.new("UIStroke")
 	cardStroke.Thickness = 1.2
@@ -484,7 +490,7 @@ local function buildDuelHudScreenGui(): (
 	stamLabel.Position = UDim2.fromOffset(12, 4)
 	stamLabel.Size = UDim2.fromOffset(204, 20)
 	stamLabel.BackgroundTransparency = 1
-	stamLabel.Font = Enum.Font.BuilderSansMedium
+	stamLabel.FontFace = ShdUiTheme.Fonts.Body
 	stamLabel.TextSize = 14
 	stamLabel.TextXAlignment = Enum.TextXAlignment.Left
 	stamLabel.TextColor3 = COLOR_ACTIVE
@@ -496,8 +502,8 @@ local function buildDuelHudScreenGui(): (
 	guardText.Position = UDim2.new(1, -180, 0, 4)
 	guardText.Size = UDim2.fromOffset(168, 20)
 	guardText.BackgroundTransparency = 1
-	guardText.Font = Enum.Font.BuilderSansBold
-	guardText.TextSize = 13
+	guardText.FontFace = ShdUiTheme.Fonts.Bold
+	guardText.TextSize = 14
 	guardText.TextXAlignment = Enum.TextXAlignment.Right
 	guardText.TextColor3 = COLOR_AMBER
 	guardText.Text = "YOU: TOP | FOE: TOP"
@@ -507,11 +513,11 @@ local function buildDuelHudScreenGui(): (
 	track.Name = "Track"
 	track.Position = UDim2.fromOffset(12, 30)
 	track.Size = UDim2.new(1, -24, 0, 8)
-	track.BackgroundColor3 = Color3.fromRGB(46, 50, 58)
+	track.BackgroundColor3 = Color3.fromRGB(50, 51, 53)
 	track.BorderSizePixel = 0
 	track.Parent = stamCard
 	local trackCorner = Instance.new("UICorner")
-	trackCorner.CornerRadius = UDim.new(0, 4)
+	trackCorner.CornerRadius = UDim.new(0, 0)
 	trackCorner.Parent = track
 
 	local fill = Instance.new("Frame")
@@ -521,7 +527,7 @@ local function buildDuelHudScreenGui(): (
 	fill.BorderSizePixel = 0
 	fill.Parent = track
 	local fillCorner = Instance.new("UICorner")
-	fillCorner.CornerRadius = UDim.new(0, 4)
+	fillCorner.CornerRadius = UDim.new(0, 0)
 	fillCorner.Parent = fill
 
 	-- Top-center combat callout strip (Option 2 Diegetic Scrim: gradient scrim + hairline ticks + diamond pips)
@@ -536,6 +542,11 @@ local function buildDuelHudScreenGui(): (
 	calloutWrap.BorderSizePixel = 0
 	calloutWrap.Visible = false
 	calloutWrap.Parent = gui
+	if UiPlatform.IsMobileLayout() then
+		-- Above the guard pads
+		gui.IgnoreGuiInset = true
+		MobileHudLayout.PlaceInBannerLane(calloutWrap, 0)
+	end
 
 	local scrimGrad = Instance.new("UIGradient")
 	scrimGrad.Transparency = NumberSequence.new({
@@ -601,8 +612,8 @@ local function buildDuelHudScreenGui(): (
 	callout.AutomaticSize = Enum.AutomaticSize.X
 	callout.BackgroundTransparency = 1
 	callout.BorderSizePixel = 0
-	callout.Font = Enum.Font.RobotoMono
-	callout.TextSize = 13
+	callout.FontFace = ShdUiTheme.Fonts.Mono
+	callout.TextSize = 14
 	callout.TextColor3 = COLOR_ACTIVE
 	callout.Text = ""
 	ShdUiTheme.StyleHoloText(callout, 0.58)
@@ -626,14 +637,14 @@ local function buildDuelHudScreenGui(): (
 	hintPill.BackgroundColor3 = COLOR_BG
 	hintPill.BackgroundTransparency = 0.14
 	hintPill.BorderSizePixel = 0
-	hintPill.Font = Enum.Font.RobotoMono
-	hintPill.TextSize = 12
+	hintPill.FontFace = ShdUiTheme.Fonts.Mono
+	hintPill.TextSize = 13
 	hintPill.TextColor3 = COLOR_ACTIVE
 	hintPill.Text = "[LeftAlt / MMB] DUEL LOCK-ON"
 	hintPill.Visible = false
 	hintPill.Parent = gui
 	local hintCorner = Instance.new("UICorner")
-	hintCorner.CornerRadius = UDim.new(0, 3)
+	hintCorner.CornerRadius = UDim.new(0, 0)
 	hintCorner.Parent = hintPill
 	local hintStroke = Instance.new("UIStroke")
 	hintStroke.Thickness = 1.0
@@ -690,7 +701,7 @@ local function buildLowEnergyVignetteGui(): (ScreenGui, { Frame })
 		frame.AnchorPoint = spec.Anchor
 		frame.Position = spec.Pos
 		frame.Size = spec.Size
-		frame.BackgroundColor3 = Color3.fromRGB(14, 18, 26)
+		frame.BackgroundColor3 = Color3.fromRGB(18, 19, 21)
 		frame.BackgroundTransparency = 1
 		frame.BorderSizePixel = 0
 		frame.Active = false
@@ -866,7 +877,7 @@ function DuelGuardWidgetClient.new(): DuelGuardWidgetClient
 
 			-- Cold dark slate tunnel for Low Stamina (distinct from VictimFeedback crimson blood) -> deep charcoal on Shield Break
 			vignetteGui.Enabled = true
-			local vigColor = Color3.fromRGB(14, 18, 26):Lerp(Color3.fromRGB(8, 10, 14), math.clamp(exhAlpha, 0.0, 1.0))
+			local vigColor = Color3.fromRGB(18, 19, 21):Lerp(Color3.fromRGB(10, 11, 13), math.clamp(exhAlpha, 0.0, 1.0))
 			local vigOpacity = math.max(
 				(0.26 + 0.30 * localLowScreenAlpha + 0.14 * heartThrob * localLowScreenAlpha) * math.min(localLowScreenAlpha * 3.0, 1.0),
 				(0.64 + 0.14 * heartThrob) * exhAlpha + 0.16 * pulseFrac

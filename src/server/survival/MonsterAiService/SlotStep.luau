@@ -1,7 +1,6 @@
 --!strict
 
 local Lighting = game:GetService("Lighting")
-local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -10,10 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local LimbConfig = require(Shared:WaitForChild("LimbConfig"))
 local SurvivalShared = Shared:WaitForChild("survival")
 local DayNightConfig = require(SurvivalShared:WaitForChild("DayNightConfig"))
-local JakartaTerrainData = require(SurvivalShared:WaitForChild("JakartaTerrainData"))
 local MonsterConfig = require(SurvivalShared:WaitForChild("MonsterConfig"))
-local ProceduralMonsterAnim = require(SurvivalShared:WaitForChild("ProceduralMonsterAnim"))
-local ZoneConfig = require(SurvivalShared:WaitForChild("ZoneConfig"))
 
 local ServerRoot = script.Parent.Parent.Parent
 local LimbHealthService = require(ServerRoot:WaitForChild("LimbHealthService"))
@@ -23,7 +19,10 @@ local MonsterRigBuilder = require(script.Parent.Parent:WaitForChild("MonsterRigB
 
 local Types = require(script.Parent.Types)
 local WorldHelpers = require(script.Parent.WorldHelpers)
+local NavWorld = require(script.Parent.NavWorld)
 local SmartNavFactory = require(script.Parent.SmartNav)
+local LocomotionFactory = require(script.Parent.Locomotion)
+local RoutePublisherFactory = require(script.Parent.RoutePublisher)
 local KitCommonFactory = require(script.Parent.KitCommon)
 local HoundKitFactory = require(script.Parent.HoundKit)
 local AlphaKitFactory = require(script.Parent.AlphaKit)
@@ -47,6 +46,11 @@ local REGEN_PER_SEC = WorldHelpers.REGEN_PER_SEC
 
 return function(state: ServiceState, wh: any, vfx: any)
 local smartNav = SmartNavFactory(state, wh)
+local locomotion = LocomotionFactory(state, smartNav)
+local routePublisher = RoutePublisherFactory(smartNav)
+local turnToward = locomotion.turnToward
+local moveSlotAlong = locomotion.moveSlotAlong
+local steerAndMoveHeadFirst = locomotion.steerAndMoveHeadFirst
 
 local function isDevSlot(slot: MonsterSlot): boolean
 	return string.sub(slot.SlotId, 1, 4) == "Dev_"
@@ -70,30 +74,36 @@ local function setPatrolHabitAttribute(slot: MonsterSlot, habitName: string)
 	end
 end
 
-local function pickPatrolPoint(slot: MonsterSlot): Vector3
-	local effRadius = math.max(26.0, slot.PatrolRadius)
-	local bestCandidate = slot.HomePosition
-	local bestDist = -1.0
-	local isDevSpawn = string.sub(slot.SlotId, 1, 4) == "Dev_"
+-- A monster that cannot get home roams here until nobody is around to see it go back
+local roamCenter: { [MonsterSlot]: Vector3 } = {}
 
-	for attempt = 1, 10 do
+-- Stops are only picked where the body fits, a patrol never walks at a wall or into a river
+local function pickPatrolPoint(slot: MonsterSlot, fromPos: Vector3?): Vector3
+	local center = roamCenter[slot] or slot.HomePosition
+	local effRadius = math.max(26.0, slot.PatrolRadius)
+	local from = fromPos or slot.Position
+	local best: Vector3? = nil
+	local bestDist = -1.0
+
+	for attempt = 1, 14 do
 		local stepArc = math.rad(115.0 + math.random() * 90.0)
-		local candidateAngle = slot.PatrolAngle + stepArc + (attempt - 1) * 0.45
-		local radial = effRadius * (0.76 + math.random() * 0.22)
-		local candidate = slot.HomePosition + Vector3.new(math.cos(candidateAngle) * radial, 0, math.sin(candidateAngle) * radial)
-		if isDevSpawn or not wh.isInsideOrNearShelter(candidate) then
-			local segDist = Vector3.new(candidate.X - slot.Position.X, 0, candidate.Z - slot.Position.Z).Magnitude
-			if segDist >= 22.0 then
-				slot.PatrolAngle = candidateAngle % (math.pi * 2.0)
-				return candidate
-			elseif segDist > bestDist then
-				bestDist = segDist
-				bestCandidate = candidate
-				slot.PatrolAngle = candidateAngle % (math.pi * 2.0)
+		local angle = slot.PatrolAngle + stepArc + (attempt - 1) * 0.45
+		-- Later tries come closer to the center, where there is more likely to be room
+		local radial = effRadius * (0.76 + math.random() * 0.22) * (if attempt > 8 then 0.55 else 1.0)
+		local stand = smartNav.findStand(slot, center.X + math.cos(angle) * radial, center.Z + math.sin(angle) * radial, center.Y)
+		if stand then
+			local dist = Vector3.new(stand.X - from.X, 0, stand.Z - from.Z).Magnitude
+			if dist >= 22.0 then
+				slot.PatrolAngle = angle % (math.pi * 2.0)
+				return stand
+			elseif dist > bestDist then
+				bestDist = dist
+				best = stand
 			end
 		end
 	end
-	return bestCandidate
+	slot.PatrolAngle = math.random() * math.pi * 2.0
+	return best or center
 end
 
 local function applySlotPose(slot: MonsterSlot, nowClock: number, nowServer: number, speedRatio: number)
@@ -232,16 +242,11 @@ local function spawnMonsterInSlot(slot: MonsterSlot)
 	slot.Phase = "Patrol"
 	slot.TargetPlayer = nil
 	slot.PatrolAngle = math.random() * math.pi * 2.0
-	slot.PatrolPlan = { pickPatrolPoint(slot), pickPatrolPoint(slot), pickPatrolPoint(slot) }
-	slot.PatrolGoal = slot.PatrolPlan[1]
-	table.remove(slot.PatrolPlan, 1)
-	table.insert(slot.TrailPoints, Vector3.new(startPos.X, groundY, startPos.Z))
-	slot.NextTrailRecordAt = nowClock + 0.8
-	rig.Model:SetAttribute("TrackTrailCount", 1)
-	rig.Model:SetAttribute("TrackTrail_1", Vector3.new(startPos.X, groundY, startPos.Z))
-	rig.Model:SetAttribute("TrackGoalPos", slot.PatrolGoal)
-	rig.Model:SetAttribute("TrackNextPos1", slot.PatrolPlan[1])
-	rig.Model:SetAttribute("TrackNextPos2", slot.PatrolPlan[2])
+	smartNav.resetSlotNav(slot)
+	roamCenter[slot] = nil
+	slot.PatrolGoal = pickPatrolPoint(slot)
+	slot.PatrolPlan = { pickPatrolPoint(slot, slot.PatrolGoal) }
+	routePublisher.reset(slot)
 	rig.Model:SetAttribute("MonsterAlertState", "None")
 	slot.PatrolWaiting = false
 	slot.PatrolWaitUntil = 0.0
@@ -342,33 +347,7 @@ local function hasLineOfSight(slot: MonsterSlot, targetHrp: BasePart): boolean
 		return true
 	end
 
-	local excludes: { Instance } = {}
-	local mFolder = Workspace:FindFirstChild(MonsterConfig.FolderName)
-	if mFolder then
-		table.insert(excludes, mFolder)
-	end
-	local dFolder = Workspace:FindFirstChild(MonsterConfig.DropFolderName)
-	if dFolder then
-		table.insert(excludes, dFolder)
-	end
-	local zFolder = Workspace:FindFirstChild(ZoneConfig.FallbackLayout.FolderName)
-	if zFolder then
-		table.insert(excludes, zFolder)
-	end
-	local debris = Workspace:FindFirstChild("SeveredLimbDebris")
-	if debris then
-		table.insert(excludes, debris)
-	end
-	for _, p in Players:GetPlayers() do
-		if p.Character then
-			table.insert(excludes, p.Character)
-		end
-	end
-
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = excludes
-	params.IgnoreWater = true
+	local params = NavWorld.GetParams()
 
 	-- Check head/upper-chest first so slopes, curbs, and low cover do not falsely blind monsters
 	local highDelta = (targetHrp.Position + Vector3.new(0, 1.75, 0)) - origin
@@ -533,122 +512,8 @@ local function findNearestTarget(slot: MonsterSlot): (Player?, BasePart?, number
 	return bestPlayer, bestHrp, bestScoreDist
 end
 
-local function turnToward(currentYaw: number, deltaXZ: Vector3, turnRateRad: number, dt: number): number
-	if deltaXZ.Magnitude < 0.05 then
-		return currentYaw
-	end
-	local desired = math.atan2(-deltaXZ.X, -deltaXZ.Z)
-	local diff = ((desired - currentYaw + math.pi) % (math.pi * 2)) - math.pi
-	local maxStep = turnRateRad * dt
-	return currentYaw + math.clamp(diff, -maxStep, maxStep)
-end
-
-local MIN_WALKABLE_NORMAL_Y = smartNav.MIN_WALKABLE_NORMAL_Y
-
 local function resolvePathMoveDir(slot: MonsterSlot, goalPos: Vector3, nowClock: number): Vector3
 	return smartNav.resolvePathDir(slot, goalPos, nowClock)
-end
-
-local function moveSlotAlong(slot: MonsterSlot, dirXZ: Vector3, speed: number, dt: number, ignoreOthers: boolean?): boolean
-	local rig = slot.Rig
-	if not rig or dirXZ.Magnitude < 1e-4 then
-		return false
-	end
-
-	local sepVec = Vector3.zero
-	for _, other in state.Slots do
-		if not ignoreOthers and other ~= slot and other.Rig and other.Runtime and other.Runtime.Alive then
-			local diff = Vector3.new(slot.Position.X - other.Position.X, 0, slot.Position.Z - other.Position.Z)
-			local minSep = 3.2 * (slot.Species.Scale + other.Species.Scale)
-			local d = diff.Magnitude
-			if d < minSep then
-				local pushDir = if d > 0.05 then (diff / d) else Vector3.new(1, 0, 0)
-				sepVec += pushDir * ((minSep - d) / minSep) * 0.85
-			end
-		end
-	end
-
-	local moveDir = (dirXZ.Unit + sepVec)
-	local safeDir = if moveDir.Magnitude > 1e-4 then moveDir.Unit else dirXZ.Unit
-	local stepDist = speed * dt
-	local currentGroundY = slot.Position.Y - rig.HipHeight
-	local maxStepUp = math.max(3.5, rig.HipHeight * 0.85)
-
-	local isDevSpawn = string.sub(slot.SlotId, 1, 4) == "Dev_"
-	local craterCenter = JakartaTerrainData.Anchors.Ring3CraterCenter
-	local arenaRadius = craterCenter.Radius + 36.0
-	local isCinderArenaSupport = rig.Model:GetAttribute("CinderGoliathSupport") == true
-	local restrictFromCinderArena = slot.Species.DangerRing >= 3
-		and slot.Species.Id ~= "CinderGoliath"
-		and not isCinderArenaSupport
-	local obstacleParams = smartNav.buildObstacleRaycastParams()
-	local bodyClearance = math.clamp(slot.Species.Scale * 1.25, 1.0, 2.4)
-	local function tryStep(candDir: Vector3): (Vector3?, number?)
-		if candDir.Magnitude < 1e-4 then
-			return nil, nil
-		end
-		local unitDir = candDir.Unit
-		-- Block moving deeper into waist-high/wall props while still allowing monsters to exit overlaps.
-		if smartNav.probeHorizontalObstacle(slot, slot.Position, unitDir, stepDist + bodyClearance, obstacleParams, false) then
-			return nil, nil
-		end
-		local candPos = slot.Position + candDir * stepDist
-		if not isDevSpawn and wh.isInsideOrNearShelter(candPos) then
-			return nil, nil
-		end
-		local toArena = Vector3.new(candPos.X - craterCenter.X, 0.0, candPos.Z - craterCenter.Z)
-		if restrictFromCinderArena and toArena.Magnitude < arenaRadius then
-			return nil, nil
-		end
-		local nearCraterRim = slot.Species.DangerRing >= 3
-			and toArena.Magnitude < arenaRadius + 220.0
-		local gy, hitNormal
-		if nearCraterRim then
-			gy, hitNormal = wh.sampleGroundHit(candPos, currentGroundY)
-		else
-			gy, hitNormal = wh.sampleGroundHit(candPos, currentGroundY, maxStepUp + 1.5)
-		end
-		if (gy - currentGroundY) > maxStepUp then
-			return nil, nil
-		end
-		if gy > (currentGroundY + 0.35) and hitNormal.Y < MIN_WALKABLE_NORMAL_Y then
-			return nil, nil
-		end
-		return candPos, gy
-	end
-
-	local chosenPos, groundY = tryStep(safeDir)
-	if not chosenPos then
-		-- Wall-slide along X or Z when blocked by a steep cliff or building wall.
-		chosenPos, groundY = tryStep(Vector3.new(safeDir.X, 0, 0))
-		if not chosenPos then
-			chosenPos, groundY = tryStep(Vector3.new(0, 0, safeDir.Z))
-		end
-	end
-	if not chosenPos or not groundY then
-		return false
-	end
-	local fallDrop = currentGroundY - groundY
-	if fallDrop >= 16.0 and slot.PendingFallDamage <= 0.0 then
-		slot.PendingFallDamage = math.min(slot.Species.MaxHealth * 0.25, (fallDrop - 12.0) * 2.5)
-		slot.FallRagdollUntil = os.clock() + 1.0
-		slot.Position = Vector3.new(chosenPos.X, currentGroundY + rig.HipHeight, chosenPos.Z)
-		MonsterRigBuilder.SetPhysicsMode(
-			rig,
-			"FullRagdoll",
-			rig.CrippledLeft,
-			rig.CrippledRight
-		)
-		rig.Model:PivotTo(CFrame.new(slot.Position) * CFrame.Angles(0.0, slot.Yaw, 0.0))
-		slot.CurrentMoveSpeed = 0.0
-		return true
-	end
-	slot.Position = Vector3.new(chosenPos.X, groundY + rig.HipHeight, chosenPos.Z)
-	local strideLen = if rig.IsBipedal
-		then math.clamp(7.8 + speed * 0.24, 8.2, 13.5)
-		else ProceduralMonsterAnim.GetStrideLengthStuds(slot.Species.Id, speed)
-	slot.StridePhase = (slot.StridePhase + (speed / strideLen) * math.pi * 2.0 * dt) % (math.pi * 2.0)
-	return true
 end
 
 -- A howl sends Hounds at prey they have not seen themselves
@@ -685,54 +550,6 @@ end
 
 local strafeDirBySlot: { [MonsterSlot]: number } = {}
 local strafeFlipAtBySlot: { [MonsterSlot]: number } = {}
-
--- Head-first locomotion: 12-dir context steering around obstacles/slopes/cliffs, pivot in place on sharp turns, move strictly along curFwd
-local function steerAndMoveHeadFirst(
-	slot: MonsterSlot,
-	navDir: Vector3,
-	desiredSpeed: number,
-	turnRate: number,
-	accel: number,
-	decel: number,
-	dt: number,
-	nowClock: number
-): (boolean, number)
-	if navDir.Magnitude < 1e-4 then
-		slot.CurrentMoveSpeed = math.max(0.0, slot.CurrentMoveSpeed - decel * dt)
-		smartNav.updateStuckMonitor(slot, false, nowClock)
-		return true, slot.CurrentMoveSpeed / slot.Species.MoveSpeed
-	end
-	local targetDir = smartNav.computeContextSteerDir(slot, navDir, dt, nowClock)
-	local curFwdBefore = Vector3.new(-math.sin(slot.Yaw), 0, -math.cos(slot.Yaw))
-	local alignBefore = curFwdBefore:Dot(targetDir)
-	local effTurnRate = if alignBefore < 0.50 then (turnRate * 1.35) else turnRate
-	slot.Yaw = turnToward(slot.Yaw, targetDir, effTurnRate, dt)
-
-	local curFwd = Vector3.new(-math.sin(slot.Yaw), 0, -math.cos(slot.Yaw))
-	local alignDot = curFwd:Dot(targetDir)
-
-	if alignDot < 0.50 then
-		-- Pivot in place head-first so TurnL/TurnR plays cleanly without sideways sliding
-		smartNav.updateStuckMonitor(slot, false, nowClock)
-		slot.CurrentMoveSpeed = math.max(0.0, slot.CurrentMoveSpeed - decel * 1.35 * dt)
-		if slot.CurrentMoveSpeed > 0.35 then
-			moveSlotAlong(slot, curFwd, slot.CurrentMoveSpeed, dt)
-		end
-		return true, slot.CurrentMoveSpeed / slot.Species.MoveSpeed
-	end
-
-	smartNav.updateStuckMonitor(slot, desiredSpeed > 1.0, nowClock)
-
-	local curveScale = math.clamp((alignDot - 0.35) / 0.55, 0.28, 1.0)
-	local targetSpd = desiredSpeed * curveScale
-	local rate = if targetSpd >= slot.CurrentMoveSpeed then accel else decel
-	local deltaSpd = targetSpd - slot.CurrentMoveSpeed
-	local maxStep = rate * dt
-	slot.CurrentMoveSpeed += math.clamp(deltaSpd, -maxStep, maxStep)
-
-	local moved = moveSlotAlong(slot, curFwd, math.max(0.5, slot.CurrentMoveSpeed), dt)
-	return moved, slot.CurrentMoveSpeed / slot.Species.MoveSpeed
-end
 
 local function computeSafePounceGoal(startPos: Vector3, dirXZ: Vector3, desiredDist: number, hipHeight: number, allowSafeShelter: boolean?): (Vector3, number)
 	local safeDist = 0.0
@@ -893,13 +710,45 @@ local function sweepWendigoScytheClaws(slot: MonsterSlot, reachStuds: number, dm
 end
 
 local function advancePatrolGoal(slot: MonsterSlot): Vector3
-	if #slot.PatrolPlan > 0 then
-		local nxt = table.remove(slot.PatrolPlan, 1) :: Vector3
-		table.insert(slot.PatrolPlan, pickPatrolPoint(slot))
-		return nxt
+	local nextGoal = table.remove(slot.PatrolPlan, 1) or pickPatrolPoint(slot)
+	table.clear(slot.PatrolPlan)
+	table.insert(slot.PatrolPlan, pickPatrolPoint(slot, nextGoal))
+	return nextGoal
+end
+
+-- Plans the following leg early and swaps its goal when nothing leads there
+local function preparePatrolLeg(slot: MonsterSlot)
+	local upcoming = slot.PatrolPlan[1]
+	if not upcoming then
+		table.insert(slot.PatrolPlan, pickPatrolPoint(slot, slot.PatrolGoal))
+	elseif smartNav.prepareLeg(slot, slot.PatrolGoal, upcoming) == "Bad" then
+		slot.PatrolPlan[1] = pickPatrolPoint(slot, slot.PatrolGoal)
 	end
-	slot.PatrolPlan = { pickPatrolPoint(slot), pickPatrolPoint(slot) }
-	return pickPatrolPoint(slot)
+end
+
+local function isPlayerWithin(pos: Vector3, studs: number): boolean
+	for _, player in Players:GetPlayers() do
+		local char = player.Character
+		local root = if char then char:FindFirstChild("HumanoidRootPart") else nil
+		if root and root:IsA("BasePart") and (root.Position - pos).Magnitude <= studs then
+			return true
+		end
+	end
+	return false
+end
+
+-- Thrown onto a roof or across a river there may be no way home, and nobody should watch the jump back
+local function tryReturnUnseen(slot: MonsterSlot): boolean
+	local rig = slot.Rig
+	if not rig or isPlayerWithin(slot.Position, 170.0) or isPlayerWithin(slot.HomePosition, 120.0) then
+		return false
+	end
+	local groundY = wh.sampleGroundY(slot.HomePosition, slot.HomePosition.Y)
+	slot.Position = Vector3.new(slot.HomePosition.X, groundY + rig.HipHeight, slot.HomePosition.Z)
+	rig.Model:PivotTo(CFrame.new(slot.Position) * CFrame.Angles(0, slot.Yaw, 0))
+	smartNav.resetSlotNav(slot)
+	roamCenter[slot] = nil
+	return true
 end
 
 local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServer: number)
@@ -1065,8 +914,12 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 				moveSlotAlong(slot, fwd, slot.CurrentMoveSpeed, dt)
 				speedRatio = slot.CurrentMoveSpeed / slot.Species.MoveSpeed
 			end
+			preparePatrolLeg(slot)
 			if nowClock >= slot.PatrolWaitUntil then
 				slot.PatrolWaiting = false
+				if roamCenter[slot] then
+					tryReturnUnseen(slot)
+				end
 				slot.PatrolGoal = advancePatrolGoal(slot)
 				setPatrolHabitAttribute(slot, "None")
 			end
@@ -1088,8 +941,14 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 				local moved, ratio = steerAndMoveHeadFirst(slot, navDir, desiredPatrolSpd, turnRate, accel, decel, dt, nowClock)
 				if moved then
 					speedRatio = ratio
-				else
+				end
+				if smartNav.isGoalRejected(slot) then
+					-- No way there. Sniff around for a moment, then try somewhere else.
 					slot.PatrolGoal = advancePatrolGoal(slot)
+					slot.PatrolWaiting = true
+					slot.PatrolWaitUntil = nowClock + 0.8 + math.random() * 0.8
+				else
+					preparePatrolLeg(slot)
 				end
 			end
 		end
@@ -1115,9 +974,14 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 			end
 		end
 		local toHome = Vector3.new(slot.HomePosition.X - slot.Position.X, 0, slot.HomePosition.Z - slot.Position.Z)
-		if toHome.Magnitude <= 6.0 then
+		local strandedHere = smartNav.isUnreachable(slot)
+		if strandedHere and not tryReturnUnseen(slot) then
+			roamCenter[slot] = smartNav.feetOf(slot)
+		end
+		if toHome.Magnitude <= 6.0 or strandedHere then
 			slot.Phase = "Patrol"
 			slot.PatrolWaiting = false
+			table.clear(slot.PatrolPlan)
 			slot.PatrolGoal = advancePatrolGoal(slot)
 			slot.TargetPlayer = nil
 			rt.LastAttacker = nil
@@ -1484,7 +1348,11 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 			local chaseTurnRate = if isGoliath then 3.8 elseif isBehemoth then 2.4 else 5.6
 			local navDir = resolvePathMoveDir(slot, chaseGoalPos, nowClock)
 			local moved, ratio = steerAndMoveHeadFirst(slot, navDir, moveSpeed, chaseTurnRate, chaseAccel, chaseAccel, dt, nowClock)
-			if moved then
+			if navDir.Magnitude < 1e-4 then
+				-- The prey stands where this body cannot go: watch it instead of pushing the wall
+				slot.Yaw = turnToward(slot.Yaw, dirXZ, chaseTurnRate * 0.7, dt)
+				speedRatio = ratio
+			elseif moved then
 				speedRatio = ratio
 			elseif canTrackLive then
 				-- Only sidestep laterally when the player is directly visible
@@ -1493,13 +1361,11 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 				local stepSpd = math.max(2.0, slot.CurrentMoveSpeed * 0.75)
 				if moveSlotAlong(slot, sideL, stepSpd, dt) or moveSlotAlong(slot, sideR, stepSpd, dt) then
 					speedRatio = stepSpd / slot.Species.MoveSpeed
-					slot.NextPathComputeAt = math.min(slot.NextPathComputeAt, nowClock + 0.15)
 				else
 					slot.CurrentMoveSpeed = 0.0
 				end
 			else
 				slot.CurrentMoveSpeed = 0.0
-				slot.NextPathComputeAt = math.min(slot.NextPathComputeAt, nowClock + 0.15)
 			end
 		elseif canTrackLive and dist > 3.2 then
 			-- Tactical combat sidestep while facing a visible player between attack cooldowns
@@ -1868,45 +1734,10 @@ local function stepSlot(slot: MonsterSlot, dt: number, nowClock: number, nowServ
 		end
 	end
 
-	if nowClock >= slot.NextTrailRecordAt then
-		slot.NextTrailRecordAt = nowClock + 1.15
-		local groundFoot = Vector3.new(slot.Position.X, slot.Position.Y - rig.HipHeight, slot.Position.Z)
-		local lastPt = slot.TrailPoints[#slot.TrailPoints]
-		if not lastPt or (groundFoot - lastPt).Magnitude >= 6.0 then
-			table.insert(slot.TrailPoints, groundFoot)
-			if #slot.TrailPoints > 6 then
-				table.remove(slot.TrailPoints, 1)
-			end
-			rig.Model:SetAttribute("TrackTrailCount", #slot.TrailPoints)
-			for idx, pt in slot.TrailPoints do
-				rig.Model:SetAttribute("TrackTrail_" .. tostring(idx), pt)
-			end
-		end
-		local goalPos = if slot.TargetPlayer and slot.TargetPlayer.Character and slot.TargetPlayer.Character:FindFirstChild("HumanoidRootPart")
-			then (slot.TargetPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart).Position
-			elseif slot.Phase == "Return" then slot.HomePosition
-			else slot.PatrolGoal
-		rig.Model:SetAttribute("TrackGoalPos", goalPos)
-		local nextPos1 = goalPos
-		local nextPos2 = goalPos
-		if slot.TargetPlayer == nil and slot.Phase == "Patrol" then
-			if slot.PatrolPlan[1] then
-				nextPos1 = slot.PatrolPlan[1]
-			end
-			if slot.PatrolPlan[2] then
-				nextPos2 = slot.PatrolPlan[2]
-			end
-		elseif slot.PathIndex <= #slot.PathWaypoints then
-			nextPos1 = slot.PathWaypoints[slot.PathIndex]
-			nextPos2 = slot.PathWaypoints[slot.PathIndex + 1] or goalPos
-		end
-		rig.Model:SetAttribute("TrackNextPos1", nextPos1)
-		rig.Model:SetAttribute("TrackNextPos2", nextPos2)
-		rig.Model:SetAttribute("TrackFwdDir", Vector3.new(-math.sin(slot.Yaw), 0, -math.cos(slot.Yaw)))
-		if slot.TargetPlayer == nil then
-			setAlertState(slot, "None")
-		end
+	if slot.TargetPlayer == nil and slot.Phase ~= "Chase" then
+		setAlertState(slot, "None")
 	end
+	routePublisher.step(slot, nowClock)
 
 	applySlotPose(slot, nowClock, nowServer, speedRatio)
 end

@@ -6,6 +6,19 @@ Use this document alongside `AGENTS.md`, `ASSET_PRODUCTION_LIST.md`, `plan.md`, 
 
 ---
 
+## 0. Resume Here (2027-01-02, PC to Laptop)
+
+The sections below are from 2026-12-08. For the current state read the top entry in `log.md` and the two top entries in `plan.md`.
+
+1. Run `git pull`, then `aftman install` (Rojo 7.8.1) and `rojo serve`, and connect the Rojo plugin in Studio.
+2. `.mcp.json` is not in git. Each machine needs its own copy with its own paths.
+3. Two tasks are paused midway, both with a list of open steps in `plan.md`:
+   - **Focus scan and pathfinding**: start with a compile check and a Play test of `src/client/survival/MonsterFocusClient/`. That code never ran.
+   - **UI/UX overhaul**: start with the phone overlap test. The last layout edit never ran.
+4. Do not continue the same two tasks on the PC at the same time.
+
+---
+
 ## 1. Current State Snapshot (What Is Already Built & Verified)
 
 1. **Core Gameplay & Survival Systems (Live & Verified via Rojo Build + Studio MCP)**:
@@ -67,7 +80,7 @@ Use this document alongside `AGENTS.md`, `ASSET_PRODUCTION_LIST.md`, `plan.md`, 
 
 1. **Tools Required**:
    - **Roblox Studio** (creator account `114232135`).
-   - **Aftman + Rojo 7.7.1**: Run `aftman install` inside this project folder (reads `aftman.toml`).
+   - **Aftman + Rojo 7.8.1**: Run `aftman install` inside this project folder (reads `aftman.toml`).
    - **Blender 5.0+ / 5.2 LTS**: Needed for generating Batch 3 animations and P2/P3 3D models.
    - **Python 3.12+**: Needed for `tools/roblox-asset-uploader/batch_upload_anims.py` and `upload_asset.py`.
 2. **Environment Variables (Set Manually in Windows User Environment - NEVER commit to Git)**:

@@ -34,8 +34,8 @@ local ATTR = SurvivalTypes.Attributes
 
 local ACCENT_ORANGE = Color3.fromRGB(255, 122, 26)
 local ACCENT_AMBER = Color3.fromRGB(245, 158, 11)
-local SURFACE_DARK = Color3.fromRGB(10, 16, 25)
-local SURFACE_ALT = Color3.fromRGB(19, 29, 43)
+local SURFACE_DARK = Color3.fromRGB(15, 16, 18)
+local SURFACE_ALT = Color3.fromRGB(28, 29, 31)
 local TEXT_PRIMARY = Color3.fromRGB(243, 247, 252)
 local TEXT_MUTED = Color3.fromRGB(162, 181, 201)
 
@@ -95,7 +95,7 @@ local dlgHeader = Instance.new("TextLabel")
 dlgHeader.Position = UDim2.fromOffset(18, 12)
 dlgHeader.Size = UDim2.new(1, -36, 0, 24)
 dlgHeader.BackgroundTransparency = 1
-dlgHeader.Font = F.Mono
+dlgHeader.FontFace = F.Mono
 dlgHeader.TextSize = 16
 dlgHeader.TextXAlignment = Enum.TextXAlignment.Left
 dlgHeader.TextColor3 = ACCENT_ORANGE
@@ -107,7 +107,7 @@ local dlgQuote = Instance.new("TextLabel")
 dlgQuote.Position = UDim2.fromOffset(18, 40)
 dlgQuote.Size = UDim2.new(1, -36, 0, 88)
 dlgQuote.BackgroundTransparency = 1
-dlgQuote.Font = F.Body
+dlgQuote.FontFace = F.Body
 dlgQuote.TextSize = 22
 dlgQuote.LineHeight = 1.15
 dlgQuote.TextWrapped = true
@@ -131,7 +131,7 @@ local function makeDlgBtn(xScale: number, wScale: number, text: string, bg: Colo
 	b.Size = UDim2.new(wScale, -6, 1, 0)
 	b.BackgroundColor3 = bg
 	b.BorderSizePixel = 0
-	b.Font = F.Heavy
+	b.FontFace = F.Heavy
 	b.TextSize = 17
 	b.TextColor3 = fg
 	b.Text = text
@@ -146,7 +146,7 @@ local function makeDlgBtn(xScale: number, wScale: number, text: string, bg: Colo
 	return b
 end
 
-local dlgOpenStoreBtn = makeDlgBtn(0.0, 0.43, "OPEN STORE", ACCENT_ORANGE, Color3.fromRGB(8, 12, 18), nil)
+local dlgOpenStoreBtn = makeDlgBtn(0.0, 0.43, "OPEN STORE", ACCENT_ORANGE, Color3.fromRGB(11, 12, 14), nil)
 local dlgIntelBtn = makeDlgBtn(0.44, 0.32, "ASK INTEL", SURFACE_ALT, TEXT_PRIMARY, C.PostureCyan)
 local dlgLeaveBtn = makeDlgBtn(0.77, 0.23, "LEAVE", SURFACE_ALT, TEXT_MUTED, C.HairlineBright)
 
@@ -193,7 +193,7 @@ topBarAccent.Parent = storeShell
 local npcStrip = Instance.new("Frame")
 npcStrip.Position = UDim2.fromOffset(0, 4)
 npcStrip.Size = UDim2.new(1, 0, 0, 88)
-npcStrip.BackgroundColor3 = Color3.fromRGB(8, 12, 19)
+npcStrip.BackgroundColor3 = Color3.fromRGB(12, 13, 15)
 npcStrip.BorderSizePixel = 0
 npcStrip.Parent = storeShell
 
@@ -202,7 +202,7 @@ avatarBox.Position = UDim2.fromOffset(20, 16)
 avatarBox.Size = UDim2.fromOffset(56, 56)
 avatarBox.BackgroundColor3 = SURFACE_ALT
 avatarBox.BorderSizePixel = 0
-avatarBox.Font = F.Heavy
+avatarBox.FontFace = F.Heavy
 avatarBox.TextSize = 20
 avatarBox.TextColor3 = ACCENT_ORANGE
 avatarBox.Text = "SD"
@@ -215,8 +215,8 @@ storeNpcName.Position = UDim2.fromOffset(90, 14)
 -- Leave right header space for the ScreenGuide button next to Gold and Close.
 storeNpcName.Size = UDim2.new(1, -468, 0, 20)
 storeNpcName.BackgroundTransparency = 1
-storeNpcName.Font = F.Mono
-storeNpcName.TextSize = 13
+storeNpcName.FontFace = F.Mono
+storeNpcName.TextSize = 14
 storeNpcName.TextXAlignment = Enum.TextXAlignment.Left
 storeNpcName.TextColor3 = ACCENT_ORANGE
 storeNpcName.Text = ""
@@ -226,7 +226,7 @@ local storeNpcQuote = Instance.new("TextLabel")
 storeNpcQuote.Position = UDim2.fromOffset(90, 36)
 storeNpcQuote.Size = UDim2.new(1, -468, 0, 42)
 storeNpcQuote.BackgroundTransparency = 1
-storeNpcQuote.Font = F.Body
+storeNpcQuote.FontFace = F.Body
 storeNpcQuote.TextSize = 15
 storeNpcQuote.TextWrapped = true
 storeNpcQuote.TextXAlignment = Enum.TextXAlignment.Left
@@ -241,7 +241,7 @@ goldPill.Position = UDim2.new(1, -132, 0.5, 0)
 goldPill.Size = UDim2.fromOffset(146, 46)
 goldPill.BackgroundColor3 = Color3.fromRGB(38, 28, 12)
 goldPill.BorderSizePixel = 0
-goldPill.Font = F.Heavy
+goldPill.FontFace = F.Heavy
 goldPill.TextSize = 17
 goldPill.TextColor3 = ACCENT_AMBER
 goldPill.Text = "0 GOLD"
@@ -256,7 +256,7 @@ closeStoreBtn.Position = UDim2.new(1, -20, 0.5, 0)
 closeStoreBtn.Size = UDim2.fromOffset(100, 46)
 closeStoreBtn.BackgroundColor3 = SURFACE_ALT
 closeStoreBtn.BorderSizePixel = 0
-closeStoreBtn.Font = F.Heavy
+closeStoreBtn.FontFace = F.Heavy
 closeStoreBtn.TextSize = 14
 closeStoreBtn.TextColor3 = TEXT_PRIMARY
 closeStoreBtn.Text = "CLOSE [X]"
@@ -271,7 +271,7 @@ ShdUiTheme.AddStroke(closeStoreBtn, C.HairlineBright, 1.2, 0.35)
 local controlStrip = Instance.new("Frame")
 controlStrip.Position = UDim2.fromOffset(0, 92)
 controlStrip.Size = UDim2.new(1, 0, 0, 62)
-controlStrip.BackgroundColor3 = Color3.fromRGB(11, 17, 27)
+controlStrip.BackgroundColor3 = Color3.fromRGB(16, 17, 19)
 controlStrip.BorderSizePixel = 0
 controlStrip.Parent = storeShell
 
@@ -286,7 +286,7 @@ sectionBadge.Name = "StoreSectionBadge"
 sectionBadge.Position = UDim2.fromOffset(0, 0)
 sectionBadge.Size = UDim2.new(1, 0, 1, 0)
 sectionBadge.BackgroundTransparency = 1
-sectionBadge.Font = F.Heavy
+sectionBadge.FontFace = F.Heavy
 sectionBadge.TextSize = 16
 sectionBadge.TextXAlignment = Enum.TextXAlignment.Left
 sectionBadge.TextColor3 = ACCENT_ORANGE
@@ -303,8 +303,8 @@ qtyFrame.Parent = controlStrip
 local qtyLbl = Instance.new("TextLabel")
 qtyLbl.Size = UDim2.fromOffset(52, 44)
 qtyLbl.BackgroundTransparency = 1
-qtyLbl.Font = F.Mono
-qtyLbl.TextSize = 13
+qtyLbl.FontFace = F.Mono
+qtyLbl.TextSize = 14
 qtyLbl.TextColor3 = TEXT_MUTED
 qtyLbl.Text = "QTY:"
 qtyLbl.Parent = qtyFrame
@@ -316,7 +316,7 @@ for q = 1, 3 do
 	qb.Size = UDim2.fromOffset(50, 44)
 	qb.BackgroundColor3 = SURFACE_ALT
 	qb.BorderSizePixel = 0
-	qb.Font = F.Heavy
+	qb.FontFace = F.Heavy
 	qb.TextSize = 14
 	qb.TextColor3 = TEXT_PRIMARY
 	qb.Text = "x" .. tostring(q)
@@ -437,7 +437,7 @@ local function renderStoreGrid()
 	for q, btn in qtyBtns do
 		local isAct = (q == selectedQty)
 		btn.BackgroundColor3 = if isAct then ACCENT_ORANGE else SURFACE_ALT
-		btn.TextColor3 = if isAct then Color3.fromRGB(8, 12, 18) else TEXT_PRIMARY
+		btn.TextColor3 = if isAct then Color3.fromRGB(11, 12, 14) else TEXT_PRIMARY
 	end
 
 	for _, ch in gridScroll:GetChildren() do
@@ -472,8 +472,8 @@ local function renderStoreGrid()
 		tagLbl.Position = UDim2.fromOffset(14, 10)
 		tagLbl.Size = UDim2.new(1, -110, 0, 16)
 		tagLbl.BackgroundTransparency = 1
-		tagLbl.Font = F.Mono
-		tagLbl.TextSize = 11
+		tagLbl.FontFace = F.Mono
+		tagLbl.TextSize = 12
 		tagLbl.TextXAlignment = Enum.TextXAlignment.Left
 		tagLbl.TextColor3 = item.AccentColor
 		tagLbl.Text = item.Tag
@@ -484,7 +484,7 @@ local function renderStoreGrid()
 		priceLbl.Position = UDim2.new(1, -12, 0, 8)
 		priceLbl.Size = UDim2.fromOffset(92, 20)
 		priceLbl.BackgroundTransparency = 1
-		priceLbl.Font = F.Heavy
+		priceLbl.FontFace = F.Heavy
 		priceLbl.TextSize = 15
 		priceLbl.TextXAlignment = Enum.TextXAlignment.Right
 		priceLbl.TextColor3 = if isSellItem
@@ -501,7 +501,7 @@ local function renderStoreGrid()
 		nameLbl.Position = UDim2.fromOffset(14, 28)
 		nameLbl.Size = UDim2.new(1, -24, 0, 22)
 		nameLbl.BackgroundTransparency = 1
-		nameLbl.Font = F.Heavy
+		nameLbl.FontFace = F.Heavy
 		nameLbl.TextSize = 16
 		nameLbl.TextXAlignment = Enum.TextXAlignment.Left
 		nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -513,8 +513,8 @@ local function renderStoreGrid()
 		descLbl.Position = UDim2.fromOffset(14, 52)
 		descLbl.Size = UDim2.new(1, -24, 0, 42)
 		descLbl.BackgroundTransparency = 1
-		descLbl.Font = F.Body
-		descLbl.TextSize = 13
+		descLbl.FontFace = F.Body
+		descLbl.TextSize = 14
 		descLbl.TextWrapped = true
 		descLbl.TextXAlignment = Enum.TextXAlignment.Left
 		descLbl.TextYAlignment = Enum.TextYAlignment.Top
@@ -529,13 +529,13 @@ local function renderStoreGrid()
 			then Color3.fromRGB(16, 68, 44)
 			elseif isSellItem then Color3.fromRGB(16, 98, 66)
 			elseif canAfford then ACCENT_ORANGE
-			else Color3.fromRGB(36, 48, 64)
+			else Color3.fromRGB(46, 47, 49)
 		buyBtn.BorderSizePixel = 0
-		buyBtn.Font = F.Heavy
+		buyBtn.FontFace = F.Heavy
 		buyBtn.TextSize = 14
 		buyBtn.TextColor3 = if isOwnedWeapon or isSellItem
 			then Color3.fromRGB(220, 252, 231)
-			elseif canAfford then Color3.fromRGB(8, 12, 18)
+			elseif canAfford then Color3.fromRGB(11, 12, 14)
 			else TEXT_MUTED
 		buyBtn.Text = if isOwnedWeapon
 			then "OWNED"

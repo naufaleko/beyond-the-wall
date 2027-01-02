@@ -15,6 +15,8 @@ local MonsterFocusClient = require(script.Parent:WaitForChild("MonsterFocusClien
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
 local SpatialProjector = require(UiFolder:WaitForChild("SpatialProjector"))
+local UiPlatform = require(UiFolder:WaitForChild("UiPlatform"))
+local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
 
 type MonsterFocusHandle = MonsterFocusClient.MonsterFocusClient
 type SurvivalRemoteBundle = SurvivalTypes.SurvivalRemoteBundle
@@ -122,8 +124,8 @@ local function createBossComponentChip(parent: Instance, name: string, order: nu
 	label.Position = UDim2.fromOffset(7, 0)
 	label.Size = UDim2.new(1, -10, 1, 0)
 	label.BackgroundTransparency = 1
-	label.Font = ShdUiTheme.Fonts.Mono
-	label.TextSize = 12
+	label.FontFace = ShdUiTheme.Fonts.Mono
+	label.TextSize = 13
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	label.Text = ""
@@ -152,8 +154,8 @@ local function createRegularSpatialSlot(parent: Instance, idx: number): RegularS
 	nameLbl.Position = UDim2.fromOffset(8, 2)
 	nameLbl.Size = UDim2.new(0.68, -8, 0, 16)
 	nameLbl.BackgroundTransparency = 1
-	nameLbl.Font = ShdUiTheme.Fonts.Heavy
-	nameLbl.TextSize = 12
+	nameLbl.FontFace = ShdUiTheme.Fonts.Heavy
+	nameLbl.TextSize = 13
 	nameLbl.TextXAlignment = Enum.TextXAlignment.Left
 	nameLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	nameLbl.Text = "+ STALKER HOUND"
@@ -167,8 +169,8 @@ local function createRegularSpatialSlot(parent: Instance, idx: number): RegularS
 	hpLbl.Position = UDim2.new(1, -6, 0, 2)
 	hpLbl.Size = UDim2.new(0.32, -6, 0, 16)
 	hpLbl.BackgroundTransparency = 1
-	hpLbl.Font = ShdUiTheme.Fonts.Mono
-	hpLbl.TextSize = 12
+	hpLbl.FontFace = ShdUiTheme.Fonts.Mono
+	hpLbl.TextSize = 13
 	hpLbl.TextXAlignment = Enum.TextXAlignment.Right
 	hpLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
 	hpLbl.Text = "220"
@@ -203,18 +205,23 @@ local function createRegularSpatialSlot(parent: Instance, idx: number): RegularS
 	subRow.ZIndex = 7
 	subRow.Parent = card
 
-	local function makeMiniTag(order: number, widthScale: number): TextLabel
+	local function makeMiniTag(order: number): TextLabel
 		local lbl = Instance.new("TextLabel")
-		lbl.Size = UDim2.new(widthScale, -2, 1, 0)
+		lbl.Size = UDim2.fromScale(0, 1)
+		lbl.AutomaticSize = Enum.AutomaticSize.X
 		lbl.BackgroundColor3 = ShdUiTheme.Colors.SmokeGlass
 		lbl.BackgroundTransparency = 0.45
 		lbl.BorderSizePixel = 0
-		lbl.Font = ShdUiTheme.Fonts.Mono
-		lbl.TextSize = 12
+		lbl.FontFace = ShdUiTheme.Fonts.Bold
+		lbl.TextSize = 13
 		lbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 		lbl.Text = ""
 		lbl.LayoutOrder = order
 		lbl.ZIndex = 7
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft = UDim.new(0, 6)
+		pad.PaddingRight = UDim.new(0, 6)
+		pad.Parent = lbl
 		ShdUiTheme.StyleHoloText(lbl)
 		lbl.Parent = subRow
 		return lbl
@@ -222,14 +229,14 @@ local function createRegularSpatialSlot(parent: Instance, idx: number): RegularS
 
 	local subLayout = Instance.new("UIListLayout")
 	subLayout.FillDirection = Enum.FillDirection.Horizontal
-	subLayout.Padding = UDim.new(0, 2)
+	subLayout.Padding = UDim.new(0, 4)
 	subLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	subLayout.Parent = subRow
 
-	local armorTag = makeMiniTag(1, 0.30)
-	local coreTag = makeMiniTag(2, 0.24)
-	local sacTag = makeMiniTag(3, 0.22)
-	local legTag = makeMiniTag(4, 0.24)
+	local armorTag = makeMiniTag(1)
+	local coreTag = makeMiniTag(2)
+	local sacTag = makeMiniTag(3)
+	local legTag = makeMiniTag(4)
 
 	local alertBox = Instance.new("Frame")
 	alertBox.Position = UDim2.fromOffset(8, 36)
@@ -245,8 +252,8 @@ local function createRegularSpatialSlot(parent: Instance, idx: number): RegularS
 	local alertTag = Instance.new("TextLabel")
 	alertTag.Size = UDim2.fromScale(1, 1)
 	alertTag.BackgroundTransparency = 1
-	alertTag.Font = ShdUiTheme.Fonts.Mono
-	alertTag.TextSize = 12
+	alertTag.FontFace = ShdUiTheme.Fonts.Mono
+	alertTag.TextSize = 13
 	alertTag.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	alertTag.Text = ""
 	alertTag.ZIndex = 9
@@ -290,6 +297,7 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 	gui.Parent = playerGui
 
 	local topOffset = ShdUiTheme.GetSafeTopInsetY()
+	local isMobile = UiPlatform.IsMobileLayout()
 
 	-- Top-center Boss Hologram Header (Mini-Boss and Big-Boss only)
 	local bossStack = Instance.new("Frame")
@@ -299,18 +307,21 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 	bossStack.Size = UDim2.fromOffset(436, 136)
 	bossStack.BackgroundTransparency = 1
 	bossStack.Parent = gui
+	if isMobile then
+		MobileHudLayout.PlaceBanner(bossStack, 0, 300)
+	end
 
 	local bossLayout = Instance.new("UIListLayout")
 	bossLayout.FillDirection = Enum.FillDirection.Vertical
 	bossLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	bossLayout.Padding = UDim.new(0, 4)
+	bossLayout.Padding = UDim.new(0, if isMobile then 2 else 4)
 	bossLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	bossLayout.Parent = bossStack
 
 	local bossCard, bossStroke = ShdUiTheme.CreateSharpPanel(
 		bossStack,
 		"BossTelemetryHeader",
-		UDim2.new(1, 0, 0, 92),
+		UDim2.new(1, 0, 0, if isMobile then 46 else 92),
 		UDim2.fromOffset(0, 0),
 		0.36,
 		ShdUiTheme.Colors.SignalOrange
@@ -321,10 +332,13 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 	ShdUiTheme.AddCornerBrackets(bossCard, ShdUiTheme.Colors.SignalOrange, 8)
 
 	local bossNameLabel = Instance.new("TextLabel")
-	bossNameLabel.Position = UDim2.fromOffset(12, 5)
-	bossNameLabel.Size = UDim2.new(0.64, -12, 0, 20)
+	-- A phone gets the same card 5 px tighter
+	local lift = if isMobile then 5 else 0
+	bossNameLabel.Position = UDim2.fromOffset(12, 5 - lift)
+	bossNameLabel.Size = UDim2.new(if isMobile then 1 else 0.64, if isMobile then -24 else -12, 0, 20)
+	bossNameLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	bossNameLabel.BackgroundTransparency = 1
-	bossNameLabel.Font = ShdUiTheme.Fonts.Heavy
+	bossNameLabel.FontFace = ShdUiTheme.Fonts.Heavy
 	bossNameLabel.TextSize = 15
 	bossNameLabel.TextXAlignment = Enum.TextXAlignment.Left
 	bossNameLabel.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -337,18 +351,19 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 	bossMetaLabel.Position = UDim2.new(1, -12, 0, 6)
 	bossMetaLabel.Size = UDim2.new(0.36, -12, 0, 18)
 	bossMetaLabel.BackgroundTransparency = 1
-	bossMetaLabel.Font = ShdUiTheme.Fonts.Mono
-	bossMetaLabel.TextSize = 12
+	bossMetaLabel.FontFace = ShdUiTheme.Fonts.Mono
+	bossMetaLabel.TextSize = 13
 	bossMetaLabel.TextXAlignment = Enum.TextXAlignment.Right
 	bossMetaLabel.TextColor3 = ShdUiTheme.Colors.SignalOrange
 	bossMetaLabel.Text = "RING 2 | 18m"
 	ShdUiTheme.StyleHoloText(bossMetaLabel)
+	bossMetaLabel.Visible = not isMobile
 	bossMetaLabel.Parent = bossCard
 
 	local bossArmorBar = ShdUiTheme.CreateSegmentedBar(
 		bossCard,
 		"BossWhiteArmorPips",
-		UDim2.fromOffset(12, 28),
+		UDim2.fromOffset(12, 28 - lift),
 		UDim2.new(1, -118, 0, 4),
 		6,
 		ShdUiTheme.Colors.TextPrimary,
@@ -358,7 +373,7 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 	local bossHpBar = ShdUiTheme.CreateSegmentedBar(
 		bossCard,
 		"BossHpSegments",
-		UDim2.fromOffset(12, 34),
+		UDim2.fromOffset(12, 34 - lift),
 		UDim2.new(1, -118, 0, 12),
 		10,
 		ShdUiTheme.Colors.SignalOrange,
@@ -367,10 +382,10 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 
 	local bossHpNumeric = Instance.new("TextLabel")
 	bossHpNumeric.AnchorPoint = Vector2.new(1, 0)
-	bossHpNumeric.Position = UDim2.new(1, -12, 0, 29)
+	bossHpNumeric.Position = UDim2.new(1, -12, 0, 29 - lift)
 	bossHpNumeric.Size = UDim2.fromOffset(98, 20)
 	bossHpNumeric.BackgroundTransparency = 1
-	bossHpNumeric.Font = ShdUiTheme.Fonts.Mono
+	bossHpNumeric.FontFace = ShdUiTheme.Fonts.Mono
 	bossHpNumeric.TextSize = 14
 	bossHpNumeric.TextXAlignment = Enum.TextXAlignment.Right
 	bossHpNumeric.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -382,6 +397,8 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 	chipRow.Position = UDim2.fromOffset(12, 56)
 	chipRow.Size = UDim2.new(1, -24, 0, 26)
 	chipRow.BackgroundTransparency = 1
+	-- The same weak points are marked on the monster itself, a phone has no room for both
+	chipRow.Visible = not isMobile
 	chipRow.Parent = bossCard
 
 	local chipLayout = Instance.new("UIListLayout")
@@ -398,7 +415,7 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 	local bossAlertStrip, bossAlertStroke = ShdUiTheme.CreateSharpPanel(
 		bossStack,
 		"BossTelegraphBanner",
-		UDim2.new(1, 0, 0, 26),
+		UDim2.new(1, 0, 0, if isMobile then 22 else 26),
 		UDim2.fromOffset(0, 0),
 		0.28,
 		ShdUiTheme.Colors.CriticalRed
@@ -412,8 +429,8 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 	bossAlertText.Size = UDim2.new(1, -16, 1, 0)
 	bossAlertText.Position = UDim2.fromOffset(8, 0)
 	bossAlertText.BackgroundTransparency = 1
-	bossAlertText.Font = ShdUiTheme.Fonts.Mono
-	bossAlertText.TextSize = 13
+	bossAlertText.FontFace = ShdUiTheme.Fonts.Bold
+	bossAlertText.TextSize = if isMobile then 14 else 15
 	bossAlertText.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	bossAlertText.ZIndex = 4
 	bossAlertText.Text = ""
@@ -430,14 +447,17 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 	)
 	evadeBadge.AnchorPoint = Vector2.new(0.5, 1)
 	evadeBadge.Visible = false
+	if isMobile then
+		MobileHudLayout.PlaceBanner(evadeBadge, MobileHudLayout.BannerRow3, 300)
+	end
 	ShdUiTheme.AddLeftAccent(evadeBadge, ShdUiTheme.Colors.SignalOrange, 3)
 
 	local evadeLabel = Instance.new("TextLabel")
 	evadeLabel.Size = UDim2.new(1, -16, 1, 0)
 	evadeLabel.Position = UDim2.fromOffset(10, 0)
 	evadeLabel.BackgroundTransparency = 1
-	evadeLabel.Font = ShdUiTheme.Fonts.Mono
-	evadeLabel.TextSize = 13
+	evadeLabel.FontFace = ShdUiTheme.Fonts.Mono
+	evadeLabel.TextSize = 14
 	evadeLabel.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	evadeLabel.Text = "PERFECT EVADE +25% COUNTER"
 	ShdUiTheme.StyleHoloText(evadeLabel)
@@ -517,6 +537,10 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 		return bestBoss, bestBossDist, regulars
 	end
 
+	bossCard:GetPropertyChangedSignal("Visible"):Connect(function()
+		localPlayer:SetAttribute("ShdBossBarVisible", bossCard.Visible)
+	end)
+
 	local function updateBossHeader(bossModel: Model?, dist: number)
 		if not bossModel or localPlayer:GetAttribute("ShdTerminalOpen") == true then
 			bossCard.Visible = false
@@ -525,7 +549,7 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 		end
 
 		local cam = Workspace.CurrentCamera
-		if cam then
+		if cam and not isMobile then
 			bossStack.Size = UDim2.fromOffset(math.clamp(cam.ViewportSize.X - 32, 300, 436), 136)
 		end
 
@@ -553,24 +577,24 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 		bossHpBar.SetRatio(math.clamp(hp / maxHp, 0, 1), ShdUiTheme.Colors.SignalOrange)
 		bossHpNumeric.Text = string.format("%d / %d", math.floor(hp + 0.5), math.floor(maxHp + 0.5))
 
-		armorText.Text = string.format("ARM %d/%d", armorIntact, armorTotal)
+		armorText.Text = string.format("Armor %d/%d", armorIntact, armorTotal)
 		armorAccent.BackgroundColor3 = if armorIntact > 0 then ShdUiTheme.Colors.TextPrimary else ShdUiTheme.Colors.Hairline
 		armorText.TextColor3 = if armorIntact > 0 then ShdUiTheme.Colors.TextPrimary else ShdUiTheme.Colors.TextMuted
 
-		coreText.Text = if coreExposed then "CORE OPEN" else "CORE SEAL"
+		coreText.Text = if coreExposed then "Core open" else "Core sealed"
 		coreAccent.BackgroundColor3 = if coreExposed then ShdUiTheme.Colors.CriticalRed else ShdUiTheme.Colors.Hairline
 		coreText.TextColor3 = if coreExposed then ShdUiTheme.Colors.CriticalRed else ShdUiTheme.Colors.TextMuted
 
-		acidText.Text = if not sacBroken then "ACID LIVE" else "ACID OFF"
+		acidText.Text = if not sacBroken then "Acid active" else "Acid gone"
 		acidAccent.BackgroundColor3 = if not sacBroken then ShdUiTheme.Colors.AcidLime else ShdUiTheme.Colors.Hairline
 		acidText.TextColor3 = if not sacBroken then ShdUiTheme.Colors.AcidLime else ShdUiTheme.Colors.TextMuted
 
 		if crippled then
-			legText.Text = "CRIPPLED"
+			legText.Text = "Legs broken"
 			legAccent.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
 			legText.TextColor3 = ShdUiTheme.Colors.SignalOrange
 		else
-			legText.Text = string.format("LEG %d/%d", tendonsIntact, tendonsTotal)
+			legText.Text = string.format("Legs %d/%d", tendonsIntact, tendonsTotal)
 			legAccent.BackgroundColor3 = ShdUiTheme.Colors.PostureCyan
 			legText.TextColor3 = ShdUiTheme.Colors.PostureCyan
 		end
@@ -646,13 +670,18 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 			bossAlertStrip.Visible = false
 			bossStroke.Color = if coreExposed then ShdUiTheme.Colors.CriticalRed else ShdUiTheme.Colors.SignalOrange
 		end
+		if isMobile and bossAlertStrip.Visible then
+			-- On a narrow strip only the thing to do fits, and that is the part that matters
+			bossAlertText.Text = string.match(bossAlertText.Text, "%- (.+)$") or bossAlertText.Text
+		end
 	end
 
 	local function updateRegularSpatialSlots(dt: number, regulars: { { Model: Model, Dist: number } }, scanActive: boolean)
 		local terminalOpen = localPlayer:GetAttribute("ShdTerminalOpen") == true
 		for i = 1, MAX_REGULAR_SPATIAL_CARDS do
 			local slot = regularSlots[i]
-			local entry = if terminalOpen then nil else regulars[i]
+			-- One card on a phone: the banner lane is the only place it fits without covering anything
+			local entry = if terminalOpen or (isMobile and i > 1) then nil else regulars[i]
 			if not entry then
 				slot.Card.Visible = false
 				slot.Leader:SetVisible(false)
@@ -685,12 +714,21 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 				continue
 			end
 
+			if isMobile then
+				local left = MobileHudLayout.GetBannerLeft()
+				local row = if bossCard.Visible then MobileHudLayout.BannerRow2 else 0
+				local top = MobileHudLayout.GetTop()
+				targetPos = Vector2.new(
+					math.clamp(targetPos.X, left, math.max(left, MobileHudLayout.GetBannerRight() - cardSize.X)),
+					math.clamp(targetPos.Y, top + row, top + MobileHudLayout.BannerRow2)
+				)
+			end
+
 			local smoothPos = slot.Spring:Step(targetPos, dt)
 			slot.Card.Position = UDim2.fromOffset(math.floor(smoothPos.X + 0.5), math.floor(smoothPos.Y + 0.5))
 			slot.Card.Visible = true
 
 			local displayName = readStrAttr(model, ATTR.MonsterDisplayName, "Monster")
-			local ringLv = math.max(1, math.floor(readNumAttr(model, ATTR.MonsterDangerRing, 1)))
 			local hp = readNumAttr(model, ATTR.MonsterHealth, 0)
 			local maxHp = math.max(1, readNumAttr(model, ATTR.MonsterMaxHealth, 1))
 			local armorIntact = readNumAttr(model, ATTR.MonsterArmorIntact, 0)
@@ -702,7 +740,7 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 			local staggeredUntil = readNumAttr(model, ATTR.MonsterStaggeredUntil, 0)
 			local isStaggered = Workspace:GetServerTimeNow() < staggeredUntil
 
-			slot.NameLbl.Text = string.format("R%d - %s", ringLv, string.upper(displayName))
+			slot.NameLbl.Text = displayName
 			slot.HpLbl.Text = tostring(math.floor(hp + 0.5))
 			slot.ArmorPipBar.SetRatio(if armorTotal > 0 then math.clamp(armorIntact / armorTotal, 0, 1) else 0, ShdUiTheme.Colors.TextPrimary)
 			slot.HpBar.SetRatio(math.clamp(hp / maxHp, 0, 1), ShdUiTheme.Colors.SignalOrange)
@@ -713,11 +751,11 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 				slot.AlertBox.Visible = true
 				if isStaggered then
 					slot.AlertBox.BackgroundColor3 = ShdUiTheme.Colors.OrangeDim
-					slot.AlertTag.Text = if coreExposed then "STAGGER - HIT CORE" else "STAGGERED"
+					slot.AlertTag.Text = if coreExposed then "Staggered, hit the core" else "Staggered"
 					slot.Accent.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
 				else
 					slot.AlertBox.BackgroundColor3 = ShdUiTheme.Colors.CriticalBg
-					slot.AlertTag.Text = "! " .. string.upper(telegraph) .. " INCOMING"
+					slot.AlertTag.Text = telegraph .. " incoming"
 					slot.Accent.BackgroundColor3 = ShdUiTheme.Colors.CriticalRed
 				end
 			else
@@ -728,14 +766,19 @@ function MonsterHudClient.new(_remotes: SurvivalRemoteBundle, focusClient: Monst
 				slot.Accent.BackgroundColor3 = if coreExposed then ShdUiTheme.Colors.CriticalRed else ShdUiTheme.Colors.SignalOrange
 
 				if showTelemetry then
-					slot.ArmorTag.Text = string.format("ARM %d/%d", armorIntact, armorTotal)
+					-- Only what changes how to fight it: a tag that says "nothing special" is noise
+					slot.ArmorTag.Text = string.format("Armor %d/%d", armorIntact, armorTotal)
+					slot.ArmorTag.Visible = armorTotal > 0
 					slot.ArmorTag.TextColor3 = if armorIntact > 0 then ShdUiTheme.Colors.TextPrimary else ShdUiTheme.Colors.TextMuted
-					slot.CoreTag.Text = if coreExposed then "CORE!" else "CORE"
-					slot.CoreTag.TextColor3 = if coreExposed then ShdUiTheme.Colors.CriticalRed else ShdUiTheme.Colors.TextMuted
-					slot.SacTag.Text = if not sacBroken then "ACID" else "OFF"
-					slot.SacTag.TextColor3 = if not sacBroken then ShdUiTheme.Colors.AcidLime else ShdUiTheme.Colors.TextMuted
-					slot.LegTag.Text = if crippled then "LIMP" else "LEGS"
-					slot.LegTag.TextColor3 = if crippled then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.PostureCyan
+					slot.CoreTag.Text = "Core open"
+					slot.CoreTag.Visible = coreExposed
+					slot.CoreTag.TextColor3 = ShdUiTheme.Colors.CriticalRed
+					slot.SacTag.Text = "Acid"
+					slot.SacTag.Visible = not sacBroken
+					slot.SacTag.TextColor3 = ShdUiTheme.Colors.AcidLime
+					slot.LegTag.Text = "Limping"
+					slot.LegTag.Visible = crippled
+					slot.LegTag.TextColor3 = ShdUiTheme.Colors.SignalOrange
 				end
 			end
 

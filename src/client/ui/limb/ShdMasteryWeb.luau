@@ -1,5 +1,5 @@
 --!strict
--- MMORPG 70-node Hybrid Mastery Talent Web with Zoom/Pan, pixel-locked connector lines, and procedural vector icons.
+-- Mastery tree screen: class tabs, the pan and zoom tree, and the details of the chosen perk.
 
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
@@ -14,6 +14,8 @@ local MasteryConfig = require(SurvivalShared:WaitForChild("MasteryConfig"))
 local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 
 local ShdUiTheme = require(script.Parent.Parent:WaitForChild("ShdUiTheme"))
+local ShdIcons = require(script.Parent.Parent:WaitForChild("ShdIcons"))
+local ShdMasteryTreeFx = require(script.Parent:WaitForChild("ShdMasteryTreeFx"))
 
 type MasterySnapshot = SurvivalTypes.MasterySnapshot
 type MasteryTrack = SurvivalTypes.MasteryTrack
@@ -22,17 +24,34 @@ type PerkDefinition = MasteryConfig.PerkDefinition
 local C = ShdUiTheme.Colors
 local F = ShdUiTheme.Fonts
 
-local CANVAS_W = 860
-local CANVAS_H = 580
+local CANVAS_W = 700
+local CANVAS_H = 540
+-- Row centres in canvas pixels, keyed by the row's PosY in MasteryConfig
+local ROW_Y = table.freeze({ [9] = 62, [25] = 158, [45] = 262, [66] = 366, [86] = 470 }) :: { [number]: number }
+
+local TRACK_ICONS = table.freeze({
+	Breaker = "Hammer",
+	Medic = "Medkit",
+	Scout = "Eye",
+	Warden = "Shield",
+	Artisan = "Anvil",
+}) :: { [string]: string }
 
 local ShdMasteryWeb = {}
 
+type Mount = { Host: Frame, Root: Frame, Signature: string, Track: MasteryTrack }
+
 local selectedTrack: MasteryTrack = "Artisan"
 local selectedNodeId: string = "AlloyBlueprints"
-local zoomFactor: number = 1.0 -- 1.0 = exact full-fit view (min zoom out)
+local zoomFactor: number = 1.0 -- 1.0 shows the whole tree when it fits
 local panOffset: Vector2 = Vector2.zero
 local activeConnections: { RBXScriptConnection } = {}
 local activeSpringTween: Tween? = nil
+local mount: Mount? = nil
+-- What the last drawn snapshot had, so a fresh unlock can be told apart from a plain redraw
+local seenUnlocked: { [string]: boolean }? = nil
+local seenEquipped: { [string]: boolean } = {}
+local lastUnlock: { Id: string, At: number }? = nil
 
 local MIN_ZOOM_FACTOR = 0.70
 local MAX_ZOOM_FACTOR = 2.40
@@ -82,134 +101,40 @@ local function isInList(list: { string }?, target: string): boolean
 	return table.find(list, target) ~= nil
 end
 
--- Crisp procedural vector icon renderer (pure Roblox Gui primitives so icons stay razor-sharp at any zoom)
-local function buildVectorIcon(parent: GuiObject, iconKey: string, color: Color3, sizePx: number, counterRotate: number?)
-	local box: Frame = make("Frame", parent, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(sizePx, sizePx),
-		Rotation = counterRotate or 0,
-		BackgroundTransparency = 1,
-		ZIndex = 4,
-	})
-
-	local function bar(x: number, y: number, w: number, h: number, rot: number?, radius: number?)
-		local f = make("Frame", box, {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(x, y),
-			Size = UDim2.fromScale(w, h),
-			Rotation = rot or 0,
-			BackgroundColor3 = color,
-			ZIndex = 5,
-		})
-		if radius then
-			ShdUiTheme.AddCorner(f, radius)
-		end
-		return f
+local function toSet(list: { string }): { [string]: boolean }
+	local set: { [string]: boolean } = {}
+	for _, id in list do
+		set[id] = true
 	end
-
-	local function ring(x: number, y: number, w: number, h: number, thick: number, radius: number, rot: number?)
-		local f = make("Frame", box, {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(x, y),
-			Size = UDim2.fromScale(w, h),
-			Rotation = rot or 0,
-			BackgroundTransparency = 1,
-			ZIndex = 5,
-		})
-		ShdUiTheme.AddCorner(f, radius)
-		ShdUiTheme.AddStroke(f, color, thick, 0)
-		return f
-	end
-
-	if iconKey == "cross" then
-		bar(0.5, 0.5, 0.72, 0.24, 0, 2)
-		bar(0.5, 0.5, 0.24, 0.72, 0, 2)
-	elseif iconKey == "target" then
-		ring(0.5, 0.5, 0.66, 0.66, 2, 999)
-		bar(0.5, 0.5, 0.16, 0.16, 0, 999)
-		bar(0.5, 0.10, 0.10, 0.22)
-		bar(0.5, 0.90, 0.10, 0.22)
-		bar(0.10, 0.5, 0.22, 0.10)
-		bar(0.90, 0.5, 0.22, 0.10)
-	elseif iconKey == "sword" then
-		bar(0.55, 0.45, 0.14, 0.76, 45, 1)
-		bar(0.36, 0.64, 0.42, 0.12, 45, 1)
-		bar(0.24, 0.76, 0.12, 0.26, 45, 1)
-	elseif iconKey == "hammer" then
-		bar(0.45, 0.58, 0.14, 0.68, 45, 1)
-		bar(0.64, 0.34, 0.52, 0.26, 45, 2)
-	elseif iconKey == "shield" then
-		ring(0.5, 0.48, 0.62, 0.72, 2.2, 6)
-		bar(0.5, 0.48, 0.12, 0.44, 0, 1)
-		bar(0.5, 0.44, 0.36, 0.12, 0, 1)
-	elseif iconKey == "bolt" then
-		bar(0.54, 0.28, 0.14, 0.42, 24)
-		bar(0.50, 0.50, 0.36, 0.12, 0)
-		bar(0.46, 0.72, 0.14, 0.42, 24)
-	elseif iconKey == "crown" then
-		bar(0.5, 0.76, 0.74, 0.16, 0, 2)
-		bar(0.22, 0.52, 0.14, 0.44, -14, 1)
-		bar(0.50, 0.46, 0.14, 0.54, 0, 1)
-		bar(0.78, 0.52, 0.14, 0.44, 14, 1)
-	elseif iconKey == "gem" then
-		ring(0.5, 0.5, 0.56, 0.56, 2, 3, 45)
-		bar(0.5, 0.5, 0.24, 0.24, 45, 2)
-	elseif iconKey == "gear" then
-		ring(0.5, 0.5, 0.46, 0.46, 2.2, 999)
-		bar(0.5, 0.5, 0.14, 0.82, 0, 1)
-		bar(0.5, 0.5, 0.82, 0.14, 0, 1)
-		bar(0.5, 0.5, 0.14, 0.74, 45, 1)
-		bar(0.5, 0.5, 0.74, 0.14, 45, 1)
-	elseif iconKey == "anvil" then
-		bar(0.5, 0.36, 0.76, 0.22, 0, 2)
-		bar(0.5, 0.56, 0.36, 0.22, 0, 1)
-		bar(0.5, 0.76, 0.64, 0.16, 0, 2)
-	elseif iconKey == "ammo" then
-		bar(0.35, 0.56, 0.20, 0.58, 0, 3)
-		bar(0.65, 0.56, 0.20, 0.58, 0, 3)
-		bar(0.35, 0.24, 0.14, 0.18, 0, 999)
-		bar(0.65, 0.24, 0.14, 0.18, 0, 999)
-	elseif iconKey == "flame" then
-		bar(0.5, 0.54, 0.44, 0.44, 45, 5)
-		bar(0.5, 0.34, 0.26, 0.26, 45, 4)
-	elseif iconKey == "eye" then
-		ring(0.5, 0.5, 0.78, 0.44, 2, 999)
-		bar(0.5, 0.5, 0.24, 0.24, 0, 999)
-	elseif iconKey == "recycle" then
-		ring(0.5, 0.5, 0.64, 0.64, 2, 999)
-		bar(0.5, 0.20, 0.20, 0.20, 45)
-		bar(0.76, 0.66, 0.20, 0.20, 45)
-		bar(0.24, 0.66, 0.20, 0.20, 45)
-	elseif iconKey == "skull" then
-		ring(0.5, 0.42, 0.56, 0.52, 2, 999)
-		bar(0.38, 0.42, 0.12, 0.12, 0, 999)
-		bar(0.62, 0.42, 0.12, 0.12, 0, 999)
-		bar(0.5, 0.76, 0.34, 0.16, 0, 2)
-	else
-		-- Star / Keystone default
-		bar(0.5, 0.5, 0.52, 0.52, 45, 2)
-		bar(0.5, 0.5, 0.52, 0.52, 0, 2)
-	end
+	return set
 end
 
-local function drawConnectorLine(parent: GuiObject, x1: number, y1: number, x2: number, y2: number, color: Color3, thickness: number, alpha: number)
-	local dx = x2 - x1
-	local dy = y2 - y1
-	local dist = math.sqrt(dx * dx + dy * dy)
-	if dist < 2 then
-		return
+local function signatureOf(snap: MasterySnapshot, inShelter: boolean): string
+	local parts: { string } = { selectedTrack, tostring(inShelter), tostring(snap.MasteryPointsAvailable or 0) }
+	for _, track in MasteryConfig.TrackList do
+		local prog = snap.Tracks[track]
+		table.insert(parts, tostring(if prog then prog.Level else 1))
 	end
-	make("Frame", parent, {
-		Name = "WebLine",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset((x1 + x2) * 0.5, (y1 + y2) * 0.5),
-		Size = UDim2.fromOffset(dist, thickness),
-		Rotation = math.deg(math.atan2(dy, dx)),
-		BackgroundColor3 = color,
-		BackgroundTransparency = alpha,
-		ZIndex = 1,
-	})
+	table.insert(parts, table.concat(snap.UnlockedNodes or {}, ","))
+	table.insert(parts, table.concat(snap.ActivePerks or {}, ","))
+	return table.concat(parts, "|")
+end
+
+local function nodePos(def: PerkDefinition): Vector2
+	local y = ROW_Y[math.round(def.PosY * 100)] or (62 + (def.PosY - 0.09) * 530)
+	return Vector2.new(math.round(def.PosX * CANVAS_W), y)
+end
+
+local function parentReady(def: PerkDefinition, unlocked: { string }): boolean
+	if not def.Parents or #def.Parents == 0 then
+		return true
+	end
+	for _, parentId in def.Parents do
+		if isInList(unlocked, parentId) then
+			return true
+		end
+	end
+	return false
 end
 
 function ShdMasteryWeb.Render(
@@ -220,6 +145,14 @@ function ShdMasteryWeb.Render(
 	remotes: any,
 	onRefresh: () -> ()
 )
+	local signature = signatureOf(snap, inShelter)
+	local previous = mount
+	if previous and previous.Host == hostPane and previous.Root.Parent == hostPane and previous.Signature == signature then
+		-- Gold or bag changes refresh the whole menu. The tree did not change, so its motion keeps running.
+		return
+	end
+	local isNewTrack = previous == nil or previous.Root.Parent == nil or previous.Track ~= selectedTrack
+
 	cleanupConnections()
 	local existing = hostPane:FindFirstChild("ShdMasteryWebRoot")
 	if existing then
@@ -242,14 +175,16 @@ function ShdMasteryWeb.Render(
 		BackgroundTransparency = 1,
 		ZIndex = 2,
 	})
+	mount = { Host = hostPane, Root = root, Signature = signature, Track = selectedTrack }
 
-	-- Top Header: 5 Track Tabs + Global MP + Respec
+	-- Header: five classes, points to spend, reset
+	local HEADER_H = 48
+	local sideW = if isTouch then 210 else 262
 	local topBar: Frame = make("Frame", root, {
-		Size = UDim2.new(1, 0, 0, 48),
+		Size = UDim2.new(1, 0, 0, HEADER_H),
 		BackgroundColor3 = C.SmokeGlass,
-		BackgroundTransparency = 0.08,
+		BackgroundTransparency = 0.2,
 	})
-	ShdUiTheme.AddStroke(topBar, C.Hairline, 1, 0.45)
 
 	if Players.LocalPlayer then
 		Players.LocalPlayer:SetAttribute("SelectedMasteryTrack", selectedTrack)
@@ -257,32 +192,50 @@ function ShdMasteryWeb.Render(
 
 	local trackTabs = make("Frame", topBar, {
 		Name = "MasteryTrackTabs",
-		Position = UDim2.fromOffset(8, 5),
-		Size = UDim2.new(1, -290, 0, 38),
+		Size = UDim2.new(1, -sideW, 1, 0),
 		BackgroundTransparency = 1,
 	})
-	local tLayout = Instance.new("UIListLayout")
-	tLayout.FillDirection = Enum.FillDirection.Horizontal
-	tLayout.Padding = UDim.new(0, 8)
-	tLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-	tLayout.Parent = trackTabs
-
-	for _, track in MasteryConfig.TrackList do
+	local trackCount = #MasteryConfig.TrackList
+	for index, track in MasteryConfig.TrackList do
 		local prog = snap.Tracks[track]
 		local lv = if prog then prog.Level else 1
 		local isSel = track == selectedTrack
 		local btn: TextButton = make("TextButton", trackTabs, {
 			Name = "MasteryTrackBtn_" .. track,
-			Size = UDim2.fromOffset(if isTouch then 92 else 118, 36),
-			BackgroundColor3 = if isSel then C.SignalOrange else C.Surface,
-			TextColor3 = if isSel then C.OrangeInk else C.TextPrimary,
-			Font = F.Bold,
-			TextSize = 13,
-			Text = string.format("%s LV%d", string.upper(string.sub(track, 1, 3)), lv),
+			Position = UDim2.fromScale((index - 1) / trackCount, 0),
+			Size = UDim2.new(1 / trackCount, -2, 1, 0),
+			BackgroundColor3 = C.SurfaceAlt,
+			BackgroundTransparency = if isSel then 0.05 else 1,
+			Text = "",
 			AutoButtonColor = false,
+			ClipsDescendants = true,
 		})
-		ShdUiTheme.AddCorner(btn, 4)
+		local textX = 8
+		if not isTouch then
+			local icon = ShdIcons.Create(btn, TRACK_ICONS[track] or "Star", 20, if isSel then C.SignalOrange else C.TextMuted, 4)
+			icon.Position = UDim2.new(0, 18, 0.5, 0)
+			textX = 35
+		end
+		make("TextLabel", btn, {
+			Position = UDim2.fromOffset(textX, 6), Size = UDim2.new(1, -textX, 0, 19), BackgroundTransparency = 1,
+			FontFace = F.Bold, TextSize = 15, TextColor3 = if isSel then C.TextPrimary else C.TextSecondary,
+			TextXAlignment = Enum.TextXAlignment.Left, Text = string.upper(track),
+		})
+		make("TextLabel", btn, {
+			Position = UDim2.fromOffset(textX, 25), Size = UDim2.new(1, -textX, 0, 16), BackgroundTransparency = 1,
+			FontFace = F.Body, TextSize = 13, TextColor3 = C.TextMuted,
+			TextXAlignment = Enum.TextXAlignment.Left, Text = string.format("Level %d", lv),
+		})
+		if isSel then
+			make("Frame", btn, {
+				AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 3),
+				BackgroundColor3 = C.SignalOrange, Active = false,
+			})
+		end
 		btn.Activated:Connect(function()
+			if selectedTrack == track then
+				return
+			end
 			selectedTrack = track
 			if Players.LocalPlayer then
 				Players.LocalPlayer:SetAttribute("SelectedMasteryTrack", selectedTrack)
@@ -297,50 +250,70 @@ function ShdMasteryWeb.Render(
 		end)
 	end
 
+	local resetW = if isTouch then 92 else 116
 	make("TextLabel", topBar, {
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -126, 0.5, 0),
-		Size = UDim2.fromOffset(146, 34),
-		BackgroundColor3 = C.Surface,
-		Font = F.Mono,
-		TextSize = 14,
-		TextColor3 = C.SignalOrange,
-		Text = string.format("MP: %d | KS: %d/%d", availMp, #activeKeystones, MasteryConfig.MaxActivePerks),
+		Name = "MasteryPointsLbl",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -resetW - 12, 0, 5),
+		Size = UDim2.fromOffset(sideW - resetW - 20, 20),
+		BackgroundTransparency = 1,
+		FontFace = F.Bold,
+		TextSize = 17,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		TextColor3 = if availMp > 0 then C.SignalOrange else C.TextPrimary,
+		Text = if availMp == 1 then "1 point" else string.format("%d points", availMp),
+	})
+	make("TextLabel", topBar, {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -resetW - 12, 0, 25),
+		Size = UDim2.fromOffset(sideW - resetW - 20, 16),
+		BackgroundTransparency = 1,
+		FontFace = F.Body,
+		TextSize = 13,
+		TextXAlignment = Enum.TextXAlignment.Right,
+		TextColor3 = C.TextMuted,
+		Text = string.format("Keystones %d / %d", #activeKeystones, MasteryConfig.MaxActivePerks),
 	})
 
 	local respecBtn: TextButton = make("TextButton", topBar, {
 		Name = "MasteryRespecBtn",
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -8, 0.5, 0),
-		Size = UDim2.fromOffset(110, 36),
-		BackgroundColor3 = if inShelter then C.SurfaceAlt else C.Surface,
-		TextColor3 = if inShelter then C.TextPrimary else C.TextMuted,
-		Font = F.Bold,
-		TextSize = 12,
-		Text = if inShelter then "RESPEC MP" else "SHELTER ONLY",
-		AutoButtonColor = false,
+		Position = UDim2.new(1, -2, 0.5, 0),
+		Size = UDim2.fromOffset(resetW, 44),
+		BackgroundColor3 = C.SurfaceAlt,
+		BackgroundTransparency = if inShelter then 0 else 0.6,
+		Text = "",
+		AutoButtonColor = inShelter,
 	})
-	ShdUiTheme.AddCorner(respecBtn, 4)
-	ShdUiTheme.AddStroke(respecBtn, C.Hairline, 1, 0.35)
+	local respecInk = if inShelter then C.TextPrimary else C.TextMuted
+	local respecIcon = ShdIcons.Create(respecBtn, if inShelter then "Reload" else "Lock", 18, respecInk, 4)
+	respecIcon.Position = UDim2.new(0, 18, 0.5, 0)
+	make("TextLabel", respecBtn, {
+		Position = UDim2.fromOffset(33, 0), Size = UDim2.new(1, -35, 1, 0), BackgroundTransparency = 1,
+		FontFace = F.Bold, TextSize = 14, TextColor3 = respecInk, TextXAlignment = Enum.TextXAlignment.Left,
+		TextWrapped = true, Text = if inShelter then "Reset points" elseif isTouch then "Shelter only" else "Reset in shelter",
+	})
 	respecBtn.Activated:Connect(function()
 		if inShelter and remotes and remotes.StatAdjustRequest then
 			remotes.StatAdjustRequest:FireServer("RespecNodes", nil)
 		end
 	end)
 
-	-- Zoomable & Pannable Viewport Frame (Left/Center)
-	local bodyY = 56
-	local inspWidth = if isTouch then 240 else 296
+	-- Tree viewport
+	local bodyY = HEADER_H + 8
+	local inspWidth = if isTouch then 230 else 270
 	local viewport: Frame = make("Frame", root, {
 		Name = "WebViewport",
 		Position = UDim2.fromOffset(0, bodyY),
-		Size = UDim2.new(1, -(inspWidth + 10), 1, -bodyY),
+		Size = UDim2.new(1, -(inspWidth + 8), 1, -bodyY),
 		BackgroundColor3 = C.Obsidian,
-		BackgroundTransparency = 0.08,
+		BackgroundTransparency = 0,
 		ClipsDescendants = true,
 		Active = true,
 	})
-	ShdUiTheme.AddStroke(viewport, C.Hairline, 1, 0.4)
+	ShdUiTheme.AddStroke(viewport, C.Hairline, 1, 0.7)
+
+	ShdIcons.Create(viewport, TRACK_ICONS[selectedTrack] or "Star", 320, C.Obsidian:Lerp(C.TextPrimary, 0.045), 0)
 
 	-- Full-size interactive drag catcher behind nodes so SurfaceGui reliably receives pointer & wheel input
 	local dragCatcher: TextButton = make("TextButton", viewport, {
@@ -372,9 +345,10 @@ function ShdMasteryWeb.Render(
 		if vp.X < 60 or vp.Y < 60 then
 			return 1.0
 		end
-		local sx = (vp.X * 0.94) / CANVAS_W
-		local sy = (vp.Y * 0.94) / CANVAS_H
-		return math.clamp(math.min(sx, sy), 0.72, 1.45)
+		local sx = (vp.X * 0.985) / CANVAS_W
+		local sy = (vp.Y * 0.97) / CANVAS_H
+		-- Below this the names get too small to read, so a phone pans instead of shrinking further
+		return math.clamp(math.min(sx, sy), 0.78, 1.45)
 	end
 
 	local function getPanBounds(): (number, number)
@@ -388,7 +362,6 @@ function ShdMasteryWeb.Render(
 		return maxX, maxY
 	end
 
-	local zoomLbl: TextLabel
 	local rawDragOffset: Vector2 = panOffset
 
 	local function applyZoomAndPan(allowOvershoot: boolean?, animateSnap: boolean?)
@@ -435,59 +408,71 @@ function ShdMasteryWeb.Render(
 			end
 		end
 
-		if zoomLbl then
-			zoomLbl.Text = string.format("%d%%", math.floor(zoomFactor * 100 + 0.5))
+	end
+
+	-- Keeps a node in view when the tree is larger than the viewport
+	local function focusNode(nodeId: string, animate: boolean)
+		local def = perksMap[nodeId]
+		if not def then
+			return
+		end
+		local vp = viewport.AbsoluteSize
+		local scale = getFitScale() * zoomFactor
+		local roomX = math.max(0, (CANVAS_W * scale - vp.X) * 0.5 + 8)
+		local roomY = math.max(0, (CANVAS_H * scale - vp.Y) * 0.5 + 8)
+		local at = nodePos(def)
+		panOffset = Vector2.new(
+			math.clamp((CANVAS_W * 0.5 - at.X) * scale, -roomX, roomX),
+			math.clamp((CANVAS_H * 0.5 - at.Y) * scale, -roomY, roomY)
+		)
+		rawDragOffset = panOffset
+		local goal = { Position = UDim2.new(0.5, panOffset.X, 0.5, panOffset.Y) }
+		if animate then
+			if activeSpringTween then
+				activeSpringTween:Cancel()
+			end
+			local tween = TweenService:Create(canvas, TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), goal)
+			activeSpringTween = tween
+			tween:Play()
+		else
+			canvas.Position = goal.Position
 		end
 	end
 
-	-- Zoom Controls Overlay (Top-Right inside Viewport)
+	-- Zoom buttons sit in the corner the tree leaves empty
+	local zoomPx = if isTouch then 44 else 34
 	local zoomBar: Frame = make("Frame", viewport, {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -10, 0, 10),
-		Size = UDim2.fromOffset(186, 40),
-		BackgroundColor3 = C.SmokeGlass,
-		BackgroundTransparency = 0.08,
+		Name = "ZoomBar",
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -8, 1, -8),
+		Size = UDim2.fromOffset(zoomPx, zoomPx * 3 + 4),
+		BackgroundTransparency = 1,
 		Active = true,
 		ZIndex = 10,
 	})
-	ShdUiTheme.AddCorner(zoomBar, 4)
-	ShdUiTheme.AddStroke(zoomBar, C.Hairline, 1, 0.35)
-	local zLayout = Instance.new("UIListLayout")
-	zLayout.FillDirection = Enum.FillDirection.Horizontal
-	zLayout.Padding = UDim.new(0, 4)
-	zLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	zLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-	zLayout.Parent = zoomBar
-
-	local zOut: TextButton = make("TextButton", zoomBar, {
-		Size = UDim2.fromOffset(34, 32), BackgroundColor3 = C.SurfaceAlt, TextColor3 = C.TextPrimary,
-		Font = F.Bold, TextSize = 16, Text = "-", AutoButtonColor = false, Active = true, ZIndex = 11,
-	})
-	ShdUiTheme.AddCorner(zOut, 3)
-	zoomLbl = make("TextLabel", zoomBar, {
-		Size = UDim2.fromOffset(50, 32), BackgroundTransparency = 1, TextColor3 = C.SignalOrange,
-		Font = F.Mono, TextSize = 12, Text = string.format("%d%%", math.floor(zoomFactor * 100 + 0.5)), ZIndex = 11,
-	})
-	local zIn: TextButton = make("TextButton", zoomBar, {
-		Size = UDim2.fromOffset(34, 32), BackgroundColor3 = C.SurfaceAlt, TextColor3 = C.TextPrimary,
-		Font = F.Bold, TextSize = 16, Text = "+", AutoButtonColor = false, Active = true, ZIndex = 11,
-	})
-	ShdUiTheme.AddCorner(zIn, 3)
-	local zReset: TextButton = make("TextButton", zoomBar, {
-		Size = UDim2.fromOffset(48, 32), BackgroundColor3 = C.Surface, TextColor3 = C.TextSecondary,
-		Font = F.Mono, TextSize = 12, Text = "FIT", AutoButtonColor = false, Active = true, ZIndex = 11,
-	})
-	ShdUiTheme.AddCorner(zReset, 3)
-
-	zOut.Activated:Connect(function()
-		zoomFactor -= 0.18
-		applyZoomAndPan(false, true)
-	end)
-	zIn.Activated:Connect(function()
+	local function zoomButton(slot: number, kind: string, onPress: () -> ())
+		local btn: TextButton = make("TextButton", zoomBar, {
+			Name = "Zoom" .. kind,
+			Position = UDim2.fromOffset(0, slot * (zoomPx + 2)),
+			Size = UDim2.fromOffset(zoomPx, zoomPx),
+			BackgroundColor3 = C.SurfaceAlt,
+			BackgroundTransparency = 0.15,
+			Text = "",
+			Active = true,
+			ZIndex = 11,
+		})
+		ShdIcons.Create(btn, kind, 16, C.TextPrimary, 12)
+		btn.Activated:Connect(onPress)
+	end
+	zoomButton(0, "Plus", function()
 		zoomFactor += 0.18
 		applyZoomAndPan(false, true)
 	end)
-	zReset.Activated:Connect(function()
+	zoomButton(1, "Minus", function()
+		zoomFactor -= 0.18
+		applyZoomAndPan(false, true)
+	end)
+	zoomButton(2, "Fit", function()
 		zoomFactor = 1.0
 		panOffset = Vector2.zero
 		rawDragOffset = Vector2.zero
@@ -498,6 +483,9 @@ function ShdMasteryWeb.Render(
 	applyZoomAndPan(false, false)
 	task.defer(function()
 		applyZoomAndPan(false, false)
+		if isNewTrack then
+			focusNode(selectedNodeId, false)
+		end
 	end)
 	table.insert(activeConnections, viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		applyZoomAndPan(false, false)
@@ -682,29 +670,42 @@ function ShdMasteryWeb.Render(
 			applyZoomAndPan(false, true)
 		end
 	end))
-	root.Destroying:Connect(cleanupConnections)
+	-- Destroying can arrive after the next tree is already wired, so only the live tree may clean up
+	root.Destroying:Connect(function()
+		if mount and mount.Root == root then
+			cleanupConnections()
+		end
+	end)
 
-	-- Helper converting normalized PosX/PosY into exact pixel coordinates shared by BOTH lines and nodes!
-	local function nodeXY(def: PerkDefinition): (number, number)
-		return def.PosX * CANVAS_W, 40 + def.PosY * (CANVAS_H - 64)
+	local fx = ShdMasteryTreeFx.new(canvas, viewport, Vector2.new(CANVAS_W, CANVAS_H))
+
+	-- Faint survey marks: depth for the glass, without competing with the lines
+	for gx = 1, 6 do
+		for gy = 1, 4 do
+			local x, y = gx * CANVAS_W / 7, 34 + gy * (CANVAS_H - 40) / 5
+			for _, size in { UDim2.fromOffset(7, 1), UDim2.fromOffset(1, 7) } do
+				make("Frame", canvas, {
+					Name = "GridMark", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(x, y), Size = size,
+					BackgroundColor3 = C.Hairline, BackgroundTransparency = 0.72, ZIndex = 0, Active = false,
+				})
+			end
+		end
 	end
 
-	-- Branch headers inside canvas
 	local branches = (MasteryConfig.TrackBranches :: { [MasteryTrack]: { string } })[selectedTrack]
 	if branches then
-		local xs = { 0.19, 0.50, 0.81 }
-		for i = 1, 3 do
+		for i, x in { 0.17, 0.5, 0.83 } do
 			make("TextLabel", canvas, {
 				AnchorPoint = Vector2.new(0.5, 0),
-				Position = UDim2.fromOffset(CANVAS_W * xs[i], 6),
-				Size = UDim2.fromOffset(172, 22),
-				BackgroundColor3 = C.SmokeGlass,
-				BackgroundTransparency = 0.2,
-				Font = F.Mono,
+				Position = UDim2.fromOffset(CANVAS_W * x, 4),
+				Size = UDim2.fromOffset(200, 18),
+				BackgroundTransparency = 1,
+				FontFace = F.Bold,
 				TextSize = 13,
 				TextColor3 = C.TextMuted,
 				Text = branches[i] or "",
 				ZIndex = 2,
+				Active = false,
 			})
 		end
 	end
@@ -712,168 +713,84 @@ function ShdMasteryWeb.Render(
 	local trackNodes = (MasteryConfig.TreeByTrack :: { [MasteryTrack]: { string } })[selectedTrack] or {}
 	local trackProg = snap.Tracks[selectedTrack]
 	local trackLv = if trackProg then trackProg.Level else 1
-
-	-- 1. Draw Pixel-Locked Constellation Lines (exact same nodeXY as nodes!)
-	for _, nId in trackNodes do
-		local def = perksMap[nId]
-		if def and def.Parents then
-			local x2, y2 = nodeXY(def)
-			for _, pId in def.Parents do
-				local pDef = perksMap[pId]
-				if pDef then
-					local x1, y1 = nodeXY(pDef)
-					local bothOwned = isInList(unlocked, nId) and isInList(unlocked, pId)
-					local pOwned = isInList(unlocked, pId)
-					local col = if bothOwned then C.SafeEmerald elseif pOwned then C.SignalOrange else C.Hairline
-					drawConnectorLine(canvas, x1, y1, x2, y2, col, if bothOwned then 3 else 2, if pOwned then 0.12 else 0.52)
-				end
-			end
-		end
-	end
-
 	if not isInList(trackNodes, selectedNodeId) and #trackNodes > 0 then
 		selectedNodeId = trackNodes[1]
 	end
 
-	-- 2. Draw 14 Circular / Diamond Nodes with Procedural Vector Icons (exact same nodeXY!)
-	for _, nId in trackNodes do
-		local def = perksMap[nId]
+	local function canBuy(def: PerkDefinition): boolean
+		return not isInList(unlocked, def.Id) and parentReady(def, unlocked) and trackLv >= def.UnlockLevel and availMp >= (def.CostMP or 1)
+	end
+
+	-- Links first, so the nodes cover their ends
+	local childCount: { [string]: number } = {}
+	for _, nodeId in trackNodes do
+		local def = perksMap[nodeId]
+		if def and def.Parents then
+			for _, parentId in def.Parents do
+				childCount[parentId] = (childCount[parentId] or 0) + 1
+			end
+		end
+	end
+	for _, nodeId in trackNodes do
+		local def = perksMap[nodeId]
+		if not def or not def.Parents then
+			continue
+		end
+		local to = nodePos(def)
+		for _, parentId in def.Parents do
+			local parentDef = perksMap[parentId]
+			if not parentDef then
+				continue
+			end
+			local from = nodePos(parentDef)
+			local busY = to.Y - 41
+			local joints: { Vector2 } = {}
+			if (childCount[parentId] or 0) > 1 and math.abs(from.X - to.X) > 2 then
+				table.insert(joints, Vector2.new(from.X, busY - 9))
+			end
+			local state = if isInList(unlocked, nodeId) and isInList(unlocked, parentId)
+				then "Lit"
+				elseif isInList(unlocked, parentId) and canBuy(def) then "Open"
+				else "Locked"
+			fx:AddLink(parentId, nodeId, ShdMasteryTreeFx.Route(from, to, busY), joints, state :: any)
+		end
+	end
+
+	local selectNode: (nodeId: string) -> ()
+	for _, nodeId in trackNodes do
+		local def = perksMap[nodeId]
 		if not def then
 			continue
 		end
-		local cx, cy = nodeXY(def)
-		local isOwned = isInList(unlocked, nId)
-		local isEquipped = isInList(activeKeystones, nId)
-		local parentOk = true
-		if def.Parents and #def.Parents > 0 then
-			parentOk = false
-			for _, pId in def.Parents do
-				if isInList(unlocked, pId) then
-					parentOk = true
-					break
-				end
-			end
-		end
-		local canBuy = not isOwned and parentOk and trackLv >= def.UnlockLevel and availMp >= (def.CostMP or 1)
-		local isSel = selectedNodeId == nId
-
-		local sz = if def.IsKeystone then 60 elseif def.IsMinor then 48 else 54
-		local bgCol = if isEquipped
-			then C.OrangeDim
-			elseif isOwned then C.SafeBg
-			elseif canBuy then C.SurfaceAlt
-			else C.Surface
-		local strokeCol = if isSel
-			then C.OrangeGlow
-			elseif isEquipped then C.AmberWarning
-			elseif isOwned then C.SafeEmerald
-			elseif canBuy then C.SignalOrange
-			else C.Hairline
-		local iconCol = if isEquipped
-			then C.AmberWarning
-			elseif isOwned then C.SafeEmerald
-			elseif canBuy then C.SignalOrange
-			else C.TextMuted
-
-		local nodeBtn: TextButton = make("TextButton", canvas, {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromOffset(cx, cy),
-			Size = UDim2.fromOffset(sz, sz),
-			Rotation = if def.IsKeystone then 45 else 0,
-			BackgroundTransparency = 1,
-			Text = "",
-			AutoButtonColor = false,
-			Selectable = false,
-			ZIndex = 3,
+		local isOwned = isInList(unlocked, nodeId)
+		local isEquipped = isInList(activeKeystones, nodeId)
+		local isRoot = not def.Parents or #def.Parents == 0
+		local node = fx:AddNode({
+			Id = nodeId,
+			Pos = nodePos(def),
+			Size = if def.IsKeystone then 70 elseif isRoot then 64 elseif def.IsMinor then 50 else 56,
+			IsKeystone = def.IsKeystone == true,
+			IconKey = if def.IconKey == "" then "Star" else def.IconKey,
+			Name = def.DisplayName,
+			LabelRight = isRoot,
 		})
-		nodeBtn:SetAttribute("ShdSkipHoverFx", true)
+		-- An owned keystone that is not worn does nothing yet, so it must not look finished
+		local state = if isOwned
+			then (if def.IsKeystone and not isEquipped then "Dormant" else "Owned")
+			elseif canBuy(def) then "Open"
+			else "Locked"
+		fx:SetNodeState(node, state :: any, isEquipped)
 
-		-- Shape-matched clean concentric halo ring (avoids square bounding-box glow bleed on 3D SurfaceGui)
-		local isLit = isEquipped or isOwned or canBuy or isSel
-		local haloStroke: UIStroke? = nil
-		if isLit then
-			local halo: Frame = make("Frame", nodeBtn, {
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromOffset(sz + 8, sz + 8),
-				BackgroundTransparency = 1,
-				ZIndex = 2,
-			})
-			local haloCorner = Instance.new("UICorner")
-			haloCorner.CornerRadius = if def.IsKeystone then UDim.new(0, 10) else UDim.new(0.5, 0)
-			haloCorner.Parent = halo
-			haloStroke = ShdUiTheme.AddStroke(halo, strokeCol, if isSel then 2.0 else 1.4, if isSel then 0.42 else 0.68)
-		end
-
-		-- Clean circular/diamond body using exact UDim(0.5, 0) radius so no square corners bleed
-		local bodyFrame: Frame = make("Frame", nodeBtn, {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(1, 1),
-			BackgroundColor3 = bgCol,
-			BackgroundTransparency = 0,
-			ZIndex = 3,
-		})
-		local bodyCorner = Instance.new("UICorner")
-		bodyCorner.CornerRadius = if def.IsKeystone then UDim.new(0, 8) else UDim.new(0.5, 0)
-		bodyCorner.Parent = bodyFrame
-		local bodyStroke = ShdUiTheme.AddStroke(bodyFrame, strokeCol, if isSel then 2.6 else 1.8, 0.04)
-
-		-- Subtle inner bevel ring for active/unlocked nodes
-		if isOwned or isEquipped then
-			local innerRing: Frame = make("Frame", bodyFrame, {
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromScale(0.5, 0.5),
-				Size = UDim2.fromOffset(sz - 8, sz - 8),
-				BackgroundTransparency = 1,
-				ZIndex = 3,
-			})
-			local innerCorner = Instance.new("UICorner")
-			innerCorner.CornerRadius = if def.IsKeystone then UDim.new(0, 6) else UDim.new(0.5, 0)
-			innerCorner.Parent = innerRing
-			ShdUiTheme.AddStroke(innerRing, strokeCol, 1, 0.65)
-		end
-
-		buildVectorIcon(bodyFrame, def.IconKey, iconCol, math.floor(sz * 0.54), if def.IsKeystone then -45 else 0)
-
-		nodeBtn.MouseEnter:Connect(function()
-			TweenService:Create(bodyStroke, ShdUiTheme.Tweens.SnapOut, { Thickness = 3.0 }):Play()
-			if haloStroke then
-				TweenService:Create(haloStroke, ShdUiTheme.Tweens.SnapOut, { Transparency = 0.25 }):Play()
+		node.Button.MouseButton1Down:Connect(startMouseDrag)
+		node.Button.InputBegan:Connect(beginViewportDrag)
+		node.Button.Activated:Connect(function()
+			if lastCompletedDragPx < 10 then
+				selectNode(nodeId)
 			end
-		end)
-		nodeBtn.MouseLeave:Connect(function()
-			TweenService:Create(bodyStroke, ShdUiTheme.Tweens.SnapOut, { Thickness = if isSel then 2.6 else 1.8 }):Play()
-			if haloStroke then
-				TweenService:Create(haloStroke, ShdUiTheme.Tweens.SnapOut, { Transparency = if isSel then 0.42 else 0.68 }):Play()
-			end
-		end)
-
-		make("TextLabel", canvas, {
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.fromOffset(cx, cy + sz * 0.5 + 6),
-			Size = UDim2.fromOffset(138, 18),
-			BackgroundTransparency = 1,
-			Font = F.Bold,
-			TextSize = 12,
-			TextColor3 = if isOwned or isSel then C.TextPrimary else C.TextSecondary,
-			Text = def.DisplayName,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-			ZIndex = 4,
-		})
-
-		nodeBtn.MouseButton1Down:Connect(startMouseDrag)
-		nodeBtn.InputBegan:Connect(beginViewportDrag)
-		nodeBtn.Activated:Connect(function()
-			if lastCompletedDragPx >= 10 then
-				return
-			end
-			selectedNodeId = nId
-			onRefresh()
 		end)
 	end
 
-	-- Right Inspector Panel
+	-- Details of the chosen perk
 	local insp: Frame = make("Frame", root, {
 		Name = "MasteryInspectorPanel",
 		AnchorPoint = Vector2.new(1, 0),
@@ -881,126 +798,118 @@ function ShdMasteryWeb.Render(
 		Size = UDim2.new(0, inspWidth, 1, -bodyY),
 		BackgroundColor3 = C.SmokeGlass,
 		BackgroundTransparency = 0.06,
+		ClipsDescendants = true,
 	})
-	ShdUiTheme.AddStroke(insp, C.Hairline, 1, 0.35)
 
-	local cur = perksMap[selectedNodeId]
-	if cur then
+	local function renderInspector()
+		for _, child in insp:GetChildren() do
+			child:Destroy()
+		end
+		local cur = perksMap[selectedNodeId]
+		if not cur then
+			return
+		end
 		local isOwned = isInList(unlocked, cur.Id)
 		local isEquipped = isInList(activeKeystones, cur.Id)
-		local parentOk = true
-		local parentNames: { string } = {}
-		if cur.Parents and #cur.Parents > 0 then
-			parentOk = false
-			for _, pId in cur.Parents do
-				local pDef = perksMap[pId]
-				table.insert(parentNames, if pDef then pDef.DisplayName else pId)
-				if isInList(unlocked, pId) then
-					parentOk = true
-				end
-			end
-		end
+		local isReady = parentReady(cur, unlocked)
 		local lvOk = trackLv >= cur.UnlockLevel
 		local mpCost = cur.CostMP or 1
-		local canUnlock = not isOwned and parentOk and lvOk and availMp >= mpCost
+		local canUnlock = canBuy(cur)
+		local isWearable = isOwned and cur.IsKeystone == true
+		local accent = if isOwned or canUnlock then C.SignalOrange else C.Hairline
 
-		local badgeIconBox: Frame = make("Frame", insp, {
-			Position = UDim2.fromOffset(14, 14),
-			Size = UDim2.fromOffset(42, 42),
-			BackgroundColor3 = C.Surface,
+		make("Frame", insp, { Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = accent })
+		local badge: Frame = make("Frame", insp, {
+			Position = UDim2.fromOffset(12, 14),
+			Size = UDim2.fromOffset(46, 46),
+			BackgroundColor3 = if isOwned then C.SignalOrange else C.SurfaceAlt,
 		})
-		ShdUiTheme.AddCorner(badgeIconBox, 6)
-		ShdUiTheme.AddStroke(badgeIconBox, if cur.IsKeystone then C.AmberWarning else C.SignalOrange, 1.4, 0.2)
-		buildVectorIcon(badgeIconBox, cur.IconKey, if cur.IsKeystone then C.AmberWarning else C.SignalOrange, 26, 0)
-
+		ShdIcons.Create(badge, if cur.IconKey == "" then "Star" else cur.IconKey, 26, if isOwned then C.OrangeInk else C.TextPrimary, 5)
 		make("TextLabel", insp, {
-			Position = UDim2.fromOffset(66, 14),
-			Size = UDim2.new(1, -80, 0, 16),
-			BackgroundTransparency = 1,
-			Font = F.Mono,
-			TextSize = 13,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = if cur.IsKeystone then C.AmberWarning else C.SignalOrange,
-			Text = string.format("%s - %s", cur.NodeCode, if cur.IsKeystone then "KEYSTONE" else "PASSIVE"),
+			Position = UDim2.fromOffset(68, 12), Size = UDim2.new(1, -76, 0, 18), BackgroundTransparency = 1,
+			FontFace = F.Body, TextSize = 14, TextColor3 = C.TextMuted, TextXAlignment = Enum.TextXAlignment.Left,
+			Text = (if cur.IsKeystone then "Keystone" else "Perk") .. (if isEquipped then ", equipped" elseif isWearable then ", not equipped" elseif isOwned then ", active" else ""),
 		})
-
 		make("TextLabel", insp, {
-			Position = UDim2.fromOffset(66, 32),
-			Size = UDim2.new(1, -80, 0, 26),
-			BackgroundTransparency = 1,
-			Font = F.Bold,
-			TextSize = 18,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = C.TextPrimary,
-			Text = cur.DisplayName,
-			TextTruncate = Enum.TextTruncate.AtEnd,
+			Position = UDim2.fromOffset(68, 30), Size = UDim2.new(1, -76, 0, 32), BackgroundTransparency = 1,
+			FontFace = F.Display, TextSize = 20, TextColor3 = C.TextPrimary, TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Top, TextTruncate = Enum.TextTruncate.AtEnd, Text = cur.DisplayName,
 		})
 
-		make("TextLabel", insp, {
-			Position = UDim2.fromOffset(14, 72),
-			Size = UDim2.new(1, -28, 0, 88),
-			BackgroundTransparency = 1,
-			Font = F.Body,
-			TextSize = 14,
-			TextWrapped = true,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
-			TextColor3 = C.TextSecondary,
-			Text = cur.Description,
+		-- Scrolls only when a phone screen is too short for the whole text
+		local body: ScrollingFrame = make("ScrollingFrame", insp, {
+			Position = UDim2.fromOffset(12, 70), Size = UDim2.new(1, -16, 1, -70 - 64), BackgroundTransparency = 1,
+			CanvasSize = UDim2.fromOffset(0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollBarThickness = 3,
+			ScrollBarImageColor3 = C.Hairline,
+		})
+		local list = Instance.new("UIListLayout")
+		list.Padding = UDim.new(0, 7)
+		list.SortOrder = Enum.SortOrder.LayoutOrder
+		list.Parent = body
+		make("TextLabel", body, {
+			LayoutOrder = 1, Size = UDim2.new(1, -10, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
+			FontFace = F.Body, TextSize = 16, TextWrapped = true, TextColor3 = C.TextSecondary,
+			TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, Text = cur.Description,
 		})
 
-		make("TextLabel", insp, {
-			Position = UDim2.fromOffset(14, 168),
-			Size = UDim2.new(1, -28, 0, 22),
-			BackgroundTransparency = 1,
-			Font = F.Mono,
-			TextSize = 13,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = if lvOk then C.SafeEmerald else C.CriticalRed,
-			Text = string.format("TRACK LEVEL: %d / %d", trackLv, cur.UnlockLevel),
-		})
+		if not isOwned then
+			make("Frame", body, { LayoutOrder = 2, Size = UDim2.new(1, -10, 0, 1), BackgroundColor3 = C.Hairline, BackgroundTransparency = 0.6 })
+			local order = 3
+			local function need(isMet: boolean, text: string)
+				local row: Frame = make("Frame", body, { LayoutOrder = order, Size = UDim2.new(1, -10, 0, 20), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 })
+				order += 1
+				local mark = ShdIcons.Create(row, if isMet then "Check" else "Lock", 15, if isMet then C.SafeEmerald else C.AmberWarning, 5)
+				mark.Position = UDim2.fromOffset(8, 10)
+				make("TextLabel", row, {
+					Position = UDim2.fromOffset(24, 0), Size = UDim2.new(1, -24, 0, 20), AutomaticSize = Enum.AutomaticSize.Y,
+					BackgroundTransparency = 1, FontFace = F.Body, TextSize = 15, TextWrapped = true,
+					TextColor3 = if isMet then C.TextSecondary else C.TextPrimary, TextXAlignment = Enum.TextXAlignment.Left, Text = text,
+				})
+			end
+			need(lvOk, string.format("%s level %d (you have %d)", cur.Track, cur.UnlockLevel, trackLv))
+			if cur.Parents and #cur.Parents > 0 then
+				local names: { string } = {}
+				for _, parentId in cur.Parents do
+					local parentDef = perksMap[parentId]
+					table.insert(names, if parentDef then parentDef.DisplayName else parentId)
+				end
+				need(isReady, table.concat(names, " or ") .. " first")
+			end
+			need(availMp >= mpCost, if mpCost == 1 then "1 point" else string.format("%d points", mpCost))
+		end
 
-		make("TextLabel", insp, {
-			Position = UDim2.fromOffset(14, 194),
-			Size = UDim2.new(1, -28, 0, 40),
-			BackgroundTransparency = 1,
-			Font = F.Mono,
-			TextSize = 12,
-			TextWrapped = true,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = if parentOk then C.SafeEmerald else C.CriticalRed,
-			Text = "PARENT: " .. (if #parentNames > 0 then table.concat(parentNames, " OR ") else "ROOT NODE"),
-		})
-
+		local isCallToAction = canUnlock or (isWearable and inShelter)
 		local actBtn: TextButton = make("TextButton", insp, {
 			Name = "MasteryUnlockActionBtn",
 			AnchorPoint = Vector2.new(0, 1),
-			Position = UDim2.new(0, 14, 1, -16),
-			Size = UDim2.new(1, -28, 0, 48),
-			BackgroundColor3 = if canUnlock or (isOwned and cur.IsKeystone and inShelter) then C.SignalOrange else C.SurfaceAlt,
-			TextColor3 = if canUnlock or (isOwned and cur.IsKeystone and inShelter) then C.OrangeInk else C.TextMuted,
-			Font = F.Bold,
-			TextSize = 15,
-			AutoButtonColor = false,
+			Position = UDim2.new(0, 12, 1, -12),
+			Size = UDim2.new(1, -24, 0, 46),
+			BackgroundColor3 = if isCallToAction then C.SignalOrange else C.SurfaceAlt,
+			BackgroundTransparency = if isCallToAction then 0 else 0.5,
+			TextColor3 = if isCallToAction then C.OrangeInk else C.TextMuted,
+			FontFace = F.Bold,
+			TextSize = 17,
+			AutoButtonColor = isCallToAction,
 		})
-		ShdUiTheme.AddCorner(actBtn, 4)
-
 		if not isOwned then
 			actBtn.Text = if canUnlock
-				then string.format("UNLOCK NODE (%d MP)", mpCost)
-				elseif not lvOk then string.format("REQUIRES %s LV %d", string.upper(cur.Track), cur.UnlockLevel)
-				elseif not parentOk then "UNLOCK PARENT FIRST"
-				else string.format("NEED %d GLOBAL MP", mpCost)
+				then string.format("UNLOCK FOR %d %s", mpCost, if mpCost == 1 then "POINT" else "POINTS")
+				else "LOCKED"
+			local sentAt = 0.0
 			actBtn.Activated:Connect(function()
-				if canUnlock and remotes and remotes.StatAdjustRequest then
+				if canUnlock and remotes and remotes.StatAdjustRequest and os.clock() - sentAt > 2 then
+					sentAt = os.clock()
+					actBtn.Text = "UNLOCKING..."
 					remotes.StatAdjustRequest:FireServer("UnlockNode", cur.Id)
+					task.delay(2, function()
+						if actBtn.Parent then
+							actBtn.Text = "TRY AGAIN"
+						end
+					end)
 				end
 			end)
-		elseif cur.IsKeystone then
-			actBtn.Text = if not inShelter
-				then "RETURN TO SHELTER TO SWAP"
-				elseif isEquipped then "UNEQUIP KEYSTONE"
-				else "EQUIP KEYSTONE"
+		elseif isWearable then
+			actBtn.Text = if not inShelter then "CHANGE IN SHELTER" elseif isEquipped then "TAKE OFF" else "EQUIP"
 			actBtn.Activated:Connect(function()
 				if not inShelter or not remotes or not remotes.EquipPerksRequest then
 					return
@@ -1018,8 +927,71 @@ function ShdMasteryWeb.Render(
 				remotes.EquipPerksRequest:FireServer(nextList)
 			end)
 		else
-			actBtn.Text = "PERMANENT PASSIVE ACTIVE"
+			actBtn.Text = "ACTIVE"
 		end
+	end
+
+	selectNode = function(nodeId: string)
+		if nodeId == selectedNodeId then
+			return
+		end
+		selectedNodeId = nodeId
+		fx:Select(nodeId, false)
+		focusNode(nodeId, true)
+		renderInspector()
+	end
+	fx:Select(selectedNodeId, true)
+	renderInspector()
+
+	-- Motion only runs while the page is on screen
+	table.insert(activeConnections, RunService.PreRender:Connect(function(dt: number)
+		if isViewportInteractable() then
+			fx:Step(dt)
+		end
+	end))
+	table.insert(activeConnections, hostPane:GetPropertyChangedSignal("Visible"):Connect(function()
+		if hostPane.Visible then
+			fx:PlayIntro()
+		end
+	end))
+
+	local fresh: string? = nil
+	local equippedNow: string? = nil
+	local before = seenUnlocked
+	if before then
+		for _, id in unlocked do
+			if not before[id] and isInList(trackNodes, id) then
+				fresh = id
+			end
+		end
+	end
+	for _, id in activeKeystones do
+		if not seenEquipped[id] and before and before[id] then
+			equippedNow = id
+		end
+	end
+	seenUnlocked = toSet(unlocked)
+	seenEquipped = toSet(activeKeystones)
+	if fresh then
+		lastUnlock = { Id = fresh, At = os.clock() }
+	elseif lastUnlock and os.clock() - lastUnlock.At < 0.6 then
+		-- A second sync right after the unlock redraws the tree, so pick the sequence up again
+		fresh = lastUnlock.Id
+	end
+
+	if fresh and perksMap[fresh] then
+		local target = fresh
+		-- The new page has no size until the next layout pass
+		task.delay(0.05, function()
+			if root.Parent then
+				focusNode(target, true)
+			end
+		end)
+		fx:PlayUnlock(fresh, perksMap[fresh].DisplayName, isInList(activeKeystones, fresh))
+	elseif equippedNow and isInList(trackNodes, equippedNow) then
+		fx:PlayEquip(equippedNow, perksMap[equippedNow].DisplayName)
+	elseif isNewTrack then
+		fx:PlayIntro()
 	end
 end
 

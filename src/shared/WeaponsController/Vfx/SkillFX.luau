@@ -7,32 +7,10 @@ local TweenService = game:GetService('TweenService')
 local Primitives = require(script.Parent:WaitForChild('Primitives'))
 local SlashAndHitFX = require(script.Parent:WaitForChild('SlashAndHitFX'))
 local GroundSlamFX = require(script.Parent:WaitForChild('GroundSlamFX'))
+local GroundFracture = require(script.Parent:WaitForChild('GroundFracture'))
 
 local SkillFX = {}
 local rng = Random.new()
-
-local function groundAt(pos)
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	local excl = { Primitives.vfxFolder }
-	local arena = workspace:FindFirstChild('CombatTestArena')
-	if arena then table.insert(excl, arena) end
-	for _, plr in game:GetService('Players'):GetPlayers() do
-		if plr.Character then table.insert(excl, plr.Character) end
-	end
-	params.FilterDescendantsInstances = excl
-	return workspace:Raycast(pos + Vector3.new(0, 1, 0), Vector3.new(0, -14, 0), params)
-end
-
--- Flat glowing strip on the floor that cools to black, then fades.
-local function groundStrip(from, to, width, color, hold)
-	local delta = to - from
-	if delta.Magnitude < 0.05 then return end
-	local part = Primitives.makeVFXPart(Vector3.new(width, 0.08, delta.Magnitude), CFrame.lookAt((from + to) / 2, to), color, Enum.Material.Neon, nil, 0.05)
-	TweenService:Create(part, TweenInfo.new(hold, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Color = Color3.fromRGB(24, 18, 16) }):Play()
-	TweenService:Create(part, TweenInfo.new(0.7, Enum.EasingStyle.Linear, Enum.EasingDirection.In, 0, false, hold), { Transparency = 1 }):Play()
-	Debris:AddItem(part, hold + 0.75)
-end
 
 local SMOKE = 'rbxasset://textures/particles/smoke_main.dds'
 
@@ -101,87 +79,65 @@ function SkillFX.chargeAura(hrp, wCfg)
 	return function(x) level = math.clamp(x, 0, 1) end, stop
 end
 
--- Short-lived solid prop that fades out.
-local function prop(size, cf, color, material, life, fade)
-	local part = Primitives.makeVFXPart(size, cf, color, material, nil, 0)
-	TweenService:Create(part, TweenInfo.new(fade, Enum.EasingStyle.Linear, Enum.EasingDirection.In, 0, false, life), { Transparency = 1 }):Play()
-	Debris:AddItem(part, life + fade + 0.05)
-	return part
-end
-
--- One stretch of burnt floor: charred slabs, a glowing fissure with branches, rubble, flames and smoke.
-local function scorch(from, to, width, wCfg, floorColor, floorMaterial)
+-- Flames and smoke that come out of the split floor.
+local function trenchFire(at: Vector3, width: number, wCfg)
 	local low = GroundSlamFX.LowDetail
-	local delta = to - from
-	if delta.Magnitude < 0.2 then return end
-	local dir = delta.Unit
-	local side = dir:Cross(Vector3.yAxis).Unit
-	local mid = (from + to) / 2
-	local look = CFrame.lookAt(mid, mid + dir)
-
-	for i = 1, if low then 1 else 3 do
-		local offset = side * rng:NextNumber(-0.3, 0.3) * width + dir * rng:NextNumber(-1, 1)
-		prop(Vector3.new(width * rng:NextNumber(0.22, 0.45), 0.05 + i * 0.004, delta.Magnitude * rng:NextNumber(0.6, 1.1)),
-			(look + offset) * CFrame.Angles(0, rng:NextNumber(-0.5, 0.5), 0),
-			Color3.fromRGB(26, 20, 17):Lerp(floorColor, 0.12), Enum.Material.Slate, 3.2, 1.0)
-	end
-
-	local lift = Vector3.new(0, 0.07, 0)
-	local prev = from + lift
-	local steps = if low then 2 else 3
-	for i = 1, steps do
-		local point = from + delta * (i / steps) + lift
-		if i < steps then point += side * rng:NextNumber(-0.6, 0.6) end
-		groundStrip(prev, point, width * rng:NextNumber(0.06, 0.11), wCfg.coreColor:Lerp(wCfg.primaryColor, 0.5), 1.9)
-		if not low or i == 1 then
-			local branch = point + side * (if rng:NextNumber() > 0.5 then 1 else -1) * width * rng:NextNumber(0.22, 0.45) + dir * rng:NextNumber(0.4, 1.6)
-			groundStrip(point, branch, 0.16, wCfg.primaryColor, 1.4)
-		end
-		prev = point
-	end
-
-	-- broken lips of floor shoved up along both edges, plus loose chips that hop and land
-	for _, sgn in { -1, 1 } do
-		local s = rng:NextNumber(0.35, 0.8)
-		local rest = mid + side * sgn * width * rng:NextNumber(0.18, 0.3) + Vector3.new(0, s * 0.18, 0)
-		local rock = prop(Vector3.new(s, s * 0.55, s * 1.4),
-			CFrame.lookAt(rest, rest + dir) * CFrame.Angles(rng:NextNumber(-0.4, 0.4), rng:NextNumber(-0.6, 0.6), sgn * rng:NextNumber(0.3, 0.9)),
-			floorColor:Lerp(Color3.new(0, 0, 0), 0.35), floorMaterial, 2.4, 0.8)
-		if not low then
-			local c = rng:NextNumber(0.18, 0.34)
-			local start = mid + Vector3.new(0, 0.2, 0)
-			local chip = prop(Vector3.new(c, c, c), CFrame.new(start), rock.Color, floorMaterial, 1.4, 0.5)
-			local land = start + side * sgn * rng:NextNumber(2, 5) + dir * rng:NextNumber(-1, 2.5)
-			local height = rng:NextNumber(1.5, 3.8)
-			Primitives.animate(0.5, function(u)
-				if chip.Parent then
-					chip.CFrame = CFrame.new(start:Lerp(land, u) + Vector3.new(0, 4 * height * u * (1 - u), 0)) * CFrame.Angles(u * 9, u * 7, 0)
-				end
-			end)
-		end
-	end
-
-	local holder = Primitives.newHolder(CFrame.new(mid), 2.6)
+	local holder = Primitives.newHolder(CFrame.new(at), 2.6)
 	local att = Instance.new('Attachment')
 	att.Position = Vector3.new(0, 0.2, 0)
 	att.Parent = holder
 	local flames = Primitives.newEmitter(att, {
-		color = ColorSequence.new(wCfg.coreColor, wCfg.secondaryColor), size = NumberSequence.new(0.9, 0),
+		color = ColorSequence.new(wCfg.coreColor, wCfg.secondaryColor), size = NumberSequence.new(0.07 * width, 0),
 		transparency = NumberSequence.new(0.1, 1), lifetime = NumberRange.new(0.3, 0.6), speed = NumberRange.new(3, 8),
 		accel = Vector3.new(0, 14, 0), brightness = 5,
 	})
 	local smoke = Primitives.newEmitter(att, {
 		texture = SMOKE, color = ColorSequence.new(Color3.fromRGB(58, 46, 40)), size = NumberSequence.new(1.0, 3.6),
-		transparency = NumberSequence.new(0.55, 1), lifetime = NumberRange.new(0.7, 1.3), speed = NumberRange.new(2, 4),
+		transparency = NumberSequence.new(0.65, 1), lifetime = NumberRange.new(0.7, 1.3), speed = NumberRange.new(2, 4),
 		emission = 0, brightness = 1,
 	})
 	flames:Emit(if low then 4 else 9)
-	smoke:Emit(if low then 1 else 3)
+	smoke:Emit(if low then 1 else 2)
 	for i = 1, if low then 2 else 5 do
 		task.delay(i * 0.22, function()
 			if holder.Parent then flames:Emit(if low then 1 else math.max(1, 5 - i)) end
 		end)
 	end
+end
+
+-- The floor splits to a widening V right behind the wave. Returns the group and the radius of the crater at its end.
+local function splitFloor(origin: Vector3, dir: Vector3, range: number, width: number, duration: number, wCfg, power: number): (any, number)
+	local group = {}
+	local endRadius = width * (0.45 + 0.2 * power)
+	local cam = workspace.CurrentCamera
+	if cam and (cam.CFrame.Position - origin).Magnitude > 260 then return group, endRadius end
+	local params = GroundFracture.rayParams()
+	local function groundAt(d: number): RaycastResult?
+		return GroundFracture.castFloor(origin + dir * d, Vector3.yAxis, 1, 13, params)
+	end
+	local start = groundAt(1.5)
+	if not start then return group, endRadius end
+	-- A wave that flies off a ledge only splits the floor up to the ledge
+	local length = range - endRadius * 0.75
+	for _, share in { 1, 0.75, 0.5, 0.3 } do
+		local finish = groundAt(length * share)
+		if finish and math.abs(finish.Position.Y - start.Position.Y) < length * share * 0.6 then
+			local low = GroundSlamFX.LowDetail
+			GroundFracture.trail(start.Position, finish.Position, width * (0.75 + 0.25 * power), duration * length * share / range,
+				GroundFracture.styleOf(start.Instance, start.Material, nil), params, {
+					hot = wCfg.primaryColor,
+					core = wCfg.coreColor,
+					glowSec = 1.9,
+					hold = 2.7,
+					debris = if low then 5 else 10 + math.floor(8 * power),
+					low = low,
+					shadows = GroundSlamFX.Shadows and not low,
+					group = group,
+				})
+			break
+		end
+	end
+	return group, endRadius
 end
 
 -- Greatsword: a huge upright crescent with flame tongues and a spinning core, tearing up the floor.
@@ -215,8 +171,9 @@ function SkillFX.solarWave(origin, dir, range, width, duration, wCfg, charge)
 		lifetime = NumberRange.new(0.25, 0.6), speed = NumberRange.new(6, 18), drag = 3, brightness = 8,
 	})
 
-	local lastGround = nil
-	local nextScorch = 0
+	local group, endRadius = splitFloor(origin, dir, range, width, duration, wCfg, power)
+	local params = GroundFracture.rayParams()
+	local nextFire = 2
 	local clock = 0
 	Primitives.animate(duration, function(u)
 		if not holder.Parent then return end
@@ -242,19 +199,10 @@ function SkillFX.solarWave(origin, dir, range, width, duration, wCfg, charge)
 		embers.Position = upright:VectorToWorldSpace(Vector3.new(rng:NextNumber(-1, 1) * radius, 0, -radius * 0.55))
 		sparks:Emit(if low then 1 else 2 + math.floor(power * 3))
 
-		if travelled >= nextScorch or u >= 1 then
-			nextScorch = travelled + (if low then 4.5 else 2.6)
-			local hit = groundAt(origin + dir * travelled)
-			if hit then
-				local p = hit.Position + Vector3.new(0, 0.04, 0)
-				local color = if hit.Instance:IsA('Terrain') then Color3.fromRGB(96, 86, 70) else hit.Instance.Color
-				if lastGround and math.abs(p.Y - lastGround.Y) < 3 then
-					scorch(lastGround, p, width * (0.75 + 0.25 * power), wCfg, color, hit.Material)
-				end
-				lastGround = p
-			else
-				lastGround = nil
-			end
+		if travelled >= nextFire then
+			nextFire = travelled + (if low then 5 else 3)
+			local hit = GroundFracture.castFloor(origin + dir * travelled, Vector3.yAxis, 1, 13, params)
+			if hit then trenchFire(hit.Position, width, wCfg) end
 		end
 	end, function()
 		-- the wave bursts where it dies
@@ -262,37 +210,20 @@ function SkillFX.solarWave(origin, dir, range, width, duration, wCfg, charge)
 		local burst = Primitives.newHolder(CFrame.new(finish), 1.2)
 		SlashAndHitFX.elementBurst(burst, wCfg, Vector3.zero, 1.4 + power)
 		Primitives.flashLight(burst, wCfg.coreColor, 9, 26, 0.35)
-		local hit = groundAt(finish)
+		local hit = GroundFracture.castFloor(finish, Vector3.yAxis, 1, 13, params)
 		if hit then
-			Primitives.shockRing(CFrame.new(hit.Position + Vector3.new(0, 0.2, 0)), 1, width * (0.8 + 0.4 * power), 1.1, wCfg.primaryColor, 0.35, 6)
-			if power >= 0.6 then SkillFX.lavaCracks(hit.Position, hit.Normal, width * 0.75, wCfg) end
+			GroundSlamFX.play(hit.Position, hit.Normal, {
+				radius = endRadius,
+				primary = wCfg.primaryColor,
+				core = wCfg.coreColor,
+				molten = true,
+				hold = 2.5,
+				debris = 12,
+				group = group,
+			})
 		end
 	end)
 	Primitives.flashLight(holder, wCfg.primaryColor, 8, 26, duration)
-end
-
--- Warhammer: branching lava cracks that cool down.
-function SkillFX.lavaCracks(pos, normal, radius, wCfg)
-	local low = GroundSlamFX.LowDetail
-	local up = if normal and normal.Magnitude > 0.01 then normal.Unit else Vector3.yAxis
-	local base = Primitives.orthonormalFrameFromNormal(pos + up * 0.12, up, Vector3.zAxis)
-	local arms = if low then 5 else 9
-	local segs = if low then 3 else 5
-	for i = 1, arms do
-		local ang = i / arms * math.pi * 2 + rng:NextNumber(-0.25, 0.25)
-		local from = base.Position
-		local len = radius * rng:NextNumber(0.55, 1.0) / segs
-		for s = 1, segs do
-			ang += rng:NextNumber(-0.55, 0.55)
-			local to = from + base:VectorToWorldSpace(Vector3.new(math.cos(ang), 0, math.sin(ang))) * len
-			local width = 0.75 * (1 - (s - 1) / segs) + 0.12
-			local a, b = from, to
-			task.delay((s - 1) * 0.025, groundStrip, a, b, width, if s <= 2 then wCfg.coreColor:Lerp(wCfg.primaryColor, 0.6) else wCfg.primaryColor, 2.2)
-			from = to
-		end
-	end
-	local holder = Primitives.newHolder(CFrame.new(pos + up), 2.4)
-	Primitives.flashLight(holder, wCfg.primaryColor, 7, radius * 1.6, 2.2)
 end
 
 -- Halberd: piercing cone, a zig-zag bolt along the whole path, then a late crackle.

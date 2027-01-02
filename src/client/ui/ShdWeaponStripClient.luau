@@ -109,10 +109,15 @@ local MOBILE_SLOT_H = 44
 local MOBILE_SLOT_GAP = 3
 local MOBILE_SEGMENTS = 8
 
-local function computeMobileStripScale(): number
+-- Room the thumbstick and the thumb buttons need on each side of the dock
+local MOBILE_THUMB_MARGIN = 165
+
+local function computeMobileStripScale(visibleSlots: number): number
 	local cam = Workspace.CurrentCamera
-	local vpY = if cam and cam.ViewportSize.Y > 1 then cam.ViewportSize.Y else REF_MOBILE_HEIGHT
-	return math.clamp(vpY / REF_MOBILE_HEIGHT, 0.82, 1.05)
+	local vp = if cam and cam.ViewportSize.Y > 1 then cam.ViewportSize else Vector2.new(874, REF_MOBILE_HEIGHT)
+	local naturalW = MOBILE_HERO_W + 10 + visibleSlots * (MOBILE_SLOT_W + MOBILE_SLOT_GAP)
+	local fitW = (vp.X - MOBILE_THUMB_MARGIN * 2) / naturalW
+	return math.clamp(math.min(math.max(vp.Y / REF_MOBILE_HEIGHT, 0.95), fitW), 0.8, 1.05)
 end
 
 -- Compact Option 2 Split Focus Dock for Mobile bottom-center:
@@ -143,7 +148,7 @@ local function createBuiltInMobileWeaponLayout(
 	stripRoot.Parent = gui
 
 	local stripScale = Instance.new("UIScale")
-	stripScale.Scale = computeMobileStripScale()
+	stripScale.Scale = computeMobileStripScale(3)
 	stripScale.Parent = stripRoot
 
 	local listLayout = Instance.new("UIListLayout")
@@ -178,8 +183,8 @@ local function createBuiltInMobileWeaponLayout(
 	heroName.Position = UDim2.fromOffset(33, 3)
 	heroName.Size = UDim2.new(1, -86, 0, 14)
 	heroName.BackgroundTransparency = 1
-	heroName.Font = ShdUiTheme.Fonts.Heavy
-	heroName.TextSize = 12
+	heroName.FontFace = ShdUiTheme.Fonts.Heavy
+	heroName.TextSize = 13
 	heroName.TextXAlignment = Enum.TextXAlignment.Left
 	heroName.TextTruncate = Enum.TextTruncate.AtEnd
 	heroName.TextColor3 = ShdUiTheme.Colors.TextPrimary
@@ -191,8 +196,8 @@ local function createBuiltInMobileWeaponLayout(
 	heroReadout.Position = UDim2.new(1, -6, 0, 3)
 	heroReadout.Size = UDim2.fromOffset(50, 14)
 	heroReadout.BackgroundTransparency = 1
-	heroReadout.Font = ShdUiTheme.Fonts.Mono
-	heroReadout.TextSize = 12
+	heroReadout.FontFace = ShdUiTheme.Fonts.Mono
+	heroReadout.TextSize = 13
 	heroReadout.TextXAlignment = Enum.TextXAlignment.Right
 	heroReadout.TextColor3 = ShdUiTheme.Colors.TextPrimary
 	heroReadout.Text = "--"
@@ -259,8 +264,8 @@ local function createBuiltInMobileWeaponLayout(
 	heroSub.Position = UDim2.fromOffset(7, 30)
 	heroSub.Size = UDim2.new(1, -13, 0, 11)
 	heroSub.BackgroundTransparency = 1
-	heroSub.Font = ShdUiTheme.Fonts.Mono
-	heroSub.TextSize = 10
+	heroSub.FontFace = ShdUiTheme.Fonts.Mono
+	heroSub.TextSize = 12
 	heroSub.TextXAlignment = Enum.TextXAlignment.Left
 	heroSub.TextTruncate = Enum.TextTruncate.AtEnd
 	heroSub.TextColor3 = ShdUiTheme.Colors.TextMuted
@@ -327,8 +332,8 @@ local function createBuiltInMobileWeaponLayout(
 		codeLbl.Position = UDim2.fromOffset(2, 19)
 		codeLbl.Size = UDim2.new(1, -4, 0, 10)
 		codeLbl.BackgroundTransparency = 1
-		codeLbl.Font = ShdUiTheme.Fonts.Bold
-		codeLbl.TextSize = 9
+		codeLbl.FontFace = ShdUiTheme.Fonts.Bold
+		codeLbl.TextSize = 11
 		codeLbl.TextXAlignment = Enum.TextXAlignment.Center
 		codeLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
 		codeLbl.Text = "--"
@@ -338,8 +343,8 @@ local function createBuiltInMobileWeaponLayout(
 		subLbl.Position = UDim2.fromOffset(2, 28)
 		subLbl.Size = UDim2.new(1, -4, 0, 10)
 		subLbl.BackgroundTransparency = 1
-		subLbl.Font = ShdUiTheme.Fonts.Mono
-		subLbl.TextSize = 9
+		subLbl.FontFace = ShdUiTheme.Fonts.Mono
+		subLbl.TextSize = 11
 		subLbl.TextXAlignment = Enum.TextXAlignment.Center
 		subLbl.TextColor3 = ShdUiTheme.Colors.CriticalRed
 		subLbl.Text = "EMPTY"
@@ -394,17 +399,28 @@ local function createBuiltInMobileWeaponLayout(
 		end
 	end))
 
+	local function refreshStripScale()
+		local visibleSlots = 0
+		for _, tile in tiles do
+			if tile.Button.Visible then
+				visibleSlots += 1
+			end
+		end
+		stripScale.Scale = computeMobileStripScale(visibleSlots)
+	end
+	for _, tile in tiles do
+		table.insert(conns, tile.Button:GetPropertyChangedSignal("Visible"):Connect(refreshStripScale))
+	end
+
 	local camConn: RBXScriptConnection? = nil
 	local function bindViewportScale(cam: Camera?)
 		if camConn then
 			camConn:Disconnect()
 			camConn = nil
 		end
-		stripScale.Scale = computeMobileStripScale()
+		refreshStripScale()
 		if cam then
-			local c = cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-				stripScale.Scale = computeMobileStripScale()
-			end)
+			local c = cam:GetPropertyChangedSignal("ViewportSize"):Connect(refreshStripScale)
 			camConn = c
 			table.insert(conns, c)
 		end
@@ -455,9 +471,9 @@ local function createBuiltInMobileWeaponLayout(
 					heroAccent.BackgroundColor3 = spCfg.primaryColor
 					heroStroke.Color = ShdUiTheme.Colors.HairlineBright
 					heroCard.BackgroundColor3 = ShdUiTheme.Colors.SmokeGlass
-					local skillName = if spCfg.skill then string.upper(spCfg.skill.name) else "SKILL"
-					local skillMode = if spCfg.skill and spCfg.skill.kind == "solarWave" then "HOLD SKILL" else "SKILL"
-					heroSub.Text = "ATK | " .. skillMode .. ": " .. skillName
+					local skillName = if spCfg.skill then spCfg.skill.name else "Ready"
+					local holdSkill = spCfg.skill ~= nil and spCfg.skill.kind == "solarWave"
+					heroSub.Text = (if holdSkill then "Hold skill: " else "Skill: ") .. skillName
 					updateHeroGlyph(activeSnap.WeaponId, spCfg.primaryColor)
 				else
 					heroReadout.Visible = true
@@ -484,7 +500,7 @@ local function createBuiltInMobileWeaponLayout(
 						segColor = ShdUiTheme.Colors.SafeEmerald
 						glyphCol = ShdUiTheme.Colors.SafeEmerald
 					elseif reloading then
-						heroReadout.Text = "RLD"
+						heroReadout.Text = "Reload"
 						heroReadout.TextColor3 = ShdUiTheme.Colors.SignalOrange
 						heroAccent.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
 						heroStroke.Color = ShdUiTheme.Colors.SignalOrange

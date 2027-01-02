@@ -1,6 +1,78 @@
 # Project Plan
 
-## [claude] 2027-01-01 - Armored Behemoth Overhaul [IN PROGRESS]
+## [claude] 2027-01-02 - Focus Scan Markers, Real Monster Routes, Smarter Pathfinding [IN PROGRESS]
+- User asked: make the [C] scan reliable, keep a timed marker on scanned monsters after the scan ends, make the track path match where the monster really goes, and make all monsters choose better ways.
+- Added by user: scanned drops and monsters get a small upside-down triangle and stay highlighted after the scan. A scanned monster that was attacked keeps a small health bar.
+- Found: the first scan destroys the track beams, `waveRayParams` is used before it exists, the client shows monsters the server never counts as scanned, and the A* search is too small (220 cells) to get around a building.
+- Files: `MonsterFocusClient/*` (new `ScanMarkers.luau`, `TrackRoutes.luau`), `MonsterAiService/` (`SmartNav`, `AStarPathfinder`, `WorldHelpers`, `SlotStep`, `BehemothKit`, new `NavWorld`, `Locomotion`, `RoutePublisher`), `MonsterConfig.luau` (scan numbers).
+- **Paused 2027-01-02 12:03, usage limit. Code is complete on paper, the client half never ran.**
+- Done: new pathfinding for all monsters, tested in a simulation and in one Play run. Server sends the real route. Scan markers, small health bar and route lines are written and connected.
+- Left, in this order:
+  1. Compile check in Studio of `MonsterFocusClient/{init,ScanMarkers,TrackRoutes,FocusHelpers}.luau`.
+  2. Play test of the scan: triangle and glow after the scan for 20 s, drops too, small health bar after a hit, no flicker on a second scan. Test on a new empty map, the user does not want tests in the main place.
+  3. Play test of the route lines. They need the Track Scanner perk.
+  4. Live chase, return home and a pack in Play. Only patrol ran there so far.
+  5. Scan range: client, wave and server must agree. The base is now 180 studs, before 125.
+  6. Guardrails, release the claim in `log.md`, mark this entry done.
+
+## [claude] 2027-01-02 - UI/UX Overhaul, The Division Look [IN PROGRESS]
+- User asked: the whole UI should look like Tom Clancy's The Division, but stay easy to read and easy to navigate.
+- Look: one font family (Roboto Condensed, same height as the old font but narrower, so small text goes up 1 to 3 px), flat charcoal glass panels, square corners, fills instead of outlines, orange only for the selected or urgent thing.
+- HUD (PC): minimap bottom left, mission text top right without a box, weapons and throwable bottom right as one cluster, larger combat panel beside the character, key list closed by default.
+- Menu: one profile card instead of two, page title, flat tab row, key bar at the bottom with a working Close, less tilt and larger text.
+- Fix wrong key labels: M is the map, Tab is the menu.
+- Same style for the map, workbench, store, guide cards and the phone layout.
+- Added by user: phone HUD must have no overlapping elements (checked by a rect overlap test on several phone sizes), and every icon must come from one matching set.
+- Not touched: files of the Ground Slam Overhaul (`DuelClient/init.luau`, `SurvivalClientBootstrap.luau`, `WeaponClient.client.luau`).
+- Added by user: a richer mastery tree with an unlock animation, and the Tab menu must always keep the move to the room with the player's own character.
+- **Paused 2027-01-02 12:03, usage limit.**
+- Done: theme, icon set, PC HUD, Tab menu, mastery tree with unlock animation (checked frame by frame), normal phone HUD without overlaps.
+- Left, in this order:
+  1. Run the phone overlap test again. The last edit made `MobileHudLayout` follow the height of the Roblox top bar and changed 16 files that use it. It never ran.
+  2. Rare phone panels: duel, death, carrying a teammate, day and night banner, squad invite. Then the menu and the mastery tree on a phone.
+  3. Look at the Weapons tab, the Armor icons and the plus buttons in Stats.
+  4. Big map: zoom buttons are small and still use the signs "-", "+", "FIT", "CENTER". `LimbHUD.luau` still says "EXIT TERMINAL [M]", but M is the map.
+  5. Look at the workbench, store, guide cards, prompts and loading screen in the new style.
+  6. Open question: the mission waypoint marker did not appear in a test with a fake mission.
+  7. Guardrails, release the claim in `log.md`, mark this entry done.
+
+## [claude] 2027-01-02 - Ground Slam on the Tollway [DONE, WAITING FOR USER PLAYTEST]
+- User playtest: the broken floor still looks wrong. Screenshot on the tollway: brown flat plates, lane lines covered, hardly any depth.
+- Cause: the tollway is a textured mesh, the plates got a guessed grey. Plates now take the picture of the road, each plate has the style of the ground below it, and the lane lines break with the plates.
+- More depth: open dark gaps, kicked up plates, less regular shapes.
+- Files: `Vfx/GroundFracture.luau`, `Vfx/GroundSlamFX.luau`, `Vfx/SkillFX.luau`, `Vfx/init.luau`, `BehemothFxClient.luau`.
+
+## [claude] 2027-01-02 - Ground Slam Overhaul, Wind Moveset Style [DONE, WAITING FOR USER PLAYTEST]
+- User asked: replace every ground slam effect with the look of the reference video (`ref.mp4`, "Wind Moveset").
+- Look: short light burst, then the floor itself breaks into plates of the same material that close up to a shallow bowl, thin black cracks run out, light shafts and a dust crown rise, wide shock ring, slow floating debris.
+- Player weapons, duel finisher, and all monsters (Behemoth, Goliath, Wendigo, Alpha) share one effect module. The neon disc of the server is removed.
+- The Terrain hole of `GroundFractureService` is removed, the plates replace it.
+- Files: `WeaponsController/Vfx/GroundSlamFX.luau`, new `Vfx/GroundFracture.luau`, `SlashAndHitFX.luau`, `AttackRunner.luau`, `WeaponClient.client.luau`, `DuelClient/init.luau`, new `MonsterSlamFxClient.luau`, `BehemothFxClient.luau`, `SurvivalClientBootstrap.luau`, `SurvivalTypes.luau`, `MonsterAiService/VfxAndProjectiles.luau`, `AlphaKit.luau`, `CombatHandlers.luau`, `GroundFractureService.luau` (deleted).
+- Added by the user during the work: the Solaris Blade V on the ground, and a test on hills.
+
+## [claude] 2027-01-02 - Loading Screen Waits for All Assets, Skip Button [DONE, NOT PUBLISHED]
+- User asked: loading may only end when every asset is loaded, with a skip button when it takes too long.
+- Files: `LoadingScreen.client.luau`, new `LoadingAssetPreloader.luau`, `CloudModelLoader.luau`, `ProceduralFoliageClient.luau`.
+
+## [claude] 2027-01-02 - Ruko Lurker Studio Test, Glow and Loose Drops [DONE, NOT PUBLISHED, NOT COMMITTED]
+- User asked to finish the test of the new model, and wants the green throat sac and the tendons to glow.
+- Found in the test: torn light parts spin up to 2232 rad/s and can shoot away. Fix for all monsters.
+- Files: `MonsterEyeClient.luau`, `MonsterComponentService/DropsAndCarve.luau`.
+
+## [claude] 2027-01-02 - Ruko Lurker New Model in the Game [TESTED IN STUDIO, NOT PUBLISHED]
+- User approved the upload. New model and five maps, `UpperTorso` center changes with the mesh.
+- Files: `WeaponAssets.luau`, `PbrSurfaceAppearances.model.json`, `MonsterRigBuilder/JointSpecs.luau`.
+- Open, in this order:
+  1. Publish and commit when the user says so.
+- Only when the user asks: 360 render.
+
+## [claude] 2027-01-02 - Ruko Lurker High and Low Poly Rebuild [DONE]
+- Goal: a fresh Ruko Lurker built from the 8 sheets in `assets/blender/Monsters/nano_banana_results/RukoLurker/`, same method as the Stalker Hound: detailed model, light model, baked maps.
+- Keep: 21 part names, joint positions, overall size, one material, so the 13 uploaded clips and the tear-off parts still work.
+- Files: `highlow/lurker.py` and `highlow/species.py` (new), the other `highlow/*.py` scripts read the species from `MONSTER`, output in `highlow/RukoLurker/`.
+- Not part of this entry: upload and game files, they wait for the user.
+
+## [claude] 2027-01-01 - Armored Behemoth Overhaul [DONE, WAITING FOR USER PLAYTEST]
 - The model is a siege bull, so it fights like one: horn toss, double stomp with a shockwave to jump over, and a charge that stuns it when it hits a wall. Its acid spit is removed, only the Crawler spits.
 - Clips: new `behemoth_signature_anims.py` with Idle, Walk, Run, TurnL/R, Attack1 (gore), Attack2 (stomps), Attack3 (paws the ground), Ram, Skid, Crash, Stagger.
 - AI: new `BehemothKit.luau`, `BehemothKit` numbers in `MonsterConfig.luau`. Client: new `BehemothFxClient.luau`, HUD strips, eyes, foot planting for its wide stance.
@@ -74,7 +146,7 @@ Third special kit after the Hounds and the Lurker. A river crocodile: slow to st
 - One full-body turnaround prompt and seven body part follow-ups per monster, in the flat albedo format the user gave.
 - File: `docs/MONSTER_NANO_BANANA_PROMPTS.md` (new).
 
-## [claude] 2027-01-01 - Signature Attacks and New Animations for Each Monster [IN PROGRESS: HOUND AND ALPHA DONE, FIVE MONSTERS LEFT]
+## [claude] 2027-01-01 - Signature Attacks and New Animations for Each Monster [IN PROGRESS: WENDIGO AND GOLIATH LEFT]
 - Request: attacks must differ per monster instead of lunge plus spit for all, and the walk and attack animations look bad. Use `prompt-to-animation`.
 - Cause, animation: the six quadrupeds share one sine formula in `build_monster_als_anims.py` with one generic skeleton. No planted feet, diagonal legs move as a pair, attacks leave most legs unposed.
 - Cause, runtime (`MonsterAlsAnimator.luau`): charge wind-ups and the Wendigo bile and tail attacks trigger no clip, and attack clips play at fixed speed instead of matching the wind-up.

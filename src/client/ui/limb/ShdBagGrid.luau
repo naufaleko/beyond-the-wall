@@ -3,6 +3,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Theme = require(script.Parent.Parent:WaitForChild("ShdUiTheme"))
+local ShdIcons = require(script.Parent.Parent:WaitForChild("ShdIcons"))
 local SurvivalShared = ReplicatedStorage:WaitForChild("Shared"):WaitForChild("survival")
 local BackpackConfig = require(SurvivalShared:WaitForChild("BackpackConfig"))
 local MedicalConfig = require(SurvivalShared:WaitForChild("MedicalConfig"))
@@ -25,6 +26,15 @@ local THROWABLE_TEXT = table.freeze({
 	ShockBomb = { Name = "Stormburst Bomb", Note = "Stuns monsters and shakes armor loose. Press G to throw, Y to change type." },
 }) :: { [string]: { Name: string, Note: string } }
 
+local STACK_ICONS = table.freeze({
+	Bandage = "Bandage",
+	Splint = "Splint",
+	FieldMedkit = "Medkit",
+	DecoyCan = "Decoy",
+	AcidVial = "Acid",
+	ShockBomb = "Bolt",
+}) :: { [string]: string }
+
 local MEDICAL_NOTES = table.freeze({
 	Bandage = "Stops bleeding and restores some health.",
 	Splint = "Fixes a broken arm or leg so you can move and fight normally.",
@@ -46,7 +56,7 @@ end
 local function label(parent: Instance, text: string, size: number, color: Color3, props: { [string]: any }): TextLabel
 	local lbl = make("TextLabel", parent, {
 		BackgroundTransparency = 1,
-		Font = F.Bold,
+		FontFace = F.Bold,
 		TextSize = size,
 		TextColor3 = color,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -153,7 +163,7 @@ function ShdBagGrid.Render(container: GuiObject, bag: any, remotes: any, columns
 		end
 		local textWidth = if #actions > 0 then -152 else -24
 		label(detail, name, 16, C.TextPrimary, { Position = UDim2.fromOffset(12, 8), Size = UDim2.new(1, textWidth, 0, 20) })
-		label(detail, note, 14, C.TextSecondary, { Font = F.Body, Position = UDim2.fromOffset(12, 30), Size = UDim2.new(1, textWidth, 1, -34) })
+		label(detail, note, 14, C.TextSecondary, { FontFace = F.Body, Position = UDim2.fromOffset(12, 30), Size = UDim2.new(1, textWidth, 1, -34) })
 		for _, action in actions do
 			local btn = make("TextButton", detail, {
 				Name = "BagItemAction",
@@ -162,7 +172,7 @@ function ShdBagGrid.Render(container: GuiObject, bag: any, remotes: any, columns
 				Size = UDim2.fromOffset(120, 44),
 				BackgroundColor3 = if action.Primary then C.SignalOrange else C.SurfaceAlt,
 				TextColor3 = if action.Primary then C.OrangeInk else C.TextPrimary,
-				Font = F.Heavy,
+				FontFace = F.Heavy,
 				TextSize = 14,
 				Text = action.Label,
 			})
@@ -199,12 +209,22 @@ function ShdBagGrid.Render(container: GuiObject, bag: any, remotes: any, columns
 			Text = "",
 		})
 		Theme.AddStroke(cell, if isSelected then C.SignalOrange else C.Hairline, if isSelected then 2 else 1, if isSelected then 0 else 0.5)
-		label(cell, (describe(stack)), 13, C.TextPrimary, { Position = UDim2.fromOffset(8, 6), Size = UDim2.new(1, -14, 0, 32) })
+		label(cell, (describe(stack)), 14, C.TextPrimary, { Position = UDim2.fromOffset(8, 5), Size = UDim2.new(1, -14, 0, 34) })
+		if stack.Kind == "Weapon" then
+			local box = make("Frame", cell, { Position = UDim2.new(0, 8, 1, -30), Size = UDim2.fromOffset(54, 24), BackgroundTransparency = 1 })
+			local glyph = Theme.CreateWeaponGlyph(box, stack.Id, C.TextSecondary)
+			local glyphScale = Instance.new("UIScale")
+			glyphScale.Scale = 2
+			glyphScale.Parent = glyph
+		else
+			local icon = ShdIcons.Create(cell, STACK_ICONS[stack.Id] or "Gem", 20, if stack.Kind == "Material" then C.AmberWarning else C.TextSecondary, 3)
+			icon.Position = UDim2.new(0, 18, 1, -15)
+		end
 		if stack.Kind == "Material" then
-			label(cell, "At risk", 12, C.AmberWarning, { Position = UDim2.new(0, 8, 1, -20), Size = UDim2.new(0.6, 0, 0, 16) })
+			label(cell, "At risk", 13, C.AmberWarning, { Position = UDim2.new(0, 33, 1, -23), Size = UDim2.new(0.6, 0, 0, 16) })
 		end
 		if stack.Kind ~= "Weapon" then
-			label(cell, "x" .. stack.Count, 14, C.TextPrimary, {
+			label(cell, "x" .. stack.Count, 15, C.TextPrimary, {
 				Position = UDim2.new(0.5, 0, 1, -22),
 				Size = UDim2.new(0.5, -8, 0, 18),
 				TextXAlignment = Enum.TextXAlignment.Right,

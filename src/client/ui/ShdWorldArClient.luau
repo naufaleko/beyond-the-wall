@@ -26,7 +26,7 @@ local STAGE_FOLDER_NAME = "ShdClientHoloStage"
 local WIREFRAME_PULSE_DURATION = 0.42
 local LEGACY_CC_NAME = "ShdStageColorCorrection"
 local DOF_NAME = "ShdStageDepthOfField"
-local BACKDROP_OBSIDIAN = Color3.fromRGB(5, 8, 15)
+local BACKDROP_OBSIDIAN = Color3.fromRGB(8, 9, 11)
 local BACKDROP_TARGET_ALPHA = 0.14
 
 local R15_LIMB_NAMES: { string } = {

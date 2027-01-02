@@ -154,7 +154,7 @@ local F = ShdUiTheme.Fonts
 local ROOM_ORIGIN = Vector3.new(0, 5200, 0)
 local CENTER_WORLD = ROOM_ORIGIN + Vector3.new(0, 6.2, 0)
 local STAGE_FOV_DEG = 38
-local ROOM_COLOR = Color3.fromRGB(10, 18, 30)
+local ROOM_COLOR = Color3.fromRGB(17, 18, 20)
 local HOLO_CYAN = Color3.fromRGB(48, 218, 255)
 local HOLO_OUTLINE = Color3.fromRGB(150, 244, 255)
 
@@ -491,7 +491,7 @@ end
 
 -- Procedural multi-part 3D blocking silhouettes for Ammo, Gadgets, and Refined/Molded items
 local function buildBlockingItemSilhouette(parent: Model, assetKey: string)
-	local dark = Color3.fromRGB(36, 42, 50)
+	local dark = Color3.fromRGB(41, 42, 44)
 	local steel = Color3.fromRGB(78, 86, 98)
 	local brass = Color3.fromRGB(214, 174, 72)
 	local olive = Color3.fromRGB(58, 74, 52)
@@ -561,7 +561,7 @@ local function buildBlockingAttachment(
 	anchors: WeaponAnchors,
 	isHolo: boolean
 )
-	local baseCol = if isHolo then HOLO_CYAN else Color3.fromRGB(34, 40, 50)
+	local baseCol = if isHolo then HOLO_CYAN else Color3.fromRGB(39, 40, 42)
 	local accentCol = if isHolo then HOLO_OUTLINE else Color3.fromRGB(74, 82, 94)
 	local mat = if isHolo then Enum.Material.ForceField else Enum.Material.Metal
 	local alpha = if isHolo then 0.28 else 0
@@ -604,7 +604,7 @@ local function buildBlockingAttachment(
 				for i = -1, 1 do
 					addPart(parent, Vector3.new(0.08, 0.28, 0.28), CFrame.new(base + Vector3.new(i * 0.30, 0, 0)), accentCol, mat, Enum.PartType.Cylinder, alpha)
 				end
-				addPart(parent, Vector3.new(0.06, 0.16, 0.16), CFrame.new(anchorWorld + Vector3.new(dirX * (len + 0.02), 0, 0)), Color3.fromRGB(12, 14, 18), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder, alpha)
+				addPart(parent, Vector3.new(0.06, 0.16, 0.16), CFrame.new(anchorWorld + Vector3.new(dirX * (len + 0.02), 0, 0)), Color3.fromRGB(14, 15, 17), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder, alpha)
 			end
 		end
 	elseif slot == "Optic" then
@@ -683,7 +683,7 @@ local function buildWeaponDualLayers(assetKey: string, isMelee: boolean, isMater
 			body.Name = "FallbackBody"
 			body.Anchored = true
 			body.CanCollide = false
-			body.Color = Color3.fromRGB(46, 54, 66)
+			body.Color = Color3.fromRGB(53, 54, 56)
 			body.Material = Enum.Material.Metal
 			body.Size = if isMelee then Vector3.new(3.8, 0.28, 0.14) else Vector3.new(2.8, 0.48, 0.28)
 			body.CFrame = CFrame.new(0, 0, 0)
@@ -976,7 +976,7 @@ local function ensureArmoryRoom()
 	end
 
 	-- Wide studio room keeps walls well outside zoomed-out mobile camera orbits (up to ~22 studs).
-	wall("Floor", Vector3.new(58, 0.5, 58), Vector3.new(0, -0.25, 0), Enum.Material.SmoothPlastic, Color3.fromRGB(12, 18, 28))
+	wall("Floor", Vector3.new(58, 0.5, 58), Vector3.new(0, -0.25, 0), Enum.Material.SmoothPlastic, Color3.fromRGB(17, 18, 20))
 	wall("Ceiling", Vector3.new(58, 0.5, 58), Vector3.new(0, 24.25, 0), Enum.Material.Metal, ROOM_COLOR)
 	wall("BackWall", Vector3.new(58, 24, 0.5), Vector3.new(0, 12, -28.5), Enum.Material.Metal, ROOM_COLOR)
 	wall("FrontWall", Vector3.new(58, 24, 0.5), Vector3.new(0, 12, 28.5), Enum.Material.Metal, ROOM_COLOR)
@@ -1575,7 +1575,7 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 			ZIndex = 10,
 		})
 		ShdUiTheme.AddCorner(dot, 999)
-		ShdUiTheme.AddStroke(dot, Color3.fromRGB(8, 10, 14), 1.5, 0)
+		ShdUiTheme.AddStroke(dot, Color3.fromRGB(10, 11, 13), 1.5, 0)
 
 		local pinBtn: TextButton = make("TextButton", overlayHost, {
 			Name = "ArSlotPin",
@@ -1593,8 +1593,8 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 			Position = UDim2.fromOffset(6, 3),
 			Size = UDim2.new(1, -12, 0, 16),
 			BackgroundTransparency = 1,
-			Font = F.Bold,
-			TextSize = 12,
+			FontFace = F.Bold,
+			TextSize = 13,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = accent,
 			Text = p.Label,
@@ -1603,8 +1603,8 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 			Position = UDim2.fromOffset(6, 20),
 			Size = UDim2.new(1, -12, 0, 20),
 			BackgroundTransparency = 1,
-			Font = F.Bold,
-			TextSize = 12,
+			FontFace = F.Bold,
+			TextSize = 13,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = C.TextPrimary,
 			Text = p.Val,
@@ -1647,7 +1647,7 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = C.SmokeGlass,
 		BackgroundTransparency = 0.14,
-		Font = F.Mono,
+		FontFace = F.Mono,
 		TextSize = 14,
 		TextWrapped = true,
 		TextColor3 = C.SafeEmerald,
@@ -1678,7 +1678,7 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 		LayoutOrder = 1,
 		Size = UDim2.new(1, 0, 0, 24),
 		BackgroundTransparency = 1,
-		Font = F.Bold,
+		FontFace = F.Bold,
 		TextSize = 16,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = C.SignalOrange,
@@ -1704,8 +1704,8 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 			LayoutOrder = 2,
 			Size = UDim2.new(1, 0, 0, 44),
 			BackgroundTransparency = 1,
-			Font = F.Body,
-			TextSize = 13,
+			FontFace = F.Body,
+			TextSize = 14,
 			TextWrapped = true,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = C.TextSecondary,
@@ -1715,8 +1715,8 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 			LayoutOrder = 3,
 			Size = UDim2.new(1, 0, 0, 38),
 			BackgroundTransparency = 1,
-			Font = F.Mono,
-			TextSize = 11,
+			FontFace = F.Mono,
+			TextSize = 12,
 			TextWrapped = true,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = if canAfford then C.SafeEmerald else C.AmberWarning,
@@ -1727,7 +1727,7 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 			Size = UDim2.new(1, 0, 0, 44),
 			BackgroundColor3 = if canAfford then C.SignalOrange else C.SurfaceAlt,
 			TextColor3 = if canAfford then C.OrangeInk else C.TextMuted,
-			Font = F.Bold,
+			FontFace = F.Bold,
 			TextSize = 14,
 			Text = if not nextDef then "MAX TIER III" elseif canAfford then ("UPGRADE TO TIER " .. tostring(nextTier)) else "MISSING MATERIALS",
 			AutoButtonColor = false,
@@ -1744,8 +1744,8 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 			LayoutOrder = 10,
 			Size = UDim2.new(1, 0, 0, 22),
 			BackgroundTransparency = 1,
-			Font = F.Bold,
-			TextSize = 13,
+			FontFace = F.Bold,
+			TextSize = 14,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = C.PostureCyan,
 			Text = "CALIBRATION PROFILE (" .. string.upper(curCalId) .. ")",
@@ -1798,8 +1798,8 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 				Size = UDim2.new(1, 0, 0, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
-				Font = F.Bold,
-				TextSize = 13,
+				FontFace = F.Bold,
+				TextSize = 14,
 				TextWrapped = true,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextColor3 = C.TextPrimary,
@@ -1810,8 +1810,8 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 				Size = UDim2.new(1, 0, 0, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
-				Font = F.Body,
-				TextSize = 12,
+				FontFace = F.Body,
+				TextSize = 13,
 				TextWrapped = true,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextColor3 = C.SafeEmerald,
@@ -1822,8 +1822,8 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 				Size = UDim2.new(1, 0, 0, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
-				Font = F.Body,
-				TextSize = 12,
+				FontFace = F.Body,
+				TextSize = 13,
 				TextWrapped = true,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextColor3 = C.AmberWarning,
@@ -1834,8 +1834,8 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 				Size = UDim2.new(1, 0, 0, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
-				Font = F.Mono,
-				TextSize = 12,
+				FontFace = F.Mono,
+				TextSize = 13,
 				TextWrapped = true,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextColor3 = C.TextSecondary,
@@ -1848,8 +1848,8 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 					Size = UDim2.new(1, 0, 0, 38),
 					BackgroundColor3 = if canAffordCal then C.SignalOrange else C.SurfaceAlt,
 					TextColor3 = if canAffordCal then C.OrangeInk else C.TextMuted,
-					Font = F.Bold,
-					TextSize = 12,
+					FontFace = F.Bold,
+					TextSize = 13,
 					Text = if canAffordCal then "APPLY CALIBRATION" else "MISSING MATERIALS",
 					AutoButtonColor = false,
 				})
@@ -1879,8 +1879,8 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 			Size = UDim2.new(1, 0, 0, 38),
 			BackgroundColor3 = C.SurfaceAlt,
 			TextColor3 = C.TextPrimary,
-			Font = F.Bold,
-			TextSize = 12,
+			FontFace = F.Bold,
+			TextSize = 13,
 			Text = "REMOVE CURRENT (LEAVE EMPTY)",
 			AutoButtonColor = false,
 		})
@@ -1942,8 +1942,8 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
-			Font = F.Bold,
-			TextSize = 13,
+			FontFace = F.Bold,
+			TextSize = 14,
 			TextWrapped = true,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = C.TextPrimary,
@@ -1954,8 +1954,8 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundTransparency = 1,
-			Font = F.Body,
-			TextSize = 12,
+			FontFace = F.Body,
+			TextSize = 13,
 			TextWrapped = true,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = C.TextSecondary,
@@ -1967,8 +1967,8 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 				Size = UDim2.new(1, 0, 0, 0),
 				AutomaticSize = Enum.AutomaticSize.Y,
 				BackgroundTransparency = 1,
-				Font = F.Mono,
-				TextSize = 12,
+				FontFace = F.Mono,
+				TextSize = 13,
 				TextWrapped = true,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextColor3 = C.AmberWarning,
@@ -1981,8 +1981,8 @@ function ShdWeapon3dStage.RenderUpgradeOverlay(
 				Size = UDim2.new(1, 0, 0, 40),
 				BackgroundColor3 = if canCraft then C.SignalOrange else C.SurfaceAlt,
 				TextColor3 = if canCraft then C.OrangeInk else C.TextMuted,
-				Font = F.Bold,
-				TextSize = 13,
+				FontFace = F.Bold,
+				TextSize = 14,
 				Text = if canCraft then "CRAFT & INSTALL NOW" else "SMELT & MOLD MATERIALS FIRST",
 				AutoButtonColor = false,
 			})

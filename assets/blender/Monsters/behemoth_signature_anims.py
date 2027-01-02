@@ -243,7 +243,9 @@ def stage(arm):
     # The bull is half again as big as the others
     scene, stripes, cams = near_stage(arm)
     for cam in cams.values():
-        cam.location = cam.location * 1.55
+        cam.location = cam.location * 1.75
+        # Room above for the horn toss and the rear-up
+        cam.location.z += 1.1
     return scene, stripes, cams
 
 

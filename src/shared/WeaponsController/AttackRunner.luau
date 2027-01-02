@@ -94,9 +94,6 @@ function AttackRunner.fireGroundSlam(self, scale, hitOverride)
 	end
 
 	VFX.spawnGroundSlam(pos, norm, mat, col, wCfg, scale, inst)
-	if self.weaponId == 'Warhammer' then
-		VFX.lavaCracks(pos, norm, (wCfg.slamRadius or 19) * scale * 0.8, wCfg)
-	end
 	VFX.addShake(0.85 * math.clamp(scale, 0.7, 1.8))
 	VFX.addKick(Vector3.new(0, -1, 0), 0.8 * math.clamp(scale, 0.7, 1.6))
 	VFX.spawnElementBurst(pos + Vector3.new(0, 0.6, 0), wCfg, 1.8 * math.clamp(scale, 0.6, 1.6))

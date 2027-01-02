@@ -1,46 +1,60 @@
 --!strict
 
 local GuiService = game:GetService("GuiService")
+local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 
 local ShdUiTheme = {}
 
--- SHD Diegetic 3D Hologram & Tactical FUI Palette
+-- Neutral charcoal and white, so orange only ever means "selected" or "act on this"
 ShdUiTheme.Colors = table.freeze({
-	Obsidian = Color3.fromRGB(8, 10, 13),
-	SmokeGlass = Color3.fromRGB(14, 17, 21),
-	Surface = Color3.fromRGB(20, 24, 29),
-	SurfaceAlt = Color3.fromRGB(30, 35, 42),
-	TrackDark = Color3.fromRGB(34, 39, 46),
-	Hairline = Color3.fromRGB(92, 100, 112),
-	HairlineBright = Color3.fromRGB(170, 178, 190),
-	SignalOrange = Color3.fromRGB(246, 116, 32),
-	OrangeHover = Color3.fromRGB(255, 144, 66),
-	OrangeGlow = Color3.fromRGB(255, 178, 112),
-	DivisionAmber = Color3.fromRGB(242, 134, 24),
-	DivisionAmberDark = Color3.fromRGB(178, 84, 12),
-	OrangeDim = Color3.fromRGB(92, 42, 10),
-	OrangeInk = Color3.fromRGB(7, 10, 14),
-	TextPrimary = Color3.fromRGB(238, 240, 242),
-	TextSecondary = Color3.fromRGB(204, 210, 218),
-	TextMuted = Color3.fromRGB(146, 155, 168),
-	SafeEmerald = Color3.fromRGB(56, 228, 164),
-	SafeBg = Color3.fromRGB(12, 42, 32),
-	CriticalRed = Color3.fromRGB(248, 68, 82),
-	CriticalBg = Color3.fromRGB(68, 14, 20),
-	PostureCyan = Color3.fromRGB(86, 212, 255),
-	CyanBg = Color3.fromRGB(14, 38, 54),
-	AcidLime = Color3.fromRGB(172, 238, 62),
-	AmberWarning = Color3.fromRGB(255, 188, 32),
+	Obsidian = Color3.fromRGB(11, 12, 13),
+	SmokeGlass = Color3.fromRGB(18, 19, 21),
+	Surface = Color3.fromRGB(28, 30, 32),
+	SurfaceAlt = Color3.fromRGB(42, 44, 47),
+	TrackDark = Color3.fromRGB(56, 59, 63),
+	Hairline = Color3.fromRGB(126, 131, 138),
+	HairlineBright = Color3.fromRGB(196, 200, 206),
+	SignalOrange = Color3.fromRGB(255, 109, 16),
+	OrangeHover = Color3.fromRGB(255, 138, 61),
+	OrangeGlow = Color3.fromRGB(255, 178, 122),
+	DivisionAmber = Color3.fromRGB(255, 109, 16),
+	DivisionAmberDark = Color3.fromRGB(184, 74, 6),
+	OrangeDim = Color3.fromRGB(84, 42, 16),
+	OrangeInk = Color3.fromRGB(14, 14, 15),
+	TextPrimary = Color3.fromRGB(243, 244, 245),
+	TextSecondary = Color3.fromRGB(208, 211, 215),
+	TextMuted = Color3.fromRGB(162, 167, 174),
+	SafeEmerald = Color3.fromRGB(92, 214, 156),
+	SafeBg = Color3.fromRGB(20, 44, 34),
+	CriticalRed = Color3.fromRGB(255, 84, 76),
+	CriticalBg = Color3.fromRGB(70, 20, 20),
+	PostureCyan = Color3.fromRGB(112, 200, 240),
+	CyanBg = Color3.fromRGB(22, 40, 52),
+	AcidLime = Color3.fromRGB(172, 226, 82),
+	AmberWarning = Color3.fromRGB(255, 190, 60),
 })
 
+-- One condensed family for everything: it fits larger text in the same width than the old mono labels
+local FAMILY = "rbxasset://fonts/families/RobotoCondensed.json"
+local FACE_REGULAR = Font.new(FAMILY, Enum.FontWeight.Regular)
+local FACE_BOLD = Font.new(FAMILY, Enum.FontWeight.Bold)
+
 ShdUiTheme.Fonts = table.freeze({
-	Display = Enum.Font.Oswald,
-	Heavy = Enum.Font.BuilderSansBold,
-	Bold = Enum.Font.BuilderSansBold,
-	Body = Enum.Font.BuilderSansMedium,
-	Mono = Enum.Font.RobotoMono,
+	Display = FACE_BOLD,
+	Heavy = FACE_BOLD,
+	Bold = FACE_BOLD,
+	Body = FACE_REGULAR,
+	Mono = FACE_REGULAR,
 })
+
+-- Same-frame text width. The enum only has the regular face, so bold gets its measured 6% on top.
+function ShdUiTheme.MeasureText(text: string, size: number, face: Font, bounds: Vector2): Vector2
+	local isBold = face.Weight.Value >= Enum.FontWeight.SemiBold.Value
+	local stretch = if isBold then 1.06 else 1.0
+	local measured = TextService:GetTextSize(text, size, Enum.Font.RobotoCondensed, Vector2.new(bounds.X / stretch, bounds.Y))
+	return Vector2.new(math.ceil(measured.X * stretch), measured.Y)
+end
 
 ShdUiTheme.Tweens = table.freeze({
 	SnapOut = TweenInfo.new(0.14, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
@@ -125,7 +139,8 @@ end
 
 function ShdUiTheme.AddCorner(parent: Instance, radiusPx: number): UICorner
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, radiusPx)
+	-- Panels are square in this style. Only real pills and circles keep their radius.
+	corner.CornerRadius = UDim.new(0, if radiusPx <= 12 then 0 else radiusPx)
 	corner.Parent = parent
 	return corner
 end
@@ -133,11 +148,11 @@ end
 function ShdUiTheme.AddStroke(parent: Instance, color: Color3, thickness: number, transparency: number?): UIStroke
 	local stroke = Instance.new("UIStroke")
 	stroke.Color = color
-	stroke.Thickness = thickness
-	stroke.Transparency = transparency or 0
+	-- Fills carry the shape, so outlines stay thin and quiet
+	stroke.Thickness = math.min(thickness, 1)
+	stroke.Transparency = math.max(transparency or 0, 0.4)
 	if color == ShdUiTheme.Colors.Hairline or color == ShdUiTheme.Colors.HairlineBright then
-		stroke.Thickness = math.min(thickness, 1)
-		stroke.Transparency = math.max(transparency or 0, 0.72)
+		stroke.Transparency = math.max(transparency or 0, 0.78)
 	end
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.Parent = parent
@@ -332,6 +347,89 @@ function ShdUiTheme.CreateSharpPanel(
 
 	local stroke = ShdUiTheme.AddStroke(frame, borderColor or ShdUiTheme.Colors.Hairline, 1, 0.35)
 	return frame, stroke
+end
+
+-- Light key cap with dark text, the one way every screen shows a key
+function ShdUiTheme.CreateKeyCap(parent: Instance, key: string, heightPx: number?): TextLabel
+	local h = heightPx or 20
+	local cap = Instance.new("TextLabel")
+	cap.Name = "KeyCap"
+	cap.Size = UDim2.fromOffset(math.max(h, ShdUiTheme.MeasureText(key, h - 6, FACE_BOLD, Vector2.new(400, 40)).X + 10), h)
+	cap.BackgroundColor3 = ShdUiTheme.Colors.TextPrimary
+	cap.BackgroundTransparency = 0.06
+	cap.BorderSizePixel = 0
+	cap.FontFace = FACE_BOLD
+	cap.TextSize = h - 6
+	cap.TextColor3 = ShdUiTheme.Colors.OrangeInk
+	cap.Text = key
+	cap.Active = false
+	cap.Parent = parent
+	return cap
+end
+
+-- Key cap plus what it does. Sizes itself, so rows of hints only need a UIListLayout.
+function ShdUiTheme.CreateKeyHint(parent: Instance, key: string, label: string, heightPx: number?): (Frame, TextLabel)
+	local h = heightPx or 20
+	local hint = Instance.new("Frame")
+	hint.Name = "KeyHint"
+	hint.BackgroundTransparency = 1
+	hint.Active = false
+	hint.Parent = parent
+	local cap = ShdUiTheme.CreateKeyCap(hint, key, h)
+	local capW = cap.Size.X.Offset
+	local lbl = Instance.new("TextLabel")
+	lbl.Name = "KeyHintLabel"
+	lbl.Position = UDim2.fromOffset(capW + 7, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.FontFace = FACE_REGULAR
+	lbl.TextSize = h - 5
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
+	lbl.Text = label
+	lbl.Active = false
+	lbl.Parent = hint
+	local textW = ShdUiTheme.MeasureText(label, h - 5, FACE_REGULAR, Vector2.new(600, 40)).X + 4
+	lbl.Size = UDim2.fromOffset(textW, h)
+	hint.Size = UDim2.fromOffset(capW + 7 + textW, h)
+	return hint, lbl
+end
+
+-- Small orange square, caption, thin rule: the section header of every screen
+function ShdUiTheme.CreateSectionHeader(parent: Instance, text: string, position: UDim2, size: UDim2): TextLabel
+	local row = Instance.new("Frame")
+	row.Name = "SectionHeader"
+	row.Position = position
+	row.Size = size
+	row.BackgroundTransparency = 1
+	row.Active = false
+	row.Parent = parent
+	local pip = Instance.new("Frame")
+	pip.AnchorPoint = Vector2.new(0, 0.5)
+	pip.Position = UDim2.fromScale(0, 0.5)
+	pip.Size = UDim2.fromOffset(6, 6)
+	pip.BackgroundColor3 = ShdUiTheme.Colors.SignalOrange
+	pip.BorderSizePixel = 0
+	pip.Parent = row
+	local lbl = Instance.new("TextLabel")
+	lbl.Name = "SectionTitle"
+	lbl.Position = UDim2.fromOffset(13, 0)
+	lbl.Size = UDim2.new(1, -13, 1, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.FontFace = FACE_BOLD
+	lbl.TextSize = 15
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
+	lbl.Text = text
+	lbl.Parent = row
+	local rule = Instance.new("Frame")
+	rule.AnchorPoint = Vector2.new(0, 1)
+	rule.Position = UDim2.fromScale(0, 1)
+	rule.Size = UDim2.new(1, 0, 0, 1)
+	rule.BackgroundColor3 = ShdUiTheme.Colors.HairlineBright
+	rule.BackgroundTransparency = 0.8
+	rule.BorderSizePixel = 0
+	rule.Parent = row
+	return lbl
 end
 
 function ShdUiTheme.AddLeftAccent(parent: GuiObject, color: Color3, widthPx: number?): Frame

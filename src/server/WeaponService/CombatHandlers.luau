@@ -11,7 +11,6 @@ local MonsterComponentService = require(ServerRoot:WaitForChild('survival'):Wait
 
 local SkillHandlers = require(script.Parent:WaitForChild('SkillHandlers'))
 local Wounds = require(script.Parent:WaitForChild('Wounds'))
-local GroundFractureService = require(script.Parent:WaitForChild('GroundFractureService'))
 local MeleeService = require(ServerRoot:WaitForChild('survival'):WaitForChild('MeleeService'))
 local MasteryService = require(ServerRoot:WaitForChild('survival'):WaitForChild('MasteryService'))
 local DuelConfig = require(ReplicatedStorage.Shared:WaitForChild('survival'):WaitForChild('DuelConfig'))
@@ -288,10 +287,6 @@ function CombatHandlers.bind(hitRemote, slamRemote, vfxBroadcast)
 				end
 			end
 		end
-
-		-- Only carve real Asphalt/Concrete Terrain; mesh roads, interiors and props stay untouched.
-		-- The service snapshots the voxel region and restores it after a short destruction window.
-		GroundFractureService.Apply(hitPos, if finiteVector(groundNormal) then groundNormal else Vector3.yAxis, wCfg, sc, ch)
 
 		vfxBroadcast:FireAllClients(player, 'slam', weaponId, hitPos, if finiteVector(groundNormal) then groundNormal else Vector3.yAxis, matName, sc)
 	end)

@@ -13,7 +13,7 @@ from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE)); sys.dont_write_bytecode = True
-import hound  # noqa: E402
+from species import NAME, cfg, model as hound  # noqa: E402
 
 work, outdir = map(Path, sys.argv[1:3])
 MON = HERE.parent
@@ -32,7 +32,9 @@ MATS = ["frame" if p["name"] == "frame" and p["part"] in ("FL_LowerLeg", "RL_Low
 KIND = {"trim": "trim", "frame": "frame", "muscle": "red", "mouth": "mouth", "flesh": "red", "sac": "warm", "tendon": "yellow", "cyan": "cyan", "lampY": "warm", "dark": "steel", "grey": "grey", "plate2": "steel",
         "black": "grey", "cable": "grey", "chrome": "grey", "bonegrey": "grey", "bone": "pale", "servoC": "joint", "servoY": "jointY"}
 # Painted-on details that may ignore the check: small lamps, sinew and slots inside a plate.
+KIND.update(cfg("KIND", {}))
 FREE = {("Head", "ear"), ("Head", "nose"), ("Comp_LeftArmorPlate", "main"), ("Comp_SpineCore", "exhaust"), ("LowerTorso", "pelvis_cap")}
+FREE = cfg("FREE", FREE)
 
 
 def sheet_of(part):
@@ -69,6 +71,19 @@ def affinity(rgb, kind):
     if kind == "grey":
         s = np.maximum(r, np.maximum(g, b)) - np.minimum(r, np.minimum(g, b))
         return (1 - ramp(s, .18, .27)) * (1 - ramp(r, .55, .65) * ramp(r - b, .08, .14))
+    top, low = np.maximum(r, np.maximum(g, b)), np.minimum(r, np.minimum(g, b))
+    if kind == "skin":
+        return (1 - ramp((r - g) / np.maximum(r, .05), .24, .36)) * (1 - ramp(g - b, .07, .14)) * ramp(r, .16, .26) * (1 - ramp(np.minimum(g, b) - r, .02, .08))
+    if kind == "meat":
+        return ramp((r - g) / np.maximum(r, .05), .2, .36)
+    if kind == "cord":
+        return np.maximum(affinity(rgb, "meat"), ramp(top - low, .07, .15))
+    if kind == "ivory":
+        return ramp(r - b, .05, .12) * ramp(r, .36, .5) * (1 - ramp((r - g) / np.maximum(r, .05), .24, .34))
+    if kind == "pale2":
+        return ramp(r, .28, .42) * (1 - ramp((r - g) / np.maximum(r, .05), .28, .4))
+    if kind == "metal":
+        return (1 - ramp(top - low, .16, .24)) * (1 - ramp(r, .58, .7))
     if kind == "pale":
         return ramp(r, .35, .5) * ramp(g, .28, .42)
     return np.ones(len(rgb))
@@ -109,10 +124,11 @@ def depth_map(px, z, ids, h, w):
 
 acc, wsum, best = np.zeros((N, 3)), np.zeros(N), np.zeros(N)
 hacc = np.zeros(N)
+selfs = [i for i, p in enumerate(hound.PIECES) if (p["part"], p["name"]) in cfg("SELF", ())]
 part_key = [sheet_of(p["part"]) for p in hound.PIECES]
 cov = {}
 for key, L in cams.items():
-    pic = cv2.imread(str(next((MON / "nano_banana_results/StalkerHound").glob(f"*{key}*"))))[..., ::-1].astype("f4") / 255
+    pic = cv2.imread(str(next((MON / f"nano_banana_results/{NAME}").glob(f"*{key}*"))))[..., ::-1].astype("f4") / 255
     h, w = pic.shape[:2]
     lum = pic @ np.float32([.3, .59, .11])
     # Surface relief: what is brighter than its surroundings stands out a little.
@@ -141,6 +157,10 @@ for key, L in cams.items():
         inside = ndimage.distance_transform_edt(fg)
         sil = ndimage.distance_transform_edt(I >= 0)
         scale = np.sqrt(abs(np.linalg.det(A[:, :2]))) * k
+        # The backdrop is the same grey as skin but has no detail at all.
+        dev = np.sqrt(np.maximum(cv2.GaussianBlur(lum * lum, (0, 0), 3) - cv2.GaussianBlur(lum, (0, 0), 3)**2, 0))
+        bare = ((np.abs(pic - bg).max(-1) < .045) & (dev < .016)) if cfg("SELF", None) else np.zeros((h, w), bool)
+        bare = ndimage.binary_dilation(ndimage.binary_opening(bare, iterations=2), iterations=9)
         # Distance to the border of the visible piece, so colours do not bleed over an outline.
         edge = (ndimage.maximum_filter(I, 3) != ndimage.minimum_filter(I, 3))
         rim = ndimage.distance_transform_edt(~edge)
@@ -196,6 +216,7 @@ for key, L in cams.items():
             g = np.clip(inside[yi, xi] / 4 - .3, 0, 1) * np.maximum(np.clip(rim[yi, xi] / 3, .12, 1), face > .85)
             # Where the shape is a little larger than the drawing, the lookup lands on the empty backdrop
             g *= np.where((np.abs(c - bg).max(1) < .03) & (sil[yi, xi] < 14), .03, 1)
+            g *= np.where(bare[yi, xi], .01, 1)
             for m in np.unique(piece[on]):
                 if (hound.PIECES[m]["part"], hound.PIECES[m]["name"]) not in FREE:
                     a = piece[on] == m
@@ -203,7 +224,8 @@ for key, L in cams.items():
             wt = g * face**3 * (1 if main else .004) + 1e-7
             wt4 = (wt * (1 if side == 1 else .7) * 2)**6  # almost only the best view: mixing two paintings blurs both
             acc[on] += c * wt4[:, None]; wsum[on] += wt4; hacc[on] += pick(relief) * wt4 / scale * 60
-            best[on] = np.maximum(best[on], g * np.minimum(face / .3, 1) * (1 if main else .35))
+            far_side = np.isin(piece[on], selfs)
+            best[on] = np.maximum(best[on], g * np.where(far_side, np.clip((face - .3) / .3, 0, 1), np.minimum(face / .3, 1)) * (1 if main else .35))
             cov[key] = cov.get(key, 0) + len(on)
 col = acc / np.maximum(wsum, 1e-300)[:, None]
 rel = hacc / np.maximum(wsum, 1e-300)
@@ -211,6 +233,9 @@ for m, p in enumerate(hound.PIECES):
     if (p["part"], p["name"]) not in FREE:
         a = np.flatnonzero(piece == m)
         best[a[affinity(col[a], KIND[MATS[m]]) < (.75 if p["mat"] == "tendon" else .35)]] = 0
+for i, p in enumerate(hound.PIECES):
+    if (p["part"], p["name"]) in cfg("BLIND", ()):
+        best[piece == i] = 0
 solid = best > .18
 print("S seen in the sheets", round(solid.mean(), 3))
 worst = sorted((solid[piece == i].mean(), p["part"], p["name"]) for i, p in enumerate(hound.PIECES) if (piece == i).any())
@@ -221,6 +246,7 @@ fill, frel = col.copy(), rel.copy()
 rng = np.random.default_rng(3)
 DEF = dict(muscle=(.45, .11, .10), dark=(.20, .21, .26), grey=(.40, .38, .36), plate2=(.24, .25, .30), black=(.14, .14, .16), bone=(.80, .68, .55), cable=(.18, .18, .20),
            chrome=(.66, .67, .70), cyan=(.62, .90, .93), lampY=(.93, .78, .2), servoC=(.42, .58, .61), servoY=(.68, .55, .15), sac=(.80, .62, .15), tendon=(.86, .65, .12), bonegrey=(.48, .42, .38))
+DEF.update(cfg("DEF", {}))
 for i, p in enumerate(hound.PIECES):
     a = np.flatnonzero(piece == i)
     if not len(a):
@@ -242,6 +268,26 @@ for i, p in enumerate(hound.PIECES):
     fill[need] = col[have][j2].mean(1); frel[need] = rel[have][j2].mean(1)
     dark = np.clip(1 - .25 * np.minimum(d1 / .25, 1), 0, 1)
     fill[need] *= dark[:, None]
+    if (p["part"], p["name"]) in cfg("SELF", ()):
+        mid = 0 if not p["mirror"] else pos[a][:, 0].mean()
+        d1, j1 = cKDTree(pos[have]).query(pos[need] * (-1, 1, 1) + (2 * mid, 0, 0), k=3, workers=4)
+        ok = d1[:, 0] < .12
+        if p["name"] == "thigh":
+            # Inner thigh: outer skin only, folded back where the open muscle starts.
+            src = have[(ln[have, 0] < -.25) & ((col[have, 0] - col[have, 1]) / np.maximum(col[have, 0], .05) < .3)]
+            z0, z1 = pos[a][:, 2].min(), pos[a][:, 2].max() + 1e-6
+            row = lambda q: ((pos[q][:, 2] - z0) / (z1 - z0) * 40).astype(int)
+            rs, full = row(src), np.array([pos[a[row(a) == k]][:, 1].min() if (row(a) == k).any() else np.nan for k in range(40)])
+            cut = np.array([np.percentile(pos[src[rs == k]][:, 1], 6) if (rs == k).sum() > 20 else full[k] for k in range(40)])
+            good_row = np.isfinite(cut)
+            cut = ndimage.gaussian_filter1d(np.interp(np.arange(40), np.flatnonzero(good_row), cut[good_row]), 2, mode="nearest") + .04
+            q = pos[need] * (-1, 1, 1) + (2 * mid, 0, 0)
+            yb = cut[row(need)]
+            q[:, 1] = np.where(q[:, 1] < yb, 2 * yb - q[:, 1], q[:, 1])
+            j1 = cKDTree(pos[src][:, 1:]).query(q[:, 1:], k=3, workers=4)[1]
+            fill[need], frel[need] = .9 * col[src][j1[:, 0]], rel[src][j1[:, 0]]
+            ok[:] = False
+        fill[need[ok]] = col[have][j1[ok, 0]]; frel[need[ok]] = rel[have][j1[ok, 0]]
 t = np.clip((best - .05) / .15, 0, 1)[:, None]
 col = np.where(solid[:, None], fill * (1 - t) + col * t, fill)
 rel = np.where(solid, rel, frel)
@@ -270,4 +316,51 @@ for i, p in enumerate(hound.PIECES):
         a = piece == i
         col[a] = .3 * col[a] + .7 * np.percentile(col[a], 65, axis=0)
         rel[a] = 0  # sheet noise as bumps sparkles on polished metal
+    elif p["name"].startswith(cfg("PLAIN", ("\0",))):
+        a = np.flatnonzero(piece == i)
+        mid = np.percentile(col[a], 55, axis=0)
+        col[a] = mid + np.clip(col[a] - mid, -.16, .12) * .4
+        rel[a] *= .4
+    elif p["mat"] == "lampG":
+        col[piece == i] = DEF["lampG"]
+
+if cfg("DELIGHT", 0):
+    # These sheets still hold painted light: pull the slow brightness change of each shape to its middle value.
+    lum = col @ np.array([.3, .59, .11])
+    red = (col[:, 0] - col[:, 1]) / np.maximum(col[:, 0], .05) > .33
+    for i in range(len(hound.PIECES)):
+        for side in (True, False):
+            a = np.flatnonzero((piece == i) & (red == side))
+            if len(a) < 1500:
+                continue
+            cell, inv = np.unique(np.floor(pos[a] / .07).astype(int), axis=0, return_inverse=True)
+            inv = inv.ravel(); n = np.bincount(inv)
+            mean = np.bincount(inv, lum[a]) / n
+            mid = np.stack([np.bincount(inv, pos[a][:, k]) / n for k in range(3)], 1)
+            k = min(24, len(cell))
+            d1, j1 = cKDTree(mid).query(pos[a], k=k, workers=4)
+            w1 = np.exp(-(d1.reshape(len(a), k) / .11)**2) * n[j1.reshape(len(a), k)] + 1e-9
+            slow = (w1 * mean[j1.reshape(len(a), k)]).sum(1) / w1.sum(1)
+            col[a] *= np.clip((np.percentile(slow, 65) / np.maximum(slow, .03))**cfg("DELIGHT", 0), .75, 1.5)[:, None]
+
+index = {(p["part"], p["name"]): i for i, p in enumerate(hound.PIECES)}
+for (part, name), i in index.items():
+    o = index.get((part, cfg("TWIN", {}).get(name)))
+    if o is None:
+        continue
+    # The sheets never show the inner side well, so it repeats its outer twin.
+    a, b = np.flatnonzero(piece == i), np.flatnonzero(piece == o)
+    flat = lambda s, sign: np.column_stack([pos[s][:, 1:], sign * (pos[s][:, 0] - pos[s][:, 0].mean())])
+    j1 = cKDTree(flat(b, 1)).query(flat(a, -1), workers=4)[1]
+    col[a], rel[a] = col[b][j1], rel[b][j1]
+for (part, name), src in cfg("BLIND", {}).items():
+    a, b = np.flatnonzero(piece == index[part, name]), np.flatnonzero((piece == index[part, src]) & (np.abs(ln[:, 0]) < .3))
+    pa, pb = pos[a], pos[b]
+    mid, lo_x, w = pb.mean(0), pb[:, 0].min(), np.ptp(pb[:, 0]) * .9
+    norm = lambda q: q / np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-6)
+    u = np.abs((pa[:, 0] - lo_x) % (2 * w) - w)
+    j1 = cKDTree(np.column_stack([pb[:, 0] - lo_x, norm(pb[:, 1:] - mid[1:]) * .25])).query(np.column_stack([u, norm(pa[:, 1:] - mid[1:]) * .25]), workers=4)[1]
+    col[a], rel[a] = col[b][j1], rel[b][j1]
+if cfg("BLIND", None):
+    rel[np.isin(piece, [i for i, p in enumerate(hound.PIECES) if p["mat"] == "bone"])] *= .5
 np.savez(work / "stage3.npz", col=col.astype("f4"), rel=rel.astype("f4"), solid=solid)

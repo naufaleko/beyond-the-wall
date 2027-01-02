@@ -30,6 +30,7 @@ local MonsterAnimClient = require(script.Parent:WaitForChild("MonsterAnimClient"
 local LurkerFxClient = require(script.Parent:WaitForChild("LurkerFxClient"))
 local CrawlerFxClient = require(script.Parent:WaitForChild("CrawlerFxClient"))
 local BehemothFxClient = require(script.Parent:WaitForChild("BehemothFxClient"))
+local MonsterSlamFxClient = require(script.Parent:WaitForChild("MonsterSlamFxClient"))
 local MonsterEyeClient = require(script.Parent:WaitForChild("MonsterEyeClient"))
 local MonsterFocusClient = require(script.Parent:WaitForChild("MonsterFocusClient"))
 local MonsterHudClient = require(script.Parent:WaitForChild("MonsterHudClient"))
@@ -141,6 +142,7 @@ export type SurvivalClientHandle = {
 	LurkerFx: LurkerFxClient.LurkerFxClient,
 	CrawlerFx: CrawlerFxClient.CrawlerFxClient,
 	BehemothFx: BehemothFxClient.BehemothFxClient,
+	MonsterSlamFx: MonsterSlamFxClient.MonsterSlamFxClient,
 	MonsterEye: MonsterEyeClient.MonsterEyeClient,
 	MonsterFocus: MonsterFocusClient.MonsterFocusClient,
 	MonsterHud: MonsterHudClient.MonsterHudClient,
@@ -241,6 +243,7 @@ function SurvivalClientBootstrap.Start(
 	local lurkerFx = LurkerFxClient.new(survivalRemotes)
 	local crawlerFx = CrawlerFxClient.new(survivalRemotes)
 	local behemothFx = BehemothFxClient.new(survivalRemotes, opts.OnMeleeCameraKick)
+	local monsterSlamFx = MonsterSlamFxClient.new(survivalRemotes, opts.OnMeleeCameraKick)
 	local monsterEye = MonsterEyeClient.new()
 	local monsterFocus = MonsterFocusClient.new(survivalRemotes, opts.OnLocalFocusScan)
 	local monsterHud = MonsterHudClient.new(survivalRemotes, monsterFocus)
@@ -529,6 +532,7 @@ function SurvivalClientBootstrap.Start(
 		LurkerFx = lurkerFx,
 		CrawlerFx = crawlerFx,
 		BehemothFx = behemothFx,
+		MonsterSlamFx = monsterSlamFx,
 		MonsterEye = monsterEye,
 		MonsterFocus = monsterFocus,
 		MonsterHud = monsterHud,
@@ -570,6 +574,7 @@ function SurvivalClientBootstrap.Start(
 			self.LurkerFx:Destroy()
 			self.CrawlerFx:Destroy()
 			self.BehemothFx:Destroy()
+			self.MonsterSlamFx:Destroy()
 			self.MonsterEye:Destroy()
 			self.MonsterAnim:Destroy()
 			self.AudioWatcher:Destroy()

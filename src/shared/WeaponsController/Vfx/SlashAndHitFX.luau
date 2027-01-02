@@ -162,10 +162,6 @@ function SlashAndHitFX.spawnSlashWave(originCF, wCfg, comboSpec, scale)
 	local tipHolder = Primitives.newHolder(originCF * CFrame.new(0, 0.5, -radius * 0.9), 0.9)
 	elementBurst(tipHolder, wCfg, Vector3.zero, 0.6)
 	Primitives.flashLight(tipHolder, primary, 2.5, 13, 0.22)
-
-	if comboSpec.groundSlamScale then -- finisher: full circular shockwave at the feet
-		Primitives.shockRing(originCF * CFrame.new(0, -2.4, -1.5), 1.0, radius * 1.5, 1.1 * sc, primary, 0.35, 5)
-	end
 end
 
 -- Percikan garis, kilat inti, bintang impact, dan cincin ganda saat kena target.

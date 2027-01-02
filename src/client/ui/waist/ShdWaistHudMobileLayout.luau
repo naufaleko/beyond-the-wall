@@ -11,6 +11,7 @@ local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 
 local ShdUiTheme = require(script.Parent.Parent:WaitForChild("ShdUiTheme"))
 local MobileHudLayout = require(script.Parent.Parent:WaitForChild("MobileHudLayout"))
+local ShdIcons = require(script.Parent.Parent:WaitForChild("ShdIcons"))
 
 type MedicalItemId = SurvivalTypes.MedicalItemId
 
@@ -48,7 +49,7 @@ export type HoloExtrasHandle = {
 type MedPillSlot = {
 	Button: TextButton,
 	Stroke: UIStroke,
-	CodeLbl: TextLabel,
+	Icon: Frame,
 	CountLbl: TextLabel,
 }
 
@@ -76,7 +77,7 @@ local function ensureStroke(guiObj: GuiObject, color: Color3, thickness: number,
 end
 
 ShdWaistHudMobileLayout.Spec = {
-	TopRightSize = Vector2.new(168, 210),
+	TopRightSize = Vector2.new(MobileHudLayout.TelemetryWidth, 210),
 	StealthEyePos = UDim2.new(0.5, 0, 1, -MobileHudLayout.StealthBottom),
 	CanvasW = 296,
 	CanvasH = 108,
@@ -110,16 +111,11 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 	local bagBtn = Instance.new("TextButton")
 	bagBtn.Name = "BagTerminalBtn"
 	bagBtn.BackgroundColor3 = ShdUiTheme.Colors.Obsidian
-	bagBtn.BackgroundTransparency = 0.2
+	bagBtn.BackgroundTransparency = 0.34
 	bagBtn.BorderSizePixel = 0
-	bagBtn.Font = ShdUiTheme.Fonts.Heavy
-	bagBtn.TextSize = 11
-	bagBtn.TextColor3 = ShdUiTheme.Colors.SignalOrange
-	bagBtn.Text = "BAG"
 	bagBtn.Parent = gui
-	MobileHudLayout.PlaceTopRight(bagBtn, "Bag", safeTopY)
-	ShdUiTheme.AddCorner(bagBtn, 8)
-	ShdUiTheme.AddStroke(bagBtn, ShdUiTheme.Colors.SignalOrange, 1, 0.35)
+	ShdIcons.Decorate(bagBtn, "Bag", "BAG", ShdUiTheme.Colors.TextPrimary)
+	MobileHudLayout.PlaceTopRight(bagBtn, "Bag")
 
 	table.insert(
 		conns,
@@ -150,10 +146,10 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 	medLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	medLayout.Parent = medBar
 
-	local MED_SPECS: { { Id: MedicalItemId, Code: string, Order: number } } = {
-		{ Id = "Bandage", Code = "BND", Order = 1 },
-		{ Id = "Splint", Code = "SPL", Order = 2 },
-		{ Id = "FieldMedkit", Code = "MED", Order = 3 },
+	local MED_SPECS: { { Id: MedicalItemId, Icon: string, Order: number } } = {
+		{ Id = "Bandage", Icon = "Bandage", Order = 1 },
+		{ Id = "Splint", Icon = "Splint", Order = 2 },
+		{ Id = "FieldMedkit", Icon = "Medkit", Order = 3 },
 	}
 
 	local medSlots: { [MedicalItemId]: MedPillSlot } = {}
@@ -171,24 +167,15 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 		ShdUiTheme.AddCorner(pill, 6)
 		local pillStroke = ShdUiTheme.AddStroke(pill, ShdUiTheme.Colors.SafeEmerald, 1.1, 0.38)
 
-		local codeLbl = Instance.new("TextLabel")
-		codeLbl.Position = UDim2.fromOffset(6, 0)
-		codeLbl.Size = UDim2.new(0, 26, 1, 0)
-		codeLbl.BackgroundTransparency = 1
-		codeLbl.Font = ShdUiTheme.Fonts.Heavy
-		codeLbl.TextSize = 10
-		codeLbl.TextXAlignment = Enum.TextXAlignment.Left
-		codeLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
-		codeLbl.Text = spec.Code
-		ShdUiTheme.StyleWorldText(codeLbl)
-		codeLbl.Parent = pill
+		local medIcon = ShdIcons.Create(pill, spec.Icon, 22, ShdUiTheme.Colors.TextPrimary, pill.ZIndex + 1)
+		medIcon.Position = UDim2.new(0, 18, 0.5, 0)
 
 		local countLbl = Instance.new("TextLabel")
 		countLbl.Position = UDim2.fromOffset(30, 0)
 		countLbl.Size = UDim2.new(1, -35, 1, 0)
 		countLbl.BackgroundTransparency = 1
-		countLbl.Font = ShdUiTheme.Fonts.Heavy
-		countLbl.TextSize = 11
+		countLbl.FontFace = ShdUiTheme.Fonts.Heavy
+		countLbl.TextSize = 16
 		countLbl.TextXAlignment = Enum.TextXAlignment.Right
 		countLbl.TextColor3 = ShdUiTheme.Colors.SafeEmerald
 		countLbl.Text = "0"
@@ -206,20 +193,21 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 		medSlots[itemId] = {
 			Button = pill,
 			Stroke = pillStroke,
-			CodeLbl = codeLbl,
+			Icon = medIcon,
 			CountLbl = countLbl,
 		}
 	end
 
 	local carryBtn = Instance.new("TextButton")
 	carryBtn.Name = "MobileCarryDropPill"
-	carryBtn.AnchorPoint = Vector2.new(0.5, 1)
-	carryBtn.Position = UDim2.new(0.5, 0, 1, -MobileHudLayout.CarryBottom)
+	carryBtn.AnchorPoint = Vector2.new(0, 1)
+	carryBtn.Position = UDim2.new(0.5, MobileHudLayout.CarryLeftX, 1, -MobileHudLayout.CarryBottom)
+	carryBtn.TextTruncate = Enum.TextTruncate.AtEnd
 	carryBtn.Size = UDim2.fromOffset(142, 44)
 	carryBtn.BorderSizePixel = 0
-	carryBtn.Font = ShdUiTheme.Fonts.Heavy
-	carryBtn.TextSize = 10
-	carryBtn.Text = "DROP CARRIED"
+	carryBtn.FontFace = ShdUiTheme.Fonts.Heavy
+	carryBtn.TextSize = 14
+	carryBtn.Text = "Put down"
 	carryBtn.AutoButtonColor = false
 	carryBtn.Visible = false
 	ShdUiTheme.ApplyDivisionAmberBar(carryBtn)
@@ -246,51 +234,7 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 	ensureFullCircle(customJumpBtn)
 	local jumpStroke = ensureStroke(customJumpBtn, ShdUiTheme.Colors.HairlineBright, 1.2, 0.56)
 
-	-- Bold upward chevron + base bar icon matching Option 2 Stealth Glass Rings
-	local jumpIconBox = Instance.new("Frame")
-	jumpIconBox.AnchorPoint = Vector2.new(0.5, 0.5)
-	jumpIconBox.Position = UDim2.new(0.5, 0, 0.37, 0)
-	jumpIconBox.Size = UDim2.fromOffset(18, 16)
-	jumpIconBox.BackgroundTransparency = 1
-	jumpIconBox.Parent = customJumpBtn
-
-	local chevL = Instance.new("Frame")
-	chevL.AnchorPoint = Vector2.new(0.5, 0.5)
-	chevL.Position = UDim2.fromOffset(6, 5)
-	chevL.Size = UDim2.fromOffset(9, 3)
-	chevL.Rotation = -40
-	chevL.BackgroundColor3 = ShdUiTheme.Colors.TextPrimary
-	chevL.BorderSizePixel = 0
-	chevL.Parent = jumpIconBox
-
-	local chevR = Instance.new("Frame")
-	chevR.AnchorPoint = Vector2.new(0.5, 0.5)
-	chevR.Position = UDim2.fromOffset(12, 5)
-	chevR.Size = UDim2.fromOffset(9, 3)
-	chevR.Rotation = 40
-	chevR.BackgroundColor3 = ShdUiTheme.Colors.TextPrimary
-	chevR.BorderSizePixel = 0
-	chevR.Parent = jumpIconBox
-
-	local jumpBaseLine = Instance.new("Frame")
-	jumpBaseLine.AnchorPoint = Vector2.new(0.5, 1)
-	jumpBaseLine.Position = UDim2.new(0.5, 0, 1, -1)
-	jumpBaseLine.Size = UDim2.fromOffset(12, 2.5)
-	jumpBaseLine.BackgroundColor3 = ShdUiTheme.Colors.TextPrimary
-	jumpBaseLine.BorderSizePixel = 0
-	jumpBaseLine.Parent = jumpIconBox
-
-	local jumpTextLbl = Instance.new("TextLabel")
-	jumpTextLbl.AnchorPoint = Vector2.new(0.5, 1)
-	jumpTextLbl.Position = UDim2.new(0.5, 0, 1, -5)
-	jumpTextLbl.Size = UDim2.new(1, -6, 0, 11)
-	jumpTextLbl.BackgroundTransparency = 1
-	jumpTextLbl.Font = ShdUiTheme.Fonts.Body
-	jumpTextLbl.TextSize = 8
-	jumpTextLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
-	jumpTextLbl.Text = "JUMP"
-	ShdUiTheme.StyleHoloText(jumpTextLbl, 0.72)
-	jumpTextLbl.Parent = customJumpBtn
+	local jumpIcon, jumpTextLbl = ShdIcons.Decorate(customJumpBtn, "Jump", "JUMP", ShdUiTheme.Colors.TextPrimary)
 
 	local activeJumpInput: InputObject? = nil
 
@@ -304,9 +248,7 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 		jumpStroke.Transparency = if pressed then 0.08 else 0.56
 		jumpStroke.Thickness = if pressed then 1.6 else 1.2
 		jumpTextLbl.TextColor3 = if pressed then ShdUiTheme.Colors.SignalOrange else ShdUiTheme.Colors.TextSecondary
-		chevL.BackgroundColor3 = iconCol
-		chevR.BackgroundColor3 = iconCol
-		jumpBaseLine.BackgroundColor3 = iconCol
+		ShdIcons.SetColor(jumpIcon, iconCol)
 	end
 
 	local function tryTriggerHumanoidJump()
@@ -457,13 +399,13 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 					slot.CountLbl.Text = tostring(cnt)
 					if cnt <= 0 then
 						slot.Button.BackgroundTransparency = 0.48
-						slot.CodeLbl.TextColor3 = ShdUiTheme.Colors.TextSecondary
+						ShdIcons.SetColor(slot.Icon, ShdUiTheme.Colors.TextMuted)
 						slot.CountLbl.TextColor3 = ShdUiTheme.Colors.CriticalRed
 						slot.Stroke.Color = ShdUiTheme.Colors.Hairline
 						slot.Stroke.Transparency = 0.65
 					elseif isUrgent then
 						slot.Button.BackgroundTransparency = 0.08
-						slot.CodeLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
+						ShdIcons.SetColor(slot.Icon, ShdUiTheme.Colors.SignalOrange)
 						slot.CountLbl.TextColor3 = ShdUiTheme.Colors.SignalOrange
 						slot.Stroke.Color = if pulse
 							then ShdUiTheme.Colors.SignalOrange
@@ -471,9 +413,9 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 						slot.Stroke.Transparency = 0.05
 					else
 						slot.Button.BackgroundTransparency = 0.16
-						slot.CodeLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
-						slot.CountLbl.TextColor3 = ShdUiTheme.Colors.SafeEmerald
-						slot.Stroke.Color = ShdUiTheme.Colors.SafeEmerald
+						ShdIcons.SetColor(slot.Icon, ShdUiTheme.Colors.TextPrimary)
+						slot.CountLbl.TextColor3 = ShdUiTheme.Colors.TextPrimary
+						slot.Stroke.Color = ShdUiTheme.Colors.HairlineBright
 						slot.Stroke.Transparency = 0.4
 					end
 				end
@@ -481,7 +423,7 @@ function ShdWaistHudMobileLayout.CreateDockAndCarry(
 
 			carryBtn.Visible = isCarrying
 			if isCarrying then
-				carryBtn.Text = string.format("DROP %s", carryingWho)
+				carryBtn.Text = string.format("Put down %s", carryingWho)
 			end
 		end,
 		HideCarry = function(_self: DockHandle)

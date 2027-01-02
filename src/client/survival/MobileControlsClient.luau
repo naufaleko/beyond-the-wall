@@ -17,6 +17,7 @@ local SurvivalTypes = require(SurvivalShared:WaitForChild("SurvivalTypes"))
 local UiFolder = script.Parent.Parent:WaitForChild("ui")
 local ShdUiTheme = require(UiFolder:WaitForChild("ShdUiTheme"))
 local MobileHudLayout = require(UiFolder:WaitForChild("MobileHudLayout"))
+local ShdIcons = require(UiFolder:WaitForChild("ShdIcons"))
 local DuelGyroController = require(script.Parent:WaitForChild("DuelGyroController"))
 
 type GuardDirection = DuelConfig.GuardDirection
@@ -68,143 +69,13 @@ local COLOR_BORDER = ShdUiTheme.Colors.HairlineBright
 local STANCE_HOLD_SEC = 0.28
 
 type RoundBtnVisual = {
-	IconParts: { Frame },
-	IconStrokes: { UIStroke },
+	Icon: Frame,
+	IconColor: Color3,
 	SubLabel: TextLabel,
 	InnerStroke: UIStroke?,
 }
 
 local buttonVisuals: { [TextButton]: RoundBtnVisual } = setmetatable({}, { __mode = "k" }) :: any
-
-local function addIconBar(
-	parent: Instance,
-	px: number,
-	py: number,
-	w: number,
-	h: number,
-	rot: number,
-	color: Color3,
-	parts: { Frame }
-): Frame
-	local f = Instance.new("Frame")
-	f.AnchorPoint = Vector2.new(0.5, 0.5)
-	f.Position = UDim2.fromOffset(px, py)
-	f.Size = UDim2.fromOffset(w, h)
-	f.Rotation = rot
-	f.BackgroundColor3 = color
-	f.BorderSizePixel = 0
-	f.ZIndex = 6
-	f.Parent = parent
-	table.insert(parts, f)
-	return f
-end
-
-local function addIconRing(
-	parent: Instance,
-	px: number,
-	py: number,
-	diam: number,
-	thick: number,
-	color: Color3,
-	strokes: { UIStroke }
-): Frame
-	local f = Instance.new("Frame")
-	f.AnchorPoint = Vector2.new(0.5, 0.5)
-	f.Position = UDim2.fromOffset(px, py)
-	f.Size = UDim2.fromOffset(diam, diam)
-	f.BackgroundTransparency = 1
-	f.BorderSizePixel = 0
-	f.ZIndex = 6
-	f.Parent = parent
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(1, 0)
-	c.Parent = f
-	local s = Instance.new("UIStroke")
-	s.Thickness = thick
-	s.Color = color
-	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	s.Parent = f
-	table.insert(strokes, s)
-	return f
-end
-
-local function buildBoldButtonIcon(parent: Instance, kind: string, color: Color3, large: boolean): ({ Frame }, { UIStroke })
-	local parts: { Frame } = {}
-	local strokes: { UIStroke } = {}
-	local sz = if large then 24 else 18
-	local box = Instance.new("Frame")
-	box.Name = "IconBox"
-	box.AnchorPoint = Vector2.new(0.5, 0.5)
-	box.Position = UDim2.new(0.5, 0, if large then 0.39 else 0.37, 0)
-	box.Size = UDim2.fromOffset(sz, sz)
-	box.BackgroundTransparency = 1
-	box.ZIndex = 6
-	box.Parent = parent
-
-	local cx = sz * 0.5
-	local cy = sz * 0.5
-	if kind == "Atk" then
-		-- Bold diagonal blade + crossguard
-		addIconBar(box, cx + 1, cy - 1, 4, sz - 2, 42, color, parts)
-		addIconBar(box, cx - 4, cy + 4, 11, 3, 42, color, parts)
-	elseif kind == "Fire" then
-		-- Bold tactical reticle
-		addIconRing(box, cx, cy, sz - 8, 2.5, color, strokes)
-		addIconBar(box, cx, cy, 4, 4, 45, color, parts)
-		addIconBar(box, cx, 2, 2.5, 5, 0, color, parts)
-		addIconBar(box, cx, sz - 2, 2.5, 5, 0, color, parts)
-		addIconBar(box, 2, cy, 5, 2.5, 0, color, parts)
-		addIconBar(box, sz - 2, cy, 5, 2.5, 0, color, parts)
-	elseif kind == "Skill" or kind == "Heavy" then
-		-- Bold diamond flare / strike emblem
-		addIconBar(box, cx, cy, 9, 9, 45, color, parts)
-		addIconBar(box, cx, cy, sz - 2, 2.5, 0, color, parts)
-		addIconBar(box, cx, cy, 2.5, sz - 2, 0, color, parts)
-	elseif kind == "Dodge" then
-		-- Bold double right chevrons (>>)
-		addIconBar(box, cx - 3, cy - 3, 8, 2.5, 40, color, parts)
-		addIconBar(box, cx - 3, cy + 3, 8, 2.5, -40, color, parts)
-		addIconBar(box, cx + 4, cy - 3, 8, 2.5, 40, color, parts)
-		addIconBar(box, cx + 4, cy + 3, 8, 2.5, -40, color, parts)
-	elseif kind == "Lock" or kind == "Ads" or kind == "Steady" then
-		-- Bold target lock ring + ticks
-		addIconRing(box, cx, cy, 11, 2.2, color, strokes)
-		addIconBar(box, cx, 1.5, 2.2, 4, 0, color, parts)
-		addIconBar(box, cx, sz - 1.5, 2.2, 4, 0, color, parts)
-		addIconBar(box, 1.5, cy, 4, 2.2, 0, color, parts)
-		addIconBar(box, sz - 1.5, cy, 4, 2.2, 0, color, parts)
-	elseif kind == "Unlock" or kind == "Cancel" then
-		-- Bold crisp X
-		addIconBar(box, cx, cy, sz - 4, 2.8, 45, color, parts)
-		addIconBar(box, cx, cy, sz - 4, 2.8, -45, color, parts)
-	elseif kind == "Parry" then
-		-- Bold tactical shield chevron
-		addIconRing(box, cx, cy, 13, 2.4, color, strokes)
-		addIconBar(box, cx, cy, 6, 6, 45, color, parts)
-	elseif kind == "Reload" then
-		-- Bold reload ring + tick
-		addIconRing(box, cx, cy, 12, 2.4, color, strokes)
-		addIconBar(box, cx + 5, cy - 3, 5, 2.4, 35, color, parts)
-		addIconBar(box, cx + 5, cy - 3, 2.4, 5, 35, color, parts)
-	elseif kind == "Throw" then
-		-- Bold throw orb + arc
-		addIconBar(box, cx, cy + 2, 9, 9, 45, color, parts)
-		addIconBar(box, cx + 5, cy - 6, 8, 2.5, -35, color, parts)
-	elseif kind == "Scan" then
-		-- Bold diamond pulse
-		addIconRing(box, cx, cy, 13, 2.0, color, strokes)
-		addIconBar(box, cx, cy, 5, 5, 45, color, parts)
-	elseif kind == "Gyro" then
-		-- Bold tilt horizon ring + bar
-		addIconRing(box, cx, cy, 12, 2.2, color, strokes)
-		addIconBar(box, cx, cy, sz - 2, 2.4, -22, color, parts)
-	else
-		-- Stance / default bold chevron bar
-		addIconBar(box, cx, cy - 2, 12, 3, 0, color, parts)
-		addIconBar(box, cx, cy + 4, 8, 2.5, 0, color, parts)
-	end
-	return parts, strokes
-end
 
 local function setRoundButtonVisual(
 	btn: TextButton,
@@ -223,11 +94,10 @@ local function setRoundButtonVisual(
 			vis.SubLabel.Text = subText
 		end
 		vis.SubLabel.TextColor3 = iconColor
-		for _, p in vis.IconParts do
-			p.BackgroundColor3 = iconColor
-		end
-		for _, s in vis.IconStrokes do
-			s.Color = iconColor
+		-- Called every frame, so repaint the icon only on a real change
+		if vis.IconColor ~= iconColor then
+			vis.IconColor = iconColor
+			ShdIcons.SetColor(vis.Icon, iconColor)
 		end
 		if vis.InnerStroke then
 			vis.InnerStroke.Color = strokeColor
@@ -305,26 +175,15 @@ local function makeRoundButton(
 	end
 
 	local iconCol = if primary then COLOR_ACCENT else COLOR_TEXT
-	local iconParts, iconStrokes = buildBoldButtonIcon(btn, iconKind or "Atk", iconCol, primary)
-
-	local subLbl = Instance.new("TextLabel")
-	subLbl.Name = "SubLabel"
-	subLbl.AnchorPoint = Vector2.new(0.5, 1)
-	subLbl.Position = UDim2.new(0.5, 0, 1, if primary then -6 else -5)
-	subLbl.Size = UDim2.new(1, -6, 0, 11)
-	subLbl.BackgroundTransparency = 1
-	subLbl.Font = ShdUiTheme.Fonts.Body
-	subLbl.TextSize = if primary then 9 else 8
+	local icon, subLbl = ShdIcons.Decorate(btn, iconKind or "Atk", label, iconCol, if primary then 27 else 20)
 	subLbl.TextColor3 = if primary then COLOR_ACCENT else COLOR_SUBTEXT
-	subLbl.Text = label
-	subLbl.TextTruncate = Enum.TextTruncate.AtEnd
-	subLbl.ZIndex = 6
-	ShdUiTheme.StyleHoloText(subLbl, 0.72)
-	subLbl.Parent = btn
+	if primary then
+		subLbl.Position = UDim2.new(0.5, 0, 1, -7)
+	end
 
 	buttonVisuals[btn] = {
-		IconParts = iconParts,
-		IconStrokes = iconStrokes,
+		Icon = icon,
+		IconColor = iconCol,
 		SubLabel = subLbl,
 		InnerStroke = innerStroke,
 	}
@@ -356,10 +215,10 @@ local function buildMiniGuardWheel(
 	outerStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	outerStroke.Parent = wheel
 
-	local sectorDefs: { { Dir: GuardDirection, Label: string, Pos: UDim2 } } = {
-		{ Dir = "Top", Label = "TOP", Pos = UDim2.new(0.5, 0, 0.25, 0) },
-		{ Dir = "Left", Label = "L", Pos = UDim2.new(0.25, 0, 0.72, 0) },
-		{ Dir = "Right", Label = "R", Pos = UDim2.new(0.75, 0, 0.72, 0) },
+	local sectorDefs: { { Dir: GuardDirection, Icon: string, Pos: UDim2 } } = {
+		{ Dir = "Top", Icon = "Up", Pos = UDim2.new(0.5, 0, 0.25, 0) },
+		{ Dir = "Left", Icon = "Left", Pos = UDim2.new(0.25, 0, 0.72, 0) },
+		{ Dir = "Right", Icon = "Right", Pos = UDim2.new(0.75, 0, 0.72, 0) },
 	}
 
 	local btns: { [GuardDirection]: TextButton } = {} :: any
@@ -374,11 +233,13 @@ local function buildMiniGuardWheel(
 		b.BackgroundColor3 = COLOR_SURFACE
 		b.BackgroundTransparency = 0.12
 		b.TextColor3 = COLOR_TEXT
-		b.Font = ShdUiTheme.Fonts.Mono
-		b.TextSize = 14
-		b.Text = def.Label
+		b.Text = ""
 		b.ZIndex = 6
 		b.Parent = wheel
+		local padIcon = ShdIcons.Create(b, def.Icon, 22, COLOR_TEXT, 7)
+		b:GetPropertyChangedSignal("TextColor3"):Connect(function()
+			ShdIcons.SetColor(padIcon, b.TextColor3)
+		end)
 
 		local c = Instance.new("UICorner")
 		c.CornerRadius = UDim.new(0, 6)
@@ -571,7 +432,8 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 
 	local wheel, wheelBtns, wheelStrokes = buildMiniGuardWheel(duelFrame, callbacks.OnDuelSetGuard)
 	local duelGyro = DuelGyroController.new(callbacks.OnDuelSetGuard)
-	local duelGyroBtn, duelGyroStroke = makeRoundButton(duelFrame, "DuelGyroToggle", "GYRO", "Steady", false, "Gyro")
+	local duelGyroBtn, duelGyroStroke = makeRoundButton(duelFrame, "DuelGyroToggle", "GYRO", nil, false, "Gyro")
+	MobileHudLayout.PlaceTopRight(duelGyroBtn, "DuelGyro")
 	local duelParryBtn, duelParryStroke = makeRoundButton(duelFrame, "DuelParryHeavy", "PARRY", "Secondary", false, "Parry")
 	local duelLightBtn, duelLightStroke = makeRoundButton(duelFrame, "DuelLight", "ATK", "Primary", true, "Atk")
 	local duelDodgeBtn, duelDodgeStroke = makeRoundButton(duelFrame, "DuelDodge", "DODGE", "Dodge", false, "Dodge")
@@ -805,7 +667,12 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 
 	-- 4. Always-accessible Monster Focus Scan & Unarmed Dodge buttons outside SafeShelter (>= 44px tap targets)
 	local scanBtn, scanStroke = makeRoundButton(gui, "MonsterFocusScanBtn", "SCAN", nil, false, "Scan")
-	MobileHudLayout.PlaceTopRight(scanBtn, "Scan", ShdUiTheme.GetSafeTopInsetY())
+	MobileHudLayout.PlaceTopRight(scanBtn, "Scan")
+	-- The top row is square, only the thumb arc is round
+	local scanCorner = scanBtn:FindFirstChildOfClass("UICorner")
+	if scanCorner then
+		scanCorner.CornerRadius = UDim.new(0, 0)
+	end
 	scanBtn.Visible = false
 	scanBtn.Activated:Connect(function()
 		if callbacks.OnMonsterFocusScan then
@@ -924,12 +791,20 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 	sprintPill.Size = UDim2.fromOffset(82, 26)
 	sprintPill.BackgroundColor3 = COLOR_BG
 	sprintPill.BackgroundTransparency = 0.14
-	sprintPill.Font = ShdUiTheme.Fonts.Mono
-	sprintPill.TextSize = 12
+	sprintPill.FontFace = ShdUiTheme.Fonts.Mono
+	sprintPill.TextSize = 13
 	sprintPill.TextColor3 = COLOR_TEXT
-	sprintPill.Text = "^ SPRINT"
+	sprintPill.Text = "SPRINT"
 	sprintPill.ZIndex = 6
 	sprintPill.Parent = sprintGuide
+	local pillPad = Instance.new("UIPadding")
+	pillPad.PaddingLeft = UDim.new(0, 18)
+	pillPad.Parent = sprintPill
+	local pillIcon = ShdIcons.Create(sprintPill, "Up", 14, COLOR_TEXT, 7)
+	pillIcon.Position = UDim2.new(0, -4, 0.5, 0)
+	sprintPill:GetPropertyChangedSignal("TextColor3"):Connect(function()
+		ShdIcons.SetColor(pillIcon, sprintPill.TextColor3)
+	end)
 
 	local pillCorner = Instance.new("UICorner")
 	pillCorner.CornerRadius = UDim.new(0, 4)
@@ -1069,12 +944,10 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 			if mobileSprinting then
 				sprintPill.BackgroundColor3 = COLOR_ACCENT
 				sprintPill.TextColor3 = COLOR_ACCENT_INK
-				sprintPill.Text = "SPRINT"
 				pillStroke.Color = COLOR_PARRY
 			else
 				sprintPill.BackgroundColor3 = COLOR_BG
 				sprintPill.TextColor3 = COLOR_TEXT
-				sprintPill.Text = "^ SPRINT"
 				pillStroke.Color = if progress > 0.72 then COLOR_ACCENT else COLOR_BORDER
 			end
 		end
@@ -1160,6 +1033,10 @@ function MobileControlsClient.new(callbacks: MobileControlsCallbacks): MobileCon
 
 			meleeFreeFrame.Visible = holdingBlade and not lockedOn
 			duelFrame.Visible = holdingBlade and lockedOn
+			if (localPlayer:GetAttribute("ShdDuelHudActive") == true) ~= duelFrame.Visible then
+				-- Squad banners stay away while the guard pads are in use
+				localPlayer:SetAttribute("ShdDuelHudActive", duelFrame.Visible)
+			end
 			gunFrame.Visible = holdingGun
 
 			if meleeFreeFrame.Visible then

@@ -27,6 +27,9 @@ type MonsterComponentState = any
 type MonsterRuntime = any
 
 local ATTR = SurvivalTypes.Attributes
+local DROP_LAUNCH_SPIN = 6.0
+local DROP_MAX_SPIN = 25.0
+local DROP_MAX_SPEED = 45.0
 local BAG_FULL_MESSAGE = "Your bag is full. Return to Safe Shelter to store your loot, then come back."
 
 -- Required on use because BackpackService may still be loading when this module is first required
@@ -83,6 +86,15 @@ local function maintainPhysicalLoot(part: BasePart, safeCF: CFrame?, excludedMod
 			task.wait(0.1)
 			if not part or not part.Parent then
 				break
+			end
+			-- A light part can pick up extreme spin from a contact and shoot away
+			local spin = part.AssemblyAngularVelocity
+			if spin.Magnitude > DROP_MAX_SPIN then
+				part.AssemblyAngularVelocity = spin.Unit * DROP_MAX_SPIN
+			end
+			local velocity = part.AssemblyLinearVelocity
+			if velocity.Magnitude > DROP_MAX_SPEED then
+				part.AssemblyLinearVelocity = velocity.Unit * DROP_MAX_SPEED
 			end
 
 			local rayParams = RaycastParams.new()
@@ -233,7 +245,10 @@ local function spawnPhysicalComponentDrop(
 	local dropMass = dropPart.Mass
 	if not atFeet then
 		dropPart:ApplyImpulse(launchDir * (dropMass * 18.0))
-		dropPart:ApplyAngularImpulse(Vector3.new(math.random(-6, 6), math.random(-6, 6), math.random(-6, 6)) * dropMass)
+		-- Set directly: an impulse spins a thin tendon at hundreds of radians per second
+		dropPart.AssemblyAngularVelocity = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5)
+			* 2.0
+			* DROP_LAUNCH_SPIN
 	end
 
 	-- Soft pickup prompt awarding Gold + Mastery XP now (swappable to Expedition Satchel in Phase 3)

@@ -399,7 +399,7 @@ MonsterConfig.BehemothKit = table.freeze({
 		HornForwardStuds = 6.6,
 		HornRadiusStuds = 3.4,
 		Damage = 1.1,
-		TossUp = 56.0,
+		TossUp = 50.0,
 		TossOut = 15.0,
 	}),
 	Stomp = table.freeze({
@@ -438,7 +438,7 @@ MonsterConfig.BehemothKit = table.freeze({
 		HornRadiusStuds = 3.4,
 		CooldownSec = 9.0,
 		Damage = 1.5,
-		TossUp = 48.0,
+		TossUp = 44.0,
 		TossOut = 34.0,
 	}),
 	Skid = table.freeze({ SlideSec = 0.60, TotalSec = 1.05, RecoverSec = 0.2 }),
@@ -448,9 +448,12 @@ MonsterConfig.BehemothKit = table.freeze({
 -- Focus Scan pulse settings ([C] on PC / SCAN on Mobile)
 MonsterConfig.FocusScanDurationSec = 7.0
 MonsterConfig.FocusScanCooldownSec = 2.0
-MonsterConfig.FocusScanBaseRangeStuds = 125.0
+MonsterConfig.FocusScanBaseRangeStuds = 180.0
+-- How long a scanned monster or drop stays marked after the scan itself is over
+MonsterConfig.FocusScanMarkerSec = 20.0
 MonsterConfig.FocusScanScoutXp = 18
-MonsterConfig.FocusScanXpCooldownSec = 9.0
+-- A bit under scan plus cooldown, or network jitter makes the server refuse the next honest scan
+MonsterConfig.FocusScanXpCooldownSec = 8.5
 
 -- Physical drop & corpse carve settings (metadata ready for Phase 3 Expedition Satchel)
 MonsterConfig.ComponentDropLifetimeSec = 75.0
@@ -952,6 +955,10 @@ MonsterConfig.Species = table.freeze({
 
 	ArmoredBehemoth = table.freeze({
 		Id = "ArmoredBehemoth",
+		-- Daylight burns the bone and steel out to white without these
+		ArmorTint = Color3.fromRGB(86, 84, 84),
+		BodyTint = Color3.fromRGB(104, 84, 82),
+		HeadTint = Color3.fromRGB(104, 92, 90),
 		DisplayName = "Armored Behemoth",
 		DangerRing = 2,
 		ZoneLabel = "RING 2 OUTER VILLAGES",

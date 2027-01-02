@@ -219,10 +219,10 @@ local PAW_RESTS: { [string]: { Vector3 } } = {
 		Vector3.new(1.763, 0.229, 1.528),
 	},
 	ArmoredBehemoth = {
-		Vector3.new(-1.78, 0.23, -1.66),
-		Vector3.new(1.78, 0.23, -1.66),
-		Vector3.new(-1.68, 0.23, 1.74),
-		Vector3.new(1.68, 0.23, 1.74),
+		Vector3.new(-1.78, 0.36, -1.87),
+		Vector3.new(1.78, 0.36, -1.87),
+		Vector3.new(-1.68, 0.39, 1.56),
+		Vector3.new(1.68, 0.39, 1.56),
 	},
 }
 local RIG_ROOT_HEIGHTS: { [string]: number } = { CiliwungCrawler = 1.9 }

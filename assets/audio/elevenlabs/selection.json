@@ -4570,25 +4570,25 @@
    "file": "ArmoredBehemothRoar_v1.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 2.5
+   "seconds": 2.9
   },
   {
    "file": "ArmoredBehemothRoar_v2.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 2.5
+   "seconds": 2.9
   },
   {
    "file": "ArmoredBehemothRoar_v3.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 2.5
+   "seconds": 2.9
   },
   {
    "file": "ArmoredBehemothRoar_v4.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 2.5
+   "seconds": 2.9
   }
  ],
  "ArmoredBehemothAttack": [
@@ -4596,25 +4596,25 @@
    "file": "ArmoredBehemothAttack_v1.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.4
+   "seconds": 1.5
   },
   {
    "file": "ArmoredBehemothAttack_v2.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.4
+   "seconds": 1.5
   },
   {
    "file": "ArmoredBehemothAttack_v3.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.4
+   "seconds": 1.5
   },
   {
    "file": "ArmoredBehemothAttack_v4.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.4
+   "seconds": 1.5
   }
  ],
  "ArmoredBehemothCharge": [
@@ -4622,25 +4622,25 @@
    "file": "ArmoredBehemothCharge_v1.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.7
+   "seconds": 2.0
   },
   {
    "file": "ArmoredBehemothCharge_v2.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.7
+   "seconds": 2.0
   },
   {
    "file": "ArmoredBehemothCharge_v3.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.7
+   "seconds": 2.0
   },
   {
    "file": "ArmoredBehemothCharge_v4.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.7
+   "seconds": 2.0
   }
  ],
  "ArmoredBehemothSpit": [
@@ -4648,25 +4648,25 @@
    "file": "ArmoredBehemothSpit_v1.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.5
+   "seconds": 2.5
   },
   {
    "file": "ArmoredBehemothSpit_v2.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.5
+   "seconds": 2.5
   },
   {
    "file": "ArmoredBehemothSpit_v3.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.5
+   "seconds": 2.5
   },
   {
    "file": "ArmoredBehemothSpit_v4.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.5
+   "seconds": 2.5
   }
  ],
  "ArmoredBehemothStrike": [
@@ -4700,25 +4700,25 @@
    "file": "ArmoredBehemothHurt_v1.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.0
+   "seconds": 0.95
   },
   {
    "file": "ArmoredBehemothHurt_v2.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.0
+   "seconds": 0.95
   },
   {
    "file": "ArmoredBehemothHurt_v3.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.0
+   "seconds": 0.95
   },
   {
    "file": "ArmoredBehemothHurt_v4.ogg",
    "from": "build_monsters.py",
    "gain": 1.0,
-   "seconds": 1.0
+   "seconds": 0.95
   }
  ],
  "ArmoredBehemothDeath": [
@@ -5551,6 +5551,32 @@
    "from": "build_monsters.py",
    "gain": 1.0,
    "seconds": 2.25
+  }
+ ],
+ "ArmoredBehemothCrash": [
+  {
+   "file": "ArmoredBehemothCrash_v1.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.7
+  },
+  {
+   "file": "ArmoredBehemothCrash_v2.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.7
+  },
+  {
+   "file": "ArmoredBehemothCrash_v3.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.7
+  },
+  {
+   "file": "ArmoredBehemothCrash_v4.ogg",
+   "from": "build_monsters.py",
+   "gain": 1.0,
+   "seconds": 2.7
   }
  ]
 }
